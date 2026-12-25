@@ -15,6 +15,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.pages.outputs.ready }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -26,8 +28,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # Until the setting is made there is nowhere to publish to: then stop here, without an error.
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" > /dev/null 2>&1; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "ready=no" >> "$GITHUB_OUTPUT"; echo "::notice::Built, but not published: choose Settings, Pages, Source = GitHub Actions, then run this again."; fi
   deploy:
     needs: build
+    if: needs.build.outputs.ready == 'yes'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
