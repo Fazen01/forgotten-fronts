@@ -1,0 +1,9 @@
+node_modules
+dist
+*.log
+.vite
+__pycache__
+# the raw New sounds: the game only needs public/assets/sounds/new.pack
+sounds_new
+# listening copies of the voices
+voices/check

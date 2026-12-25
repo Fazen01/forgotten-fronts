@@ -1,0 +1,30 @@
+import { clamp01, damp, dist, type V3 } from '../core/math';
+import { Rng } from '../core/Rng';
+import type { AudioEngine, Loop } from './AudioEngine';
+const SONGS: Songs = [['bird_warbler', 4], ['bird_finch', 3], ['bird_cuckoo', 1], ['bird_lark', 1.5]]; type Songs = readonly (readonly [string, number])[];
+/** A town by the sea: gulls over the harbour, swifts round the roofs, a finch in the lime trees. */
+export const TOWN_SONGS: Songs = [['gull', 4], ['swift', 2.5], ['bird_finch', 1.5]];
+/** One sound that belongs to many places: it is heard from the nearest. */
+class Spot {
+  private loop: Loop | null = null; private at: V3 | null = null; constructor(private name: string, readonly places: V3[], private reach: number, private near: number, private volume: number) {}
+  frame(audio: AudioEngine, ear: V3, dt: number, k: number) {
+    let b: V3 | null = null, d = this.reach; for (const p of this.places) { const q = dist(p, ear); if (q < d) { d = q; b = p; } } if (!b) { this.loop?.stop(); this.loop = this.at = null; return; }
+    if (!this.at) this.at = { ...b }; else { const m = 1 - Math.exp(-dt * 3); this.at.x += (b.x - this.at.x) * m; this.at.y += (b.y - this.at.y) * m; this.at.z += (b.z - this.at.z) * m; } this.loop ??= audio.loop(this.name, this.at, { near: this.near, volume: 0 }); this.loop?.set({ at: this.at, volume: this.volume * k * clamp01((this.reach - d) / (this.reach * 0.3)) });
+  }
+}
+/** The place itself. Winter: nearly silent, with a soft gust now and then. Summer: birds and insects, quiet when the shooting starts, water along the banks and burning houses. */
+export class Ambience {
+  private loop: Loop | null = null; private bugs: Loop | null = null; private rng = new Rng(8); private next = 14; private gust = 0; private len = 5; private level = 0; calm = 0.05; peak = 0.2; summer = false; songs: Songs = SONGS; /** How loud grasshoppers and bees are. */ meadow = 0.13; private hushed = 0; private bird = 5; private spots: Spot[] = [];
+  constructor(private audio: AudioEngine) {}
+  /** Where birds can sit. */ perch: () => V3 | null = () => null;
+  add(name: string, places: V3[], reach: number, near: number, volume: number) { if (places.length) this.spots.push(new Spot(name, places, reach, near, volume)); }
+  /** Shooting nearby: the birds stop singing for a while. */
+  hush(s: number) { this.hushed = Math.max(this.hushed, s); }
+  /** Gust strength 0..1, so trees and snow can follow the sound. */
+  get strength() { return this.gust > 0 ? Math.sin((1 - this.gust / this.len) * Math.PI) ** 2 : 0; }
+  frame(dt: number, indoors: boolean, ear: V3) {
+    if (!this.audio.ready) return; const k = indoors ? 0.35 : 1; this.loop ??= this.audio.loop('wind', null, { volume: 0 }); if (this.gust > 0) this.gust -= dt; else if ((this.next -= dt) <= 0) { this.len = this.rng.range(4, 7); this.gust = this.len; this.next = this.rng.range(18, 45); } this.level = damp(this.level, (this.calm + (this.peak - this.calm) * this.strength) * k * (this.summer ? 0.6 : 1), 2, dt); this.loop?.set({ volume: this.level, pitch: 0.9 + 0.15 * this.strength }); for (const s of this.spots) s.frame(this.audio, ear, dt, k);
+    if (!this.summer) return; this.hushed = Math.max(0, this.hushed - dt); this.bugs ??= this.audio.loop('insects', null, { volume: 0 }); this.bugs?.set({ volume: this.meadow * k * (this.hushed > 0 ? 0.4 : 1) });
+    if (this.hushed > 0) { this.bird = Math.max(this.bird, 3); return; } if ((this.bird -= dt) > 0) return; this.bird = this.rng.range(4, 13); let w = this.rng.range(0, this.songs.reduce((s, [, n]) => s + n, 0)); const song = this.songs.find(([, n]) => (w -= n) <= 0)?.[0] ?? this.songs[0][0], high = song === 'gull' ? 22 : song === 'swift' ? 14 : song === 'bird_lark' ? 26 : 0, a = this.rng.range(0, 6.283), at = high ? { x: ear.x + Math.cos(a) * 35, y: ear.y + high, z: ear.z + Math.sin(a) * 35 } : this.perch(); if (at) this.audio.play(song, at, { bus: 'ambient', near: song === 'bird_cuckoo' ? 26 : 12, far: 260, volume: 0.42 * k, vary: 0.04, priority: 0.3 });
+  }
+}

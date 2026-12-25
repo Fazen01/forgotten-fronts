@@ -1,0 +1,23 @@
+import { expect, test } from 'vitest';
+import { nameOf } from '../src/soldiers/names';
+import { Ground, SQUARE, blur, outline, placeWord, square, type Thing } from '../src/ui/sheet';
+import { stack, strength } from '../src/ui/NameTags';
+import { Input } from '../src/core/Input';
+import { mapWorld } from './mapworld';
+import { BASES, EDGE, FLAGS } from '../src/maps/honkajarvi';
+test('every soldier on a side has a name of their own, also when there are many', () => { for (const n of ['fi', 'su'] as const) { const l = Array.from({ length: 80 }, (_, i) => nameOf(n, i)); expect(new Set(l).size).toBe(80); expect(l.every((s) => s.length < 16)).toBe(true); } const su = new Set(Array.from({ length: 32 }, (_, i) => nameOf('su', i))); expect(Array.from({ length: 32 }, (_, i) => nameOf('fi', i)).filter((s) => su.has(s))).toEqual([]); });
+test('grid squares count from the north-west corner and never run off the paper', () => { const b = [-100, -100, 110, 105] as const; expect(square(b, -100, -100)).toBe('A1'); expect(square(b, -100 + SQUARE * 1.5, -100 + SQUARE * 2.5)).toBe('B3'); expect(square(b, -999, -999)).toBe('A1'); expect(square(b, 999, 999)).toBe('E5'); });
+test('words on the map find room beside each other', () => { const busy: [number, number, number, number][] = [], at = Array.from({ length: 5 }, (_, i) => placeWord(busy, 100 + i * 4, 100 + i * 14, 60, 12, 8)); for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) expect(Math.max(0, 60 - Math.abs(at[i][0] - at[j][0])) * Math.max(0, 12 - Math.abs(at[i][1] - at[j][1]))).toBe(0); });
+test('names over soldiers in a row are stacked, the nearest one stays in place', () => { const l = [{ x: 100, y: 200, w: 60, d: 40 }, { x: 110, y: 198, w: 60, d: 10 }, { x: 95, y: 202, w: 60, d: 90 }, { x: 400, y: 200, w: 60, d: 5 }], up = stack(l, 17), y = l.map((p, i) => p.y - up[i]); expect(up[1]).toBe(0); expect(up[3]).toBe(0); for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) expect(Math.abs(y[a] - y[b])).toBeGreaterThanOrEqual(16.98); expect(up.every((u) => u >= 0)).toBe(true); });
+test('names are clear close by, gone far away, and only show through walls when someone is near', () => { expect(strength(10, true)).toBe(1); expect(strength(150, true)).toBeGreaterThan(0.5); expect(strength(200, true)).toBe(0); expect(strength(12, false)).toBeGreaterThan(0.2); expect(strength(60, false)).toBe(0); });
+test('no shots while the map is open, and a button held meanwhile has to be pressed again', () => {
+  const i = new Input();
+  i.press('Mouse0'); i.press('KeyW'); expect(i.down('fire')).toBe(true); i.mute(['fire'], true); expect(i.down('fire')).toBe(false); expect(i.down('forward')).toBe(true); i.press('Mouse0'); expect(i.down('fire')).toBe(false); i.mute(['fire'], false); expect(i.down('fire')).toBe(false); i.press('Mouse0'); expect(i.down('fire')).toBe(true); });
+test('smoothing keeps the sum and does not change its input', () => { const n = 21, a = new Float32Array(n * n); a[10 * n + 10] = 1; const b = blur(a, n, 2); expect(a[10 * n + 10]).toBe(1); expect(b.reduce((s, v) => s + v, 0)).toBeCloseTo(1, 4); expect(b[10 * n + 10]).toBeGreaterThan(b[10 * n + 14]); });
+test('the paper map shows the real ground: lake, roads and woods where they are, every flag and camp on it', async () => {
+  const w = await mapWorld(), things: Thing[] = w.placed.map((p) => p.s), m = new Ground({ hf: w.hf, box: EDGE, trees: w.m.trees, things, words: [] }); let parts = 0; while (m.work(20)) parts++; expect(parts).toBeGreaterThan(2);
+  const at = (x: number, z: number) => { const i = (Math.floor(((z - EDGE[1]) / (EDGE[3] - EDGE[1])) * m.h) * m.w + Math.floor(((x - EDGE[0]) / (EDGE[2] - EDGE[0])) * m.w)) * 4; return [m.px[i], m.px[i + 1], m.px[i + 2]]; }, hf = w.hf; let ice = 0, road = 0, bad = 0;
+  for (let z = EDGE[1] + 6; z < EDGE[3] - 6; z += 3) for (let x = EDGE[0] + 6; x < EDGE[2] - 6; x += 3) { const s = (a: number, b: number) => hf.surf[Math.round((z + b + hf.size / 2) / hf.cell) * hf.n + Math.round((x + a + hf.size / 2) / hf.cell)], all = (k: number) => [[0, 0], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]].every(([a, b]) => s(a, b) === k), [r, , b] = at(x, z); if (all(2)) { ice++; if (b <= r) bad++; } else if (all(1)) { road++; if (r < 215) bad++; } }
+  expect(ice).toBeGreaterThan(500); expect(road).toBeGreaterThan(50); expect(bad / (ice + road)).toBeLessThan(0.02);
+  for (const p of [...FLAGS, BASES.fi, BASES.su]) expect(p.x > EDGE[0] + 5 && p.x < EDGE[2] - 5 && p.z > EDGE[1] + 5 && p.z < EDGE[3] - 5).toBe(true);
+  for (const t of things) { const o = outline(t.def); expect(o.every(Number.isFinite) && o[2] > o[0] && o[3] > o[1]).toBe(true); } }, 60000);

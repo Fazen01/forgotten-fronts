@@ -1,0 +1,21 @@
+// A long battle, watched closely: does it get slower, what grows, and what makes a picture take much longer than its neighbours?
+// await (await import('/tools/look/go.js')).go(); await import('/tools/look/long.js'); L.run(900); later L.table(), L.spikes
+const ff = window.ff, S = window.S, st = ff.stage, gl = st.gl, c = gl.getContext(), px = new Uint8Array(4), sync = () => c.readPixels(0, 0, 1, 1, c.RGBA, c.UNSIGNED_BYTE, px);
+const now = () => performance.now(), wait = (ms) => new Promise((r) => setTimeout(r, ms)); let sums = new Map(), pic = new Map();
+ff.loop.timed = (k, fn) => { const t = now(); fn(); const d = now() - t; const s = sums.get(k) ?? [0, 0, 0]; s[0] += d; s[1]++; s[2] = Math.max(s[2], d); sums.set(k, s); pic.set(k, (pic.get(k) ?? 0) + d); ff.loop.ms.set(k, d); };
+const world = () => ff.ph.world, count = () => { let o = 0, seen = 0, inst = 0; st.scene.traverse((x) => { o++; if (x.visible) seen++; if (x.isInstancedMesh) inst += x.count; }); return { objects: o, seen, inst }; };
+/** Every list, set and map in the game and how long it is, a few steps deep. */
+const sizes = () => { const out = {}, done = new Set(), dig = (o, path, d) => { if (!o || typeof o !== 'object' || done.has(o) || d > 4) return; done.add(o); if (Array.isArray(o)) { if (o.length > 3) out[path] = o.length; if (o.length < 40) o.forEach((x, i) => dig(x, path + '[]', d + 1)); return; } if (o instanceof Map || o instanceof Set) { out[path] = (out[path] ?? 0) + o.size; return; } if (ArrayBuffer.isView(o) || o.isObject3D || o.isMaterial || o.isTexture || o.isBufferGeometry || o instanceof Node || o === window) return; for (const k of Object.keys(o)) { let v; try { v = o[k]; } catch { continue; } dig(v, path + '.' + k, d + 1); } }; dig(ff, '', 0); return out; };
+window.L = { rows: [], spikes: [], done: false, sizes, first: null, last: null,
+  async run(sec, every = 30, step = 4, spots = Object.keys(S.SPOTS).slice(0, 3)) {
+    st.auto.enabled = false; ff.botsOn = true; L.done = false; L.first ??= sizes(); let next = 0, n = 0, busy = 0, worst = 0; const t0 = ff.war.time; let i = 0;
+    while (ff.war.time - t0 < sec && !ff.war.battle.over) {
+      if (ff.war.time - t0 >= next) { const r = { at: Math.round(ff.war.time), step: +(busy / Math.max(1, n)).toFixed(2), worst: +worst.toFixed(0) }; const top = [...sums].map(([k, s]) => [k, s[0] / Math.max(1, n), s[2]]).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, a, m]) => `${k} ${a.toFixed(2)}/${m.toFixed(0)}`); sums = new Map(); busy = n = worst = 0; const p = ff.player, was = { ...p.body.position }, yaw = p.yaw; r.gpu = spots.map((k) => { S.go(k); S.T(3); return +S.T(6).toFixed(1); }); p.body.teleport(was); p.yaw = yaw; Object.assign(r, count(), { geo: gl.info.memory.geometries, tex: gl.info.memory.textures, prog: gl.info.programs.length, calls: st.info.calls, bodies: world().bodies.len(), colliders: world().colliders.len(), heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, top }); L.rows.push(r); sums = new Map(); next += every; }
+      if (ff.war.you) ff.war.you.hp = 1e6; pic = new Map(); const g = gl.info.programs.length, ge = gl.info.memory.geometries, tx = gl.info.memory.textures, t = now(); ff.loop.advance(step / 60); const js = now() - t; sync(); const all = now() - t; busy += all; n++; worst = Math.max(worst, all);
+      if (all > 45 && L.spikes.length < 400) L.spikes.push({ at: +ff.war.time.toFixed(1), all: Math.round(all), js: Math.round(js), prog: gl.info.programs.length - g, geo: gl.info.memory.geometries - ge, tex: gl.info.memory.textures - tx, why: [...pic].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(', ') });
+      if (++i % 8 === 0) await wait(0);
+    }
+    L.last = sizes(); L.done = true;
+  },
+  table: () => L.rows.map((r) => [r.at, 's', r.step, 'ms, worst', r.worst, 'gpu', r.gpu.join(' '), 'obj', r.objects, r.seen, r.inst, 'geo', r.geo, 'tex', r.tex, 'prog', r.prog, 'calls', r.calls, 'bodies', r.bodies, r.colliders, 'MB', r.heap].join(' ')).join('\n') + '\nfirst ' + L.rows[1]?.top.join(' | ') + '\nlast ' + L.rows.at(-1)?.top.join(' | '),
+  grown: () => Object.entries(L.last ?? sizes()).map(([k, v]) => [k, L.first[k] ?? 0, v]).filter(([, a, b]) => b > a * 1.5 + 20).sort((a, b) => b[2] - b[1] - a[2] + a[1]).slice(0, 40).map((x) => x.join(' ')).join('\n') };

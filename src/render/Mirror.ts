@@ -1,0 +1,36 @@
+import * as THREE from 'three';
+import type { Structure } from '../physics/Destruction';
+import type { Heightfield } from '../physics/Heightfield';
+import type { StructureModel } from './Breakables';
+import { Forest, type Tree } from './Forest';
+import { SURF } from './Surfaces';
+/** What wet streets and the bay mirror besides the sky: seen from above, how high things stand and what colour their walls have, one value per metre. A mirrored ray walks over that picture until something is in its way. */
+export const mirrorU = { tTops: { value: null as THREE.Texture | null }, /** Lowest height in the picture. */ uLow: { value: 0 } };
+/** Average colour of the wall pictures. */
+const MEAN: Record<string, [number, number, number]> = { planks: [0.5, 0.46, 0.42], wood: [0.54, 0.5, 0.45], siding: [0.83, 0.82, 0.81], boards: [0.77, 0.76, 0.74], masonry: [0.48, 0.45, 0.43], plaster: [0.87, 0.85, 0.82], tin: [0.77, 0.75, 0.74], brick: [0.52, 0.33, 0.27], concrete: [0.55, 0.54, 0.52], rock: [0.48, 0.48, 0.46], steel: [0.57, 0.57, 0.59], seam: [0.75, 0.75, 0.75], tiles: [0.51, 0.29, 0.2], lime: [0.85, 0.84, 0.82], ashlar: [0.49, 0.44, 0.41], clinker: [0.58, 0.35, 0.29], boulder: [0.6, 0.56, 0.52] };
+const NAMES = Object.keys(SURF), LEAF = [0.2, 0.27, 0.11], GRASS = [0.3, 0.36, 0.18], STONE = [0.42, 0.4, 0.38];
+/** The colour a building has at first glance, 0..1 as on a screen: its upright faces above the ground floor's foot. */
+function face(m: StructureModel): number[] {
+  const sum = [0, 0, 0]; let n = 0; const c = new THREE.Color(); for (const p of m.parts) { if (p.set === 'glass') continue; const P = p.geo.getAttribute('position').array, N = p.geo.getAttribute('normal').array, S = p.geo.getAttribute('surf').array; for (let i = 0; i < P.length / 3; i += 3) { if (P[i * 3 + 1] < 0.8 || Math.abs(N[i * 4 + 1]) > 40) continue; const s = SURF[NAMES[S[i * 4]]], t = s && MEAN[s.tex]; if (!t) continue; c.set(s.tint ?? '#ffffff'); const g = Math.min(1.3, s.gain ?? 1); sum[0] += t[0] ** 2.2 * c.r * g; sum[1] += t[1] ** 2.2 * c.g * g; sum[2] += t[2] ** 2.2 * c.b * g; n++; } }
+  return n ? sum.map((v) => Math.min(1, (v / n) ** (1 / 2.2))) : STONE;
+}
+/** For the reflections found in the finished picture: height of ground or water, two values a metre, and how wet it is there (0..1 = rain, 2 = the bay). */
+export function wetMap(hf: Heightfield) { const n = Math.round(hf.size * 2), o = hf.size / 2, d = new Uint16Array(n * n * 2), f = THREE.DataUtils.toHalfFloat; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + 0.5) / 2 - o, z = (j + 0.5) / 2 - o, w = hf.depth(x, z) > 0.03, k = (j * n + i) * 2; d[k] = f(w ? hf.level(x, z) : hf.height(x, z)); d[k + 1] = f(w ? 2 : hf.pool?.(x, z) ?? 0); } const t = new THREE.DataTexture(d, n, n, THREE.RGFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }
+export function buildMirror(hf: Heightfield, all: readonly Structure[], modelOf: (s: Structure) => StructureModel | undefined, trees: readonly Tree[]) {
+  const m = Math.round(hf.size), o = hf.size / 2, top = new Float32Array(m * m), d = new Uint8Array(m * m * 4), looks = new Map<StructureModel, number[]>(); let low = 1e9; const put = (k: number, y: number, c: number[]) => { if (y <= top[k]) return; top[k] = y; for (let i = 0; i < 3; i++) d[k * 4 + i] = c[i] * 255; };
+  top.fill(-1e9); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const x = i + 0.5 - o, z = j + 0.5 - o, l = hf.level(x, z), y = Math.max(l, hf.height(x, z)); low = Math.min(low, y); put(j * m + i, y, hf.paved(x, z) || [4, 9, 11, 12, 13].includes(hf.surface(x, z)) ? STONE : GRASS); }
+  for (const s of all) {
+    const model = modelOf(s); if (!model) continue; let c = looks.get(model); if (!c) looks.set(model, (c = face(model))); const { x: qx, y: qy, z: qz, w: qw } = s.rot, R = [1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz), 2 * (qx * qz - qw * qy), 2 * (qx * qy - qw * qz), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz + qw * qx), 2 * (qx * qz + qw * qy), 2 * (qy * qz - qw * qx), 1 - 2 * (qx * qx + qy * qy)];
+    for (const p of s.pieces) { if (p.def.kind === 'rubble' || p.def.kind === 'glass') continue; for (const b of p.def.boxes) {
+      const { x, y, z, w } = b.q, A = [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)], M = [0, 1, 2].flatMap((a) => [0, 1, 2].map((r) => R[r] * A[a * 3] + R[3 + r] * A[a * 3 + 1] + R[6 + r] * A[a * 3 + 2])), H = [b.h.x, b.h.y, b.h.z], at = s.toWorld(b.c), ex = Math.abs(M[0]) * H[0] + Math.abs(M[3]) * H[1] + Math.abs(M[6]) * H[2], ez = Math.abs(M[2]) * H[0] + Math.abs(M[5]) * H[1] + Math.abs(M[8]) * H[2], ey = Math.abs(M[1]) * H[0] + Math.abs(M[4]) * H[1] + Math.abs(M[7]) * H[2]; if (at.y + ey < low + 1) continue;
+      for (let j = Math.max(0, Math.floor(at.z - ez + o)); j <= Math.min(m - 1, Math.floor(at.z + ez + o)); j++) for (let i = Math.max(0, Math.floor(at.x - ex + o)); i <= Math.min(m - 1, Math.floor(at.x + ex + o)); i++) { // highest point of the tilted box above this square
+        const px = Math.min(at.x + ex, Math.max(at.x - ex, i + 0.5 - o)) - at.x, pz = Math.min(at.z + ez, Math.max(at.z - ez, j + 0.5 - o)) - at.z; let hi = 1e9; for (let a = 0; a < 3; a++) { const k = a * 3, v = M[k + 1]; if (Math.abs(v) < 0.05) continue; hi = Math.min(hi, (H[a] - Math.sign(v) * (M[k] * px + M[k + 2] * pz)) / Math.abs(v)); } put(j * m + i, at.y + Math.min(hi, ey), c); } } }
+  }
+  for (const t of trees) { const h = Forest.height(t.kind) * t.scale, i = Math.floor(t.x + o), j = Math.floor(t.z + o), r = Math.min(3, h * 0.24); for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const q = Math.hypot(a, b); if (q <= r && i + a >= 0 && j + b >= 0 && i + a < m && j + b < m) put((j + b) * m + i + a, t.y + h * (0.98 - 0.3 * (q / r) ** 2), LEAF); } }
+  for (let k = 0; k < m * m; k++) d[k * 4 + 3] = Math.max(0, Math.min(255, Math.round((top[k] - low) * 4))); const t = new THREE.DataTexture(d, m, m); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; mirrorU.tTops.value?.dispose(); mirrorU.tTops.value = t; mirrorU.uLow.value = low;
+}
+/** vec4 stands(from, direction, light from the sky, light from the sun, where on the first step to begin): colour of what stands in the way, and how much of the sky it hides. Colour is already multiplied with that. Needs SUN_DIR. */
+export const standsGlsl = (size: number, steps = 12) => `uniform sampler2D tTops; uniform float uLow;
+vec4 stands(vec3 from, vec3 R, vec3 sky, vec3 sun, float begin){ vec2 dir = R.xz; float L = max(length(dir), 0.03), up = R.y / L, st = 0.9, t = 0.35 + st * begin; dir /= L; vec4 o = vec4(0.0); vec3 light = sky * 0.8 + sun * (0.12 + 0.75 * max(0.0, dot(-dir, SUN_DIR.xz)));
+  for (int i = 0; i < ${steps}; i++) { vec4 h = textureLod(tTops, (from.xz + dir * t) / ${size.toFixed(1)} + 0.5, 0.0); float y = from.y + up * t, soft = 0.22 + t * 0.035, k = smoothstep(-soft, soft, h.a * 63.75 + uLow - y - 0.12) * (1.0 - o.a); o += vec4(h.rgb * h.rgb * light * (0.62 + 0.38 * smoothstep(0.0, 5.0, y - from.y)) * k, k); if (o.a > 0.97) break; t += st; st *= 1.3; } return o; }
+`;

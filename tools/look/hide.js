@@ -1,0 +1,25 @@
+// Does leaving out hidden houses ever leave out something one should see? The same picture twice, with everything drawn and with hidden things left out, and the pixels that differ.
+// After tools/look/city.js start(): await (await import('/tools/look/hide.js')).check(from, to, low, high, wrong): views number from..to, eye between low and high metres above the ground; wrong = metres added to every house on purpose (then there must be differences)
+await import('/tools/look/diff.js');
+const ff = window.ff, D = window.D, bv = ff.breakView, H = bv.hidden;
+const rnd = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const inside = (x, z) => H.blocks.some((b) => { const dx = x - b.x, dz = z - b.z; return Math.abs(dx * b.cos - dz * b.sin) < b.hx + 0.9 && Math.abs(dx * b.sin + dz * b.cos) < b.hz + 0.9; });
+/** Place number i in the open, always the same one, looking some way. */
+const view = (i, low, high) => { const q = rnd(i * 7919 + 13), xs = H.blocks.map((b) => b.x), zs = H.blocks.map((b) => b.z), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs); for (let k = 0; k < 400; k++) { const x = x0 + q() * (x1 - x0), z = z0 + q() * (z1 - z0), a = q() * 6.283, h = low + q() * (high - low); if (!inside(x, z)) return [x, h, z, x + Math.cos(a) * 60, h + (q() - 0.6) * 12, z + Math.sin(a) * 60]; } return null; };
+/** Look round first, then swap: the far copies of the houses are chosen in the swap. */
+const shot = (v, on) => { bv.hiding = on; bv.view(bv.eye.clone().set(v[0], ff.ph.terrain.height(v[0], v[2]) + v[1], v[2]), bv.zoom); return D.see(v); };
+export const check = async (from = 0, to = 40, low = 1.6, high = 1.6, wrong = 0, limit = 12) => {
+  D.any = true; const bad = []; let worst = null, left = 0, n = 0; for (const b of H.blocks) b.top += wrong;
+  try { for (let i = from; i < to; i++) { const v = view(i, low, high); if (!v) continue; const a = shot(v, false), b = shot(v, true); left += bv.veils.filter((q) => q.hid).length; n++; let c = 0; for (let k = 0; k < a.data.length; k += 4) if (Math.max(Math.abs(a.data[k] - b.data[k]), Math.abs(a.data[k + 1] - b.data[k + 1]), Math.abs(a.data[k + 2] - b.data[k + 2])) > limit) c++; if (c > 30) bad.push([i, c]); if (!worst || c > worst.c) worst = { c, a, b, i, v }; if (i % 5 === 4) await new Promise((r) => setTimeout(r)); } }
+  finally { for (const b of H.blocks) b.top -= wrong; bv.hiding = true; D.any = false; }
+  const g = window.G.pane().getContext('2d'), c = document.createElement('canvas'); c.width = worst.a.width; c.height = worst.a.height; [worst.a, worst.b].forEach((im, j) => { c.getContext('2d').putImageData(im, 0, 0); g.drawImage(c, j * 640, 0, 638, 398); });
+  return { views: n, 'things left out on average': +(left / n).toFixed(1), of: bv.veils.length, 'most pixels that differ': worst.c, at: worst.i, where: worst.v.map((q) => +q.toFixed(1)), 'views with more than 30': bad.slice(0, 12), count: bad.length };
+};
+/** One view close up: where the pixels differ, with everything drawn, with hidden things left out; and which hidden things lie that way. */
+export const near = (i, low = 1.6, high = 1.6, limit = 12) => {
+  D.any = true; const v = view(i, low, high), a = shot(v, false), b = shot(v, true), hid = bv.veils.filter((q) => q.hid); D.any = false; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; for (let k = 0; k < a.data.length; k += 4) if (Math.max(Math.abs(a.data[k] - b.data[k]), Math.abs(a.data[k + 1] - b.data[k + 1]), Math.abs(a.data[k + 2] - b.data[k + 2])) > limit) { const p = k / 4, x = p % a.width, y = (p / a.width) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const w = Math.max(x1 - x0, (y1 - y0) * 1.6, 60) * 1.5, h = w / 1.6, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, g = window.G.pane().getContext('2d'), c = document.createElement('canvas'); c.width = a.width; c.height = a.height; g.imageSmoothingEnabled = false; [a, b].forEach((im, j) => { c.getContext('2d').putImageData(im, 0, 0); g.drawImage(c, cx - w / 2, cy - h / 2, w, h, j * 640, 0, 638, 398); g.drawImage(c, j * 640, 400, 638, 398); g.strokeStyle = '#f0f'; g.strokeRect(j * 640 + (x0 / a.width) * 638, 400 + (y0 / a.height) * 398, ((x1 - x0) / a.width) * 638, ((y1 - y0) / a.height) * 398); });
+  const cam = ff.stage.cam, at = (x, y, z) => { const p = cam.position.clone().set(x, y, z).project(cam); return p.z < 1 ? [(p.x * 0.5 + 0.5) * a.width, (0.5 - p.y * 0.5) * a.height] : null; };
+  const who = hid.filter((q) => { const [bx0, bx1, by1, bz0, bz1] = q.box; let l = 1e9, r = -1e9, t = 1e9; for (const x of [bx0, bx1]) for (const z of [bz0, bz1]) { const p = at(x, by1, z); if (!p) return false; l = Math.min(l, p[0]); r = Math.max(r, p[0]); t = Math.min(t, p[1]); } return r > x0 && l < x1 && t < y1; }).map((q) => (q.meshes[0].name || q.meshes[0].parent?.name || '?') + ' ' + q.box.map((n) => n.toFixed(0)).join('/'));
+  return { box: [x0, x1, y0, y1], size: [a.width, a.height], view: v.map((q) => +q.toFixed(1)), who: who.slice(0, 14), n: who.length };
+};

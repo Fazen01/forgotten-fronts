@@ -1,0 +1,10 @@
+import { expect, test } from 'vitest';
+import { warWorld } from './warworld';
+import { ruiska } from '../src/testrange/ruiska';
+/** Three and a half minutes of a real battle on the summer map, or up to seven when it starts slowly (no two battles go the same way, not even with the same seed): flags change hands, tanks fight, trucks bring men to the front, nobody falls through the world. */
+test('a battle on the summer map', async () => {
+  const { war, step, hulls, hf } = await warWorld(12, 8, true, {}, 'ruiskoski'), fell = [0, 0]; let taken = 0, most = 0; const far = hulls.map(() => 0), was = hulls.map((h) => ({ ...h.v.tank.body.translation() })), lost = new Map<number, number>();
+  expect(war.battle.tickets).toEqual([ruiska.war!.rules!.tickets, ruiska.war!.rules!.tickets]); war.events.on('died', (e) => fell[e.who.team]++); war.battle.events.on('taken', () => taken++);
+  for (let i = 0; i < 210 * 60 || (taken < 2 && i < 420 * 60); i++) { step(); if (i % 30) continue; hulls.forEach((h, k) => { const q = h.v.tank.body.translation(), d = Math.hypot(q.x - was[k].x, q.z - was[k].z); if (d < 20) far[k] += d; was[k] = { ...q }; most = Math.max(most, h.riders?.length ?? 0); }); for (const b of war.bots) if (!b.down && !b.ride) { if (b.pos.y < hf.height(b.pos.x, b.pos.z) - 1.5) expect.fail(`${b.name} fell through the ground at ${b.pos.x}, ${b.pos.z}`); lost.set(b.id, b.a.lost > 10 ? (lost.get(b.id) ?? 0) + 1 : 0); expect(lost.get(b.id), `${b.name} is stuck at ${b.pos.x.toFixed(1)}, ${b.pos.z.toFixed(1)}`).toBeLessThan(60); } }
+  expect(taken).toBeGreaterThan(1); expect(fell[0]).toBeGreaterThan(2); expect(fell[1]).toBeGreaterThan(2); expect(most).toBeGreaterThan(2); for (const side of ['fi', 'su']) { const l = hulls.map((h, k) => ({ h, d: far[k] })).filter((q) => q.h.v.def.side === side); expect(Math.max(...l.filter((q) => !q.h.v.def.room).map((q) => q.d)), `${side} tanks`).toBeGreaterThan(120); expect(Math.max(...l.filter((q) => q.h.v.def.room).map((q) => q.d)), `${side} trucks`).toBeGreaterThan(120); }
+}, 360000);

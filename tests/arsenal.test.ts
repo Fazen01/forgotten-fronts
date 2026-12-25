@@ -1,0 +1,29 @@
+import { expect, test } from 'vitest';
+import { Arsenal, type Hands } from '../src/weapons/Arsenal';
+import { NATIONS, WEAPONS, type Nation, type WeaponId } from '../src/weapons/defs';
+import { Weapon, type Ev, type Situation } from '../src/weapons/Weapon';
+import { DT } from './world';
+const calm: Situation = { trigger: false, aim: false, reload: false, blocked: false, speed: 0, stance: 'stand', grounded: true, rested: true };
+const hold: Hands = { ...calm, slot: null, wheel: 0, grenade: false };
+const run = (w: Weapon, s: number, o: Partial<Situation> = {}) => { const ev: Ev[] = []; for (let i = 0; i < Math.round(s * 60); i++) ev.push(...w.step(DT, { ...calm, ...o })); return ev; };
+const n = (e: Ev[], t: Ev['type']) => e.filter((q) => q.type === t).length;
+const ids = Object.keys(WEAPONS) as WeaponId[];
+test.each(ids)('%s fires its whole magazine and reloads it fully', (id) => {
+  const w = new Weapon(WEAPONS[id]), d = w.def; let shots = 0; for (let i = 0; i < d.mag * 260 && w.rounds; i++) shots += n(w.step(DT, { ...calm, trigger: d.mode === 'auto' || i % 4 < 2 }), 'fire'); expect(shots).toBe(d.mag); run(w, 3); if (!w.reloading) w.startReload(); let s = 0; while ((w.rounds < d.mag || w.busy) && s < 30) { run(w, 0.1); s += 0.1; } expect(w.rounds).toBe(d.mag); expect(w.reserve).toBe(d.reserve - d.mag); expect(s).toBeLessThan(d.load === 'single' ? 14 : 9);
+});
+test.each(ids)('%s keeps its rate of fire', (id) => { const w = new Weapon(WEAPONS[id]), d = w.def; if (d.mode !== 'auto') { expect(n(run(w, 0.6, { trigger: true }), 'fire')).toBe(1); return; } const s = Math.min(1.5, (d.mag / d.rpm) * 60 * 0.8), k = n(run(w, s, { trigger: true }), 'fire'); expect(Math.abs(k - (d.rpm / 60) * s)).toBeLessThan(2); });
+test('a bolt gun has to be worked between shots', () => { const w = new Weapon(WEAPONS.m2830); let last = -9, gap = 9, t = 0; for (let i = 0; i < 600; i++) { t += DT; if (n(w.step(DT, { ...calm, trigger: i % 6 < 3 }), 'fire')) { gap = Math.min(gap, t - last); last = t; } if (!w.rounds) break; } expect(gap).toBeGreaterThan(0.8); expect(gap).toBeLessThan(2.2); });
+test('single rounds: a shot interrupts loading and what is loaded stays', () => { const w = new Weapon(WEAPONS.m27pe); w.rounds = 0; w.startReload(); let g = 0; while (w.rounds < 2 && g++ < 900) w.step(DT, calm); run(w, 0.1, { trigger: true }); run(w, 3); expect(w.busy).toBe(false); expect(w.rounds).toBeGreaterThanOrEqual(2); expect(w.rounds).toBeLessThan(5); expect(w.rounds + w.reserve).toBe(WEAPONS.m27pe.reserve); });
+test('the heavy L-39 only fires when it rests on something', () => { const w = new Weapon(WEAPONS.l39); const e = run(w, 0.5, { trigger: true, rested: false }); expect(n(e, 'fire')).toBe(0); expect(n(e, 'needrest')).toBe(1); run(w, 0.1); expect(n(run(w, 0.2, { trigger: true }), 'fire')).toBe(1); });
+test('aiming, lying down and standing still make shots more accurate', () => { const w = new Weapon(WEAPONS.suomi), hip = w.spread({ ...calm, rested: false }), run1 = w.spread({ ...calm, rested: false, speed: 5 }); w.aim = 1; const ads = w.spread({ ...calm, rested: false }), prone = w.spread({ ...calm, rested: false, stance: 'prone' }); expect(run1).toBeGreaterThan(hip); expect(hip).toBeGreaterThan(ads * 3); expect(prone).toBeLessThan(ads); });
+test('empty gun without spare rounds only clicks', () => { const w = new Weapon(WEAPONS.tt33); w.rounds = 0; w.reserve = 0; const e = run(w, 1, { trigger: true }); expect(n(e, 'empty')).toBe(1); expect(n(e, 'fire')).toBe(0); expect(w.busy).toBe(false); });
+const all = (['fi', 'su'] as Nation[]).flatMap((k) => NATIONS[k].classes.map((c) => [k, c.id] as const));
+test.each(all)('%s %s: every item can be taken out, and every grenade thrown', (nation, cls) => {
+  const a = new Arsenal(nation, cls), go = (s: number, o: Partial<Hands> = {}) => { const ev: Ev[] = []; for (let i = 0; i < Math.round(s * 60); i++) ev.push(...a.step(DT, { ...hold, ...o, slot: i ? null : o.slot ?? null, grenade: !i && !!o.grenade })); return ev; }; go(2);
+  a.items.forEach((_, i) => { go(3, { slot: i }); expect(a.i).toBe(i); }); go(3, { slot: 0 });
+  a.items.forEach((q, i) => { if (q.kind !== 'throw') return; const c = q.w.count; for (let k = 0; k < c; k++) { go(3, { slot: i }); const held = go(1.4, { trigger: true }), after = go(2.5), n = (l: Ev[]) => l.filter((e) => e.type === 'throw').length; expect(n(held), 'a mine is laid while the button is down').toBe(q.w.item.lay ? 1 : 0); expect(n(after), 'a grenade flies when it is let go').toBe(q.w.item.lay ? 0 : 1); } expect(q.w.count).toBe(0); }); go(3); expect(a.cur.kind).toBe('gun'); expect(go(2, { grenade: true }).some((e) => e.type === 'throw')).toBe(false);
+});
+test('the grenade key throws and brings the gun back', () => { const a = new Arsenal('fi', 'rifle'); const ev: Ev[] = []; for (let i = 0; i < 360; i++) ev.push(...a.step(DT, { ...hold, grenade: i === 60 })); expect(n(ev, 'throw')).toBe(1); expect(a.i).toBe(0); expect(a.gun!.busy).toBe(false); });
+test('a grenade held too long goes off in the hand', () => { const a = new Arsenal('fi', 'rifle'); const ev: Ev[] = []; for (let i = 0; i < 900; i++) ev.push(...a.step(DT, { ...hold, slot: i === 40 ? 1 : null, trigger: i > 120 })); expect(n(ev, 'boom')).toBeGreaterThan(0); });
+const files = Object.keys(import.meta.glob(['../public/assets/guns/*', '../public/assets/tanks/*'])).map((f) => f.split('/assets/')[1]);
+test('every weapon, throwable and tank has its model and textures', () => { const f = (id: string) => { for (const t of ['.glb', '_color.webp', '_normal.webp', '_orm.webp']) expect(files).toContain(id + t); }; for (const q of ['gear', 't26', 't26_top', 'vickers', 'vickers_top']) f('tanks/' + q); for (const q of ['t26', 't26_top', 'vickers', 'vickers_top']) expect(files).toContain(`tanks/${q}_far.glb`); for (const q of ids) { f('guns/' + q); expect(files).toContain(`guns/${q}_far.glb`); } f('guns/throwables'); f('guns/arms_fi'); f('guns/arms_su'); });

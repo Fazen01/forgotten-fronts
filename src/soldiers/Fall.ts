@@ -1,0 +1,65 @@
+import * as THREE from 'three';
+import type { V3 } from '../core/math';
+import { J } from './MenKit';
+import type { Man } from './Man';
+/** What bodies can lie on or bump into. */
+export interface Ground { height(x: number, z: number): number; /** First solid thing between two points, not the earth itself. */ hit?(o: V3, d: V3, max: number): { point: V3; normal: V3 } | null; /** How deep feet sink in here. */ sink?(x: number, z: number): number; /** The same ground for someone lying on it. */ lying?: Ground }
+const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), e = V(), m = new THREE.Matrix4(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+/** Points of the falling body. */
+const HR = 0, HL = 1, SR = 2, SL = 3, NK = 4, HD = 5, ER = 6, EL = 7, WR = 8, WL = 9, KR = 10, KL = 11, AR = 12, AL = 13, G0 = 14, G1 = 15, N = 16, SIZE = [0.125, 0.125, 0.10, 0.10, 0.07, 0.115, 0.055, 0.055, 0.045, 0.045, 0.07, 0.07, 0.075, 0.075, 0.03, 0.03];
+const MASS = [1, 1, 1, 1, 1, 0.8, 0.45, 0.45, 0.3, 0.3, 0.7, 0.7, 0.5, 0.5, 0.4, 0.4];
+/** A dead man: points held together by bones, pulled down by gravity, stopped by ground, walls and floors. Goes to sleep once he lies still. */
+export class Fall {
+  readonly pos: Float32Array; private old: Float32Array; private links: number[] = []; private loose: { a: number; b: number; l: number; k: number; fade: number }[] = []; private open: [number, number, number][] = []; private t = 0; private acc = 0; private still = 0; asleep = false; private roll = 0; private rollTo: number; private hand0: THREE.Quaternion[]; private gunBack: number; private gunFront: number; private touching = 0;
+  constructor(private man: Man, vel: V3, at: V3 | null, push: V3, private ground: Ground, rnd: () => number) {
+    const { p, q, model } = man, P = (this.pos = new Float32Array(N * 3)), O = (this.old = new Float32Array(N * 3)), set = (i: number, v: THREE.Vector3) => { P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }; [[HR, J.thighR], [HL, J.thighL], [SR, J.uarmR], [SL, J.uarmL], [ER, J.farmR], [EL, J.farmL], [WR, J.handR], [WL, J.handL], [KR, J.shinR], [KL, J.shinL], [AR, J.footR], [AL, J.footL]].forEach(([i, j]) => set(i, p[j])); set(NK, p[J.head]); set(HD, a.set(0, 0.155, -0.01).applyQuaternion(q[J.head]).add(p[J.head]));
+    this.gunBack = Math.min(0.42, model.gun.butt); this.gunFront = Math.min(0.55, model.gun.muzzle); set(G0, a.set(0, -0.02, this.gunBack).applyQuaternion(q[J.gun]).add(p[J.gun])); set(G1, a.set(0, -0.01, -this.gunFront).applyQuaternion(q[J.gun]).add(p[J.gun])); a.set(1, 0, 0).applyQuaternion(q[J.gun]); this.roll = 0; this.rollTo = rnd() < 0.5 ? 1.35 : -1.35;
+    this.hand0 = [J.handR, J.handL].map((h, i) => qa.copy(q[i ? J.farmL : J.farmR]).invert().multiply(q[h]).clone()); const D = (i: number, j: number) => Math.hypot(P[i * 3] - P[j * 3], P[i * 3 + 1] - P[j * 3 + 1], P[i * 3 + 2] - P[j * 3 + 2]);
+    const link = (i: number, j: number, k = 1) => this.links.push(i, j, D(i, j), k); link(HR, HL); link(SR, SL); link(HR, SR, 0.55); link(HL, SL, 0.55); link(HR, SL, 0.55); link(HL, SR, 0.55); link(NK, SR); link(NK, SL); link(NK, HR, 0.4); link(NK, HL, 0.4); link(HD, NK); link(SR, ER); link(ER, WR); link(SL, EL); link(EL, WL); link(HR, KR); link(KR, AR); link(HL, KL); link(KL, AL); link(G0, G1);
+    // the legs give way after a moment, never both at once; until then he topples
+    const legs = 0.10 + rnd() * 0.30, hold = (i: number, j: number, k: number, fade: number) => this.loose.push({ a: i, b: j, l: D(i, j), k, fade }); hold(HR, AR, 0.5, legs); hold(HL, AL, 0.5, legs * (0.4 + rnd() * 0.5)); hold(SR, KR, 0.12, legs + 0.15); hold(SL, KL, 0.12, legs + 0.15); hold(HD, SR, 0.25, 0.7); hold(HD, SL, 0.25, 0.7); hold(SR, WR, 0.25, 0.25); hold(SL, WL, 0.25, 0.2);
+    // once down, limbs slide out loosely, every man in his own way
+    const some = (lo: number, hi: number) => lo + rnd() * (hi - lo); this.open = [[SR, KR, some(0.78, 0.94)], [SL, KL, some(0.78, 0.94)], [HR, AR, some(0.55, 0.82)], [HL, AL, some(0.55, 0.82)], [HD, HR, 0.78], [HD, HL, 0.78], [SR, WR, some(0.34, 0.53)], [SL, WL, some(0.34, 0.53)], [KR, KL, some(0.22, 0.5)], [WR, HD, 0.24], [WL, HD, 0.24]];
+    const h = 1 / 60, l = Math.hypot(push.x, push.y, push.z); for (let i = 0; i < N; i++) { let k = i >= G0 ? 0.35 : 0.55; if (at && i < G0) { const d = Math.hypot(P[i * 3] - at.x, P[i * 3 + 1] - at.y, P[i * 3 + 2] - at.z); k = 0.40 + 1.5 * Math.exp(-(d * d) / 0.045); } const j = l * 0.06; O[i * 3] = P[i * 3] - (vel.x * 0.9 + push.x * k + (rnd() - 0.5) * j) * h; O[i * 3 + 1] = P[i * 3 + 1] - (vel.y + push.y * k) * h; O[i * 3 + 2] = P[i * 3 + 2] - (vel.z * 0.9 + push.z * k + (rnd() - 0.5) * j) * h; }
+  }
+  /** An explosion or a tank moves him again. */
+  shove(from: V3, reach: number, speed: number) { const P = this.pos; let any = false; for (let i = 0; i < N; i++) { const x = P[i * 3] - from.x, y = P[i * 3 + 1] - from.y, z = P[i * 3 + 2] - from.z, d = Math.hypot(x, y, z) || 0.01; if (d > reach) continue; const k = (speed * (1 - d / reach)) / 60; any = true; this.old[i * 3] -= (x / d) * k; this.old[i * 3 + 1] -= (y / d) * k * 0.6 + k * 0.7; this.old[i * 3 + 2] -= (z / d) * k; } if (any) { this.asleep = false; this.still = 0; this.t = Math.min(this.t, 3); } }
+  /** Advance; true while he still moves. */
+  /** What he lay on is gone. */ wake() { this.asleep = false; this.still = 0; this.t = Math.min(this.t, 6); }
+  step(dt: number) { if (this.asleep) return false; this.acc = Math.min(this.acc + dt, 0.1); let n = 0; while (this.acc >= 1 / 60) { this.acc -= 1 / 60; this.tick(); n++; if (this.asleep) break; } if (n) { this.roll += (this.rollTo * Math.min(1, this.touching / 6) - this.roll) * Math.min(1, n * 0.12); this.draw(); } return n > 0; }
+  private tick() {
+    const { pos: P, old: O, links, loose, ground } = this, h = 1 / 60, g = 9.81 * h * h; this.t += h; let most = 0; const air = this.ground.height(P[0], P[2]) + 0.45 > P[1] ? 0.955 : 0.99; /* heavy clothes and snow soak up the tumbling once he is down */
+    for (let i = 0; i < N; i++) { const o = i * 3, x = P[o], y = P[o + 1], z = P[o + 2]; P[o] += (x - O[o]) * air; P[o + 1] += (y - O[o + 1]) * 0.995 - g; P[o + 2] += (z - O[o + 2]) * air; O[o] = x; O[o + 1] = y; O[o + 2] = z; }
+    const pull = (i: number, j: number, l: number, k: number, only = 0) => { const p = i * 3, q = j * 3, x = P[q] - P[p], y = P[q + 1] - P[p + 1], z = P[q + 2] - P[p + 2], d = Math.sqrt(x * x + y * y + z * z) || 1e-4; if ((only > 0 && d >= l) || (only < 0 && d <= l)) return; const wi = 1 / MASS[i], wj = 1 / MASS[j], f = ((d - l) / d) * (k / (wi + wj)); P[p] += x * f * wi; P[p + 1] += y * f * wi; P[p + 2] += z * f * wi; P[q] -= x * f * wj; P[q + 1] -= y * f * wj; P[q + 2] -= z * f * wj; };
+    for (let it = 0; it < 7; it++) {
+      for (let i = 0; i < links.length; i += 4) pull(links[i], links[i + 1], links[i + 2], links[i + 3]); if (it < 3) for (const l of loose) { const k = l.k * (1 - this.t / l.fade); if (k > 0) pull(l.a, l.b, l.l, k); }
+      if (it < 2 && this.t > 0.3) { const k = 0.075 * Math.min(1, (this.t - 0.3) * 2.5) * (this.t > 2.4 ? 0 : 1); if (k) for (const [i, j, l] of this.open) pull(i, j, l, k, 1); }
+      // joints only bend so far, and limbs do not pass through the body
+      pull(HR, AR, 0.34, 0.6, 1); pull(HL, AL, 0.34, 0.6, 1); pull(SR, WR, 0.22, 0.6, 1); pull(SL, WL, 0.22, 0.6, 1); pull(KR, KL, 0.15, 0.6, 1); pull(AR, AL, 0.15, 0.6, 1); pull(HD, SR, 0.20, 0.6, 1); pull(HD, SL, 0.20, 0.6, 1); pull(HD, HR, 0.62, 0.5, 1); pull(HD, HL, 0.62, 0.5, 1); pull(KR, SR, 0.36, 0.5, 1); pull(KL, SL, 0.36, 0.5, 1); pull(ER, HR, 0.18, 0.5, 1); pull(EL, HL, 0.18, 0.5, 1); pull(WR, HR, 0.16, 0.5, 1); pull(WL, HL, 0.16, 0.5, 1); pull(ER, SL, 0.30, 0.5, 1); pull(EL, SR, 0.30, 0.5, 1);
+      if (it % 3 === 0) this.limits(); for (let i = 0; i < N; i++) { const o = i * 3, y = ground.height(P[o], P[o + 2]) + SIZE[i]; if (P[o + 1] < y && P[o + 1] > y - 1.2) P[o + 1] = y; }
+    }
+    for (let i = 0; i < N; i++) {
+      const o = i * 3, x = P[o] - O[o], y = P[o + 1] - O[o + 1], z = P[o + 2] - O[o + 2], d = Math.sqrt(x * x + y * y + z * z), gy = ground.height(P[o], P[o + 2]) + SIZE[i]; let on = P[o + 1] <= gy + 0.004;
+      if (ground.hit && d > 1e-5 && i !== NK && (this.t < 4 || d > 0.004)) { const r = SIZE[i] * 0.85, u = { x: x / d, y: y / d, z: z / d }, w = ground.hit({ x: O[o], y: O[o + 1], z: O[o + 2] }, u, d + r); if (w) { const n = w.normal, into = -(u.x * n.x + u.y * n.y + u.z * n.z); if (into > 0) { P[o] = w.point.x + n.x * r; P[o + 1] = w.point.y + n.y * r; P[o + 2] = w.point.z + n.z * r; if (Math.hypot(P[o] - O[o], P[o + 1] - O[o + 1], P[o + 2] - O[o + 2]) > d + 0.05) { P[o] = O[o]; P[o + 1] = O[o + 1]; P[o + 2] = O[o + 2]; } on = true; } } }
+      if (on) { const f = i >= G0 ? 0.35 : 0.42; O[o] += (P[o] - O[o]) * f; O[o + 2] += (P[o + 2] - O[o + 2]) * f; O[o + 1] = P[o + 1] - Math.min(0, P[o + 1] - O[o + 1]) * 0; if (i >= G0) this.touching++; } if (i < G0) most = Math.max(most, Math.hypot(P[o] - O[o], P[o + 1] - O[o + 1], P[o + 2] - O[o + 2]));
+      const v = Math.hypot(P[o] - O[o], P[o + 1] - O[o + 1], P[o + 2] - O[o + 2]); if (v > 0.33) { const k = 0.33 / v; O[o] = P[o] - (P[o] - O[o]) * k; O[o + 1] = P[o + 1] - (P[o + 1] - O[o + 1]) * k; O[o + 2] = P[o + 2] - (P[o + 2] - O[o + 2]) * k; }
+    }
+    this.still = most < 0.0035 ? this.still + 1 : 0; if (this.still > 30 || this.t > 9) this.asleep = true;
+  }
+  /** Knees bend forward and elbows back. */
+  private limits() {
+    const P = this.pos, at = (i: number, o: THREE.Vector3) => o.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), add = (i: number, v: THREE.Vector3, k: number) => { P[i * 3] += v.x * k; P[i * 3 + 1] += v.y * k; P[i * 3 + 2] += v.z * k; }; at(HR, a).sub(at(HL, b)).normalize(); at(SR, b).add(at(SL, c)).sub(at(HR, e)).sub(at(HL, c)).normalize(); const f = V().crossVectors(b, a).normalize(); // the way his belly faces
+    for (const [h, k, n] of [[HR, KR, AR], [HL, KL, AL]]) { at(h, a); at(k, b); at(n, c); e.copy(a).add(c).multiplyScalar(0.5); const o = b.clone().sub(e).dot(f); if (o < 0.015) { add(k, f, (0.015 - o) * 0.35); add(n, f, -(0.015 - o) * 0.3); } const back = b.sub(a).dot(f); if (back < -0.12) { add(k, f, (-0.12 - back) * 0.3); add(h, f, -(-0.12 - back) * 0.1); } }
+    for (const [h, k, n] of [[SR, ER, WR], [SL, EL, WL]]) { at(h, a); at(k, b); at(n, c); e.copy(a).add(c).multiplyScalar(0.5); const o = b.sub(e).dot(f); if (o > -0.01) { add(k, f, -(o + 0.01) * 0.3); add(n, f, (o + 0.01) * 0.25); } }
+  }
+  /** Joints from the points. */
+  draw() {
+    const { p, q } = this.man, rest = (this.man as unknown as { rest: THREE.Vector3[] }).rest, P = this.pos, at = (i: number, o: THREE.Vector3) => o.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), basis = (o: THREE.Quaternion, r: THREE.Vector3, u: THREE.Vector3) => { const x = r.normalize(), z = V().crossVectors(x, u).normalize(), y = V().crossVectors(z, x); o.setFromRotationMatrix(m.makeBasis(x, y, z)); };
+    const hR = at(HR, V()), hL = at(HL, V()), sR = at(SR, V()), sL = at(SL, V()), hm = hR.clone().add(hL).multiplyScalar(0.5), sm = sR.clone().add(sL).multiplyScalar(0.5), up = sm.clone().sub(hm).normalize(); basis(q[J.hips], a.subVectors(hR, hL), up); basis(q[J.chest], a.subVectors(sR, sL), up); q[J.spine].slerpQuaternions(q[J.hips], q[J.chest], 0.5);
+    p[J.hips].set(0, rest[J.hips].y - rest[J.thighR].y, 0).applyQuaternion(q[J.hips]).add(hm); p[J.chest].copy(rest[J.chest]).sub(a.set(0, rest[J.uarmR].y, rest[J.uarmR].z)).applyQuaternion(q[J.chest]).add(sm); p[J.spine].lerpVectors(p[J.hips], p[J.chest], 0.41); at(NK, p[J.head]); a.copy(at(HD, b)).sub(p[J.head]).normalize(); qa.copy(q[J.chest]); b.set(0, 1, 0).applyQuaternion(qa); q[J.head].setFromUnitVectors(b, a).multiply(qa);
+    const L = (this.man as unknown as { limb(par: number, a: number, b: number, end: THREE.Vector3): void }), go = (par: number, j: number, i0: number, i1: number, i2: number) => { at(i0, p[j]); at(i1, p[j + 1]); at(i2, p[j + 2]); L.limb.call(this.man, par, j, j + 1, p[j + 2]); }; go(J.chest, J.uarmR, SR, ER, WR); go(J.chest, J.uarmL, SL, EL, WL); go(J.hips, J.thighR, HR, KR, AR); go(J.hips, J.thighL, HL, KL, AL); q[J.handR].multiplyQuaternions(q[J.farmR], this.hand0[0]); q[J.handL].multiplyQuaternions(q[J.farmL], this.hand0[1]);
+    // feet relax and never dig into the ground
+    for (const j of [J.footR, J.footL]) { const s = q[j - 1]; for (let k = 0; k < 6; k++) { q[j].copy(s).multiply(qb.setFromAxisAngle(a.set(1, 0, 0), -0.25 - k * 0.24)); b.set(0, -0.04, -0.15).applyQuaternion(q[j]).add(p[j]); if (b.y > this.ground.height(b.x, b.z) + 0.01) break; } }
+    const g0 = at(G0, V()), g1 = at(G1, V()), z = a.subVectors(g0, g1).normalize().clone(), y = b.set(0, 1, 0).addScaledVector(z, -z.y); if (y.lengthSq() < 0.02) y.set(1, 0, 0); y.normalize(); const x = V().crossVectors(y, z); q[J.gun].setFromRotationMatrix(m.makeBasis(x, y.clone(), z)).multiply(qb.setFromAxisAngle(c.set(0, 0, 1), this.roll)); p[J.gun].copy(g1).addScaledVector(z, this.gunFront);
+  }
+}

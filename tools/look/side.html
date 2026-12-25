@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Old and new side by side</title>
+<!-- Two versions of the game in one page, so that both get the same share of the computer (two tabs never do: the one in front is favoured, and each may have lowered its sharpness on its own). Open with ?area=honkajarvi, wait until both are loaded, then await ready() and await duel(['street', 'bridge']).
+     The other version runs on port 5189 from a copy of the project whose index.html has this in its head:
+     addEventListener('message', async (e) => { const { id, code } = e.data || {}; if (!id || e.origin !== 'http://localhost:5188') return; let r, bad; try { r = await new (Object.getPrototypeOf(async () => {}).constructor)(code)(); } catch (x) { bad = String(x); } parent.postMessage({ id, r, bad }, '*'); }) -->
+<style>body{margin:0;background:#111;overflow:hidden}iframe{position:absolute;top:0;width:1280px;height:800px;border:0;transform-origin:0 0;transform:scale(.49)}#n{left:640px}</style>
+<iframe id="o"></iframe><iframe id="n"></iframe>
+<script>
+const area = new URLSearchParams(location.search).get('area') || 'ruiskoski', wait = {}; let id = 0;
+document.getElementById('o').src = 'http://localhost:5189/?area=' + area; document.getElementById('n').src = 'http://localhost:5188/?area=' + area;
+addEventListener('message', (e) => { const w = e.data && wait[e.data.id]; if (w) { delete wait[e.data.id]; e.data.bad ? w[1](new Error(e.data.bad)) : w[0](e.data.r); } });
+/** Runs a piece of code in one of the two. */
+const ask = async (f, code) => f === 'n' ? new (document.getElementById('n').contentWindow.eval('Object.getPrototypeOf(async () => {}).constructor'))(code)() : new Promise((a, b) => { wait[++id] = [a, b]; document.getElementById(f).contentWindow.postMessage({ id, code }, '*'); });
+const both = (code) => Promise.all([ask('o', code), ask('n', code)]);
+async function ready() { return both(`const a = await (await import('/tools/look/go.js')).go(); await import('/tools/look/ab.js'); await import('/tools/look/duel.js'); G.hide(); Object.defineProperty(window, 'devicePixelRatio', { get: () => 1.5, configurable: true }); const st = ff.stage; st.resize(); st.auto.enabled = false; st.pipe.setScale(1); return a + ', ' + st.pipe.size.w + ' wide'; `); }
+/** Both take turns, several times a second. */
+async function duel(spots, turns = 20, n = 6) { const O = {}, N = {}; for (const k of spots) { await both(`S.go('${k}')`); const o = [], w = []; for (let i = 0; i < turns; i++) for (const f of i % 2 ? ['n', 'o'] : ['o', 'n']) (f === 'o' ? o : w).push(await ask(f, `S.T(2); const [js, all] = A.one(${n}); return [js, all, S.T(${n})];`)); [O[k], N[k]] = [o, w]; [O[k + '#'], N[k + '#']] = await both('return [ff.stage.info.calls, +(ff.stage.info.tris / 1e6).toFixed(2), ff.stage.pipe.size.w];'); } return ask('n', `return D2.compare(${JSON.stringify(O)}, ${JSON.stringify(N)});`); }
+</script>

@@ -1,0 +1,17 @@
+[
+ {"id":"spot","about":"sees an enemy","fi":["Vihollinen tuolla!","Vihollisia edessä!","Näen vihollisen!"],"su":["Противник, вон там!","Вижу врага!","Враг впереди!"]},
+ {"id":"tank","about":"sees a tank","fi":["Panssari tulee!","Varokaa, panssari!","Panssarivaunu edessä!"],"su":["Танк идёт!","Осторожно, танк!","Впереди танк!"]},
+ {"id":"nade","about":"a grenade lands close by","fi":["Kranaatti, suojaan!","Kranaatti!","Varokaa, kranaatti!"],"su":["Граната, ложись!","Граната!","Берегись, граната!"]},
+ {"id":"throw","about":"throws a grenade","fi":["Heitän kranaatin!","Kranaatti lähtee!","Nyt lentää kranaatti!"],"su":["Бросаю гранату!","Кидаю гранату!","Лови гранату!"]},
+ {"id":"load","about":"reloads","fi":["Lataan!","Lataan, suojatkaa!","Lipas tyhjä!"],"su":["Перезаряжаю!","Заряжаю, прикройте!","Патроны кончились!"]},
+ {"id":"cover","about":"shoots so the others can run","fi":["Suojaan teitä, menkää!","Menkää, minä ammun!","Annan suojatulta!"],"su":["Прикрываю, бегите!","Вперёд, я прикрою!","Прикрываю огнём!"]},
+ {"id":"round","about":"goes around the enemy","fi":["Kierrän sivulta!","Minä kierrän!","Menen sivulta!"],"su":["Обхожу сбоку!","Я обойду!","Захожу с фланга!"]},
+ {"id":"hurt","about":"is badly hurt","fi":["Minuun osui!","Haavoituin!","Sain osuman!"],"su":["Меня ранило!","Я ранен!","В меня попали!"]},
+ {"id":"down","about":"a friend was killed","fi":["Kaveri kaatui!","Mies kaatui!","Meiltä kaatui mies!"],"su":["Товарищ убит!","Нашего убили!","Мы потеряли бойца!"]},
+ {"id":"ours","about":"we took the flag","fi":["Paikka on meidän!","Hyvä pojat, se on meidän!","Tämä on nyt meidän!"],"su":["Позиция наша!","Молодцы, ребята, взяли!","Теперь это наше!"]},
+ {"id":"go","about":"attack","fi":["Eteenpäin, eteenpäin!","Hakkaa päälle!","Nyt mennään, pojat!"],"su":["Вперёд, вперёд!","За Родину!","Ура, в атаку!"]},
+ {"id":"lost","about":"cannot find the enemy","fi":["Minne hän meni?","Hän katosi, etsikää!","Missä hän on?"],"su":["Куда он делся?","Потерял его, ищите!","Где он?"]},
+ {"id":"got","about":"hit an enemy","fi":["Sain hänet!","Osui, hän kaatui!","Yksi vähemmän!"],"su":["Я попал!","Готов, он упал!","Одним меньше!"]},
+ {"id":"friend","about":"you shoot at your own side","fi":["Älä ammu, omia!","Hei, omia ollaan!","Lopeta, olen omia!"],"su":["Не стреляй, свои!","Эй, тут свои!","Прекрати, я свой!"]},
+ {"id":"pain","about":"a cry of pain","fi":["Aaah!","Aaargh!","Aaaah!"],"su":["Ааа!","Ааарх!","Аааа!"]}
+]

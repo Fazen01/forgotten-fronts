@@ -1,0 +1,29 @@
+import { beforeAll, describe, expect, test } from 'vitest';
+import { Perception, type Sensed } from '../src/ai/Perception';
+import { Leaves, type Plant } from '../src/ai/Leaves';
+import { War } from '../src/battle/War';
+import { warWorld } from './warworld';
+import { away, field, only, put, still } from './minds';
+import type { Mind } from '../src/battle/Mind';
+import type { Bot } from '../src/battle/Bot';
+import type { Physics } from '../src/physics/Physics';
+import { yawOf, type V3 } from '../src/core/math';
+const air = { clear: () => true, terrain: null } as unknown as Physics, fir = (x: number, z: number, n = 'spruceB', i?: number): Plant => ({ n, x, y: 0, z, s: 1, i }), man = (id: number, team: number, x: number, z: number, eye = 1.6, more: Partial<Sensed> = {}): Sensed => ({ id, team, pos: { x, y: 0, z }, eye: { x, y: eye, z }, yaw: 0, vel: { x: 0, y: 0, z: 0 }, alive: true, camo: 0, ...more } as Sensed);
+/** He stands at z = 0 and looks north; the other one is somewhere in front of him. */
+function look(leaves: Plant[], them: Sensed, secs: number) { const s = new Perception(air); s.leaves = new Leaves(leaves, false); s.set(man(1, 1, 0, 0)); let first = 99; for (let t = 0; t < secs; t += 1 / 60) { s.set({ ...them }); s.fixed(1 / 60); const c = s.contacts(1).get(them.id); if (c?.visible && c.awareness >= 1 && first > secs) first = t; } return { first, c: s.contacts(1).get(them.id) }; }
+describe('branches and bushes hide people', () => {
+  const flat = { x: 0, y: 0.35, z: -30 };
+  test('one cannot see through a spruce, but over it, past it, and between bare birches', () => { const eye = { x: 0, y: 1.6, z: 0 }, l = new Leaves([fir(0, -20)], false), at = (x: number, y: number) => l.between(eye, { x, y, z: -40 }); expect(at(0, 1.1)).toBeGreaterThan(Leaves.THICK); expect(at(0, 0.3)).toBeGreaterThan(Leaves.THICK); expect(at(9, 1.1)).toBe(0); expect(at(0, 60)).toBe(0); expect(new Leaves([fir(0, -20, 'birchA')], false).between(eye, { x: 0, y: 1.1, z: -40 })).toBeLessThan(0.2); let down = false; const t = new Leaves([fir(0, -20, 'spruceB', 0)], false, () => down); expect(t.between(eye, flat)).toBeGreaterThan(2); down = true; expect(t.between(eye, flat)).toBe(0); });
+  test('whoever hides sees out as well as the others see in, except for the twigs right in front of the nose', () => { const l = new Leaves([fir(0, -20)], false), a = { x: 0, y: 1.6, z: 0 }, b = { x: 0.2, y: 0.5, z: -21.2 }, c = { x: 0.2, y: 0.5, z: -18.9 }; expect(l.between(a, b)).toBeGreaterThan(1.5); expect(l.between(b, a)).toBeGreaterThan(1); expect(l.between(c, a)).toBeLessThan(l.between(a, c) + 0.01); });
+  test('lying still behind a spruce nobody sees you, in the open they do, and when they come close they find you', () => { const lying = (z: number) => man(2, 0, 0, z, 0.35); expect(look([], lying(-30), 6).first).toBeLessThan(5); expect(look([fir(0, -28.6)], lying(-30), 20).first).toBe(99); expect(look([fir(0, -1.2)], lying(-2.6), 8).first).toBeLessThan(8); });
+  test('a shot out of a spruce tells them about where, not exactly, and they do not see you', () => { const r = look([fir(0, -28.6)], man(2, 0, 0, -30, 0.35, { loud: 1 }), 3); expect(r.first).toBe(99); expect(r.c).toBeDefined(); expect(r.c!.visible).toBe(false); const off = Math.hypot(r.c!.last.x, r.c!.last.z + 30); expect(off).toBeGreaterThan(0.5); expect(off).toBeLessThan(5); });
+  test('they remember where you ran in', () => { const s = new Perception(air); s.leaves = new Leaves([fir(0, -28.6)], false); s.set(man(1, 1, 0, 0)); const go = (x: number, secs: number) => { for (let t = 0; t < secs; t += 1 / 60) { s.set(man(2, 0, x, -30, 1.6)); s.fixed(1 / 60); } }; go(6, 4); expect(s.contacts(1).get(2)?.visible).toBe(true); for (let x = 6; x > 0; x -= 0.1) go(x, 1 / 30); go(0, 1); const c = s.contacts(1).get(2)!; expect(c.visible).toBe(false); expect(Math.hypot(c.last.x, c.last.z + 30)).toBeLessThan(4); });
+});
+describe('fair shooting at you', () => {
+  let w: Awaited<ReturnType<typeof warWorld>>, men: Bot[], f: ReturnType<typeof field>; const mind = (q: Bot) => q.brain as Mind & { aside(d: number): [number, number] | null }; let you: { hits: number; body: V3 };
+  beforeAll(async () => { w = await warWorld(4, 3, false); const { war } = w; w.step(); men = war.bots.filter((q) => q.team === 1).slice(0, 4); only(war, men); for (let i = 0; i < 20; i++) w.step(); f = field(w, 42); }, 60000);
+  test('the first shots go past, and not all of them aim well at you at the same time', () => {
+    const { war, sense } = w, [m] = men, at = { x: f.b.x, y: w.hf.height(f.b.x, f.b.z), z: f.b.z }; you = { hits: 0, body: at }; for (const q of men) still(q); war.you = { id: 900, team: 0, name: 'You', you: true, pos: at, down: 0, kills: 0, deaths: 0, flags: 0, points: 0 } as unknown as War['you']; sense.set(man(900, 0, at.x, at.z, at.y + 1.6)); for (const q of men) (q.brain as unknown as { c: unknown }).c = { id: 900, visible: true, last: at, vel: { x: 0, y: 0, z: 0 }, age: 0, awareness: 1, heard: false };
+    const past = (q: Bot, d: number) => { let n = 0; for (let i = 0; i < 10; i++) { const p = mind(q).aside(d); if (!p) break; expect(Math.abs(p[0])).toBeGreaterThan(0.45); expect(Math.abs(p[0])).toBeLessThan(1.6); n++; } return n; }; war.level = { ...war.level, warn: 1, aims: 2 }; const n = past(m, 40); expect(n).toBeGreaterThan(0); expect(n).toBeLessThan(8); expect(mind(m).aside(40)).toBe(null); /* now he means it */ expect(war.pals.aims(men[1], 2)).toBe(true); expect(war.pals.aims(men[2], 2)).toBe(false); expect(war.pals.aims(m, 2)).toBe(true); (war as { time: number }).time += 3; expect(war.pals.aims(men[2], 2)).toBe(true); (war as { time: number }).time += 9; expect(mind(m).aside(5)).toBe(null); /* from close by nobody misses on purpose */ expect(you.hits).toBe(0); expect(away(m.pos, m.pos)).toBe(0); void put; void yawOf;
+  });
+});

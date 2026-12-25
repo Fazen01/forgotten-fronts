@@ -1,0 +1,8 @@
+import { expect, test } from 'vitest';
+import { AutoScale } from '../src/render/Pipeline';
+/** Pretend graphics card: cost grows with the number of pixels, and a 60 Hz screen rounds each frame up. */
+const rig = () => { const p = { scale: 1, q: { scale: 1 }, sets: 0, setScale(s: number) { this.scale = s; this.sets++; } }, a = new AutoScale(p); let full = 10; return { p, a, load: (ms: number) => (full = ms), run: (sec: number) => { for (let t = 0; t < sec; ) { const cost = full * (0.35 + 0.65 * p.scale * p.scale), dt = Math.max(cost, 16.7) / 1000; a.frame(dt); t += dt; } } }; };
+test('a slow processor does not cost sharpness', () => { const p = { scale: 1, q: { scale: 1 }, setScale(s: number) { this.scale = s; } }, a = new AutoScale(p); let sharp = 0, n = 0; for (let t = 0; t < 240; t += 0.023) { a.frame(0.023); if (t > 20) { n++; sharp += p.scale; } } expect(sharp / n).toBeGreaterThan(0.95); });
+test('a screen that only knows 30 and 60 pictures a second still gets to 60', () => { const p = { scale: 1, q: { scale: 1 }, setScale(s: number) { this.scale = s; } }, a = new AutoScale(p); let last = 0; for (let t = 0; t < 60; t += last) { last = (Math.ceil((26 * (0.35 + 0.65 * p.scale * p.scale)) / 16.7) * 16.7) / 1000; a.frame(last); } expect(last).toBeLessThan(0.02); });
+test('sharpness drops when slow and comes back on a 60 Hz screen', () => { const r = rig(); r.run(10); expect(r.p.scale).toBe(1); r.load(30); r.run(20); expect(r.p.scale).toBeLessThan(0.85); r.load(10); r.run(120); expect(r.p.scale).toBeGreaterThan(0.97); });
+test('it settles instead of switching back and forth', () => { const r = rig(); r.load(24); r.run(120); const n = r.p.sets; r.run(120); expect(r.p.sets - n).toBeLessThan(8); });
