@@ -1,0 +1,5 @@
+import { writeFileSync } from 'node:fs';
+import * as L from './layout';
+const M = 1024, x0 = -210, x1 = 210, z0 = -140, z1 = 145, w = 1260, h = 855, H = new Float32Array(w * h), W = new Float32Array(w * h), F = new Float32Array(w * h), K = new Float32Array(w * h), S = new Float32Array(w * h), hf = L.field(); void M;
+for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = x0 + ((i + 0.5) / w) * (x1 - x0), z = z0 + ((j + 0.5) / h) * (z1 - z0), k = j * w + i; H[k] = hf.height(x, z); W[k] = L.level(x, z); F[k] = L.wood(x, z); K[k] = L.kunai(x, z); S[k] = L.STRIP(x, z) ? 20 : L.surface(x, z); }
+const dir = process.argv[2]; for (const [n, a] of Object.entries({ H, W, F, K, S })) writeFileSync(`${dir}/${n}.bin`, new Uint8Array(a.buffer)); const pl = L.plants(); writeFileSync(`${dir}/plan.json`, JSON.stringify({ x0, x1, z0, z1, w, h, plants: pl.map((p) => [p.kind, +p.x.toFixed(2), +p.z.toFixed(2), +p.scale.toFixed(2)]), boxes: L.BOXES, flags: L.FLAGS5, camp: L.CAMP, paths: L.PATHS, trenches: L.TRENCHES, holes: L.HOLES, edge: L.EDGE })); console.log(pl.length, 'plants', hf.height(0, 88).toFixed(1));

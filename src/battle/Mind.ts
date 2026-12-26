@@ -2,7 +2,7 @@ import { clamp, dist, wrapAngle, yawOf, type V3 } from '../core/math';
 import { Brain } from './Brain';
 import type { Contact } from '../ai/Perception';
 import type { Stance } from '../physics/Character';
-import type { Nest } from './Dens';
+import { papery, type Nest } from './Dens';
 import type { Point } from './rules';
 const flat = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 type Sort = 'hit' | 'near' | 'told' | 'shot';
@@ -56,7 +56,7 @@ export class Mind extends Brain {
     this.sure = w.pals.aims(b, l.aims); if (this.warn > 0) { this.warn--; return [r.range(0.65, 1.25) * (r.chance(0.5) ? 1 : -1), r.range(-0.1, 0.55)]; } if (!this.sure && r.chance(0.7 * l.warn)) return [r.range(0.5, 1.3) * (r.chance(0.5) ? 1 : -1), r.range(-0.2, 0.6)]; return null;
   }
   // ---- places
-  protected override leave() { super.leave(); this.posted = false; }
+  protected override leave() { super.leave(); this.posted = this.watching = false; } /** Stands guard outside, on the walls of a place that is safely ours. */ private watching = false;
   /** Whoever stops on the way to his cover has none. */
   protected override stop() { super.stop(); const k = this.b.cover; if (k && (flat(k.pos, this.b.pos) > 1.3 || Math.abs(k.pos.y - this.b.pos.y) > 1.2)) this.leave(); }
   protected override go(p: V3, sprint = false) { const n = this.nest, a = this.b.a; if (!n || dist(n.pos, p) > 0.1) { super.go(p, sprint); return; } a.sprint = sprint; if (this.goal && dist(this.goal, p) < 0.6 && (!a.arrived || flat(a.body.pos, p) < 1.2)) return; this.goal = { ...p }; a.visit(n, { danger: 0.7 + this.b.skill, surface: 0.7 }); }
@@ -72,14 +72,17 @@ export class Mind extends Brain {
     if (tank && b.cls === 'at' && !this.sick && this.stalk(tank.v.tank.body.translation(), d, now)) return; if (this.mode === 'stalk') { this.mode = 'go'; this.goal = null; }
     if (tank && !reach && seen && d < 75 && this.mode !== 'hide' && !this.duty) { b.from = { ...c!.last }; b.scare = Math.max(b.scare, 1); }
     if (this.nurse(now, near, d)) return;
+    if (this.storming) { /* a few shots, then on: whoever lies down stays down */ if (this.mode === 'fight' && d > 14 && now > this.brave + 2.6) { this.mode = 'go'; this.goal = null; this.leave(); this.brave = now + r.range(2.4, 4.2); this.dash = Math.max(this.dash, this.brave - 0.8); } else if (this.mode === 'hide' && !this.sick && now > this.brave + 3) { this.mode = 'go'; this.goal = null; this.leave(); this.brave = now + r.range(2, 3.4); this.dash = Math.max(this.dash, this.brave - 0.6); b.scare = Math.min(b.scare, 0.6); } }
     if (b.scare > 0.85 && this.mode !== 'hide' && now > this.dash && !(this.round && b.scare < 1.5)) { this.round = null; return this.hide(now); }
     if (this.mode === 'hide') { if (b.cover && a.arrived) { a.stance = 'crouch'; const q = c ? c.last : this.call ?? (b.scare > 0 ? { x: b.from.x, y: b.from.y + 1.2, z: b.from.z } : null); if (q) a.lookAt(q); } else if (b.cover && now > this.until + 3 && !this.nest) this.leave(); if (now < this.until || b.scare > 0.7) return; const keep = this.posted; this.mode = near ? 'fight' : keep ? 'hold' : 'go'; this.until = now + r.range(4, 8) * this.me.stay; if (!keep) { this.goal = null; if (!near) this.leave(); } }
     if (this.tryThrow(now, d)) return; if (this.circle(now, near, d)) return;
     if (near && now > this.dash && this.mode !== 'fight' && this.bothers(now, d)) { this.hunt = null; this.engage(now, d); } if (this.mode === 'fight') { if (this.battle(now, d, near)) return; }
-    if (this.search(now, near)) return; if (!c && gun.rounds < gun.def.mag * 0.5 && !gun.loading) w.reload(b); const h = this.hint; if (!c && h && now > h.act && now - h.t < 2 && h.sort !== 'near' && flat(h.at, p) < 38 && (this.mode === 'hold' || h.sort !== 'shot')) { this.begun(h.at, h.id, flat(h.at, p), now); if (this.search(now, near)) return; } this.advance(now, near, d);
+    const sh = w.barrage?.over(p); if (sh && w.barrage!.heard(sh, b.id) && w.barrage!.roofed(p)) { this.stop(); a.stance = 'crouch'; return; } /* he waits under his roof until it is over */ if (this.search(now, near)) return; if (!c && gun.rounds < gun.def.mag * 0.5 && !gun.loading) w.reload(b); const h = this.hint; if (!c && h && now > h.act && now - h.t < 2 && h.sort !== 'near' && flat(h.at, p) < 38 && (this.mode === 'hold' || h.sort !== 'shot')) { this.begun(h.at, h.id, flat(h.at, p), now); if (this.search(now, near)) return; } this.advance(now, near, d);
   }
+  /** He runs with a big attack. */ private brave = 0;
+  private get storming() { const { b, w } = this, a = w.assault?.now; return !!a && a.t >= 0 && a.team === b.team && !this.steady && w.orderOf(b) === a.at && flat(b.pos, a.at) > 13; }
   /** Is this one worth stopping for? On the way to the flag nobody lies down for every shape far off, unless it shoots at him. */
-  private bothers(now: number, d: number) { const { b } = this; return d < 68 || b.scare > 0.3 || now - b.hurtAt < 3 || this.posted || (this.steady && d < 110) || this.mode === 'hold' || !!this.w.hullOf(this.c!.id); }
+  private bothers(now: number, d: number) { const { b } = this; if (this.storming && now < this.brave) return d < 14; return d < 68 || b.scare > 0.3 || now - b.hurtAt < 3 || this.posted || (this.steady && d < 110) || this.mode === 'hold' || !!this.w.hullOf(this.c!.id); }
   // ---- wounds
   /** Badly hurt: into cover, or under a spruce, away from the enemy, until it is better. */
   private nurse(now: number, near: boolean, d: number) {
@@ -143,23 +146,24 @@ export class Mind extends Brain {
     const { b, w } = this, a = b.a, r = w.rng, o = w.orderOf(b); if (!o) { if (a.arrived) a.stance = 'crouch'; return; } const p = b.pos; if (this.mode === 'hold') { if (this.guard(now, o)) return; }
     if (this.steady && this.spot !== o && flat(p, o) < 125) { this.spot = o; const l = r.chance(b.cls === 'sniper' ? 0.9 : 0.7) ? w.pals.lookout(b, o) : null; if (l) { this.leave(); b.cover = l.cover; if (l.cover) l.cover.taken = b.id; this.pose = l.stance === 'crouch' ? 'crouch' : 'stand'; this.goal = null; this.leg = 1; this.go(l.pos, true); this.posted = true; } }
     if (this.posted && b.cover?.gone) this.quit();
-    if (this.leg === 0) { const via = w.viaOf(b); if (!via || flat(p, o) < 48 || flat(p, via) < 9) { this.leg = 1; this.goal = null; } else if (!this.goal || a.failed) { const k = w.nav.nearest({ x: via.x + r.range(-6, 6), y: via.y, z: via.z + r.range(-6, 6) }, 8); if (k < 0) this.leg = 1; else this.go(w.nav.point(k), true); } }
+    if (this.leg === 0) this.detour(o);
     if (this.leg === 1) { if (!this.goal || a.failed) this.pick(o); else if (a.arrived && !a.waiting) { this.mode = 'hold'; this.until = now + (this.posted ? r.range(16, 30) : r.range(9, 22)); this.look = 0; this.guard(now, o); return; } }
     const call = this.call, danger = near || (this.c && this.c.age < 4 && d < 70), wary = !!call && flat(call, p) < (this.hint!.sort === 'told' ? 60 : 45); a.stance = 'stand'; a.pace = 1; a.sprint = now < this.dash || (!danger && !wary && a.body.stamina > (a.sprint ? 0.05 : 0.45));
     if (near && d < 40 && b.gun.def.kind !== 'at') { a.sprint = now < this.dash && d > 16; if (!a.sprint) { a.lookAt(this.point(this.c!)); a.pace = 0.8; return; } } if (wary && !a.sprint) { a.lookAt(call); a.pace = 0.9; } else a.lookAt(null);
   }
   private pick(o: Point) {
     const { b, w } = this, r = w.rng, sure = o.owner === b.team && Math.abs(o.hold) > 0.95 && !o.contested; this.leave(); if (w.dens && b.cls !== 'at' && r.chance(sure ? 0.65 : 0.4)) { const l = w.dens.near(o, o.r + (sure ? 12 : -1.5)).filter((n) => !n.taken && n.den.safe(n)); if (l.length) { const e = w.outlook(b, o), f = l.filter((n) => w.dens!.faces(n, e)), n = r.pick(f.length ? f : l); b.cover = n; n.taken = b.id; this.pose = 'stand'; this.go(n.pos, true); return; } }
+    if (o.watch && r.chance(sure ? 0.6 : o.watch.fight ?? 0)) { const l = w.watch(b, o, !sure); if (l) { b.cover = l; l.taken = b.id; this.pose = 'stand'; this.go(l.pos, true); this.posted = this.watching = true; return; } }
     const q = w.postAt(b, o); if (q.cover) { b.cover = q.cover; q.cover.taken = b.id; } this.pose = 'crouch'; this.go(q.pos, true);
   }
   /** At his place, keeping his eyes open. */
   private guard(now: number, o: Point) {
     const { b, w } = this, a = b.a, r = w.rng, n = this.nest; if (b.cover?.gone || (n && !n.den.safe(n)) || now > this.until || (!this.posted && flat(b.pos, o) > o.r - 0.5 && !n)) { this.leg = 1; this.quit(); return false; }
     if (!a.arrived) return true; a.sprint = false; if (this.lodged && this.closed) this.breakOut(now);
-    if (now > this.look) { this.look = now + r.range(2, 5); if (n) { const t = Math.atan2(n.out.z, n.out.x) + r.range(-0.8, 0.8) * n.half; this.eyeing = this.posted && w.dens!.faces(n, o) && r.chance(0.6) ? this.toward(o, 9) : { x: b.pos.x + Math.cos(t) * 30, y: b.pos.y + 1.5 - Math.min(5, n.up * 0.8), z: b.pos.z + Math.sin(t) * 30 }; } else this.eyeing = this.posted && r.chance(0.7) ? this.toward(o, 12) : w.outlook(b, o); }
+    if (now > this.look) { this.look = now + r.range(2, 5); if (n) { const t = Math.atan2(n.out.z, n.out.x) + r.range(-0.8, 0.8) * n.half; this.eyeing = this.posted && w.dens!.faces(n, o) && r.chance(0.6) ? this.toward(o, 9) : { x: b.pos.x + Math.cos(t) * 30, y: b.pos.y + 1.5 - Math.min(5, n.up * 0.8), z: b.pos.z + Math.sin(t) * 30 }; } else this.eyeing = this.posted && !this.watching && r.chance(0.7) ? this.toward(o, 12) : w.outlook(b, o); }
     const call = this.call, up = b.scare < 0.35 && (n ? !n.crouch || (now + b.id) % 11 < 7 : b.cover ? now > this.look - 1.2 || !!call || (this.posted && this.pose === 'stand') : !!call); a.stance = up ? 'stand' : 'crouch'; if (!b.cover && this.posted && b.gun.def.kind === 'lmg') a.stance = 'prone'; a.lookAt(this.c && this.c.age < 6 ? this.c.last : call ?? this.eyeing); return true;
   }
-  private toward(o: { x: number; z: number }, m: number): V3 { const r = this.w.rng, x = o.x + r.range(-m, m), z = o.z + r.range(-m, m); return { x, y: (this.w.ph.terrain?.height(x, z) ?? 0) + 1.2, z }; }
+  private toward(o: { x: number; z: number; y?: number }, m: number): V3 { const r = this.w.rng, x = o.x + r.range(-m, m), z = o.z + r.range(-m, m); return { x, y: (o.y ?? this.w.ph.terrain?.height(x, z) ?? 0) + 1.2, z }; }
   // ---- windows
   private low = false; private lowAt = 0;
   /** The enemy is so far down that the gun would have to go through the window sill. */
@@ -167,7 +171,7 @@ export class Mind extends Brain {
   /** At a window one stands up to shoot, or the gun would go through the boards below it. */
   protected override posture(c: Contact, d: number): Stance { return this.lodged ? 'stand' : super.posture(c, d); }
   /** There is still glass between him and the world. */
-  private get closed() { return !!this.nest?.panes.some((p) => p.state !== 'gone' && p.panes?.some((q) => q.c && !q.open)); }
+  private get closed() { return !!this.nest?.panes.some((p) => p.state !== 'gone' && (papery(p) || p.panes?.some((q) => q.c && !q.open))); }
   private breakOut(now: number) { if (now < this.smash) return; this.smash = now + 0.2; this.w.smash(this.b, this.nest!.panes, this.nest!.out); }
   override act(dt: number) {
     if (this.lodged && (this.b.a.body.stance !== 'stand' || this.sill())) this.ready = Math.max(this.ready, this.w.time + 0.15); super.act(dt); const k = this.pot, { b, w } = this, a = b.a, now = w.time; if (!k) return; if (this.c?.visible || now > k.until || k.n <= 0 || this.wind || this.sick || this.round || this.mode === 'flee' || this.mode === 'stalk' || (this.lodged && (a.body.stance !== 'stand' || this.sill())) || a.body.sprinting || a.body.vaulting || !a.body.grounded || (this.press && a.body.speed > 1)) { if (this.c?.visible || now > k.until || k.n <= 0) this.pot = null; return; }

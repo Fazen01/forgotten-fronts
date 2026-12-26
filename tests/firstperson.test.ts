@@ -43,7 +43,7 @@ for (const fresh of [false, true]) for (const year of [1940, 1944] as const) {
         if (g.on) expect(m.parts.has(g.on), id + ' ' + g.on).toBe(true);
       }
       if (!gun) expect(m.parts.has(id)).toBe(true);
-      if (fresh && gunFolder(setOf(id),true) === 'guns2') {
+      if (fresh && gunFolder(setOf(id),true) === 'guns_new') {
         const original = await store.gun(id, false);
         expect(m.marks).toEqual(original.marks);
         expect([...m.parts.keys()]).toEqual([...original.parts.keys()]);
@@ -66,7 +66,7 @@ test('Y has one binding. Switching during a reload preserves the kit and release
   kit.gun!.play('loadEmpty'); const clip = kit.gun!.act!; clip.t = 1.35;
   await equip(true); await store.keep([...ids,'arms_'+look('fi')],true);
   expect(dispose).toHaveBeenCalledOnce(); expect(old.root.parent).toBeNull();
-  expect(await store.gun('m32',true)).toBe(grenade);
+  expect(await store.gun('m32',true)).not.toBe(grenade); // the new look lights everything in the hands its own way
   expect(kit.gun!.act === clip && clip.t === 1.35).toBe(true);
   await equip(false); expect(await store.gun('m2830')).not.toBe(old);
 });

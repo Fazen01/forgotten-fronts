@@ -5,7 +5,7 @@ import { look, type Nation } from '../weapons/defs';
 export const J = { hips: 0, spine: 1, chest: 2, head: 3, uarmR: 4, farmR: 5, handR: 6, uarmL: 7, farmL: 8, handL: 9, thighR: 10, shinR: 11, footR: 12, thighL: 13, shinL: 14, footL: 15, gun: 16 } as const;
 export const JOINTS = 17, STAIN = 17, SLOTS = 18, LODS = 3;
 /** How a weapon is held and how big it is. */
-export interface GunHold { id: string; butt: number; muzzle: number; top: number; pistol: boolean; R: THREE.Matrix4; L: THREE.Matrix4 | null }
+export interface GunHold { id: string; butt: number; muzzle: number; top: number; pistol: boolean; R: THREE.Matrix4; L: THREE.Matrix4 | null; /** Where hands go when they work on it: bolt, magazine, clip, round. The same places as in the player's own hands. */ at?: Record<string, { p: THREE.Vector3; q: THREE.Quaternion }> }
 export interface BodyModel { nation: Nation; cls: string; gun: GunHold; lods: THREE.BufferGeometry[]; mat: THREE.Material }
 interface Rig { names: string[]; at: number[][]; wear: Record<string, string[]> }
 interface Set { rig: Rig; parts: Map<string, THREE.BufferGeometry>; mat: THREE.MeshStandardMaterial }
@@ -38,7 +38,7 @@ export class MenKit {
   model(nation: Nation, cls: string, gun: string): Promise<BodyModel> {
     const key = `${look(nation)}/${cls}/${gun}`; let p = this.models.get(key); if (p) return p; this.grips ??= fetch(`${this.base}guns/grips.json`).then((r) => r.json());
     p = Promise.all([this.set(nation), this.gl.loadAsync(`${this.base}guns/${gun}_far.glb`), this.grips!]).then(([s, g, grips]) => {
-      let far!: THREE.BufferGeometry; g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) far = (o as THREE.Mesh).geometry; }); far.computeBoundingBox(); const b = far.boundingBox!, H = grips[gun], M = (n: string) => new THREE.Matrix4().compose(new THREE.Vector3(...(H[n].p as [number, number, number])), new THREE.Quaternion(...(H[n].q as [number, number, number, number])), new THREE.Vector3(1, 1, 1)), hold: GunHold = { id: gun, butt: gun === 'faust' ? 0.13 : b.max.z, muzzle: -b.min.z, top: b.max.y, pistol: b.max.z - b.min.z < 0.4, R: M('hold'), L: H.fore ? M('fore') : null };
+      let far!: THREE.BufferGeometry; g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) far = (o as THREE.Mesh).geometry; }); far.computeBoundingBox(); const b = far.boundingBox!, H = grips[gun], M = (n: string) => new THREE.Matrix4().compose(new THREE.Vector3(...(H[n].p as [number, number, number])), new THREE.Quaternion(...(H[n].q as [number, number, number, number])), new THREE.Vector3(1, 1, 1)), hold: GunHold = { id: gun, butt: gun === 'faust' ? 0.13 : b.max.z, muzzle: -b.min.z, top: b.max.y, pistol: b.max.z - b.min.z < 0.4, R: M('hold'), L: H.fore ? M('fore') : null, at: Object.fromEntries(Object.entries(H).map(([n, g]) => [n, { p: new THREE.Vector3(...(g.p as [number, number, number])), q: new THREE.Quaternion(...(g.q as [number, number, number, number])) }])) };
       const names = (s.rig.wear[cls] ?? s.rig.wear.rifle); return { nation, cls, gun: hold, lods: Array.from({ length: LODS }, (_, l) => MenKit.join(names.map((n) => s.parts.get(`${n}_${l}`)!).filter(Boolean), far)), mat: s.mat };
     }); this.models.set(key, p); return p;
   }

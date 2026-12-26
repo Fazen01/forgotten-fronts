@@ -1,0 +1,2 @@
+// A row of pictures of the new hands: (await import('/tools/look/handshots.js')).run('n', [['us','rifle',0,0], ['us','rifle',0,1,[x,y,w,h]], …])  the fourth number: 1 = aiming
+export const run = async (pre, list, spot, fresh = true) => { if (!window.HD) await (await import('/tools/look/hand.js')).start(spot); for (const [i, [n, c, s, a, crop]] of list.entries()) { await HD.set(n, c, s, fresh, !!a); await HD.shot(pre + i, crop ?? (a ? [0.2, 0.45, 0.7, 0.55] : [0.4, 0.5, 0.5, 0.5]), 1300); } return list.length; };

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { SUMMER_AFTERNOON, WINTER_AFTERNOON, tint } from '../src/render/Atmosphere';
 import { looks } from '../src/render/SkyLight';
 import { DEFAULT_KEYS } from '../src/core/Input';
+import { SETTINGS } from '../src/ui/settings';
 const airs = { winter: WINTER_AFTERNOON, summer: SUMMER_AFTERNOON };
 test('the old look is exactly what it was, however often you switch', () => {
   for (const [n, a] of Object.entries(airs)) {
@@ -20,5 +21,5 @@ test('both maps have a painted sky of the size the game expects', () => {
   for (const [n, a] of Object.entries(airs)) { const f = `public/assets/textures/${a.fresh!.picture}`; expect(existsSync(f), f).toBe(true); const b = readFileSync(f), at = b.indexOf('ispe'); expect(at, n).toBeGreaterThan(0); const w = b.readUInt32BE(at + 8), h = b.readUInt32BE(at + 12); expect(w, n).toBe(h * 4); expect(w, n).toBeLessThanOrEqual(8192); expect(b.length, n).toBeLessThan(2.5e6); }
 });
 test('L switches the look, nothing else uses L, and the start page offers both', () => {
-  const page = readFileSync('index.html', 'utf8'); expect(Object.entries(DEFAULT_KEYS).filter(([, k]) => k.includes('KeyL')).map(([a]) => a)).toEqual(['look']); expect(page).toMatch(/id="look"[^\n]*data-k="new"[^\n]*data-k="old"/); expect(page).toContain('<b>L</b>');
+  expect(Object.entries(DEFAULT_KEYS).filter(([, k]) => k.includes('KeyL')).map(([a]) => a)).toEqual(['look']); const row = SETTINGS.flatMap((g) => g.rows).find((r) => r.key === 'oldlook')!; expect('options' in row && row.options).toEqual([[0, 'New'], [1, 'Old']]);
 });

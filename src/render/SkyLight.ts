@@ -3,9 +3,10 @@ import { landOf } from './ground';
 import { aim } from './Shadows';
 import type { Heightfield } from '../physics/Heightfield';
 /** Numbers every shader in the world shares, so that both looks can be switched while playing. Four at a time:
- *  0 new look (0 or 1), 1 / width of the map, how dark cloud shadows are | 1 how far the clouds have drifted (x, z), 1 / width of a patch of clouds | 2 where the eye is
+ *  0 new look (0 or 1), 1 / width of the map, how dark cloud shadows are | 1 how far the clouds have drifted (x, z), 1 / width of a patch of clouds | 2 where the eye is, 1 in a jungle
+ *  6 fog sea: height of its surface, how thick, time (only maps that have one) | 7 to 9 sandstorm (battle/Ghibli)
  *  3 colour of the air at the horizon | 4 the same toward the sun | 5 light that ground and leaves throw back where the sky is hidden, and light where all of it is seen */
-export const LOOK_N = 6, looks = new Float32Array(LOOK_N * 4);
+export const LOOK_N = 10, looks = new Float32Array(LOOK_N * 4); looks.set([1, 1, 1], 32);
 /** Something three.js takes for a list of one picture. It copies lists, but not this, so every material sees the same picture. */
 class Slot { readonly length = 1; 0: THREE.Texture | null = null }
 export const skyA = new Slot(), skyB = new Slot(), skyC = new Slot();
@@ -16,7 +17,7 @@ const HIGH = [0.3, 2, 5, 11], TOPS = [2, 7, 14, 24];
 /** Clouds pass between the sun and the ground: a big soft pattern that drifts. Also used on the processor, for the light on the weapon. */
 export const CLOUD_EDGE = [0.50, 0.74] as const;
 /** Teaches three.js' lit materials to ask how much sky a spot sees and whether a cloud is in front of the sun. Call before materials compile. */
-export function installSkyLight(sun: THREE.Vector3) {
+export function installSkyLight(sun: THREE.Vector3, /** Fog in the valleys keeps the sun off whatever stands in it. */ sea = false) {
   for (const s of [...Object.values(THREE.ShaderLib) as { uniforms: Record<string, THREE.IUniform> }[], { uniforms: THREE.UniformsLib.fog as Record<string, THREE.IUniform> }]) Object.assign(s.uniforms, shared);
   const C = THREE.ShaderChunk as Record<string, string>, put = (k: string, was: string | null, text: string) => { if (C[k].includes('uSky') || C[k].includes('sunHere')) return; if (was === null) C[k] += text; else if (C[k].includes(was)) C[k] = C[k].replace(was, was + text); else console.warn('three.js changed, no sky light:', k); };
   put('lights_pars_begin', null, `
@@ -34,7 +35,11 @@ vec3 spotHere(){
 #define CLOUDS uSkyC[0]
 #endif
 /* 1 in the sun, less where a cloud is in front of it */
-float sunHere(){ if (uLook[0].z <= 0.0) return 1.0; vec3 p = spotHere(); vec2 q = (p.xz - vec2(${(sun.x / sun.y).toFixed(4)}, ${(sun.z / sun.y).toFixed(4)}) * p.y - uLook[1].xy) * uLook[1].z; return 1.0 - uLook[0].z * smoothstep(${CLOUD_EDGE[0].toFixed(2)}, ${CLOUD_EDGE[1].toFixed(2)}, texture2D(CLOUDS, q).r); }
+float sunHere(){ vec3 p = spotHere(); float low = ${sea ? 'exp(-max(0.0, uLook[6].x - p.y) * uLook[6].y * 1.25)' : '1.0'};
+#ifdef DUST
+  low = dustSun(p);
+#endif
+  if (uLook[0].z <= 0.0) return low; vec2 q = (p.xz - vec2(${(sun.x / sun.y).toFixed(4)}, ${(sun.z / sun.y).toFixed(4)}) * p.y - uLook[1].xy) * uLook[1].z; return low - low * uLook[0].z * smoothstep(${CLOUD_EDGE[0].toFixed(2)}, ${CLOUD_EDGE[1].toFixed(2)}, texture2D(CLOUDS, q).r); }
 /* share of the sky that can be seen from here */
 float skyHere(){ vec3 p = spotHere(); vec2 u = p.xz * uLook[0].y + 0.5;
 #if defined( SKY_GROUND )
@@ -54,10 +59,16 @@ float skyHere(){ vec3 p = spotHere(); vec2 u = p.xz * uLook[0].y + 0.5;
   put('lights_fragment_end', null, `
 #if defined( RE_IndirectDiffuse )
 if (uLook[0].x > 0.5) { float open = skyHere(); /* uSky */
-#ifdef SKY_LEAF
+#ifdef SKY_DEEP
+  open = 0.16 + 0.84 * open; reflectedLight.indirectDiffuse *= uLook[4].a;
+#elif defined( SKY_LEAF )
   open = 0.35 + 0.65 * open; reflectedLight.indirectDiffuse *= uLook[4].a;
 #endif
-  reflectedLight.indirectDiffuse *= mix(uLook[5].rgb, vec3(uLook[5].a), open); reflectedLight.indirectSpecular *= mix(0.25, 1.0, open); }
+  vec3 dim = uLook[5].rgb;
+#if defined( SKY_ROOF ) || !( defined( SKY_GROUND ) || defined( SKY_HOUSE ) || defined( SKY_LEAF ) || defined( SKY_DEEP ) )
+  if (uLook[2].w > 0.5) { float leaf = texture2D(uSkyB[0], spotHere().xz * uLook[0].y + 0.5).r; dim = mix(dot(dim, vec3(0.44)) * vec3(1.10, 1.0, 0.86), dim, smoothstep(0.95, 0.45, leaf)); } /* the green light of a jungle comes from its leaves, not from a roof of steel */
+#endif
+  reflectedLight.indirectDiffuse *= mix(dim, vec3(uLook[5].a), open) * uLook[8].rgb; reflectedLight.indirectSpecular *= mix(0.25, 1.0, open); }
 #endif
 `);
 }

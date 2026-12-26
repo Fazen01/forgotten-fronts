@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Heightfield } from '../src/physics/Heightfield';
-import { Print, Snow } from '../src/physics/Snow';
+import { Heightfield, SURFACE } from '../src/physics/Heightfield';
+import { Print, SOFT, SOIL, Snow } from '../src/physics/Snow';
 import { Physics } from '../src/physics/Physics';
 import { Character, type MoveIntent } from '../src/physics/Character';
 import { walk } from './world';
@@ -9,6 +9,7 @@ import { Rng } from '../src/core/Rng';
 /** Flat ground 64 m wide: snow, with a road along x = 0 and ice for z < -20. */
 const land = () => { const n = 65, h = new Float32Array(n * n), s = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) s[j * n + i] = j - 32 < -20 ? 2 : Math.abs(i - 32) < 4 ? 1 : 0; return new Heightfield(n, 64, h, s); };
 const snowy = () => { const hf = land(); hf.snow = new Snow(hf); return hf; };
+it('knows every kind of ground', () => { const n = Object.keys(SURFACE).length; for (const l of [SOFT, SOIL]) { expect(l.length).toBe(n); expect(l.every(Number.isFinite)).toBe(true); } });
 const mark = (s: Snow, x: number, z: number) => s.collect(x - 0.1, z - 0.1, x + 0.1, z + 0.1, []);
 describe('snow', () => {
   it('is deep off the road, thin on the road and gone on the ice', () => { const s = snowy().snow!; for (const [x, z] of [[15, 5], [-20, 12], [22, -8]]) { expect(s.sink(x, z)).toBeGreaterThan(0.1); expect(s.sink(x, z)).toBeLessThan(0.22); } expect(s.sink(0, 5)).toBeLessThan(0.04); expect(s.sink(0, 5)).toBeGreaterThan(0.008); expect(s.sink(15, -27)).toBe(0); });

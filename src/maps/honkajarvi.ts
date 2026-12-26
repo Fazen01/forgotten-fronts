@@ -2,12 +2,13 @@ import { Rng } from '../core/Rng';
 import { smoothstep } from '../core/math';
 import type { Species, Tree } from '../render/Forest';
 import { Land, Things, curve, noise, type Mark, type Pt } from './Land';
+import type { Nation } from '../weapons/defs';
 import { deep, openEnds, snowBanks, trenchParts, type Bank } from './Trench';
 /** Honkajärvi, Karelian Isthmus, winter 1940. x = east, z = south. Finns come from the north, Soviets from the south.
  *  Three ways to attack: over the lake ice in the west, over the bridge in the middle, through the forest and the ford in the east. */
 export const SIZE = 512, ICE = 0;
-export type Owner = 'fi' | 'su' | 'none';
-export interface Post { id: string; name: string; x: number; z: number; side: Owner }
+export type Owner = Nation | 'none';
+export interface Post { id: string; name: string; x: number; z: number; side: Owner; /** Height, if it does not stand on the ground, and the height from which on a man counts. */ y?: number; low?: number; r?: number; /** Walls round it where guards stand: how high in the middle, how far out, how high at least. */ watch?: { y: number; r: number; from: number; fight?: number } }
 export const FLAGS: Post[] = [{ id: 'church', name: 'Church Hill', x: 79, z: -60, side: 'fi' }, { id: 'line', name: 'The Strongpoint', x: -92, z: -103, side: 'fi' }, { id: 'village', name: 'Honkajärvi', x: -11, z: 20, side: 'fi' }, { id: 'mill', name: 'The Sawmill', x: -97, z: 107, side: 'su' }, { id: 'farm', name: 'The Farm', x: 91, z: 101, side: 'su' }];
 /** The battlefield ends here: west, north, east, south. */
 export const EDGE = [-207, -213, 196, 214] as const;

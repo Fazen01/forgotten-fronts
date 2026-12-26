@@ -4,6 +4,7 @@ import type { Contact } from '../ai/Perception';
 import { THROWS } from '../weapons/defs';
 import type { Bot } from './Bot';
 import type { War } from './War';
+import type { Point } from './rules';
 export type Mode = 'go' | 'fight' | 'hide' | 'hold' | 'flee' | 'stalk' | 'board';
 const flat = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 /** How long he settles his aim, and how wide a rifle in good hands shoots, in radians. */
@@ -13,9 +14,16 @@ export class Brain {
   mode: Mode = 'go'; /** Walking first to a place beside the flag (0) or to the flag itself (1). */ leg = 1; goal: V3 | null = null; target = -1; /** Seconds he has had the target in his sights. */ sight = 0; c: Contact | null = null; protected until = 0; protected dash = 0; protected ready = 0; protected duck = 0; protected poseAt = 0; protected pinned: Stance = 'stand'; protected nextThrow = 6; protected look = 0; protected pin = false; protected lost = 0; protected wind: { at: V3; id: Bot['throws'][number]; t: number } | null = null; protected ex = 0; protected ey = 0; protected moved = 0; protected stood: V3 = { x: 0, y: 0, z: 0 }; protected stall = 0; protected eyeing: V3 | null = null; protected outOfSight = 0;
   constructor(protected b: Bot, protected w: War) {}
   /** For the soldiers who listen: somebody told him, or he heard it. */ hear(_at: V3, _id: number, _told: boolean) {} spotted(_id: number) {}
-  fresh() { this.mode = 'go'; this.goal = null; this.target = -1; this.c = null; this.sight = this.dash = this.duck = this.until = this.stall = 0; this.wind = null; this.leave(); this.leg = 0; this.b.aiming = false; this.b.scare = 0; const a = this.b.a; a.halt(); a.lookAt(null); a.stance = 'stand'; a.sprint = false; a.pace = 1; this.nextThrow = this.w.time + this.w.rng.range(4, 12); }
+  fresh() { this.mode = 'go'; this.goal = null; this.target = -1; this.c = null; this.sight = this.dash = this.duck = this.until = this.stall = 0; this.wind = null; this.leave(); this.leg = this.hop = 0; this.b.aiming = false; this.b.scare = 0; const a = this.b.a; a.halt(); a.lookAt(null); a.stance = 'stand'; a.sprint = false; a.pace = 1; this.nextThrow = this.w.time + this.w.rng.range(4, 12); }
   /** New orders from the squad. */
-  ordered() { this.leg = 0; this.goal = null; if (this.mode === 'hold') this.mode = 'go'; }
+  ordered() { this.leg = this.hop = 0; this.goal = null; if (this.mode === 'hold') this.mode = 'go'; }
+  /** Which stop of the squad's route he walks to. */ protected hop = 0;
+  /** On the way round: over a spot beside the flag, or stop by stop along a route the map lays down. */
+  protected detour(o: Point) {
+    const { b, w } = this, a = b.a, r = w.rng, p = b.pos, l = w.trailOf(b, this.hop > 0); if (!l) { if (this.hop) { this.leg = 1; this.hop = 0; this.goal = null; return; } const via = w.viaOf(b); if (!via || flat(p, o) < 48 || flat(p, via) < 9) { this.leg = 1; this.goal = null; } else if (!this.goal || a.failed) { const k = w.nav.nearest({ x: via.x + r.range(-6, 6), y: via.y, z: via.z + r.range(-6, 6) }, 8); if (k < 0) this.leg = 1; else this.go(w.nav.point(k), true); } return; }
+    let to = l[this.hop]; const on = () => { this.goal = null; to = l[++this.hop]; }; if (to && flat(p, to) < 5 && Math.abs(p.y - to.y) < 3.5) on(); if (!this.goal || a.failed) while (to && l[this.hop + 1] && flat(p, l[this.hop + 1]) < flat(to, l[this.hop + 1])) on(); // whoever fought his way past a stop does not go back to it
+    if (!to || flat(p, o) < 24 || (this.goal && a.failed)) { this.leg = 1; this.goal = null; return; } if (!this.goal) { const k = w.nav.nearest({ x: to.x + r.range(-1.6, 1.6), y: to.y, z: to.z + r.range(-1.6, 1.6) }, 6); if (k < 0) this.leg = 1; else this.go(w.nav.point(k), true); }
+  }
   protected leave() { const c = this.b.cover; if (c && c.taken === this.b.id) c.taken = 0; this.b.cover = null; }
   protected go(p: V3, sprint = false) { const a = this.b.a; a.sprint = sprint; if (this.goal && dist(this.goal, p) < 0.6 && (!a.arrived || flat(a.body.pos, p) < 1.2)) return; this.goal = { ...p }; a.moveTo(p, { danger: 0.7 + this.b.skill, surface: 0.5 + (this.b.id % 5) * 0.2 }); }
   protected stop() { this.goal = null; this.b.a.halt(); }
@@ -45,6 +53,7 @@ export class Brain {
   /** Grenades at his feet, and tanks that are about to drive over him. */
   protected peril(p: V3): V3 | null {
     const { w, b } = this, away = (q: V3, r: number) => { let x = p.x - q.x, z = p.z - q.z; const l = Math.hypot(x, z); if (l < 0.3) { x = Math.cos(b.id * 2.4); z = Math.sin(b.id * 2.4); } else { x /= l; z /= l; } for (const t of [0, 0.7, -0.7, 1.4, -1.4]) { const c = Math.cos(t), s = Math.sin(t), k = w.nav.nearest({ x: p.x + (x * c - z * s) * r, y: p.y, z: p.z + (z * c + x * s) * r }, 3); if (k >= 0) return w.nav.point(k); } return null; };
+    const sh = w.barrage?.over(p); if (sh && w.barrage!.heard(sh, b.id) && !w.barrage!.roofed(p)) return w.barrage!.roof(p, sh) ?? away(sh, Math.max(4, sh.r + 4 - Math.hypot(p.x - sh.x, p.z - sh.z)));
     for (const g of w.throws.live) { if (g.def.kind === 'fire') continue; const q = g.body.translation(), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < g.def.radius * 0.75 && Math.abs(q.y - p.y) < 2.5 && (g.owner === b.hit.id || (g.nr * 7 + b.id * 13) % 10 < 7)) { const v = g.body.linvel(); if (Math.hypot(v.x, v.y, v.z) < 6) { w.shouts.say(b, 'nade'); return away(q, 9); } } } // seen once it lies there, and three in ten never notice (your own you know about)
     for (const h of w.hulls) { if (h.v.dead) continue; const t = h.v.tank, v = t.speed; if (Math.abs(v) < 0.8) continue; const l = t.local({ x: p.x, y: p.y + 0.8, z: p.z }), ahead = -l.z * Math.sign(v); if (ahead > -1 && ahead < 4 + Math.abs(v) * 1.3 && Math.abs(l.x) < 2.1) { const side = l.x < 0 ? -1 : 1, q = t.world({ x: side * 4.4, y: 0, z: l.z - Math.sign(v) * 1.5 }), k = w.nav.nearest(q, 4); if (k >= 0) return w.nav.point(k); } } return null;
   }
@@ -74,7 +83,7 @@ export class Brain {
   protected advance(now: number, near: boolean, d: number) {
     const { b, w } = this, a = b.a, r = w.rng, o = w.orderOf(b); if (!o) { if (a.arrived) a.stance = 'crouch'; return; } const inside = flat(b.pos, o) < o.r - 1;
     if (this.mode === 'hold') { if (now > this.until || !inside || b.cover?.gone) { this.mode = 'go'; this.goal = null; this.leave(); this.leg = 1; } else { if (a.arrived) { a.stance = b.cover && now > this.look - 1.2 ? 'stand' : 'crouch'; a.sprint = false; if (now > this.look) { this.look = now + r.range(2, 5); this.eyeing = w.outlook(b, o); } a.lookAt(this.c ? this.c.last : this.eyeing); } return; } }
-    if (this.leg === 0) { const via = w.viaOf(b); if (!via || flat(b.pos, o) < 48 || flat(b.pos, via) < 9) { this.leg = 1; this.goal = null; } else if (!this.goal || a.failed) { const k = w.nav.nearest({ x: via.x + r.range(-6, 6), y: via.y, z: via.z + r.range(-6, 6) }, 8); if (k < 0) this.leg = 1; else this.go(w.nav.point(k), true); } }
+    if (this.leg === 0) this.detour(o);
     if (this.leg === 1) { if (!this.goal || a.failed) { const s = w.postAt(b, o); if (s.cover) { this.leave(); b.cover = s.cover; s.cover.taken = b.id; } this.go(s.pos, true); } else if (a.arrived && !a.waiting) { this.mode = 'hold'; this.until = now + r.range(9, 22); this.look = 0; return; } }
     const danger = near || (this.c && this.c.age < 4 && d < 70); a.stance = 'stand'; a.pace = 1; a.sprint = now < this.dash || (!danger && a.body.stamina > (a.sprint ? 0.05 : 0.45)); if (near && d < 40 && b.gun.def.kind !== 'at') { a.sprint = now < this.dash && d > 16; if (!a.sprint) { a.lookAt(this.point(this.c!)); a.pace = 0.8; return; } } if (now < this.look && this.eyeing && !a.sprint) a.lookAt(this.eyeing); else a.lookAt(null);
   }

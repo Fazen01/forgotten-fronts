@@ -1,8 +1,8 @@
-export type Action = 'forward' | 'back' | 'left' | 'right' | 'jump' | 'sprint' | 'crouch' | 'prone' | 'leanLeft' | 'leanRight' | 'fire' | 'aim' | 'reload' | 'use' | 'grenade' | 'melee' | 'next' | 'prev' | 'slot1' | 'slot2' | 'slot3' | 'slot4' | 'slot5' | 'map' | 'paths' | 'scores' | 'menu' | 'camera' | 'debug' | 'class' | 'hands' | 'look' | 'sounds';
+export type Action = 'forward' | 'back' | 'left' | 'right' | 'jump' | 'sprint' | 'crouch' | 'prone' | 'leanLeft' | 'leanRight' | 'fire' | 'aim' | 'reload' | 'use' | 'grenade' | 'melee' | 'next' | 'prev' | 'slot1' | 'slot2' | 'slot3' | 'slot4' | 'slot5' | 'map' | 'paths' | 'scores' | 'menu' | 'camera' | 'debug' | 'class' | 'hands' | 'look' | 'sounds' | 'jungle';
 export const DEFAULT_KEYS: Record<Action, string[]> = {
   forward: ['KeyW', 'ArrowUp'], back: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], jump: ['Space'], sprint: ['ShiftLeft'], crouch: ['KeyC', 'KeyX'], /* not Ctrl: Ctrl + W closes the page, and Firefox never lets a game stop that */ prone: ['KeyZ'],
   leanLeft: ['KeyQ'], leanRight: ['KeyE'], fire: ['Mouse0'], aim: ['Mouse2'], reload: ['KeyR'], use: ['KeyF'], grenade: ['KeyG'], melee: ['KeyV'], next: ['WheelDown'], prev: ['WheelUp'],
-  slot1: ['Digit1'], slot2: ['Digit2'], slot3: ['Digit3'], slot4: ['Digit4'], slot5: ['Digit5'], map: ['KeyM'], paths: ['KeyP'], scores: ['Tab'], menu: ['Escape'], camera: ['KeyB'], debug: ['F3'], class: ['KeyK'], hands: ['KeyY'], look: ['KeyL'], sounds: ['KeyN'],
+  slot1: ['Digit1'], slot2: ['Digit2'], slot3: ['Digit3'], slot4: ['Digit4'], slot5: ['Digit5'], map: ['KeyM'], paths: ['KeyP'], scores: ['Tab'], menu: ['Escape'], camera: ['KeyB'], debug: ['F3'], class: ['KeyK'], hands: ['KeyY'], look: ['KeyL'], sounds: ['KeyN'], jungle: ['KeyJ'],
 };
 /** Keyboard and mouse mapped to actions. Presses are queued so none is lost between simulation steps. */
 export class Input {

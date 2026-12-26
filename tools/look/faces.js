@@ -1,0 +1,6 @@
+// Soldiers close up: await (await import('/tools/look/faces.js')).faces('name', [['us','rifle'], …]) draws a sheet (head and whole body) through men.js; start(x, z) first.
+export const sheet = async (name, list, { dist = 0.75, lift = 1.64, aim = 1.62, yaw = -Math.PI * 0.62, cols = 4, crop = 0.62, size = 400, ang = 0.65, doing = {} } = {}) => {
+  const M = window.M, src = document.getElementById('view'), rows = Math.ceil(list.length / cols), c = document.createElement('canvas'); c.width = cols * size; c.height = rows * size; const g = c.getContext('2d'); let k = 0;
+  for (const [n, cls, y = yaw] of list) { M.clear(); const o = await M.put(n, cls, { x: 0, z: 0, yaw: y, ...doing }); for (let i = 0; i < 60; i++) M.tick(1 / 60); const h = o.m.p[lift < 1.2 ? 0 : 3]; G.eye(h.x + Math.cos(ang) * dist, lift, h.z + Math.sin(ang) * dist, h.x, aim, h.z); G.run(2 / 60); const s = src.height * crop; g.drawImage(src, (src.width - s) / 2, (src.height - s) / 2, s, s, (k % cols) * size, Math.floor(k / cols) * size, size - 1, size - 1); g.fillStyle = '#ff0'; g.font = '16px sans-serif'; g.fillText(n + ' ' + cls, (k % cols) * size + 6, Math.floor(k / cols) * size + 18); k++; }
+  M.clear(); const b = await new Promise((r) => c.toBlob(r, 'image/png')); await fetch('http://127.0.0.1:5199/' + name + '.png', { method: 'POST', body: b }); return k;
+};

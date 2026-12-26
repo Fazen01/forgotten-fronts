@@ -77,7 +77,7 @@ WEAPONS = {
     'l35': lambda w: pistol(w, (.0125, -.056, -.056), (0, .011, -.030), (0, -.0865, -.112), (0, -.076, .0125), .031), 'tt33': lambda w: pistol(w, (.0125, -.046, -.052), (0, .014, -.027), (0, -.046, -.107), (0, -.045, .012), .022),
 }
 def pistol(w, C, trig, mag, slide, wide):
-    w.hold('hold', 'R', C, (.42, .87, -.22), (-.87, .47, 0), trig=trig); w.hold('fore', 'L', (-.040, C[1] + .030, C[2] - .004), (.52, .78, -.34), (.80, -.50, .10), extra=('hold',), tight=.8); w.pin('mag', 'L', mag, (.45, .55, .70), (.62, .30, -.60), .020, 'mag'); w.pin('bolt', 'L', slide, (.70, .62, .10), (.35, -.10, -.93), wide, 'bolt')
+    w.hold('hold', 'R', C, (.42, .87, -.22), (-.87, .47, 0), trig=trig); w.hold('fore', 'L', (-.040, C[1] + .030, C[2] - .004), (.52, .78, -.34), (.80, -.50, .10), extra=('hold',), tight=.8); mag and w.pin('mag', 'L', mag, (.45, .55, .70), (.62, .30, -.60), .020, 'mag'); slide and w.pin('bolt', 'L', slide, (.70, .62, .10), (.35, -.10, -.93), wide, 'bolt')
 THROW = {  # right hand hold, then what the left hand pulls: point, thickness
     'm32': ((.0125, .015, 0), (0, -.088, 0), .029), 'rgd33': ((.0135, -.030, 0), (0, .112, 0), .054), 'f1': ((.0290, .002, 0), (-.022, .049, 0), .006), 'molotov': ((.0310, -.030, 0), (-.0325, .022, 0), .010), 'rpg43': ((.0150, -.055, 0), (0, .030, .026), .006), 'kasapanos': ((.0155, -.045, 0), (.014, .024, .022), .008)}
 def throwables(w):
@@ -91,6 +91,54 @@ def mines(w):
         at = w.ob[n].matrix_world.translation; skip = tuple(q for q in w.ob if q != n)
         for e, side, sg in ((n, 'R', 1), (n + '_fore', 'L', -1)): w.hold(e, side, V((sg * r, -.012, z)) + at, (-sg * .10, .84, -.54), (-sg * .97, 0, -.10), n, skip=skip)
 WEAPONS['mines'] = mines
+# ------------------------------------------------------------------ the Pacific
+def g_bolt(w, knob, y=-.074, z=-.046, fz=-.0445, thick=.0190):
+    """Rifle whose bolt knob sits at a given point."""
+    rifle_hold(w, y, z); fore_hold(w, .285, fz); low = knob[2] < -.015
+    w.pin('bolt', 'R', knob, (-.40, .85, .30) if low else (-.30, .93, .05), (-.80, -.20, -.30) if low else (-.60, -.15, -.78), thick, 'bolt')
+    c = w.ob['clip'].matrix_world.translation; w.pin('clip', 'R', (c.x, c.y + .004, c.z - .016), (-.50, .84, -.12), (-.50, -.18, -.85), .022, 'clip'); c = w.ob['round'].matrix_world.translation; w.pin('round', 'R', (c.x, c.y + .022, c.z), (-.50, .84, -.12), (-.50, -.18, -.85), .013, 'round')
+def g_grip(w, C, trig): w.hold('hold', 'R', C, (.10, .97, -.20), (-.97, .16, 0), trig=trig)
+def throws45(w):
+    for n, C, P, th in (('mk2', (.0300, .002, 0), (-.0335, .050, 0), .005), ('type97g', (.0262, -.004, 0), (-.0250, .064, 0), .005)):
+        o = w.ob[n]; at = o.matrix_world.translation; keep = tuple(q for q in w.ob if q != n); w.hold(n, 'R', V(C) + at, (0, .08, -1), (-1, 0, 0), n, skip=keep); w.pin(n + '_pin', 'L', V(P) + at, (.75, .60, -.25), (.30, .25, -.92), th, n)
+    for n, y, z in (('tnt', .010, .0945), ('bakuyaku', .018, .0940)):
+        at = w.ob[n].matrix_world.translation; w.hold(n, 'R', V((0, y - .010, z)) + at, (0, 1, .12), (0, .12, -1), n, skip=tuple(q for q in w.ob if q != n)); w.pin(n + '_pin', 'L', V((.05, .205, .03)) + at, (.75, .60, -.25), (.30, .25, -.92), .006, n)
+WEAPONS.update(m1903=lambda w: g_bolt(w, (.0405, .037, -.031)), m1903s=lambda w: g_bolt(w, (.0405, .037, -.031)), type38=lambda w: g_bolt(w, (.046, .034, -.003), -.086, -.050, -.0432, .0185), type97=lambda w: g_bolt(w, (.0405, .037, -.031), -.086, -.050, -.0432, .0185),
+    thompson=lambda w: (g_grip(w, (.0170, -.052, -.094), (0, .013, -.066)), fore_hold(w, .250, -.0490), w.hold('mag', 'L', (-.0112, .085, -.150), (0, 1, .10), (1, 0, 0), 'mag'), w.pin('bolt', 'R', (0, .066, .034), (-.45, .85, -.25), (-.25, -.25, -.93), .0215, 'bolt')),
+    bar=lambda w: (rifle_hold(w, -.090, -.054, .0190, (0, .010, -.063)), fore_hold(w, .330, -.0595), w.hold('mag', 'L', (-.0118, .098, -.125), (0, 1, .10), (1, 0, 0), 'mag'), w.pin('bolt', 'L', (-.040, .063, -.0115), (.45, .85, -.10), (.60, -.10, -.78), .0156, 'bolt')),
+    type100=lambda w: (rifle_hold(w, -.088, -.050, .0192, (0, .011, -.066)), fore_hold(w, .120, -.0525), w.hold('mag', 'L', (-.128, .106, -.0142), (.10, 1, .05), (0, 0, 1), 'mag'), w.pin('bolt', 'R', (.0405, .053, .003), (-.45, .85, -.10), (-.60, -.10, -.78), .0148, 'bolt')),
+    type96=lambda w: (g_grip(w, (.0170, -.047, -.090), (0, .013, -.059)), w.hold('fore', 'L', (-.004, .30, -.0440), (.72, .66, .20), (.12, -.10, .98)), w.hold('mag', 'L', (-.0132, .101, .128), (0, .95, .28), (1, 0, 0), 'mag'), w.pin('bolt', 'R', (.042, .050, .008), (-.45, .85, -.10), (-.60, -.10, -.78), .0160, 'bolt')),
+    m1911=lambda w: pistol(w, (.0145, -.050, -.058), (0, .013, -.029), (0, -.070, -.112), (0, -.072, .0125), .0245), nambu=lambda w: pistol(w, (.0138, -.048, -.058), (0, .013, -.029), (0, -.082, -.113), (0, -.074, .0125), .0245), throws45=throws45)
+# ------------------------------------------------------------------ China
+WEAPONS.update(type24=lambda w: g_bolt(w, (.046, .034, -.003)), type24s=lambda w: g_bolt(w, (.0405, .037, -.031)),
+    zb26=lambda w: (g_grip(w, (.0174, -.047, -.090), (0, .013, -.061)), w.hold('fore', 'L', (-.004, .330, -.0460), (.72, .66, .20), (.12, -.10, .98)), w.hold('mag', 'L', (-.0140, .106, .120), (0, .98, .16), (1, 0, 0), 'mag'), w.pin('bolt', 'R', (.045, .066, -.007), (-.45, .85, -.10), (-.60, -.10, -.78), .0168, 'bolt')),
+    m1932=lambda w: (g_grip(w, (.0150, -.066, -.076), (0, .011, -.043)), w.hold('fore', 'L', (-.0130, .042, -.080), (0, 1, .10), (1, 0, 0)), w.hold('mag', 'L', (-.0100, .042, -.112), (0, 1, .10), (1, 0, 0), 'mag'), w.pin('bolt', 'R', (0, -.0895, .0040), (-.45, .85, -.25), (-.25, -.25, -.93), .0268, 'bolt')),
+    c96=lambda w: (w.hold('hold', 'R', (.0150, -.064, -.074), (.42, .87, -.22), (-.87, .47, 0), trig=(0, .011, -.043)), w.hold('fore', 'L', (-.040, -.034, -.078), (.52, .78, -.34), (.80, -.50, .10), extra=('hold',), tight=.8), w.pin('clip', 'L', (0, .024, .066), (.50, .84, -.12), (.50, -.18, -.85), .019, 'clip'), w.pin('bolt', 'L', (0, -.0895, .0040), (.70, .62, .10), (.35, -.10, -.93), .0268, 'bolt')))
+# ------------------------------------------------------------------ Germany, and the American rifle of 1944
+def throws46(w):
+    for n, C in (('m24', (.0112, -.105, 0)), ('ladung', (.0112, -.105, 0))): o = w.ob[n]; at = o.matrix_world.translation; w.hold(n, 'R', V(C) + at, (0, .08, -1), (-1, 0, 0), n, skip=tuple(q for q in w.ob if q != n)); w.pin(n + '_pin', 'L', V((.016, -.246, .0185)) + at, (.75, .60, -.25), (.30, .25, -.92), .0124, n)
+WEAPONS.update(k98k=lambda w: g_bolt(w, (.0405, .037, -.031)), k98s=lambda w: g_bolt(w, (.0405, .037, -.031)), garand=lambda w: g_auto(w, (.0385, .0235, .0162)),
+    mp40=lambda w: (g_grip(w, (.0164, -.052, -.094), (0, .012, -.061)), w.hold('fore', 'L', (-.0166, .118, -.074), (0, 1, .10), (1, 0, 0)), w.hold('mag', 'L', (-.0108, .118, -.175), (0, 1, .10), (1, 0, 0), 'mag'), w.pin('bolt', 'L', (-.0392, .0385, .0125), (.45, .85, -.10), (.60, -.10, -.78), .0124, 'bolt')),
+    mg42=lambda w: (g_grip(w, (.0162, -.047, -.085), (0, .012, -.050)), w.hold('fore', 'L', (-.004, .300, -.0300), (.72, .66, .20), (.12, -.10, .98)), w.hold('mag', 'L', (-.1690, .125, -.0420), (0, 1, .10), (1, 0, 0), 'mag'), w.pin('bolt', 'R', (.0550, .066, -.026), (-.45, .85, -.10), (-.60, -.10, -.78), .0144, 'bolt')),
+    p38=lambda w: pistol(w, (.0142, -.052, -.060), (0, .014, -.030), (0, -.068, -.110), (0, -.074, .0125), .0245), throws46=throws46)
+# ------------------------------------------------------------------ Britain and Italy
+def enfield2(w):
+    pistol(w, (.0136, -.054, -.058), (0, .013, -.040), None, None, 0); w.hold('top', 'L', (-.003, .108, .0030), (.72, .66, .20), (.12, -.10, .98), 'top'); c = w.ob['clip'].matrix_world.translation; w.pin('clip', 'L', (c.x, c.y - .0100, c.z), (.55, .35, .75), (.55, .55, -.63), .0138, 'clip')  # held for a cylinder that is tipped 58 degrees down
+def breda30(w):
+    g_grip(w, (.0168, -.047, -.088), (0, .013, -.057)); w.hold('fore', 'L', (-.004, .292, -.0316), (.72, .66, .20), (.12, -.10, .98)); w.hold('mag', 'R', (.084, .100, -.0132), (-.10, 1, .05), (0, 0, 1), 'mag'); w.pin('clip', 'R', (.0980, .0660, .0010), (-.30, .93, .05), (-.60, -.15, -.78), .0245, 'clip'); w.pin('bolt', 'R', (.0430, .0172, -.0138), (-.45, .85, -.10), (-.60, -.10, -.78), .0164, 'bolt')
+def throws48(w):
+    for n, C, P, th in (('mills', (.0318, -.002, 0), (-.0365, .0525, 0), .005), ('srcm', (.0276, -.004, 0), (-.0400, .0330, 0), .005)):
+        o = w.ob[n]; at = o.matrix_world.translation; keep = tuple(q for q in w.ob if q != n); w.hold(n, 'R', V(C) + at, (0, .08, -1), (-1, 0, 0), n, skip=keep); w.pin(n + '_pin', 'L', V(P) + at, (.75, .60, -.25), (.30, .25, -.92), th, n)
+    n = 'carica'; at = w.ob[n].matrix_world.translation; w.hold(n, 'R', V((0, .010, .0950)) + at, (0, 1, .12), (0, .12, -1), n, skip=tuple(q for q in w.ob if q != n)); w.pin(n + '_pin', 'L', V((.05, .208, .03)) + at, (.75, .60, -.25), (.30, .25, -.92), .006, n)
+WEAPONS.update(smle=lambda w: g_bolt(w, (.0372, .0128, -.0305)), smles=lambda w: g_bolt(w, (.0372, .0128, -.0305)), carcano=lambda w: g_bolt(w, (.0405, .037, -.031)), carcanos=lambda w: g_bolt(w, (.0405, .037, -.031)),
+    sten=lambda w: (g_grip(w, (.0118, -.068, -.084), (0, .012, -.056)), fore_hold(w, .182, -.0208), w.hold('mag', 'L', (-.150, .106, -.0112), (.10, 1, .05), (0, 0, 1), 'mag'), w.pin('bolt', 'R', (.0370, .048, .0035), (-.45, .85, -.10), (-.60, -.10, -.78), .0138, 'bolt')),
+    bren=lambda w: (g_grip(w, (.0174, -.047, -.090), (0, .013, -.061)), w.hold('fore', 'L', (-.004, .330, -.0474), (.72, .66, .20), (.12, -.10, .98)), w.hold('mag', 'L', (-.0140, .114, .122), (0, .94, .32), (1, 0, 0), 'mag'), w.pin('bolt', 'R', (.0460, .066, -.006), (-.45, .85, -.10), (-.60, -.10, -.78), .0160, 'bolt')),
+    mab38=lambda w: (rifle_hold(w, -.088, -.050, .0192, (0, .011, -.066)), fore_hold(w, .162, -.0492), w.hold('mag', 'L', (-.0116, .102, -.140), (0, 1, .10), (1, 0, 0), 'mag'), w.pin('bolt', 'R', (.0402, .0585, .0028), (-.45, .85, -.10), (-.60, -.10, -.78), .0148, 'bolt')),
+    m34=lambda w: pistol(w, (.0134, -.047, -.054), (0, .014, -.030), (0, -.0600, -.0960), (0, -.068, .0125), .0235), enfield2=enfield2, breda30=breda30, throws48=throws48)
+def g_auto(w, knob):
+    """Self-loading rifle fed by a whole clip from above."""
+    rifle_hold(w); fore_hold(w, .275, -.0452); w.pin('bolt', 'R', knob, (-.45, .85, -.10), (-.60, -.10, -.78), .0126, 'bolt')
+    c = w.ob['clip'].matrix_world.translation; w.pin('clip', 'R', (c.x, c.y + .006, c.z - .020), (-.50, .84, -.12), (-.50, -.18, -.85), .0245, 'clip'); c = w.ob['round'].matrix_world.translation; w.pin('round', 'R', (c.x, c.y + .022, c.z), (-.50, .84, -.12), (-.50, -.18, -.85), .013, 'round')
 # ------------------------------------------------------------------ pictures from the soldier's eyes
 EYE = {'pistol': (.055, .34, -.115), 'rifle': (.085, .27, -.135), 'smg': (.085, .27, -.135), 'lmg': (.095, .24, -.150), 'l39': (.10, .20, -.17)}
 def arm(side, H, cam, ob):
@@ -115,5 +163,5 @@ def look(w, names, out, kind, aim=False, res=(640, 400)):
     shot(out, E_[:], t[:], res, lens, samples=6, sky=1.0, sun=3, sunrot=(50, 0, -40)); [bpy.data.objects.remove(o) for o in shown]
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; k = a[0]; w = Work(k); WEAPONS[k](w); json.dump(w.out, open(os.path.join(PREV, f'grips_{k}.json'), 'w'))
-    kind = 'pistol' if k in ('l35', 'tt33') else 'l39' if k in ('l39', 'ptrd') else 'lmg' if k in ('ls26', 'dp27') else 'smg' if k in ('suomi', 'ppd', 'ppsh') else 'rifle'
+    kind = 'pistol' if k in ('l35', 'tt33', 'm1911', 'nambu', 'p38', 'c96', 'm34', 'enfield2') else 'l39' if k in ('l39', 'ptrd') else 'lmg' if k in ('ls26', 'dp27', 'bar', 'type96', 'mg42', 'zb26', 'bren', 'breda30') else 'smg' if k in ('suomi', 'ppd', 'ppsh', 'thompson', 'type100', 'mp40', 'm1932', 'sten', 'mab38') else 'rifle'
     for i, v in enumerate(a[1:]): n = v.split('+'); look(w, [q for q in n if q not in ('aim', 'side')], os.path.join(PREV, f'hold_{k}_{i}' + ('s' if 'side' in n else '') + '.png'), kind, 'aim' in n)

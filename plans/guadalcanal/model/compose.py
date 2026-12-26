@@ -1,0 +1,5 @@
+from PIL import Image, ImageDraw, ImageFont
+F=lambda n,s: ImageFont.truetype('C:/Windows/Fonts/'+n,s); W=1800; im=Image.new('RGB',(W,2130),(24,32,28)); d=ImageDraw.Draw(im); y=0
+for k,t,u in (('ridge','From the Grass Ridge, looking north','Village and river below you, the broken ship under the morning sun. The light in your eyes keeps snipers here from being too strong.'),('south','From the River Village, looking south','The golden ridge in full sunlight, with the great cloud tower that grows over the mountains every morning.')):
+    im.paste(Image.open(f'd/v_{k}.png'),(0,y)); y+=900; d.text((50,y+44),t,font=F('georgiab.ttf',42),fill=(250,240,214),anchor='lm'); d.text((50,y+94),u,font=F('georgia.ttf',27),fill=(214,204,176),anchor='lm'); y+=136
+d.text((50,y+26),'Quick sketches from the rough model: boxes stand for the ship and the houses, simple shapes for the trees. The real map uses the jungle you already have.',font=F('georgiai.ttf',25),fill=(168,162,140),anchor='lm'); im.save('d/views_full.png')

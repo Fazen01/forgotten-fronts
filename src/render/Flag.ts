@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Assets } from '../assets/Assets';
-export type Side = 'fi' | 'su' | 'none';
+import type { Nation } from '../weapons/defs';
+export type Side = Nation | 'none';
 /** Flag on a pole. It waves by itself on the graphics card; set() swaps nation and raise moves it up or down the pole (0 to 1), ready for capture points. */
 export class Flag {
   readonly mesh: THREE.Mesh; raise = 1; private static time = { value: 0 }; private static maps = new Map<Side, THREE.Texture>(); private side: Side = 'none';
@@ -12,5 +13,7 @@ export class Flag {
   set(side: Side) { if (side === this.side && (this.mesh.material as THREE.MeshStandardMaterial).map) return; this.side = side; let t = Flag.maps.get(side); if (!t) { t = this.a.texture('flag_' + side); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; Flag.maps.set(side, t); } const m = this.mesh.material as THREE.MeshStandardMaterial; m.map = t; m.needsUpdate = true; }
   /** Whose flag it is. */ get owner() { return this.side; }
   place() { this.mesh.position.set(this.top.x, this.top.y - (1 - this.raise) * (this.top.y - this.low), this.top.z); }
-  static tick(t: number) { Flag.time.value = t; }
+  private static last = 0;
+  /** storm: 0 to 1, how much harder than usual it blows. */
+  static tick(t: number, storm = 0) { Flag.time.value += Math.max(0, Math.min(0.1, t - Flag.last)) * (1 + 1.3 * storm); Flag.last = t; }
 }

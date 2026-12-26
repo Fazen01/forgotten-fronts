@@ -1,0 +1,31 @@
+/** What the player has chosen, remembered in the browser. The menu writes here and the game listens, so both always agree. */
+const mem = new Map<string, string>(), ears = new Set<(key: string) => void>();
+const read = (k: string) => { if (mem.has(k)) return mem.get(k)!; try { return localStorage.getItem('ff.' + k); } catch { return null; } };
+const write = (k: string, v: string) => { mem.set(k, v); try { localStorage.setItem('ff.' + k, v); } catch { /* private window: remembered until the page closes */ } for (const f of ears) f(k); };
+export const store = {
+  get(k: string, d: number) { const v = read(k), n = v === null ? NaN : Number(v); return Number.isFinite(n) ? n : d; }, set(k: string, v: number) { write(k, String(v)); },
+  word(k: string, d: string) { return read(k) ?? d; }, setWord(k: string, v: string) { write(k, v); },
+};
+/** Called with the name of every setting that changes. */
+export const onSetting = (f: (key: string) => void) => { ears.add(f); return () => { ears.delete(f); }; };
+export interface Choice { key: string; label: string; about?: string; /** What it is when nobody has chosen. */ d: number; options: readonly (readonly [value: number, text: string])[] }
+export interface Slider { key: string; label: string; d: number; min: number; max: number; step: number; text(v: number): string }
+const pct = (v: number) => (v ? `${v}%` : 'Off');
+export const LEVEL: Choice = { key: 'level', label: 'Enemy', d: 1, options: [[0, 'Easy'], [1, 'Normal'], [2, 'Hard']] };
+export const BOTS: Choice = { key: 'bots', label: 'Bots', about: 'Mixed: everyone fights in their own way. Old: all of them the same.', d: 0, options: [[0, 'Mixed'], [1, 'Old']] };
+export const SIZES = [8, 12, 16, 18] as const;
+/** Everything on the settings page, in its groups. */
+export const SETTINGS: { title: string; rows: (Choice | Slider)[] }[] = [
+  { title: 'Picture', rows: [
+    { key: 'quality', label: 'Graphics', about: 'Low runs best, High looks best.', d: 2, options: [[0, 'Low'], [1, 'Medium'], [2, 'High']] },
+    { key: 'oldlook', label: 'Sky and light', about: 'L switches while you play.', d: 0, options: [[0, 'New'], [1, 'Old']] },
+    { key: 'oldjungle', label: 'Jungle and summer forest', about: 'J switches while you play.', d: 0, options: [[0, 'New'], [1, 'Old']] },
+    { key: 'oldhands', label: 'Hands and guns', about: 'Y switches while you play.', d: 0, options: [[0, 'New'], [1, 'Old']] },
+  ] },
+  { title: 'Sound', rows: [
+    { key: 'sound', label: 'Loudness', d: 80, min: 0, max: 100, step: 5, text: pct }, { key: 'wind', label: 'Wind and birds', d: 50, min: 0, max: 100, step: 5, text: pct },
+    { key: 'voices', label: 'Voices', d: 1, options: [[1, 'On'], [0, 'Off']] }, { key: 'newsounds', label: 'Sounds', about: 'N switches while you play.', d: 0, options: [[1, 'New'], [0, 'Old']] },
+  ] },
+  { title: 'Mouse', rows: [{ key: 'mouse', label: 'Speed', d: 100, min: 20, max: 300, step: 5, text: (v) => `${v}%` }, { key: 'invert', label: 'Up and down', d: 0, options: [[0, 'Normal'], [1, 'Flipped']] }] },
+  { title: 'Battle', rows: [{ ...LEVEL, about: 'How well the enemy shoots at you.' }, BOTS] },
+];

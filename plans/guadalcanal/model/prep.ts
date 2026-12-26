@@ -1,0 +1,2 @@
+import { mkdirSync, writeFileSync } from 'node:fs'; import * as L from './layout';
+const F = process.argv[1].replace(/out.[^\\/]*$/, '') + 'cache/', t = performance.now(), hf = L.field(), a = performance.now(), pl = L.plants(); mkdirSync(F, { recursive: true }); writeFileSync(F + 'h.bin', new Uint8Array(hf.h.buffer)); writeFileSync(F + 'w.bin', new Uint8Array(hf.water!.buffer)); writeFileSync(F + 's.bin', hf.surf); writeFileSync(F + 'plants.json', JSON.stringify(pl)); console.log('ground', Math.round(a - t), 'plants', Math.round(performance.now() - a), pl.length);

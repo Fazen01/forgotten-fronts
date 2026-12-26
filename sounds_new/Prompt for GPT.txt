@@ -1,0 +1,41 @@
+Make new sounds for my game "Forgotten Fronts" with your sound generation tool. It is a first-person WW2 game (eight maps: Finland, Soviet Union, USA, Japan, Germany, China, Britain, Italy) that runs in the browser.
+
+First check that you really can generate audio in this session. If you cannot, tell me and stop. Do not make the sounds with Python, noise or code instead: the game already has sounds like that, and the reason I ask you is to get better ones.
+
+WHERE
+- Project folder: the one you are in (it has index.html and sounds_new)
+- Put your sound files ONLY in the folder sounds_new.
+- Do not change, move or delete anything else. No code, no other sounds, nothing in public or src. The game already has a button "Sounds: Old / New", so there is nothing to program.
+- Do not make any voices. No speech, shouts, screams or breathing. The soldiers' voices are finished and stay as they are.
+
+WHICH SOUNDS
+- Run this to see every sound with its name, number of versions, length and what it is:
+  python tools/sound/new.py list
+- File name = name + _ + number, for example suomi_1.wav, suomi_2.wav, mosin_fi_far_1.wav. WAV, 48000 Hz, if you can.
+- Make them in this order. The game keeps the old sound for everything that is missing, so you can stop after any group:
+  1. Guns: mosin_fi, mosin_su, suomi, ppd, ppsh, ls26, dp27, svt38, l35, tt33, and their _far versions
+     Then the guns of the newer maps, each with _far:
+       USA and Japan: m1903, garand, thompson, bar, m1911, type38, type100, type96, nambu
+       Germany: k98k, mp40, mg42, p38. China: type24, m1932, zb26, c96
+       Britain: smle, sten, bren, enfield2. Italy: carcano, mab38, breda30, m34
+  2. Explosions and heavy guns: explosion, explosion_far, faust, l39, ptrd, gun37, gun45, gun75, gun85, coax, with _far
+  3. Bullets hitting things, glass, wood, houses falling: hit_..., crack, whiz, ricochet, glass..., wood_break, stone_break, collapse
+  4. Reloading and other handling: bolt_..., mag_..., clip_..., drum_..., pan_..., slide_..., pin, pull, match
+  5. Footsteps, then tanks and engines, then nature (also: howl, crownburst, whistle, churchbell, dustroar, duststorm)
+
+HOW THEY SHOULD SOUND
+- Like real recordings made outdoors, not like a film trailer and not like an arcade game. No music, no voices, no hum or hiss in the background.
+- Start with one gun (suomi). Make 3 different versions, listen to them or look at the waveform, and only then do the rest in the same style.
+- Every file is ONE event: one shot, one step, one click. Machine guns too: the game itself repeats the single shot up to 950 times a minute, so the shot must be short and dry with only a little echo.
+- The sound starts at once, without silence before it.
+- The versions of a sound are the same gun or the same boots, only slightly different each time. Not three different guns.
+- The guns must be easy to tell apart: Suomi dry and tight, PPSh light and buzzing, rifles a hard crack with an echo that rolls away, 20 mm and 14.5 mm rifles huge.
+- _far = the same thing from several hundred metres: a soft, low roll without the sharp crack.
+- Footsteps are quiet and short. You hear thousands of them.
+- Lines marked LOOP are played round and round: steady, 6 to 10 seconds, nothing in them that stands out.
+- Everything must be made by you. Do not download sounds and do not copy sounds from other games, films or libraries.
+
+WHEN A GROUP IS FINISHED
+- Run: python tools/sound/new.py
+  It cuts silence, sets the loudness like the old sounds, and packs them for the game. Read what it says and fix what it complains about.
+- Tell me which sounds are new, and which ones you are not happy with yourself.

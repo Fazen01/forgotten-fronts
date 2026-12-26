@@ -76,20 +76,23 @@ class Shell:
     def __init__(o, s, W, D, th=.42, step=2.1): o.s, o.W, o.D, o.th, o.step = s, W, D, th, step; o.F = {d: M @ T(0, th / 2) for d, M in zip('seno', sides(W, D))}; o.F['e'] = o.F['e'] @ T(th, 0); o.F['o'] = o.F['o'] @ T(th, 0); o.L = {'s': W, 'n': W, 'e': D - 2 * th, 'o': D - 2 * th}
     def u(o, d, p): return {'s': p + o.W / 2, 'n': o.W / 2 - p, 'e': p + o.D / 2 - o.th, 'o': o.D / 2 - o.th - p}[d]
     def p(o, d, u): return {'s': u - o.W / 2, 'n': o.W / 2 - u, 'e': u - o.D / 2 + o.th, 'o': o.D / 2 - o.th - u}[d]
-    def storey(o, k, z0, z1, out, inn, wins={}, doors={}, seed=0, win={}, cuts={}, core='brick', mat='brick', hp=None, zs=None, skip='', step=None):
+    def storey(o, k, z0, z1, out, inn, wins={}, doors={}, seed=0, win={}, cuts={}, core='brick', mat='brick', hp=None, zs=None, skip='', step=None, make=None):
         """wins[side] = [(place, width, bottom, top[, extra window options])], doors[side] = [(place, width, height)]. out and inn: a surface, or a function of (side, place)."""
         for d in 'seno':
             if d in skip: continue
             M = o.F[d]; ws = [(o.u(d, w[0]), *w[1:4]) for w in wins.get(d, ())]; ds = [(o.u(d, q[0]), *q[1:3]) for q in doors.get(d, ())]; at = lambda m, d=d: (lambda x: m(d, o.p(d, x))) if callable(m) else m
-            wall(o.s, f'{d}{k}', M, o.L[d], z0, z1, ws, ds, at(out), at(inn), th=o.th, step=step or o.step, zs=zs or [z0, z1], corner=(0, 0), trim=None, frames=False, make=mpanel, mat=mat, core=core, seed=seed + 'seno'.index(d) * 5 + k * 23, hp=hp, cuts=[o.u(d, c) for c in cuts.get(d, ())])
+            wall(o.s, f'{d}{k}', M, o.L[d], z0, z1, ws, ds, at(out), at(inn), th=o.th, step=step or o.step, zs=zs or [z0, z1], corner=(0, 0), trim=None, frames=False, make=make or mpanel, mat=mat, core=core, seed=seed + 'seno'.index(d) * 5 + k * 23, hp=hp, cuts=[o.u(d, c) for c in cuts.get(d, ())])
             for i, w in enumerate(wins.get(d, ())): kw = {**win, **(w[4] if len(w) > 4 else {})}; ar = kw.pop('arch', 0); wg = kw.pop('wedge', None); free = kw.pop('open', False); free or cwin(o.s, f'{d}{k}w{i}', M, ws[i][0], w[1], w[2], w[3], o.th, **kw); ar and archtop(o.s, f'{d}{k}a{i}', M @ T(0, 0), ws[i][0], w[1] - .02, w[3], ar, o.th, kw.get('rev', 'whitel'), kw.get('inn', 'whitel'), wg)
-def moulding(b, sh, z, prof, mat, on='seno'):
+def moulding(b, sh, z, prof, mat, on='seno', gaps=None):
     """Bands running round the house. prof: boxes (bottom, top, how far out). Corners meet when both sides carry the band."""
     ring = {'s': 'oe', 'e': 'sn', 'n': 'eo', 'o': 'ns'}
     for d, M in zip('seno', sides(sh.W, sh.D)):
         if d not in on: continue
         L = sh.W if d in 'sn' else sh.D
-        for a, e, o in prof: x0, x1 = -(o if ring[d][0] in on else 0), L + (o if ring[d][1] in on else 0); quad(b, [(x0, -o, z + a), (x1, -o, z + a), (x1, -o, z + e), (x0, -o, z + e)], mat, M, cell=2.2); quad(b, [(x0, -o, z + e), (x1, -o, z + e), (x1, .04, z + e), (x0, .04, z + e)], mat, M, cell=2.2); quad(b, [(x0, .04, z + a), (x1, .04, z + a), (x1, -o, z + a), (x0, -o, z + a)], mat, M, cell=2.2); [quad(b, [(x, (.04, -o)[g < 0], z + a), (x, (-o, .04)[g < 0], z + a), (x, (-o, .04)[g < 0], z + e), (x, (.04, -o)[g < 0], z + e)], mat, M, cell=9) for x, g in ((x0, 1), (x1, -1))]
+        cuts = sorted(gaps.get(d, [])) if gaps else [] # doorways the band stops at
+        for a, e, o in prof:
+            ends = [-(o if ring[d][0] in on else 0), *[v for g0 in cuts for v in g0], L + (o if ring[d][1] in on else 0)]
+            for x0, x1 in zip(ends[::2], ends[1::2]): quad(b, [(x0, -o, z + a), (x1, -o, z + a), (x1, -o, z + e), (x0, -o, z + e)], mat, M, cell=2.2); quad(b, [(x0, -o, z + e), (x1, -o, z + e), (x1, .04, z + e), (x0, .04, z + e)], mat, M, cell=2.2); quad(b, [(x0, .04, z + a), (x1, .04, z + a), (x1, -o, z + a), (x0, -o, z + a)], mat, M, cell=2.2); [quad(b, [(x, (.04, -o)[g < 0], z + a), (x, (-o, .04)[g < 0], z + a), (x, (-o, .04)[g < 0], z + e), (x, (.04, -o)[g < 0], z + e)], mat, M, cell=9) for x, g in ((x0, 1), (x1, -1))]
 def dentils(b, sh, z, mat, on='s', size=.13, gap=.3, out=.12, h=.14):
     for d, M in zip('seno', sides(sh.W, sh.D)):
         if d not in on: continue

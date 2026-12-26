@@ -1,0 +1,31 @@
+import { BASES, HOUSES, KALL, WRECK, type P2 } from './huertgen';
+import type { Land, Things } from './Land';
+/** Everything small in the Hürtgen Forest: walls, orchards, wire, signs, wagons. It is written down for the American half; the German half gets the same places turned half round, with things of the same size. */
+const TWIN: Record<string, string> = { s_voss: 's_komm', s_mines: 's_minen', s_ration: 's_burst', weiser_us: 'weiser_de', kisten_us: 'kisten_de', teltta_us: 'tent_su', graeber: 'woodpile', wegkreuz: 'well', obst_a: 'obst_b', obst_b: 'obst_a', sherman: 'panzer', jeep: 'truck' };
+export function dress(land: Land, things: Things) {
+  const both = (n: string, x: number, z: number, yaw = 0, twin = TWIN[n] ?? n) => { things.add(n, x, z, yaw); things.add(twin, -x, -z, yaw + Math.PI); };
+  const row = (n: string, pts: P2[], step: number, skip?: (i: number) => boolean) => { let i = 0; for (let q = 0; q + 1 < pts.length; q++) { const [ax, az] = pts[q], [bx, bz] = pts[q + 1], dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz), k = Math.max(1, Math.round(l / step)); for (let j = 0; j < k; j++, i++) if (!skip?.(i)) both(n, ax + (dx * (j + 0.5)) / k, az + (dz * (j + 0.5)) / k, Math.atan2(-dz, dx)); } };
+  /** Places measured from a house: u across, v out of its front. */
+  const from = (k: number) => { const [, x, z, a, b] = HOUSES[k], l = Math.hypot(a, b), fx = a / l, fz = b / l; return { at: (u: number, v: number): P2 => [x + u * fz + v * fx, z - u * fx + v * fz], yaw: Math.atan2(fx, fz) }; };
+  // the churchyard: a low wall round the ruin with four gaps, and graves behind it
+  const c = from(0), W = 'feldmauer'; row(W, [c.at(-16, 10), c.at(-4, 10)], 4); row(W, [c.at(8, 10), c.at(16, 10)], 4); row(W, [c.at(16, 10), c.at(16, 2)], 4); row(W, [c.at(16, -5), c.at(16, -11), c.at(4, -11)], 4); row(W, [c.at(-7, -11), c.at(-16, -11), c.at(-16, -3)], 4); for (const [u, v, a, U, V, A] of [[11, -8.9, 0.05, 14.3, 5.6, 1.6], [5.5, -8.9, -0.06, -14.4, -2.8, 1.55], [-12.5, 6.4, 0.1, -12.5, 6.4, 0.1]] as const) { const [x, z] = c.at(U, V); things.add('graeber', ...c.at(u, v), c.yaw + a); things.add('woodpile', -x, -z, c.yaw + A + Math.PI); }
+  // the village square at the flag
+  both('wegkreuz', -95.6, -25.5, 1.2); both('cart', -108.5, -23, 0.6); both('s_voss', -94.6, -37.6, 2.5); both('weiser_us', -97.8, -31.6, 0.7); both('kisten_us', -107.2, -8.6, 1.4); both('woodpile', -110.4, 8.4, 1.55); both('haystack', -82.6, 28.5, 0.4); both('cart', -98.8, 38.5, 2.2); both('woodpile', -96.6, -54.6, 1.3); both('drums', -107.6, 34.5, 0.2);
+  // walls of the fields: along the street, along the edge of the slope, and across the open ground towards the camp
+  row(W, [[-109, -12], [-109.5, -4]], 4); row(W, [[-108, 14], [-107, 21]], 4); row(W, [[-97.6, 6], [-97, 14]], 4); row(W, [[-83.5, -14], [-83, -3]], 4); row(W, [[-81.5, 7], [-82, 18]], 4); row(W, [[-84, 32], [-86, 44]], 4); row(W, [[-88, -62], [-80, -70]], 4); row(W, [[-131, -20], [-131, -12]], 4); row(W, [[-129, 4], [-130, 16]], 4); row(W, [[-127, 34], [-127, 42]], 4); row(W, [[-140, -40], [-132, -36]], 4); row(W, [[-104, 62], [-96, 64]], 4);
+  // apple orchards behind the farms, with what is left of their fences
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (!((i * 5 + j * 3) % 7 === 3)) both((i + j) % 2 ? 'obst_a' : 'obst_b', -152 + i * 6.6 + ((j * 7) % 3) * 0.5, 9 + j * 7.2 + ((i * 5) % 3) * 0.6, i * 1.7 + j); for (const [x, z] of [[-103, -76], [-110, -80], [-97, -82], [-105, -88]] as P2[]) both('obst_a', x, z, x);
+  row('zaun_a', [[-128, 20], [-128, 32]], 4); both('zaun_b', -126.4, 0.5, 1.4); row('zaun_a', [[-154, 4], [-138, 3]], 4, (i) => i === 2); both('zaun_b', -134.2, 2.6, 0); row('zaun_a', [[-154, 37], [-134, 38]], 4, (i) => i === 1 || i === 3); row('zaun_a', [[-94, -70], [-94, -82]], 4, (i) => i === 1);
+  // where the trail goes into the forest: the lane that has been cleared, and a word of warning
+  both('s_mines', -80.8, -58.5, 2.2); both('s_mines', -52.5, -73.2, 2.6); for (const [x, z, a] of [[-81.2, -50.5, -1.1], [-78.6, -56.6, -0.85], [-70.6, -65.2, -0.65], [-66.8, -67.9, -0.5], [-56.8, -72.3, -0.1], [-49.6, -73.6, 0], [-38.8, -72.7, 0.28]] as const) both('band', x, z, -a); both('s_ration', -86.2, -39.6, 2.3);
+  // the ledge
+  both('sherman', ...WRECK); both('kisten_us', -34.6, -64.2, 0.5); both('lore', -30.6, -51.2, 0.7); both('kisten_us', -26.4, -71.4, 2.8);
+  // rocks and fallen giants: shelter on the banks, on the slopes, and at the upper edge before the last dash into the village
+  for (const [n, x, z, a] of [['felsen_a', -31.5, 53, 1.75], ['felsen_b', -26.5, 30.5, 1.25], ['windwurf', -39.5, 68, 1.2], ['felsen_b', -29.5, 71, 1.7], ['felsen_a', 3.2, -33.5, 1.3], ['felsen_b', 9.5, -47.5, 1.0], ['windwurf', 2.5, -56, 1.35], ['felsen_a', -76.5, 21.5, 1.62], ['felsen_b', -75, -15.5, 1.5], ['windwurf', -73.5, 43, 1.85], ['felsen_b', -69.5, -43, 1.2], ['felsen_a', -49, -4, 1.7], ['felsen_b', -38, 23, 1.9]] as const) both(n, x, z, a);
+  // the yards at the bridge
+  const m = from(7); row(W, [m.at(-9.5, 9), m.at(-2, 9.5)], 4); row(W, [m.at(9.6, 6), m.at(9.8, -2)], 4); both('cart', ...m.at(-8.8, 3), m.yaw + 0.4); both('kisten_us', ...m.at(-4.4, 5.4), m.yaw); both('weiser_us', -10.4, -5.6, 1.9);
+  // wire: across the firebreaks with a way round it, and where the stream leaves the map
+  for (const [x, z, a] of [[-60, 13.5, -0.85], [-57.2, 16.4, -0.85], [-31, 36.4, -1.0], [-88, 0.6, 0.6]] as const) both('stacheldraht', x, z, a); for (const s of [1]) { const [kx, kz] = KALL.reduce((a, b) => (Math.abs(b[1] - 101 * s) < Math.abs(a[1] - 101 * s) ? b : a)); for (let i = -2; i <= 2; i++) both('stacheldraht', kx + i * 4.1, kz + 0.4 * i, 0.05 * i); both('s_minen', kx - 5, kz - 1.8, Math.PI, 's_mines'); }
+  // the camps
+  const b = BASES.us; for (const [x, z, a] of [[-168, -33, 1.5], [-168.5, -24, 1.6], [-167, -14.5, 1.75]] as const) both('tent_fi', x, z, a, 'tent_su'); both('jeep', -160, -37, 0.7); both('kisten_us', b.x - 4, b.z + 9, 0.3); both('kisten_us', b.x - 9.5, b.z - 14.5, 1.1); both('fieldkitchen', -162.5, -10.5, 2.4); both('campfire', -161.5, -28.5); both('maptable', -163, -19.5, 0.9); both('s_ration', -149.5, -34.5, 2.0); void land;
+}

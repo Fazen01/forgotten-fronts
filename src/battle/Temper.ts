@@ -1,3 +1,4 @@
+import type { Nation } from '../weapons/defs';
 /** What kind of person a soldier is. It goes with the name, so you can learn to know them. */
 export interface Temper {
   id: 'brave' | 'careful' | 'calm' | 'nervous'; /** Below this much health he looks after himself first. */ hurt: number; /** How much shots scare him. */ fear: number; /** How long he stays and shoots before he moves on. */ stay: number; /** How long and how gladly he runs across the open. */ rush: number; /** How badly he shoots. */ err: number; /** How long it takes him to react. */ react: number; /** How often he gets it wrong: looks the wrong way, is taken by surprise. */ slip: number; /** How often he fires at a mere sound. */ jumpy: number; /** How gladly he goes to look for someone who disappeared. */ curious: number;
@@ -9,5 +10,5 @@ export const TEMPERS: Record<Temper['id'], Temper> = {
   nervous: { id: 'nervous', hurt: 58, fear: 1.5, stay: 0.95, rush: 0.9, err: 1.2, react: 0.85, slip: 1.6, jumpy: 0.4, curious: 0.25 },
 };
 /** One letter for every name on the list, sixteen to a round: brave, k = careful, calm, nervous. Every squad gets one of each, so the sides stay even. */
-const WHO = { fi: 'ckbnkcbncnbkbnck', su: 'nkbccnbkcknbkbnc' }, LETTER = { b: 'brave', k: 'careful', c: 'calm', n: 'nervous' } as const;
-export function temperOf(side: 'fi' | 'su', i: number): Temper { const l = WHO[side]; return TEMPERS[LETTER[l[(i + (i >> 4) * 5) % l.length] as keyof typeof LETTER]]; }
+const WHO = { fi: 'ckbnkcbncnbkbnck', su: 'nkbccnbkcknbkbnc', us: 'bcnkkbcncnkbbknc', jp: 'cbknnkcbkbcnnckb', de: 'kcbncbknbcnkcbkn', cn: 'bknccbnkkcbnbcnk', uk: 'cbnkkbcncknbbkcn', it: 'nckbbknckcbnnkbc' }, LETTER = { b: 'brave', k: 'careful', c: 'calm', n: 'nervous' } as const;
+export function temperOf(side: Nation, i: number): Temper { const l = WHO[side]; return TEMPERS[LETTER[l[(i + (i >> 4) * 5) % l.length] as keyof typeof LETTER]]; }

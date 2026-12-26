@@ -1,15 +1,20 @@
 import { Events } from '../core/Events';
 import { approach, clamp } from '../core/math';
-/** 0 = Finland, 1 = Soviet Union. */
-export type Team = 0 | 1; export type Holder = Team | -1; export const SIDES = ['fi', 'su'] as const;
+import { SIDES, type Nation } from '../weapons/defs';
+/** The two armies of the map, in the order of SIDES. */
+export type Team = 0 | 1; export type Holder = Team | -1; export { SIDES };
+/** Who has a flag at the start. */
+export const homeOf = (n: Nation | 'none'): Holder => (n === 'none' ? -1 : (SIDES.indexOf(n) as Holder));
+/** Where each army comes from. */
+export type Camps = Readonly<Partial<Record<Nation, { x: number; z: number }>>>;
 export const other = (t: Team): Team => (t ? 0 : 1);
 export interface Point {
-  id: string; name: string; x: number; z: number; r: number; owner: Holder;
-  /** Whose the flag is and how high it hangs: -1 = Finnish at the top, 0 = bare pole, 1 = Soviet at the top. */ hold: number;
+  id: string; name: string; x: number; z: number; r: number; owner: Holder; /** Height of the place, where it does not stand on the ground. */ y?: number; /** Who is lower than this does not count: he is under the wall or in the tunnel. */ low?: number; /** Walls round it where guards stand: how high in the middle, how far out, how high at least. */ watch?: { y: number; r: number; from: number; /** How readily one also goes up there while the flag is fought over, 0 to 1. */ fight?: number };
+  /** Whose the flag is and how high it hangs: -1 = the first side's at the top, 0 = bare pole, 1 = the second side's. */ hold: number;
   /** How many of each side stand near it. */ men: [number, number];
   /** Both sides are there. */ contested: boolean; /** The side that is pulling it their way now. */ push: Holder;
 }
-export interface Presence { id: number; team: Team; x: number; z: number }
+export interface Presence { id: number; team: Team; x: number; z: number; y?: number }
 /** tickets: reinforcements per side. take: seconds one man needs to lower or raise a flag. bleed: seconds per ticket for each flag the other side has more. */
 export const RULES = { tickets: 120, limit: 25 * 60, radius: 15, take: 13, bleed: 12 };
 /** More men on the field fall faster. With 18 on each side there are more behind them, so a round lasts about as long as with 12. */
@@ -19,7 +24,7 @@ export type Result = { winner: Holder; why: 'tickets' | 'time' };
 export class Battle {
   readonly tickets: [number, number]; readonly points: Point[]; time = 0; over: Result | null = null;
   readonly events = new Events<{ taken: { point: Point; team: Team; men: number[] }; lost: { point: Point; team: Team; men: number[] }; end: Result }>();
-  constructor(flags: readonly { id: string; name: string; x: number; z: number; side: 'fi' | 'su' | 'none' }[], readonly rules = { ...RULES }) { this.tickets = [rules.tickets, rules.tickets]; this.points = flags.map((f) => { const owner: Holder = f.side === 'fi' ? 0 : f.side === 'su' ? 1 : -1; return { id: f.id, name: f.name, x: f.x, z: f.z, r: rules.radius, owner, hold: owner < 0 ? 0 : owner ? 1 : -1, men: [0, 0], contested: false, push: -1 }; }); }
+  constructor(flags: readonly { id: string; name: string; x: number; z: number; side: Nation | 'none'; y?: number; low?: number; r?: number; watch?: { y: number; r: number; from: number; fight?: number } }[], readonly rules = { ...RULES }) { this.tickets = [rules.tickets, rules.tickets]; this.points = flags.map((f) => { const owner: Holder = homeOf(f.side); return { id: f.id, name: f.name, x: f.x, z: f.z, r: f.r ?? rules.radius, y: f.y, low: f.low, watch: f.watch, owner, hold: owner < 0 ? 0 : owner ? 1 : -1, men: [0, 0], contested: false, push: -1 }; }); }
   held(t: Team) { let n = 0; for (const p of this.points) if (p.owner === t) n++; return n; }
   /** A man fell and somebody has to take his place. */
   died(t: Team) { if (!this.over) this.tickets[t] = Math.max(0, this.tickets[t] - 1); }
@@ -27,7 +32,7 @@ export class Battle {
   step(dt: number, who: readonly Presence[]) {
     if (this.over) return; this.time += dt;
     for (const p of this.points) {
-      const here: [number[], number[]] = [[], []]; for (const m of who) if ((m.x - p.x) ** 2 + (m.z - p.z) ** 2 < p.r * p.r) here[m.team].push(m.id);
+      const here: [number[], number[]] = [[], []]; for (const m of who) if ((m.x - p.x) ** 2 + (m.z - p.z) ** 2 < p.r * p.r && !(m.y !== undefined && p.low !== undefined && m.y < p.low)) here[m.team].push(m.id);
       p.men = [here[0].length, here[1].length]; p.contested = p.men[0] > 0 && p.men[1] > 0; const more = p.men[1] - p.men[0]; p.push = -1;
       if (!more) { if (!p.contested) p.hold = approach(p.hold, p.owner < 0 ? 0 : p.owner ? 1 : -1, dt / 30); continue; } // left alone it goes back slowly
       const t: Team = more > 0 ? 1 : 0, to = t ? 1 : -1; if (p.hold === to) continue; p.push = t; p.hold = approach(p.hold, to, (dt / this.rules.take) * (0.55 + 0.45 * Math.min(4, Math.abs(more))));

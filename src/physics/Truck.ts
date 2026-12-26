@@ -10,7 +10,7 @@ const NONE = { ...T26, armor: { front: 1, side: 1, rear: 1, top: 1, turret: 1 } 
 export const ZIS5: TankDef = { ...NONE, name: 'ZIS-5 truck', mass: 3600, half: { x: 1.0, y: 0.5, z: 3 }, gauge: 0.9, wheels: 2, base: AXLE * 2, wheelR: 0.42, rest: 0.3, topSpeed: 14.5, reverse: 4, power: 72000, turnRate: 0, turret: { x: 0, y: 0.95, z: -0.4 }, ring: 0, tall: 0.1, car: { lock: 0.62 } };
 export const SISU: TankDef = { ...ZIS5, name: 'Sisu truck', mass: 3500, topSpeed: 15.5, power: 78000 };
 /** How much of its speed a truck keeps on each kind of ground, and how well its tyres hold. */
-const PACE: Record<SurfaceId, [pace: number, grip: number]> = { 0: [0.5, 0.5], 1: [1, 0.85], 2: [0.6, 0.18], 3: [0.42, 0.5], 4: [0.7, 0.8], 5: [0.68, 0.68], 6: [1, 0.82], 7: [0.55, 0.62], 8: [0.46, 0.55], 9: [0.4, 0.55], 10: [0.74, 0.7], 11: [1, 0.8], 12: [1, 0.82], 13: [0.92, 0.78] };
+const PACE: Record<SurfaceId, [pace: number, grip: number]> = { 0: [0.5, 0.5], 1: [1, 0.85], 2: [0.6, 0.18], 3: [0.42, 0.5], 4: [0.7, 0.8], 5: [0.68, 0.68], 6: [1, 0.82], 7: [0.55, 0.62], 8: [0.46, 0.55], 9: [0.4, 0.55], 10: [0.74, 0.7], 11: [1, 0.8], 12: [1, 0.82], 13: [0.92, 0.78], 14: [0.55, 0.62], 15: [0.5, 0.6], 16: [0.5, 0.55], 17: [0.88, 0.76], 18: [0.96, 0.8] };
 /** A truck on four sprung wheels: it steers with the front ones, leans in bends and is slow off the road. People in it can be hit through its thin sides. */
 export class Truck extends Tank {
   /** How far the front wheels are turned, to the right. */ lock = 0; prevLock = 0; /** How hard it just ran into something: metres a second lost at once. */ crash = 0; private was: V3 = { x: 0, y: 0, z: 0 };

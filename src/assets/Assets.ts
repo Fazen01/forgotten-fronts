@@ -10,7 +10,21 @@ export class Assets {
   constructor(private base = 'assets/') { this.manager.onProgress = (_, a, b) => this.onProgress(a / b); }
   url(texture: string) { return `${this.base}textures/${texture}.webp`; }
   /** Buildings and props packed by tools/blender/kit.py. */
-  async pack(name: string) { this.manager.itemStart(name); const r = await fetch(`${this.base}models/${name}.ffm`); if (!r.ok) throw new Error('missing model ' + name); let b = await r.arrayBuffer(); const h = new Uint8Array(b, 0, 2); if (h[0] === 0x1f && h[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); /* the finished build stores models gzipped */ this.manager.itemEnd(name); if (new DataView(b).getUint32(0, true) !== 0x314d4646) throw new Error(name + ' is not a model pack'); return b; }
+  async pack(name: string) { const b = await this.bytes(name); if (new DataView(b).getUint32(0, true) !== 0x314d4646) throw new Error(name + ' is not a model pack'); return b; }
+  /** A model file as it is, unpacked if need be. */
+  async bytes(name: string) { this.manager.itemStart(name); const r = await fetch(`${this.base}models/${name}.ffm`); if (!r.ok) throw new Error('missing model ' + name); let b = await r.arrayBuffer(); const h = new Uint8Array(b, 0, 2); if (h[0] === 0x1f && h[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); /* the finished build stores models gzipped */ this.manager.itemEnd(name); return b; }
+  /** Waits until the picture of a texture is there. */
+  async ready(...list: THREE.Texture[]) { for (const t of list) while (!t.image) await new Promise((r) => setTimeout(r, 20)); }
+  /** Makes sure that a cut-out picture (leaves) really is in the graphics chip. Once in a while a browser hands over an empty picture, and then every leaf in the game is missing; so look, and hand it over again. Says how many times it had to. */
+  async sure(gl: THREE.WebGLRenderer, t: THREE.Texture) {
+    await this.ready(t); const src = (t.image as HTMLImageElement).src, g = gl.getContext() as WebGL2RenderingContext; await (t.image as HTMLImageElement).decode?.().catch(() => {});
+    for (let k = 0; ; k++) {
+      gl.initTexture(t); const { width, height } = t.image as HTMLImageElement, l = Math.max(0, Math.floor(Math.log2(Math.max(width, height))) - 5), w = Math.max(1, width >> l), h = Math.max(1, height >> l), px = new Uint8Array(w * h * 4), was = g.getParameter(g.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null, fb = g.createFramebuffer();
+      g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, (gl.properties.get(t) as { __webglTexture: WebGLTexture }).__webglTexture, l); const can = g.checkFramebufferStatus(g.FRAMEBUFFER) === g.FRAMEBUFFER_COMPLETE; if (can) g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, px); g.bindFramebuffer(g.FRAMEBUFFER, was); g.deleteFramebuffer(fb);
+      if (!can || k > 5 || px.some((v, i) => i % 4 === 3 && v > 8)) { if (k) console.warn(`${src.split('/').pop()} arrived empty, loaded again ${k} times`); return k; }
+      await new Promise((r) => setTimeout(r, 60 * k)); t.image = await createImageBitmap(await (await fetch(src, { cache: 'reload' })).blob(), { imageOrientation: t.flipY ? 'flipY' : 'none', colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); t.needsUpdate = true;
+    }
+  }
   /** Colour textures by default; pass false for data such as normals and masks. Atlases mapped in Blender need flipY = false. */
   /** A name with a dot in it says itself what kind of file it is. */
   texture(name: string, color = !name.endsWith('_n'), repeat = true, flipY = true) { const k = name + color; let t = this.tex.get(k); if (!t) { t = this.tl.load(`${this.base}textures/${name.includes('.') ? name : name + '.webp'}`); t.flipY = flipY; if (color) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = this.aniso; this.tex.set(k, t); } return t; }

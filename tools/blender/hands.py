@@ -124,11 +124,16 @@ def sleeve(kind):
             a = 6.283 * k / seg; fold = nz(a * 1.0 + 1.3 * math.sin(t * 9), t * 26) * .0042 * min(1, t / .05) + nz(math.cos(a) * 3.1, t * 60 + math.sin(a) * 2) * .0022
             if kind == 'fi44': base2 = base * (.90 + .05 * min(1, t / .1)) + (.0030 if t < .088 else 0) - .0025 * math.exp(-((t - .0885) / .003) ** 2); fold = fold * (.45 if t < .088 else 1.15)
             elif kind == 'su44': base2 = base * (.86 if t < .050 else .86 + .20 * min(1, (t - .050) / .035)); fold = fold * (.3 if t < .050 else 1.3) + .0026 * math.sin(a * 13) * math.exp(-((t - .066) / .016) ** 2) * (t > .050) - .002 * math.exp(-((t - .052) / .003) ** 2)
+            elif kind in SLEEVES:  # cuff: where it is sewn, how wide, how loose above it
+                at, wide, loose, gath = SLEEVES[kind]; base2 = base * (wide if t < at else wide + loose * min(1, (t - at) / .04)) + (.0028 if t < at else 0) - .0025 * math.exp(-((t - at) / .003) ** 2); fold = fold * (.4 if t < at else 1.3) + gath * math.sin(a * 13) * math.exp(-((t - at - .015) / .016) ** 2) * (t > at)
             elif kind == 'smock': fold += .0022 * math.sin(a * 11) * math.exp(-((t - .035) / .03) ** 2); base2 = base * (1 + .10 * math.exp(-((t - .075) / .035) ** 2)) * (.93 if .012 < t < .035 else 1)
             else: fold = fold * .7 + .0040 * abs(math.sin(a * 4.5)) ** .6 - .0022; base2 = base * 1.04 * (.95 if .034 < t < .045 else 1)
             r = base2 + fold; ring.append((math.cos(a) * r, y, math.sin(a) * r * .92))
         R_.append(ring)
     b.loft(R_, 'cloth_' + kind, True, False); return b
+# sleeves of the later armies: cuff seam, width, looseness above it, gathers
+SLEEVES = {'us': (.030, .98, .10, .0008), 'jp': (.075, .90, .12, .0020)}; SKINS = {'jp': (.420, .238, .150)}
+PAINT.update(hand_us=dict(k='flat', c=BARE, r=.5, w=0), hand_jp=dict(k='flat', c=SKINS['jp'], r=.5, w=0), cloth_us=dict(k='cloth', c=(.146, .170, .104), r=.95, s=470, w=0), cloth_jp=dict(k='cloth', c=(.300, .222, .092), r=.95, s=620, w=0))
 PAINT.update(hand_fi44=dict(k='flat', c=BARE, r=.5, w=0), hand_su44=dict(k='flat', c=BARE, r=.5, w=0), cloth_fi44=dict(k='cloth', c=(.150, .158, .142), r=.95, s=560, w=0), cloth_su44=dict(k='cloth', c=(.190, .158, .080), r=.95, s=640, w=0), glove_fi=dict(k='knit', c=(.150, .150, .152), r=.96, w=0), glove_su=dict(k='leather', c=(.085, .047, .026), r=.6, w=.5), cloth_smock=dict(k='cloth', c=(.72, .73, .74), r=.95, s=620, w=0), cloth_quilt=dict(k='cloth', c=(.205, .175, .095), r=.96, s=560, w=0))
 def posed(ob, pose, H, side, name='posed'):
     """Copy of the glove bent into a pose, for pictures."""
@@ -136,7 +141,7 @@ def posed(ob, pose, H, side, name='posed'):
     if side == 'L': q.data.flip_normals()
     q.data.update(); return q
 if __name__ == '__main__':
-    k = sys.argv[sys.argv.index('--') + 1]; g = Gun(k, 1024); s44 = k.endswith('44'); o = bare(0) if s44 else glove(); o.name = 'hand'; [o.data.color_attributes.remove(q) for q in list(o.data.color_attributes)]; o.data.materials.clear(); o.data.materials.append(material('hand_' + k[5:] if s44 else 'glove_' + k[5:])); g.obs['hand'] = o; g.weight['hand'] = 1.5; g.part('sleeve', sleeve(k[5:] if s44 else 'smock' if k == 'arms_fi' else 'quilt'), weight=1.0)
+    k = sys.argv[sys.argv.index('--') + 1]; g = Gun(k, 1024); s44 = k.endswith('44') or k[5:] in SLEEVES; BARE = SKINS.get(k[5:], BARE); o = bare(0) if s44 else glove(); o.name = 'hand'; [o.data.color_attributes.remove(q) for q in list(o.data.color_attributes)]; o.data.materials.clear(); o.data.materials.append(material('hand_' + k[5:] if s44 else 'glove_' + k[5:])); g.obs['hand'] = o; g.weight['hand'] = 1.5; g.part('sleeve', sleeve(k[5:] if s44 else 'smock' if k == 'arms_fi' else 'quilt'), weight=1.0)
     for ob in g.meshes():
         n = len(ob.data.vertices); P = np.zeros(n * 3, np.float32); ob.data.vertices.foreach_get('co', P); I, W = weights(P.reshape(-1, 3))
         for nm, arr in (('_ji', I), ('_jw', W)): a = ob.data.attributes.new(nm, 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', arr.astype(np.float32).ravel())

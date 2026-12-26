@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Assets } from '../assets/Assets';
+import { granite } from './Boulders';
 interface Def { tex?: string; /** Makes the texture lighter than it is. */ boost?: number; tint?: THREE.ColorRepresentation; scale?: number; rough?: number; metal?: number; snow?: number; normal?: number; glow?: number; side?: THREE.Side; opacity?: number }
 /** Material names used in Blender mapped to real surfaces. snow = how much settles on upward faces. */
 export const MATS: Record<string, Def> = {
@@ -17,11 +18,13 @@ export function addSnow(m: THREE.MeshStandardMaterial, amount: number, noise: TH
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSnowP; varying vec3 vSnowN; uniform sampler2D snowNoise; uniform float snowAmt; float snowK;').replace('#include <color_fragment>', '#include <color_fragment>\n{ float up = normalize(vSnowN).y, nz = texture2D(snowNoise, vSnowP.xz * 0.23).g * 0.6 + texture2D(snowNoise, vSnowP.xz * 1.1 + vSnowP.y * 0.4).g * 0.4; snowK = smoothstep(0.16, 0.34, (up - 0.38) * snowAmt - (nz - 0.5) * 0.55);\n#ifdef USE_COLOR_ALPHA\nsnowK *= vColor.a; diffuseColor.a = opacity;\n#endif\n diffuseColor.rgb = mix(diffuseColor.rgb, ' + (moss ? 'vec3(0.075, 0.105, 0.030) * (0.6 + 0.8 * nz)' : 'vec3(0.86, 0.90, 0.97)') + ', snowK); }').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.85, snowK);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - snowK;'); }; m.customProgramCacheKey = () => (moss ? 'moss' : 'snow');
 }
 export class Materials {
-  private cache = new Map<string, THREE.MeshStandardMaterial>(); constructor(private a: Assets, private green = false) {}
+  private cache = new Map<string, THREE.MeshStandardMaterial>(); constructor(private a: Assets, private green = false, /** Desert: sandstone, and sand on it instead of moss. */ private sandy = false) {}
   get(name: string, o: Def = {}, vertexColors = true) {
     const key = name + JSON.stringify(o) + vertexColors, hit = this.cache.get(key); if (hit) return hit; const d = { ...(MATS[name] ?? { tint: '#ff00ff' }), ...o }, m = new THREE.MeshStandardMaterial({ color: d.tint ?? '#ffffff', roughness: d.rough ?? 0.8, metalness: d.metal ?? 0, vertexColors, side: d.side ?? THREE.FrontSide }); m.name = name; if (d.boost) m.color.multiplyScalar(d.boost); if (d.opacity) { m.transparent = true; m.opacity = d.opacity; m.depthWrite = false; }
-    if (d.tex) { m.map = this.scaled(d.tex, d.scale ?? 1, true); m.normalMap = this.scaled(d.tex + '_n', d.scale ?? 1, false); m.normalScale.setScalar(d.normal ?? 0.9); } const top = o.snow === 0 ? 0 : this.green ? MOSS[name] : d.snow; if (top) addSnow(m, top, this.a.texture('noise', false), this.green); this.cache.set(key, m); return m;
+    if (d.tex) { m.map = this.scaled(d.tex, d.scale ?? 1, true); m.normalMap = this.scaled(d.tex + '_n', d.scale ?? 1, false); m.normalScale.setScalar(d.normal ?? 0.9); } const top = o.snow === 0 ? 0 : this.green ? (this.sandy ? 0 : MOSS[name]) : d.snow; if (top) addSnow(m, top, this.a.texture('noise', false), this.green); this.cache.set(key, m); return m;
   }
+  /** Granite boulders: with moss in summer, snow in winter, or washed bare by a river. */
+  boulder(wet = false) { return granite(this.a, this.sandy ? 'sand' : wet ? 'wet' : this.green ? 'moss' : 'snow'); }
   private sc = new Map<string, THREE.Texture>(); private scaled(n: string, k: number, color: boolean) { const id = n + k; let t = this.sc.get(id); if (!t) { t = this.a.texture(n, color).clone(); t.repeat.set(k, k); this.sc.set(id, t); const src = this.a.texture(n, color); const wait = () => { if (src.image) { t!.image = src.image; t!.needsUpdate = true; } else setTimeout(wait, 30); }; wait(); } return t; }
   /** Swap a loaded model's placeholder materials for these. */
   dress(root: THREE.Object3D, over: Record<string, Def> = {}) { root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const vc = !!m.geometry.getAttribute('color'), f = (x: THREE.Material) => this.get(x.name.replace(/\.\d+$/, ''), over[x.name] ?? {}, vc); m.material = Array.isArray(m.material) ? m.material.map(f) : f(m.material); m.castShadow = m.receiveShadow = true; }); return root; }

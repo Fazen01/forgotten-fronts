@@ -1,31 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forgotten Fronts</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forgotten Fronts (voices: elevenlabs.io)</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#10151c;color:#e8edf3;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block}
-#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:safe flex-end;padding:5vh 6vw;overflow-y:auto;background:linear-gradient(0deg,#0b1017f2,#0b101788 55%,#0b101722);cursor:pointer}
-body.playing #start{display:none}h1{font-size:clamp(34px,5vw,64px);line-height:1;margin:0 0 10px;font-weight:600;letter-spacing:-.01em}#start p{margin:0 0 22px;color:#b9c5d3;max-width:56ch}
-.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 22px;max-width:1080px;margin:0;font-size:13px;color:#cbd5e0}.keys b{display:inline-block;min-width:82px;margin-right:8px;color:#fff;font-weight:600}
-#track{height:3px;width:min(420px,100%);background:#ffffff22;margin-bottom:8px}#bar{height:100%;width:0;background:#e9b36f;transition:width .2s}body.ready #track{display:none}#status{align-self:flex-start;min-width:220px}body:not(.ready) #status{background:none;color:#e8edf3;padding-left:0;text-align:left;cursor:default}#setup{display:flex;flex-wrap:wrap;gap:0 30px;margin:8px 0 20px;max-width:1080px}#setup #war{display:contents}
-.pick[hidden]{display:none!important}.pick{margin-top:12px;display:flex;gap:6px;align-items:center;color:#b9c5d3}.pick button{font:inherit;color:#e8edf3;background:#ffffff14;border:1px solid #ffffff2b;padding:5px 12px;border-radius:3px;cursor:pointer}.pick button:disabled{opacity:.4;cursor:default}.pick button.on{background:#e9b36f;border-color:#e9b36f;color:#1a1208}
-#levels{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 26px;color:#b9c5d3;cursor:default;width:fit-content}#levels label{display:flex;align-items:center;gap:10px}#levels input{width:130px;accent-color:#e9b36f;cursor:pointer}#levels output{min-width:38px;color:#e8edf3;font-variant-numeric:tabular-nums}
-.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px #000a;display:none}body.playing .hud{display:block}#cross{left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fffc;box-shadow:0 0 0 1px #0006}body.aiming #cross,body.scoped #cross{display:none!important}
-#weapon{right:3vw;bottom:4vh;text-align:right}#ammo{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}#sbar{height:2px;width:150px;background:#fff3;margin:6px 0 0 auto}#stamina{height:100%;background:#fff}#hint{left:0;right:0;bottom:17vh;text-align:center;font-weight:600;white-space:pre}#hits{left:50%;top:calc(50% + 48px);margin-left:34px;white-space:pre;font-size:13px}
-#slots{display:flex;gap:14px;justify-content:flex-end;margin-top:8px;font-size:12px;color:#c9d3de}#slots span.on{color:#fff;font-weight:600}#slots b{color:#e9b36f;margin-right:4px}#note{left:0;right:0;top:62%;text-align:center;font-weight:600}#rest{font-size:12px;color:#e9b36f;height:18px}
-#scope{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0 34vh,#0006 39vh,#000d 42vh,#000 43.2vh)}body.playing.scoped #scope{display:block}#scope svg{position:absolute;left:50%;top:50%;width:86.4vh;height:86.4vh;transform:translate(-50%,-50%)}
-#gunmark{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;display:none}#gunmark::after{content:'';position:absolute;left:-11px;top:-11px;width:18px;height:18px;border:2px solid #fffd;border-radius:50%;box-shadow:0 0 0 1px #0007,inset 0 0 0 1px #0004}#gunmark.wait::after{border-color:#e9b36f;border-style:dashed}body:not(.playing) #gunmark{display:none!important}
-#tsight{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0 40vh,#0005 45vh,#000c 48vh,#000 49.4vh)}body.playing.sighted #tsight{display:block}body.sighted #cross{display:none!important}#tsight svg{position:absolute;left:50%;top:50%;width:98vh;height:98vh;transform:translate(-50%,-50%)}
-#sides{display:flex;gap:8px;margin-bottom:8px}#sides button{font:inherit;font-weight:600;color:#e8edf3;background:#ffffff14;border:1px solid #ffffff2b;padding:8px 20px;border-radius:3px;cursor:pointer}#sides button.on{background:#e9b36f;border-color:#e9b36f;color:#1a1208}
-#classes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:1080px;margin-bottom:18px;cursor:default}#classes button{font:inherit;text-align:left;color:#cbd5e0;background:#0e141cc9;border:1px solid #ffffff26;padding:10px 12px;border-radius:3px;cursor:pointer;display:flex;flex-direction:column;gap:3px;line-height:1.35}#classes button:hover{border-color:#ffffff66}#classes button.on{border-color:#e9b36f;box-shadow:inset 0 0 0 1px #e9b36f}#classes strong{color:#fff;font-size:15px}#classes em{font-style:normal;color:#e9c391;font-size:13px}#classes small{font-size:12px;color:#a9b6c5}@media(max-width:1000px){#classes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* own side: names over their heads, and a warning when the gun points at one of them */
-#names{inset:0;overflow:hidden}#names span{position:absolute;left:0;top:0;padding-bottom:9px;font-size:15px;font-weight:600;line-height:1;white-space:nowrap;color:#b6f08c;text-shadow:0 0 2px #000,0 0 3px #000c,0 1px 4px #000c;will-change:transform}#names span::after{content:'';position:absolute;left:50%;bottom:0;margin-left:-5px;border:5px solid transparent;border-top:6px solid #b6f08c;border-bottom:0;filter:drop-shadow(0 0 1px #000)}#names span.up::after{display:none}
-#friend{left:0;right:0;top:calc(50% + 20px);text-align:center;font-weight:600;color:#b6f08c;text-shadow:0 0 2px #000,0 0 4px #000}body.playing #friend{display:none}body.playing.friendly #friend{display:block}body.friendly #cross{width:22px;height:22px;margin:-11px;background:none;border:2px solid #b6f08c;box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0006}body.friendly #gunmark::after{border-color:#b6f08c}
-/* map */
-#map{position:fixed;inset:0;display:none;justify-content:center;align-items:center;gap:26px;background:#0a0e14c4;pointer-events:none}body.playing.mapping #map{display:flex}body.mapping .hud,body.mapping #scope,body.mapping #tsight,body.mapping #gunmark{display:none!important}
-.sheet{position:relative;box-shadow:0 10px 50px #000a}.sheet canvas{display:block}.sheet canvas+canvas{position:absolute;inset:0}#map aside{width:232px}#map h2{margin:0 0 10px;font-size:20px;font-weight:600}#map ul{list-style:none;margin:0;padding:0}#map li{display:grid;grid-template-columns:1fr auto;padding:7px 0;border-top:1px solid #ffffff24;line-height:1.3}#map li strong{font-weight:600;color:#b6f08c}#map li span{font-variant-numeric:tabular-nums;color:#e8edf3}#map li small{grid-column:1/-1;font-size:13px;color:#b9c5d3}#map .tight li{grid-template-columns:auto 1fr auto;column-gap:7px;align-items:baseline;padding:var(--pad,3px) 0;font-size:14px}#map .tight small{grid-column:auto;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#map .tight span{order:1}#map li.you strong{color:#ffa06e}#map li.down strong,#map li.down span{color:#8b96a3}#map p{margin:16px 0 0;color:#b9c5d3}#map p b{margin-right:6px;color:#fff}@media(max-width:1000px){#map aside{display:none}}
-#debug{left:12px;top:12px;font:12px/1.45 Consolas,monospace;white-space:pre;background:#0009;padding:8px 10px}body:not(.debug) #debug{display:none!important}body.debug #debug{display:block}
 </style>
 </head>
 <body>
@@ -39,22 +18,7 @@ body.playing #start{display:none}h1{font-size:clamp(34px,5vw,64px);line-height:1
 <div id="names" class="hud"></div><div id="friend" class="hud">Teammate</div>
 <div id="map"></div>
 <div id="debug" class="hud"></div>
-<div id="start">
-  <h1>Forgotten Fronts</h1><p>Honkajärvi, winter 1940. Two sides fight over five flags. Stand near a flag until yours hangs at the top. Every man who falls has to be replaced, and the side with the most flags wears the other one down: whoever runs out of men first has lost.</p>
-  <div id="sides"></div><div id="classes"></div>
-  <div id="track"><div id="bar"></div></div><button id="status" class="go">Loading</button>
-  <div id="setup">
-  <div id="war"><div id="level" class="pick">Enemy <button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div><div id="size" class="pick">Soldiers on each side <button data-s="8">8</button><button data-s="12">12</button><button data-s="16">16</button><button data-s="18">18</button></div><div id="wits" class="pick">Bots <button data-w="mixed">Mixed</button><button data-w="old">Old</button></div><div id="voices" class="pick" hidden>Voices <button data-v="1">On</button><button data-v="0">Off</button></div></div>
-  <div id="area" class="pick">Place <button data-a="front">Honkajärvi, winter</button><button data-a="ruiskoski">Ruiskoski, summer</button><button data-a="viipuri">Viipuri, city</button><button data-a="meadow">Summer practice</button><button data-a="summer">Summer meadow</button><button data-a="hamlet">Village houses</button><button data-a="kortteli">Town houses</button><button data-a="village">Sample village</button><button data-a="range">Test range</button></div>
-  <div id="hands" class="pick">Hands and guns: <button data-h="old">Old</button><button data-h="new">New</button></div>
-  <div id="look" class="pick">Look <button data-k="new">New</button><button data-k="old">Old</button></div>
-  <div id="sounds" class="pick">Sounds <button data-n="old">Old</button><button data-n="new">New</button></div>
-  <div id="quality" class="pick">Graphics <button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high" class="on">High</button></div>
-  <div id="levels"><label>Sound <input type="range" id="sound" min="0" max="100" step="5"><output id="soundv"></output></label><label>Wind, birds <input type="range" id="wind" min="0" max="100" step="5"><output id="windv"></output></label></div>
-  </div>
-  <p id="credit" hidden>Soldiers' voices made with elevenlabs.io</p>
-  <div class="keys"><span><b>WASD</b>Move</span><span><b>Shift</b>Sprint</span><span><b>Space</b>Jump, climb</span><span><b>W / S on a ladder</b>Up, down</span><span><b>C</b>Crouch</span><span><b>Z</b>Lie down</span><span><b>Q / E</b>Lean</span><span><b>Mouse</b>Shoot / aim</span><span><b>1 to 5, wheel</b>Change weapon</span><span><b>R</b>Reload</span><span><b>G</b>Quick grenade</span><span><b>V</b>Hit, bayonet</span><span><b>Shift, aiming</b>Hold your breath</span><span><b>K</b>Change class</span><span><b>F</b>Tank, truck, ammo box</span><span><b>1, 2, 3 in tank</b>Shells, machine gun</span><span><b>B in tank</b>Hatch view</span><span><b>M</b>Map</span><span><b>Tab</b>Score</span><span><b>P</b>Show bot paths</span><span><b>L</b>Look: New / Old</span><span><b>Y</b>Hands and guns: New / Old</span><span><b>N</b>Sounds: New / Old</span><span><b>F3</b>Performance</span><span><b>Esc</b>Pause</span></div>
-</div>
+<div id="start" tabindex="-1"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

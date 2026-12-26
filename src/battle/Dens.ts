@@ -9,6 +9,8 @@ import table from './dens.json';
 export interface DenDef { nodes: [number, number, number, number, number][]; nests: { n: number; a: number; w: number; low: boolean; g?: string[] }[] }
 /** Tells two houses with the same name apart, and an old table from a changed house. */
 export const denKey = (s: Structure) => `${s.def.name}/${s.def.pieces.length}/${s.radius.toFixed(1)}`;
+/** A window of paper on a thin lattice: nobody sees through it, but a rifle butt goes through it as through glass. */
+export const papery = (p: Piece) => p.def.kind === 'window' && p.def.material === 'wood' && (p.def.hp ?? 99) <= 8 && !p.panes && !p.def.ghost;
 /** For stairs that lead up to something else, like the walls of the castle: each has its own places, by where it stands. */
 export const spotKey = (s: Structure) => `${s.def.name}@${Math.round(s.at.x)},${Math.round(s.at.z)}`;
 interface Node extends V3 { from: number; rail: Ladder | null }
@@ -21,6 +23,8 @@ export class Den {
     const rails = ph.ladders.filter((l) => (l.owner as Piece | undefined)?.s === s); this.nodes = d.nodes.map(([x, y, z, from]) => ({ ...s.toWorld({ x, y, z }), from, rail: null })); d.nodes.forEach((n, i) => { if (!n[4]) return; const p = this.nodes[n[3]]; this.nodes[i].rail = rails.sort((a, b) => Math.hypot(a.foot.x - p.x, a.foot.z - p.z) - Math.hypot(b.foot.x - p.x, b.foot.z - p.z))[0] ?? null; });
     this.nests = d.nests.map((q) => { const a = (q.a * Math.PI) / 180, o = s.toWorld({ x: Math.cos(a), y: 0, z: Math.sin(a) }), out = { x: o.x - s.at.x, y: 0, z: o.z - s.at.z }, half = (q.w * 15 * Math.PI) / 360, p = this.nodes[q.n]; let low = 0; for (let k = 0; k < 8; k++) if (Math.cos((k * Math.PI) / 4) * out.x + Math.sin((k * Math.PI) / 4) * out.z > Math.cos(half + 0.4)) low |= 1 << k; return { pos: { x: p.x, y: p.y + 0.02, z: p.z }, low, high: 0, taken: 0, den: this, node: q.n, out, half, crouch: q.low, panes: s.pieces.filter((k) => q.g?.includes(k.def.id)), up: d.nodes[q.n][1], bad: 0 }; });
   }
+  /** The nearest place in here on the floor where somebody stands, or -1. */
+  floor(p: V3) { let best = -1, bd = 25; this.nodes.forEach((n, i) => { const d = (n.x - p.x) ** 2 + (n.z - p.z) ** 2; if (d < bd && Math.abs(n.y - p.y) < 0.8) { bd = d; best = i; } }); return best; }
   /** The way back to the door from here, and which door that is. */
   private down(n: number) { const l: number[] = []; for (let i = n; i >= 0; i = this.nodes[i].from) l.push(i); return l; }
   /** Out of the house, starting with the place where he is. */

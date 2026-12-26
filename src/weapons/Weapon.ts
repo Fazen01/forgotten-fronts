@@ -31,7 +31,7 @@ export class Weapon {
     const out: Ev[] = [], d = this.def; this.time += dt; this.sinceShot += dt; this.noRest -= dt; this.heat = damp(this.heat, 0, 4.2, dt); if (this.cool > 0) this.cool -= dt; this.breath = clamp01(this.breath + (i.steady && this.aim > 0.5 ? -dt / 6 : dt / 4));
     const fresh = i.trigger && !this.held; this.held = i.trigger; const ready = !d.heavy || i.rested; if (fresh && this.reloading) this.stop = true;
     this.aim = approach(this.aim, i.aim && !i.blocked && ready && !(this.busy && this.act!.name !== 'draw') ? 1 : 0, dt / d.aimTime);
-    if (this.act) { const a = this.act, end = advance(a, dt, (e) => { if (e[1] === 'sound') out.push({ type: 'sound', name: e[2]! }); else if (e[1] === 'eject') { if (this.spent) out.push({ type: 'eject' }); this.spent = false; } else if (e[1] === 'ammo') this.fill(a.name); else if (e[1] === 'dropclip') out.push({ type: 'dropclip' }); else if (e[1] === 'hit') out.push({ type: 'hit' }); }); if (end) { this.act = null; this.next(a.name); } }
+    if (this.act) { const a = this.act, end = advance(a, dt, (e) => { if (e[1] === 'sound') out.push({ type: 'sound', name: e[2]! }); else if (e[1] === 'eject') { if (this.spent) out.push({ type: 'eject' }); this.spent = false; } else if (e[1] === 'ammo') this.fill(a.name); else if (e[1] === 'spill') { for (let k = this.rounds; k < d.mag; k++) out.push({ type: 'eject' }); } else if (e[1] === 'dropclip') out.push({ type: 'dropclip' }); else if (e[1] === 'hit') out.push({ type: 'hit' }); }); if (end) { this.act = null; this.next(a.name); } }
     if (i.blocked) { this.wantFire = false; return out; } const act = this.act;
     if (i.melee && (!act || act.name === 'cycle') && !i.rested) { this.play('melee'); return out; }
     if (!act) {
@@ -46,18 +46,18 @@ export class Weapon {
     return out;
   }
   private shoot(i: Situation, out: Ev[]) {
-    const d = this.def; this.wantFire = false; this.rounds--; this.shots++; this.cool = Math.max(-1 / 60, this.cool) + 60 / d.rpm; this.sinceShot = 0; out.push({ type: 'fire', spread: this.spread(i) }); if (d.mode === 'bolt' || d.load === 'breech') this.spent = true; else if (d.load !== 'tube') out.push({ type: 'eject' });
+    const d = this.def; this.wantFire = false; this.rounds--; this.shots++; this.cool = Math.max(-1 / 60, this.cool) + 60 / d.rpm; this.sinceShot = 0; out.push({ type: 'fire', spread: this.spread(i) }); if (d.mode === 'bolt' || d.load === 'breech') this.spent = true; else if (d.load !== 'tube' && d.load !== 'break') out.push({ type: 'eject' }); if (d.load === 'block' && d.mode !== 'bolt' && !this.rounds) out.push({ type: 'dropclip' }, { type: 'sound', name: 'ping' });
     const k = d.kick * DEG * (i.stance === 'prone' ? 0.72 : i.stance === 'crouch' ? 0.88 : 1) * (i.rested ? (d.kind === 'at' ? 0.8 : 0.42) : 1) * (1.12 - 0.12 * this.aim), a = d.mode === 'auto'; this.heat = Math.min(2.4, this.heat + d.kick * (a ? 0.55 : 0.3)); this.recoil.hit(k * this.rng.range(0.85, 1.15), this.rng.gauss(d.side * DEG * 0.6) * (i.rested ? 0.45 : 1) + (a ? 0.12 * k : 0.05 * k), d.climb);
   }
   /** Nothing left for it at all. */ get dry() { return !this.rounds && this.reserve <= 0; }
-  startReload() { if (this.busy || this.rounds >= this.def.mag || this.reserve <= 0) return false; const l = this.def.load; this.stop = false; if (l === 'single' || (l === 'clip' && (this.rounds > 0 || this.reserve < 5))) this.play('open'); else this.play(this.rounds ? 'load' : 'loadEmpty'); return true; }
-  private fill(name: string) { if (name === 'one') { this.rounds++; this.reserve--; return; } const n = Math.min(this.def.mag - this.rounds, this.reserve); this.rounds += n; this.reserve -= n; }
+  startReload() { if (this.busy || this.rounds >= this.def.mag || this.reserve <= 0) return false; const l = this.def.load; this.stop = false; if (l === 'single' || (l === 'clip' && (this.def.mag - this.rounds < 5 || this.reserve < 5))) this.play('open'); else this.play(this.rounds || (l === 'clip' && this.def.mag > 5 && this.reserve < 10) ? 'load' : 'loadEmpty'); return true; }
+  private fill(name: string) { if (name === 'one') { this.rounds++; this.reserve--; return; } const n = Math.min(this.def.mag - this.rounds, this.reserve, this.def.load === 'clip' ? 5 : 999); this.rounds += n; this.reserve -= n; }
   private next(name: string) { if (name === 'open' || name === 'one') this.play(!this.stop && this.rounds < this.def.mag && this.reserve > 0 ? 'one' : 'close'); }
 }
 /** Grenades, bottles and charges: draw, prepare, hold, throw. */
 export class Thrower {
   act: Act | null = null; primed = false; burning = 0; count: number; private queued = false; private lob = false; private readonly big: boolean;
-  constructor(readonly item: ThrowItem, count: number) { this.count = count; this.big = item.id === 'satchel' || item.id === 'kasapanos'; }
+  constructor(readonly item: ThrowItem, count: number) { this.count = count; this.big = item.def.kind === 'satchel'; }
   play(n: 'draw' | 'prime' | 'held' | 'throw' | 'lob' | 'lay' | 'holster') { this.act = { name: n, clip: this.item.lay || n === 'lay' ? mineClip(n === 'draw' || n === 'holster' ? n : 'lay') : throwClip(n, this.item.ready, this.big), t: 0 }; }
   /** done: thrown, and the hand is free again. */
   step(dt: number, i: { trigger: boolean; lob: boolean; blocked: boolean }): { ev: Ev[]; done: boolean } {

@@ -1,0 +1,3 @@
+# batch.sh <dir> <plan> <size> <secs> "seed swap" ...
+D=$1; PL=$2; SZ=$3; SE=$4; shift 4; mkdir -p $D
+for a in "$@"; do set -- $a; timeout 110 node out/sim.mjs $PL $SZ $1 $SE $2 $D/m$SZ-$1$2.json > $D/m$SZ-$1$2.log 2>&1 & done; wait

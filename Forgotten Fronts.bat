@@ -5,9 +5,10 @@ cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 goto nonode
 
-rem Already running? Then only open the game again.
+rem Already running? Then get the newest version ready for that window too, and open the game again.
+set "RUNNING="
 netstat -ano | findstr /r /c:":5190 .*LISTENING" >nul
-if not errorlevel 1 goto again
+if not errorlevel 1 set "RUNNING=1"
 
 if exist "node_modules\vite\bin\vite.js" goto build
 echo First start: getting the parts the game needs. This happens only once...
@@ -18,6 +19,7 @@ if errorlevel 1 goto bad
 echo Getting the game ready...
 node "node_modules\vite\bin\vite.js" build --logLevel error
 if errorlevel 1 goto bad
+if defined RUNNING goto again
 
 echo.
 echo   Forgotten Fronts is running. It opens in your browser.

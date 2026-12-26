@@ -15,6 +15,23 @@ def area(P): return abs(sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P
 def across(P, y):
     """Leftmost and rightmost x of a convex outline at height y."""
     X = [p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]) for p, q in zip(P, P[1:] + P[:1]) if abs(q[1] - p[1]) > 1e-9 and min(p[1], q[1]) - 1e-9 <= y <= max(p[1], q[1]) + 1e-9]; return (min(X), max(X)) if X else (0, 0)
+def snowsheet(b, M, P, poly, free, thick=.21, seed=0):
+    """Snow on one piece P of a roof slope: rounded along the free edges of the whole slope, closed at the sides, a little blown over the eave."""
+    y0, y1 = min(p[1] for p in P), max(p[1] for p in P); w = max(p[0] for p in P) - min(p[0] for p in P); gx, gy = max(3, round(w / .34)), max(3, round((y1 - y0) / .34)); E = []
+    for t in free: u, q = poly[t], poly[(t + 1) % len(poly)]; L = math.dist(u, q); E.append((u, ((q[1] - u[1]) / L, -(q[0] - u[0]) / L)))
+    def off(x, y): return min([-(x - u[0]) * n[0] - (y - u[1]) * n[1] for u, n in E] or [9])
+    def top(x, y): e = min(1, max(0, off(x, y) + .1) / .34); return .070 + thick * (1 + .27 * nz(x * .9 + seed, y * .9) + .10 * nz(x * 2.7, y * 2.3 + seed)) * math.sqrt(e)
+    def push(x, y):  # the edge hangs over the eave
+        for u, n in E:
+            d = -(x - u[0]) * n[0] - (y - u[1]) * n[1]
+            if d < .03: x += n[0] * .1; y += n[1] * .1
+        return x, y
+    G = []
+    for j in range(gy + 1):
+        y = y0 + (y1 - y0) * min(.9999, max(.0001, j / gy)); xa, xe = across(P, y); G.append([push(xa + (xe - xa) * i / gx, y) for i in range(gx + 1)])
+    c = gx + 1; v = [(x, y, top(x, y)) for r in G for x, y in r]; f = [(j * c + i, j * c + i + 1, (j + 1) * c + i + 1, (j + 1) * c + i) for j in range(gy) for i in range(gx)]; b.add(v, f, [[(v[k][0], v[k][1]) for k in q] for q in f], 'snowcap', True, M)
+    for line in (G[0], [r[-1] for r in G], G[-1][::-1], [r[0] for r in G][::-1]):
+        v = [(x, y, z) for x, y in line for z in (.056, max(.057, top(x, y)))]; f = [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(len(line) - 1) if math.dist(line[k], line[k + 1]) > .004]; f and b.add(v, f, [[(v[k][0] + v[k][1], v[k][2]) for k in q] for q in f], 'snowcap', False, M)
 def pslope(s, id, M, poly, nx, nj, cover='tiles', under='planks', trim=(0,), eave='white', hp=70, rafter=.95, mat='wood', lip=True, beams=True):
     """One roof slope of any convex outline (counter-clockwise). M: x along the eave, y up the slope, z out of the roof. trim: which edges of the outline get a board; edge 0 is the eave."""
     X0, X1, Y0, Y1 = min(p[0] for p in poly), max(p[0] for p in poly), min(p[1] for p in poly), max(p[1] for p in poly); k = 0
@@ -32,6 +49,9 @@ def pslope(s, id, M, poly, nx, nj, cover='tiles', under='planks', trim=(0,), eav
                     if off(p) > .004 or off(r) > .004: continue
                     l = math.dist(p, r); an = math.atan2(r[1] - p[1], r[0] - p[0]); nx_, ny_ = math.sin(an), -math.cos(an)
                     if eave: b.box(((p[0] + r[0]) / 2 + nx_ * .012, (p[1] + r[1]) / 2 + ny_ * .012, -.025), (l + .004, .028, .18), eave, (0, 0, math.degrees(an)), grain=0, M=M)
+                    if t == 0 and lip and cover == 'tongwa':  # round ends of the tile rows, 24 cm apart like in the picture
+                        for g in range(math.ceil(p[0] / .24 - .24), math.floor(r[0] / .24 - .24 - .5) + 1):
+                            c_ = (g + .5) * .24; A_ = [(c_ + .072 * math.cos(w_), .05 + .078 * math.sin(w_)) for w_ in (0, .8, 1.571, 2.342, 3.1416)]; b.add([(x, p[1] - .07, z) for x, z in A_], [(0, 1, 2, 3, 4)], [[(x * .4, z) for x, z in A_]], cover, False, M); b.add([(x, y, z) for x, z in A_ for y in (p[1] - .07, p[1] + .16)], [(2 * h, 2 * h + 1, 2 * h + 3, 2 * h + 2) for h in range(4)], [[(c_ - .06 + .03 * h, 0), (c_ - .06 + .03 * h, .23), (c_ - .03 + .03 * h, .23), (c_ - .03 + .03 * h, 0)] for h in range(4)], cover, True, M)
                     if t == 0 and lip and cover == 'tiles':  # wavy lower edge of the tiles
                         m = max(3, round(l / .0833)); xs = [p[0] + (r[0] - p[0]) * h / m for h in range(m + 1)]; zf = lambda x: .072 + .045 * math.exp(-(((x / .25) % 1 - .24) / .19) ** 2); v = [w_ for x in xs for w_ in ((x, p[1] - .055, .05), (x, p[1] - .055, zf(x)), (x, p[1] + .05, .068))]; b.add(v, [g for h in range(m) for g in ((3 * h, 3 * h + 3, 3 * h + 4, 3 * h + 1), (3 * h + 1, 3 * h + 4, 3 * h + 5, 3 * h + 2))], [g for h in range(m) for g in ([(xs[h], .27), (xs[h + 1], .27), (xs[h + 1], .29), (xs[h], .29)], [(xs[h], .02), (xs[h + 1], .02), (xs[h + 1], .1), (xs[h], .1)])], cover, True, M)
             if beams:
@@ -39,6 +59,7 @@ def pslope(s, id, M, poly, nx, nj, cover='tiles', under='planks', trim=(0,), eav
                 for q in range(m):
                     x = a + (e - a) * (q + .5) / m; ya, ye = across([(p[1], p[0]) for p in P], x)
                     if ye - ya > .12: b.box((x, (ya + ye) / 2, -.05), (.08, ye - ya, .12), 'wood', grain=1, M=M)
+            if not SUMMER: snowsheet(b, M, P, poly, trim, seed=len(id) * 1.7 + ord(id[-1]))
             y0, y1 = min(p[1] for p in P), max(p[1] for p in P); h = 1 if n == 4 and abs(area(P) - (y1 - y0) * (max(p[0] for p in P) - min(p[0] for p in P))) < .01 else 3; bx = []
             for q in range(h):
                 ym = y0 + (y1 - y0) * (q + .5) / h; u, w = across(P, ym)
@@ -55,7 +76,8 @@ def ridgecap(s, id, p, q, mat='tiles', beam=True, part=2.4, valley=False):
     M = along(p, q); L = math.dist(p, q); n = max(1, round(L / part))
     for i in range(n):
         a, e = L * i / n, L * (i + 1) / n; b = MB()
-        if mat == 'tiles':
+        if not SUMMER: m = max(2, round((e - a) / .5)); b.tube([(a + (e - a) * k / m, 0, .02 + .025 * nz(p[0] + p[1] + (a + (e - a) * k / m) * 1.7, p[2])) for k in range(m + 1)], .27, 'snowcap', 9, caps=True, M=M @ Matrix.Diagonal((1, 1, .62, 1)))
+        elif mat == 'tiles':
             m = max(1, round((e - a) / .4))
             for k in range(m): x0, x1 = a + (e - a) * k / m, a + (e - a) * (k + 1) / m; b.tube([(x0 - .02, 0, .035), (x1 + .02, 0, .055)], .115, 'tiles', 10, M=M)
         else: b.tube([(a, 0, .05), (e, 0, .05)], .05, mat, 6, caps=i in (0, n - 1), M=M); [b.box(((a + e) / 2, sy * .11, .035), (e - a, .2, .012), mat, (sy * 24 if valley else -sy * 24, 0, 0), M=M) for sy in (-1, 1)]
@@ -83,14 +105,14 @@ def tile_roof(s, W, D, top, pitch, ov=.5, ovx=.45, nx=4, nj=2, cover='tiles', un
         else: pslope(s, id + d, M, [(a, 0), (e, 0), (e, L), (a, L)], nx, nj, cover, under, (0, 1, 3), eave, hp)
     ridgecap(s, id + 'top', (X0 + .02, 0, zr + .05), (X1 - .02, 0, zr + .05), cover); return zr
 # ------------------------------------------------------------------ stone and brick
-def mpanel(s, id, M, x0, x1, z0, top, holes, out, inn, th=.4, kind='wall', mat='brick', hp=None, ends=(False, False), seed=0, trim=None, core='brick', cell=None, **_):
+def mpanel(s, id, M, x0, x1, z0, top, holes, out, inn, th=.4, kind='wall', mat='brick', hp=None, ends=(False, False), seed=0, trim=None, core='brick', cell=None, reveal=None, **_):
     """Section of a stone or brick wall. The broken version has a hole with toothed edges, and plaster fallen off round it."""
     q = random.Random(seed); f = top if callable(top) else (lambda x: top); h = th / 2; ok, hurt = MB(), MB(); hs = [g for g in holes if g[1] > x0 and g[0] < x1]; bx = []; cw, ch = cell or ((.36, .27) if 'stone' in core else (.25, .16)); face = lambda b, a, e, za, ze, ta, te, mo, mi, k=.7: (quad(b, [(a, -h, za), (e, -h, ze), (e, -h, te), (a, -h, ta)], mo, M, cell=k), quad(b, [(e, h, ze), (a, h, za), (a, h, ta), (e, h, te)], mi, M, cell=k))
     for a, e, za, ze, ta, te in cutrect(x0, x1, z0, f, hs):
         face(ok, a, e, za, ze, ta, te, out, inn, .5); zt = (ta + te) / 2; bx.append(mbox(M, ((a + e) / 2, 0, (za + zt) / 2), ((e - a) / 2, h, max(.03, (zt - za) / 2))))
         for x, sg in ((a, -1), (e, 1)):
-            if abs(x - (x0 if sg < 0 else x1)) < .01 or any(abs(x - (g[1] if sg < 0 else g[0])) < .01 for g in hs): z_, t_ = (za, ta) if sg < 0 else (ze, te); c = [(x, -h, z_), (x, h, z_), (x, h, t_), (x, -h, t_)]; quad(ok, c if sg > 0 else c[::-1], out if (sg < 0 and ends[0] and abs(x - x0) < .01) or (sg > 0 and ends[1] and abs(x - x1) < .01) else core, M, [(0, z_), (th, z_), (th, t_), (0, t_)] if sg > 0 else [(0, t_), (th, t_), (th, z_), (0, z_)])
-        quad(ok, [(a, -h, ta), (e, -h, te), (e, h, te), (a, h, ta)], core, M, [(a, 0), (e, 0), (e, th), (a, th)]); quad(ok, [(e, -h, ze), (a, -h, za), (a, h, za), (e, h, ze)], core, M, [(e, 0), (a, 0), (a, th), (e, th)])
+            if abs(x - (x0 if sg < 0 else x1)) < .01 or any(abs(x - (g[1] if sg < 0 else g[0])) < .01 for g in hs): z_, t_ = (za, ta) if sg < 0 else (ze, te); c = [(x, -h, z_), (x, h, z_), (x, h, t_), (x, -h, t_)]; quad(ok, c if sg > 0 else c[::-1], out if (sg < 0 and ends[0] and abs(x - x0) < .01) or (sg > 0 and ends[1] and abs(x - x1) < .01) else reveal or core, M, [(0, z_), (th, z_), (th, t_), (0, t_)] if sg > 0 else [(0, t_), (th, t_), (th, z_), (0, z_)])
+        quad(ok, [(a, -h, ta), (e, -h, te), (e, h, te), (a, h, ta)], reveal or core, M, [(a, 0), (e, 0), (e, th), (a, th)]); quad(ok, [(e, -h, ze), (a, -h, za), (a, h, za), (e, h, ze)], reveal or core, M, [(e, 0), (a, 0), (a, th), (e, th)])
     xm = (x0 + x1) / 2; H = f(xm) - z0; xc, zc = x0 + (x1 - x0) * q.uniform(.42, .58), z0 + H * q.uniform(.42, .6); rx, rz = min(.78, (x1 - x0) * .4), min(.85, H * .4); wob = [q.uniform(.78, 1.18) for _ in range(9)]
     def cuts(a, e, st, keep):
         n = max(2, round((e - a) / st)); L = sorted({a, e, *[k for k in keep if a < k < e]}); return sorted(L + [v for v in (a + (e - a) * i / n for i in range(1, n)) if min(abs(v - k) for k in L) > st * .4])

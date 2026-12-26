@@ -149,6 +149,7 @@ class Gun:
         o = b.obj(name, None); s.extra.append(o)
         if parent: o.parent = s.obs[parent]
         return o
+    only_ = None  # bake just these pictures
     def meshes(s): return list(s.obs.values())
     def unwrap(s, margin=.004):
         obs = s.meshes(); only(obs); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=rad(62), island_margin=0, area_weight=.4, correct_aspect=True, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
@@ -172,9 +173,10 @@ class Gun:
                 if not m or not m.get('done'): m = m or bpy.data.materials.new(key); use.append((m, paint(m, nm, s.scale, loc))); m['done'] = 1
                 sl.material = m
         for what, size, cs, samples in (('color', s.size, 'sRGB', 6), ('orm', s.size // 2, 'Non-Color', 6), ('normal', s.size, 'Non-Color', 5)):
+            if s.only_ and what not in s.only_: continue
             im = bpy.data.images.new(what, size, size, alpha=False, float_buffer=False); im.colorspace_settings.name = cs; sc.cycles.samples = samples
             for m, u in use: u(what); q = m.node_tree.nodes.get('target') or m.node_tree.nodes.new('ShaderNodeTexImage'); q.name = 'target'; q.image = im; m.node_tree.nodes.active = q
-            only(obs); bpy.ops.object.bake(type='NORMAL' if what == 'normal' else 'EMIT', use_clear=True, margin=10); im.filepath_raw = os.path.join(PREV, f'{s.name}_{what}.png'); im.file_format = 'PNG'; im.save(); s.info[what] = im
+            only(obs); bpy.ops.object.bake(type='NORMAL' if what == 'normal' else 'EMIT', use_clear=True, margin=max(2, int(size * .004) - 1)); im.filepath_raw = os.path.join(PREV, f'{s.name}_{what}.png'); im.file_format = 'PNG'; im.save(); s.info[what] = im
         print('  baked', s.name, round(time.time() - t0), 's')
     def finish(s, local=(), hands=None, tp=1500, light=False):
         """Bake, write the model for the player's hands and a light one for soldiers further away."""

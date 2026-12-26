@@ -77,6 +77,16 @@ GUNS = {
     'l39': dict(f=44, w=1.35, crack=1.05, hiss=.85, len=3.0, big=1.7, drive=1.7, mech=[(.075, 900, .2, 1.8), (.16, 1150, .17, 1.6)]), 'gun37': dict(f=41, w=1.35, crack=.95, hiss=.8, len=3.3, big=1.9, drive=1.8, mech=[(.15, 700, .13, 2)]), 'gun45': dict(f=36, w=1.5, crack=.9, hiss=.7, len=3.6, big=2.3, drive=2.0, mech=[(.17, 620, .13, 2.2)]),
     'ppsh': dict(f=121, w=.62, crack=.90, hiss=.95, len=.8, room=-19, drive=1.15, mech=[(.015, 1850, .28, .9), (.040, 2450, .18, .6)]), 'ptrd': dict(f=47, w=1.35, crack=1.25, hiss=1.05, len=3.1, big=1.6, drive=1.8, mech=[(.09, 1000, .18, 1.6), (.19, 1300, .15, 1.3)]),
     'gun75': dict(f=34, w=1.6, crack=1.12, hiss=.8, len=3.9, big=2.5, drive=2.1, mech=[(.19, 600, .12, 2.3)]), 'gun85': dict(f=31, w=1.75, crack=1.0, hiss=.7, len=4.1, big=2.9, drive=2.2, mech=[(.20, 540, .13, 2.5)]),
+    'm1903': dict(rifle, f=62, crack=1.16, hiss=1.05, drive=1.4), 'type38': dict(rifle, f=80, w=.86, crack=.92, hiss=.75, len=2.1, drive=1.15), 'bar': dict(rifle, f=68, w=1.0, crack=1.02, hiss=.95, len=1.2, room=-18, mech=[(.030, 1150, .22, 1.3), (.072, 1500, .17, 1.1)]), 'type96': dict(rifle, f=88, w=.80, crack=.86, hiss=.8, len=1.1, room=-19, mech=[(.024, 2000, .17, .8), (.060, 2400, .15, .7)]),
+    'thompson': dict(f=94, w=.86, crack=.46, hiss=.7, len=.95, room=-19, drive=1.25, mech=[(.022, 1350, .30, 1.2), (.058, 1800, .20, .9)]), 'type100': dict(f=138, w=.54, crack=.56, hiss=.85, len=.8, room=-20, drive=1.0, mech=[(.017, 2500, .27, .7), (.042, 3000, .18, .5)]),
+    'm1911': dict(f=98, w=.80, crack=.62, hiss=.8, len=1.2, room=-18, drive=1.3, mech=[(.028, 2300, .17, .7), (.066, 2700, .14, .5)]), 'nambu': dict(f=150, w=.50, crack=.72, hiss=.9, len=1.0, room=-20, mech=[(.022, 3100, .14, .4), (.052, 3700, .11, .35)]),
+    'k98k': dict(rifle, f=63, w=1.02, crack=1.14, hiss=.95, drive=1.45), 'garand': dict(rifle, f=65, w=1.0, crack=1.10, hiss=1.1, len=2.0, drive=1.35, mech=[(.030, 1700, .16, .9), (.078, 1350, .17, 1.1)]), 'mg42': dict(rifle, f=84, w=.84, crack=1.06, hiss=1.05, len=.95, room=-19, drive=1.4, mech=[(.016, 1900, .16, .9), (.036, 2500, .13, .8)]),
+    'type24': dict(rifle, f=61, w=1.03, crack=1.12, hiss=1.0, len=1.05, drive=1.45), 'zb26': dict(rifle, f=71, w=.95, crack=1.05, hiss=1.0, len=1.0, room=-18, drive=1.4, mech=[(.022, 1600, .18, 1.0), (.052, 2100, .16, .9)]), 'm1932': dict(f=121, w=.64, crack=.86, hiss=.95, len=.9, room=-18, drive=1.2, mech=[(.018, 2600, .17, .6), (.040, 3100, .14, .5)]), 'c96': dict(f=119, w=.62, crack=.88, hiss=.98, len=1.15, room=-18, drive=1.2, mech=[(.022, 2700, .16, .5), (.050, 3300, .14, .4)]),
+    'mp40': dict(f=106, w=.72, crack=.58, hiss=.75, len=.9, room=-19, drive=1.1, mech=[(.024, 1450, .30, 1.1), (.064, 1900, .22, .9)]), 'p38': dict(f=129, w=.58, crack=.82, hiss=.95, len=1.15, room=-18, drive=1.15, mech=[(.025, 2700, .16, .5), (.058, 3200, .13, .4)]),
+    'smle': dict(rifle, f=64, w=1.0, crack=1.13, hiss=1.0, drive=1.42), 'carcano': dict(rifle, f=78, w=.88, crack=.96, hiss=.85, len=2.1, drive=1.2),
+    'bren': dict(rifle, f=69, w=1.0, crack=1.0, hiss=.9, len=1.15, room=-18, drive=1.35, mech=[(.028, 1450, .20, 1.1), (.068, 1900, .17, 1.0)]), 'breda30': dict(rifle, f=86, w=.82, crack=.90, hiss=.85, len=1.05, room=-19, mech=[(.026, 1750, .20, .9), (.066, 1300, .20, 1.1)]),
+    'sten': dict(f=110, w=.68, crack=.60, hiss=.85, len=.9, room=-19, drive=1.15, mech=[(.026, 1250, .36, 1.2), (.070, 1650, .27, 1.0)]), 'mab38': dict(f=116, w=.68, crack=.88, hiss=.9, len=.9, room=-19, drive=1.15, mech=[(.022, 1850, .24, .8), (.056, 2300, .18, .7)]),
+    'enfield2': dict(f=104, w=.76, crack=.50, hiss=.9, len=1.15, room=-18, drive=1.15, mech=[(.040, 2600, .08, .4)]), 'm34': dict(f=146, w=.52, crack=.62, hiss=.85, len=1.0, room=-20, mech=[(.022, 2900, .15, .45), (.052, 3500, .12, .4)]),
     'coax': dict(rifle, f=78, w=.85, crack=.62, hiss=.5, len=1.0, room=-20, dull=1.3, mech=[(.026, 1350, .24, 1.1), (.062, 1800, .16, .9)]),
 }
 def blast(r, far=False):
@@ -248,6 +258,34 @@ def flames(r, d=5.0):
     for _ in range(120): o = put(o, burst(r, .02, [(900, 9000, 1, .0022)]), r.u(0, d + .4), r.u(.05, .3) ** 1.3)
     return norm(loopable(o[:n(d + .5)], .5), .75)
 def clang(r, base=310): o = seq((0, modes(r, base, 16, .30, 2.2, .86, 1.8), 1.0), (0, modes(r, base * 2.7, 12, .09, 2.4, .85, .7), .8), (0, burst(r, .2, [(120, 600, .5, .03), (2000, 11000, .5, .006)]), 1), (0, sweep(95, 1.5, .01, .06, .3), 1.1)); return np.tanh(o * 1.3)
+def churchbell(r, f=196.0, d=6.5):
+    """A bell of half a ton that the wind has set going: one stroke, a little cracked."""
+    t = T(d); o = sum(g * np.sin(2 * np.pi * f * k * (1 + e) * t + r.u(0, 6.28)) * np.exp(-t / tau) for k, g, tau in ((.5, .55, 3.2), (1, .8, 2.1), (1.19, .62, 1.7), (1.5, .30, 1.2), (2.0, .85, 1.25), (2.52, .26, .7), (2.98, .30, .55), (4.02, .18, .34), (5.3, .10, .2)) for e in (0, .0021)); o[:n(.004)] *= np.linspace(0, 1, n(.004)); o = put(o, burst(r, .08, [(900, 5200, .5, .012)]), 0, .5); return fade(o, r=.8)
+def howl(r, d=4.4):
+    """Shells on their way: a thin whistle far off that sinks and grows into a rush of air."""
+    t = T(d); u = t / d; f0, f1 = r.u(1150, 1350), r.u(430, 520); f = f0 + (f1 - f0) * u ** 1.7; f = f * (1 + .006 * np.sin(2 * np.pi * r.u(7, 10) * t) + .012 * norm(band(r.noise(d), 0, 3), 1)); ph = 2 * np.pi * np.cumsum(f) / SR
+    tone = np.sin(ph) + .35 * np.sin(2.01 * ph + 1) + .16 * np.sin(2.98 * ph); w = band(r.noise(d), 350, 2600, 1); w /= w.std(); low = band(r.noise(d), 90, 420, 1); low /= low.std(); trem = 1 + .25 * norm(band(r.noise(d), 4, 22), 1)
+    o = (tone * .30 * (1 - .45 * u) + w * .16 * (.25 + u) + low * .20 * u ** 3) * trem * (.05 + .95 * u ** 2.2) * np.minimum(1, t / .5); return fade(norm(o, .8), .05, .10)
+def dustroar(r, d=11.0):
+    """A wall of dust far off: a broad, rolling growl, more felt than heard, with slow swells."""
+    L = d + 1.2; a = band(r.noise(L), 45, 170); b = band(r.noise(L), 150, 520, 1); c = band(r.noise(L), 480, 1500, 1); w = lambda f, k: np.clip(1 + k * norm(band(r.noise(L), 0, f), 1), .15, 2); o = a / a.std() * .26 * w(.8, .7) + b / b.std() * .17 * w(1.3, .8) + c / c.std() * .035 * w(2.2, .9); return norm(loopable(np.tanh(o * 1.5)[:n(L)], 1.2), .8)
+def duststorm(r, d=13.0):
+    """In the middle of it: the rush of the wind, and grains of sand that hiss over the ground, over cloth and against walls."""
+    L = d + 1.2; g = lambda f, k: np.clip(1 + k * norm(band(r.noise(L), 0, f), 1), .08, 2.2); a = band(r.noise(L), 110, 420, 1); b = band(r.noise(L), 380, 1250, 1); s = band(r.noise(L), 3200, 9500, 1); s2 = band(r.noise(L), 1800, 4200, 1); slow = g(.5, .9)
+    o = a / a.std() * .15 * g(.7, .6) + b / b.std() * .062 * slow + s / s.std() * .026 * slow ** 1.6 * g(9, .5) + s2 / s2.std() * .020 * g(1.6, 1.0) ** 2
+    for _ in range(420): o = put(o, burst(r, .012, [(2600, 11000, 1, .0011)]), r.u(0, d + 1.0), r.u(.01, .09) ** 1.2)
+    return norm(loopable(np.tanh(o[:n(L)] * 1.3), 1.2), .75)
+def whistle(r, d=1.5):
+    """An officer's pea whistle: one long breath, with the pea rattling round in it."""
+    t = T(d); f0 = r.u(2650, 2850); rate = r.u(38, 44); swell = np.minimum(1, t / .035) * np.minimum(1, np.maximum(0, (d - .12 - t) / .07)); rock = np.sin(2 * np.pi * np.cumsum(rate * (.8 + .2 * np.minimum(1, t / .2)) * (1 + .05 * norm(band(r.noise(d), 0, 5), 1))) / SR)
+    f = f0 * (1 - .05 * np.exp(-t / .05) + .016 * rock); ph = 2 * np.pi * np.cumsum(f) / SR; tone = np.sin(ph) + .22 * np.sin(2 * ph + .4) + .07 * np.sin(3 * ph + 1); b = band(r.noise(d), 1900, 7000, 1); b /= b.std(); return fade(norm((tone * (.62 + .38 * rock) + b * .07 * (1 + .5 * rock)) * swell, .7), .002, .05)
+def crownburst(r, d=2.9):
+    """A shell in the crown of a big tree: the crack, the trunk tearing, then branches coming down through the branches."""
+    o = np.zeros(n(d)); o = put(o, burst(r, .5, [(60, 260, 1.5, .07), (260, 1400, 1.0, .045), (1400, 9000, .9, .018)]), 0, .55); o = put(o, sweep(88, 1.6, .02, .11, .6), 0, 1.1)
+    for k in range(9): at = .03 + r.u(0, .55) ** 1.4; o = put(o, seq((0, burst(r, .05, [(900, 7000, .8, .004), (250, 1100, .7, .010)]), 1), (.004, knock(r, r.u(220, 620), .011, .7), .8)), at, r.u(.16, .55) * (1 - at * .6))
+    t = T(2.4); g = norm(band(r.noise(2.4), 0, 9), 1); x = band(r.noise(2.4), 1300, 8500, 1); x /= x.std(); o = put(o, x * np.clip(.4 + g, 0, 1.3) * np.minimum(1, t / .35) * np.exp(-t / .75), .3, .085)
+    for k in range(16): at = r.u(.45, 2.3); o = put(o, seq((0, burst(r, .06, [(500, 4200, .7, .008)]), 1), (0, knock(r, r.u(140, 420), .014, .5), .7)), at, r.u(.05, .22) * (1.25 - at * .35))
+    return norm(fade(np.tanh(o[:n(d)] * 1.2), .0002, .3), .97)
 def rico(r): d = r.u(.5, .8); t = T(d); f0 = r.u(2300, 3300); f = f0 * (1 - .55 * (t / d) ** .8) * (1 + .02 * np.sin(2 * np.pi * r.u(28, 60) * t)); w = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / (d * .33)) * (1 - np.exp(-t / .006)); return seq((0, w, .5), (0, clack(r, 1900, .7, .03), .9), (0, whoosh(r, d, 900, 5000, .2), .5))
 S = scrape
 ONE = { # name: (how many versions, recipe)
@@ -263,6 +301,8 @@ ONE = { # name: (how many versions, recipe)
     'slide_back': (2, lambda r: seq((0, S(r, .06, 1800, 7500, .5), .9), (.055, clack(r, 2900, .6, .014, 460), .8))), 'slide_fwd': (2, lambda r: seq((0, S(r, .025, 1800, 7500), .5), (.02, clack(r, 2300, .9, .016, 380), 1))),
     'cloth': (3, lambda r: cloth(r, r.u(.22, .34))), 'raise': (2, lambda r: seq((0, cloth(r, .34), 1), (.1, clack(r, 2600, .4, .012, 500), .16), (.2, knock(r, 300, .014), .22), (.23, clack(r, 3100, .3, .01, 600), .12))), 'swing': (2, lambda r: whoosh(r, .32)), 'throw_': (2, lambda r: seq((0, whoosh(r, .3, 200, 1900), 1), (0, cloth(r, .26), .6))),
     'pull': (2, lambda r: seq((0, S(r, .07, 700, 3000, .8), .7), (.06, knock(r, 520, .008), .5), (.08, burst(r, .5, [(2200, 9000, .3, .16)]) * np.minimum(1, T(.5) / .03), .55))), 'pin': (2, lambda r: seq((0, S(r, .05, 3000, 9000), .5), (.045, modes(r, 4600, 7, .035), .8), (.12, modes(r, 5300, 5, .03), .3))), 'match': (2, lambda r: seq((0, S(r, .13, 2200, 9000, 1.0), .9), (.1, burst(r, .7, [(400, 2500, .35, .2), (2500, 9000, .3, .12)]) * np.minimum(1, T(.7) / .05), .8))),
+    'ping': (2, lambda r: seq((0, modes(r, 3050, 5, .16, 2.3, .8, .8), .9), (.002, modes(r, 5200, 5, .07, 2.0, .7, .4), .4), (.0, clack(r, 2600, .5, .012, 600), .35))),  # the empty clip of the Garand flies out
+    'churchbell': (2, lambda r: churchbell(r)), 'howl': (3, lambda r: howl(r)), 'whistle': (3, lambda r: whistle(r, r.u(1.1, 1.6))), 'crownburst': (4, lambda r: crownburst(r)),
     'empty': (2, lambda r: seq((0, clack(r, 3400, .4, .008, 700), 1))), 'case': (4, lambda r: shell(r, r.u(3300, 3900), .030, [(0, 1), (r.u(.07, .1), .45), (r.u(.13, .17), .22), (r.u(.19, .22), .1)])), 'case_small': (4, lambda r: shell(r, r.u(5000, 6100), .020, [(0, 1), (r.u(.05, .07), .5), (r.u(.09, .12), .25)])), 'case_big': (3, lambda r: shell(r, r.u(1250, 1500), .075, [(0, 1), (r.u(.11, .15), .5), (r.u(.21, .26), .28), (r.u(.3, .34), .12)])),
     'hit_body': (3, lambda r: seq((0, knock(r, r.u(115, 150), .022, .5), 1), (0, burst(r, .1, [(250, 1700, .3, .013)]), 1), (.006, cloth(r, .1), .5))), 'bipod': (2, lambda r: seq((0, clack(r, 1700, .8, .03, 350), .8), (.09, clack(r, 1400, 1, .03, 300), 1))),
     'step_deep': (6, deepstep), 'step_pack': (6, squeak), 'body_snow': (3, bodyfall), 'snow_drop': (4, snowslide), 'step_snow': (6, crunch), 'step_hard': (5, lambda r: seq((0, knock(r, r.u(95, 135), .020, .6), 1), (.004, burst(r, .08, [(400, 2600, .16, .012)]), 1), (r.u(.06, .085), knock(r, r.u(130, 190), .014, .5), .55), (.02, S(r, .09, 700, 3500, .8), .12))),
@@ -270,7 +310,7 @@ ONE = { # name: (how many versions, recipe)
     'shell_in': (2, lambda r: seq((0, S(r, .28, 500, 3200, .6, lambda t: .3 + t), .8), (.05, modes(r, 1350, 7, .07), .28), (.27, clack(r, 900, 1.6, .05, 170), 1))), 'breech_open': (2, lambda r: seq((0, clack(r, 1000, 1.4, .04, 200), .8), (.05, S(r, .13, 500, 3000, .5), .8), (.17, clack(r, 760, 1.8, .06, 150), 1), (.32, shell(r, 820, .12, [(0, 1), (.16, .5), (.29, .25)]), .5))), 'breech_close': (2, lambda r: seq((0, S(r, .05, 500, 3000), .5), (.04, clack(r, 700, 2.0, .06, 130), 1), (.045, knock(r, 95, .05), .9))),
     'hit_armor': (3, lambda r: clang(r, r.u(270, 360))), 'pen_armor': (2, lambda r: seq((0, clang(r, r.u(200, 250)), 1), (0, burst(r, .5, [(40, 200, 1.2, .1), (300, 1800, .5, .05)]), .8), (.03, burst(r, .7, [(1500, 7000, .3, .15)]), .5))), 'ricochet': (4, rico), 'hatch': (2, lambda r: seq((0, S(r, .18, 300, 1900, .9), .5), (.2, clang(r, 230), .5), (.2, clack(r, 700, 2, .08, 140), 1))),
 }
-LOOPS = {'engine': (engine, 1), 'tracks': (tracks, 1), 'turret': (crank, 1), 'fire': (flames, 1), 'river': (river, 1), 'insects': (insects, 1), 'lapping': (lapping, 1), 'dripping': (dripping, 1), 'rolling': (rolling, 1), 'truck': (lambda r: motor(r, 46, (1, .62, .9, .7, .97, .55), 92, 0, .07, ((390, .018), (610, .010)), 1.2, .009), 1), 'petrol': (lambda r: motor(r, 104, (1, .3, .75, .42, .9, .35, .8, .3, .95, .45, .7, .38), 88, .03, .12, ((520, .020), (830, .012)), 1.5, .0065), 1),
+LOOPS = {'dustroar': (dustroar, 1), 'duststorm': (duststorm, 1), 'engine': (engine, 1), 'tracks': (tracks, 1), 'turret': (crank, 1), 'fire': (flames, 1), 'river': (river, 1), 'insects': (insects, 1), 'lapping': (lapping, 1), 'dripping': (dripping, 1), 'rolling': (rolling, 1), 'truck': (lambda r: motor(r, 46, (1, .62, .9, .7, .97, .55), 92, 0, .07, ((390, .018), (610, .010)), 1.2, .009), 1), 'petrol': (lambda r: motor(r, 104, (1, .3, .75, .42, .9, .35, .8, .3, .95, .45, .7, .38), 88, .03, .12, ((520, .020), (830, .012)), 1.5, .0065), 1),
     'diesel': (lambda r: motor(r, 88, (1, .2, .6, .34, .95, .22, .7, .3, 1, .26, .55, .4), 72, .22, .12, ((270, .020),), 2.0, .009), 1)}
 def everything():
     J = {}

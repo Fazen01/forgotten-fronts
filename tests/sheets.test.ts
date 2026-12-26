@@ -1,0 +1,23 @@
+import { expect, test } from 'vitest';
+// @ts-expect-error tests run in Node, which the game code itself never needs
+import { existsSync, statSync } from 'node:fs';
+import SHEETS from '../src/ui/sheets.json';
+import { markOf, type Thing } from '../src/ui/sheet';
+import { AREAS, type Area, type AreaName } from '../src/testrange/areas';
+import { FRONTS } from '../src/ui/fronts';
+import type { Heightfield } from '../src/physics/Heightfield';
+import { mapWorld } from './mapworld';
+import { greenWorld } from './greenmap';
+import { cityWorld } from './townworld';
+import { islandWorld } from './islandmap';
+type Sheet = { box: number[]; mark: number; posts: [string, number, number, number][] }; const sheets = SHEETS as unknown as Record<string, Sheet>;
+/** The maps for the M key are photographs. When a map is changed they have to be taken again: tools/look/aerial.js, then tools/gen/sheets.py. */
+const fresh = (id: string, w: { hf: Heightfield; placed: readonly { s: Thing }[] }) => expect(sheets[id].mark, `${id} has changed: photograph it again (tools/look/aerial.js, tools/gen/sheets.py)`).toBe(markOf(w.hf, w.placed.map((p) => p.s)));
+test('every place has a photograph from above, in two sizes, that covers its map', () => {
+  for (const id of Object.keys(AREAS) as AreaName[]) { const a = AREAS[id] as Area, s = sheets[id]; expect(s, id).toBeDefined(); if (a.edge) expect(s.box, id).toEqual([...a.edge]); for (const k of ['', '_s']) { const p = `public/assets/maps/${id}${k}.avif`; expect(existsSync(p), p).toBe(true); expect(statSync(p).size, p).toBeLessThan(k ? 170e3 : 1.4e6); } }
+  for (const f of FRONTS) { const s = sheets[f.id], war = (AREAS[f.id as AreaName] as Area).war!; expect(s.posts.filter((p) => p[3]).map((p) => p[0]), f.id).toEqual(war.flags.map((q) => q.name)); expect(s.posts.filter((p) => !p[3]).length, `${f.id}: both camps`).toBe(2); }
+});
+test('the photograph of the winter map is up to date', async () => { const w = await mapWorld(false); fresh('front', w); }, 90000);
+test('the photograph of the summer map is up to date', async () => { fresh('ruiskoski', await greenWorld(false)); }, 90000);
+test('the photograph of the city is up to date', async () => { fresh('viipuri', await cityWorld()); }, 90000);
+test('the photograph of the jungle map is up to date', async () => { fresh('guadalcanal', await islandWorld(false)); }, 90000);

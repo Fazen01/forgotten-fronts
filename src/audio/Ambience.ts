@@ -14,14 +14,14 @@ class Spot {
 }
 /** The place itself. Winter: nearly silent, with a soft gust now and then. Summer: birds and insects, quiet when the shooting starts, water along the banks and burning houses. */
 export class Ambience {
-  private loop: Loop | null = null; private bugs: Loop | null = null; private rng = new Rng(8); private next = 14; private gust = 0; private len = 5; private level = 0; calm = 0.05; peak = 0.2; summer = false; songs: Songs = SONGS; /** How loud grasshoppers and bees are. */ meadow = 0.13; private hushed = 0; private bird = 5; private spots: Spot[] = [];
+  private loop: Loop | null = null; private bugs: Loop | null = null; private rng = new Rng(8); private next = 14; private gust = 0; private len = 5; private level = 0; calm = 0.05; peak = 0.2; /** How hard it blows, when a storm decides that and not chance. */ gale: number | null = null; summer = false; songs: Songs = SONGS; /** How loud grasshoppers and bees are. */ meadow = 0.13; private hushed = 0; private bird = 5; private spots: Spot[] = [];
   constructor(private audio: AudioEngine) {}
   /** Where birds can sit. */ perch: () => V3 | null = () => null;
   add(name: string, places: V3[], reach: number, near: number, volume: number) { if (places.length) this.spots.push(new Spot(name, places, reach, near, volume)); }
   /** Shooting nearby: the birds stop singing for a while. */
   hush(s: number) { this.hushed = Math.max(this.hushed, s); }
   /** Gust strength 0..1, so trees and snow can follow the sound. */
-  get strength() { return this.gust > 0 ? Math.sin((1 - this.gust / this.len) * Math.PI) ** 2 : 0; }
+  get strength() { return this.gale !== null ? this.gale : this.gust > 0 ? Math.sin((1 - this.gust / this.len) * Math.PI) ** 2 : 0; }
   frame(dt: number, indoors: boolean, ear: V3) {
     if (!this.audio.ready) return; const k = indoors ? 0.35 : 1; this.loop ??= this.audio.loop('wind', null, { volume: 0 }); if (this.gust > 0) this.gust -= dt; else if ((this.next -= dt) <= 0) { this.len = this.rng.range(4, 7); this.gust = this.len; this.next = this.rng.range(18, 45); } this.level = damp(this.level, (this.calm + (this.peak - this.calm) * this.strength) * k * (this.summer ? 0.6 : 1), 2, dt); this.loop?.set({ volume: this.level, pitch: 0.9 + 0.15 * this.strength }); for (const s of this.spots) s.frame(this.audio, ear, dt, k);
     if (!this.summer) return; this.hushed = Math.max(0, this.hushed - dt); this.bugs ??= this.audio.loop('insects', null, { volume: 0 }); this.bugs?.set({ volume: this.meadow * k * (this.hushed > 0 ? 0.4 : 1) });

@@ -148,7 +148,7 @@ class Set:
         def tree(ok, tr=True):
             v, f, o = [], [], []; n = 0
             for r in s.recs:
-                if ok(r) and not (tr and r['mat'] == ['glass']): v += [V(p) for p in r['co']]; f += [tuple(int(k) + n for k in t) for t in r['tri']]; o += [r['id']] * len(r['tri']); n += len(r['co'])
+                if ok(r) and not (tr and r['mat'] in (['glass'], ['snowcap'])): v += [V(p) for p in r['co']]; f += [tuple(int(k) + n for k in t) for t in r['tri']]; o += [r['id']] * len(r['tri']); n += len(r['co'])
             if s.ground: v += [V((-60, -60, 0)), V((60, -60, 0)), V((60, 60, 0)), V((-60, 60, 0))]; f += [(n, n + 1, n + 2), (n, n + 2, n + 3)]
             own[id(t := BVHTree.FromPolygons(v, f, all_triangles=True))] = o; return t
         own = {}; T0 = tree(lambda r: r['state'] != 'hurt' and r['kind'] not in ('rubble', 'window', 'door', 'glass')); TL = tree(lambda r: r['state'] != 'hurt' and r['kind'] not in ('rubble', 'window', 'glass') and not r['inner']); T1 = tree(lambda r: r['state'] != 'ok' and r['kind'] not in ('rubble', 'window', 'door', 'glass')) if any(r['state'] == 'hurt' for r in s.recs) else T0; lamps = [V((l[0], -l[2], l[1])) for l in s.marks.get('lamp', [])]
@@ -167,7 +167,7 @@ class Set:
                             if k < .2: continue
                             w += k; h = bv.ray_cast(p, d, 1.2)[3]
                             if h is not None: occ += k * (1 - h / 1.2) ** .8
-                        op = sum(bv.ray_cast(p, d, 25)[0] is None for d in UPS) / len(UPS); sh = (1 - .8 * occ / max(w, .01)) * (sky + (1 - sky) * min(1, op * 1.5)); sn = sum(bv.ray_cast(p, d, 25)[0] is None for d in CONE) / 5 if nv.z > -.25 else 0; la = 0
+                        op = sum(bv.ray_cast(p, d, 25)[0] is None for d in UPS) / len(UPS); sk = sky(pos[i]) if callable(sky) else sky; sh = (1 - .8 * occ / max(w, .01)) * (sk + (1 - sk) * min(1, op * 1.5)); sn = sum(bv.ray_cast(p, d, 25)[0] is None for d in CONE) / 5 if nv.z > -.25 else 0; la = 0
                         for l in lamps:
                             q = l - p; D = q.length
                             if D < .16: la += .55; continue
@@ -175,7 +175,7 @@ class Set:
                             if D < 7 and TL.ray_cast(p, q / D, D - .16)[0] is None: la += c * 1.25 / (1 + (D / 1.5) ** 2)
                         near = bv.ray_cast(p, V(r['fn'][i]), .02) if r['kind'] in ('wall', 'roof', 'beam') and key[0] not in round_ else (None,) * 4; hid = near[2] is not None and near[2] < len(ow) and ow[near[2]] != r['id']
                         if hid or key[0] in torn: sh, sn = max(sh, .56 + .22 * max(0, nv.z) if key[0] in torn else .5), 0  # light it as it looks when the neighbour has been blown away
-                        if getattr(s, 'smoke', None) and r['mat'][key[0]].startswith('palo'): la = s.smoke(p, nv)  # a burnt house has no lamps: here it says how sooty the wall is
+                        if getattr(s, 'smoke', None) and r['mat'][key[0]].startswith(('palo', 'laiva')): la = s.smoke(p, nv)  # a burnt house has no lamps: here it says how sooty the wall is
                         hit = (sh, sn, min(1, la))
                     memo[key] = hit
                 surf[i] = hit
@@ -194,6 +194,9 @@ def pack(name, sets):
                 if not len(t): continue
                 for m in r['mat']:
                     if m not in mats: mats.append(m)
+                far = np.abs(r['uv'][t]).max((1, 2)) > 31
+                if far.any():  # pictures repeat, so a triangle far out may just as well use the same place closer in: the file holds no more than 31
+                    w = t[far].ravel(); sh = np.repeat(np.round(r['uv'][t[far]].mean(1)), 3, 0); n0 = len(r['co']); r = {**r, **{k: np.concatenate([r[k], r[k][w]]) for k in ('co', 'no', 'surf', 'mi')}, 'uv': np.concatenate([r['uv'], r['uv'][w] - sh])}; t = t.copy(); t[far] = np.arange(n0, n0 + len(w)).reshape(-1, 3)
                 lay = np.array([mats.index(m) for m in r['mat']])[r['mi']]; use = np.unique(t); rec = np.zeros(len(use), [('p', '<i2', 3), ('n', 'i1', 3), ('u', '<i2', 2), ('s', 'u1', 4)]); c = r['co'][use]; o = r['no'][use]; uv = r['uv'][use]; rec['p'] = np.round(np.stack([c[:, 0], c[:, 2], -c[:, 1]], 1) * 1000).astype(np.int16); rec['n'] = np.round(np.stack([o[:, 0], o[:, 2], -o[:, 1]], 1) * 127).astype(np.int8); rec['u'] = np.round(np.clip(uv, -31, 31) * 1024).astype(np.int16); rec['s'][:, 0] = lay[use]; rec['s'][:, 1:] = np.round(np.clip(r['surf'][use], 0, 1) * 255).astype(np.uint8)
                 q, inv = np.unique(rec, return_inverse=True); remap = np.zeros(len(r['co']), np.int64); remap[use] = inv.ravel(); x = remap[t].ravel() + base; P.append(q['p']); N.append(q['n']); U.append(q['u']); S.append(q['s']); X.append(x); base += len(q); rg = [ids[r['id']], ('both', 'ok', 'hurt').index(r['state']), at, len(x)]; at += len(x)
                 if ranges and ranges[-1][:2] == rg[:2]: ranges[-1][3] += rg[3]

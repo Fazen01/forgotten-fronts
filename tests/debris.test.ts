@@ -11,7 +11,7 @@ test('loose pieces are drawn about as big as they are, with few triangles', () =
 });
 test('every material a bullet can hit gets a mark that fits it', () => {
   const want: Record<string, string> = { wood: 'Wood', log: 'Wood', brick: 'Brick', stone: 'Stone', rock: 'Stone', concrete: 'Stone', steel: 'Metal', fuel: 'Metal', sandbag: 'Cloth', canvas: 'Cloth', hay: 'Cloth' }; for (const [m, k] of Object.entries(want)) expect(markOf(m)?.kind, m).toBe(k);
-  for (const m of Object.keys(TOUGH)) if (m !== 'glass') expect(markOf(m), m).not.toBeNull(); expect(markOf('snow')).toBeNull(); /* snow gets a real pit instead */
+  for (const m of Object.keys(TOUGH)) if (m !== 'glass') expect(markOf(m), m).not.toBeNull(); expect(markOf('snow')?.kind, 'a wall of snow blocks; loose snow on the ground gets a real pit instead').toBe('Snow');
 });
 test('no house has furniture-thin gaps beside its oven', () => { // the ovens once stood a hand's breadth off the wall
   for (const [src, name, id] of [[models, 'farmhouse', /oven/], [models, 'cabin', /oven/], [greenModels, 'talo', /oven/], [greenModels, 'pirtti', /oven/], [greenModels, 'torppa', /oven/]] as const) { const P = src.get(name)!.def.pieces, o = P.filter((p) => id.test(p.id)); expect(o.length, name).toBeGreaterThan(0); const walls = P.filter((p) => p.kind === 'wall').flatMap((p) => p.boxes), gap = Math.min(...o.flatMap((p) => p.boxes).flatMap((a) => walls.map((w) => Math.hypot(Math.max(0, Math.abs(a.c.x - w.c.x) - a.h.x - Math.max(w.h.x, w.h.z)), Math.max(0, Math.abs(a.c.z - w.c.z) - a.h.z - Math.min(w.h.x, w.h.z)))))); expect(gap, name).toBeLessThan(0.06); }

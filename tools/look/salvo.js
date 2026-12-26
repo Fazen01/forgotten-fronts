@@ -1,0 +1,6 @@
+// A salvo in the treetops, moment by moment: await (await import('/tools/look/wood.js')).start(); await (await import('/tools/look/salvo.js')).salvo(x, z, cx, cz, up, ty, [4.3, 4.6, …]) looks from (cx, cz) toward (x, z) and shows the moments side by side.
+export const salvo = async (x, z, cx, cz, up = 1.7, ty = 5, at = [4.2, 4.45, 4.8, 5.4, 6.2, 7.2, 8.5, 10, 13], cols = 3) => {
+  const v = document.getElementById('view'); WALL.hide(); ff.player.body.teleport({ x: cx, y: ff.ph.terrain.height(cx, cz) + 0.05, z: cz }); for (let i = 0; i < 4; i++) { G.eye(cx, up, cz, x, ty, z); G.run(0.05); }
+  const s = ff.war.barrage.fire(x, z), names = []; let t = 0, n = 0; for (const q of at) { while (t < q - 0.001) { const d = Math.min(0.05, q - t); G.eye(cx, up, cz, x, ty, z); G.run(d); t += d; } const b = await new Promise((r) => { G.eye(cx, up, cz, x, ty, z); G.run(0.001); v.toBlob(r, 'image/jpeg', 0.9); }), name = 'salvo' + n++; names.push(name); await fetch('http://127.0.0.1:5199/' + name + '.png', { method: 'POST', body: b }); }
+  await WALL.show(names, cols); return JSON.stringify({ n: s.n, end: s.end, me: ff.war.you?.hp, bots: ff.war.bots.filter((b) => Math.hypot(b.pos.x - x, b.pos.z - z) < 30).map((b) => [Math.round(b.hp), b.brain.mode]) });
+};

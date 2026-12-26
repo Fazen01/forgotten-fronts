@@ -26,6 +26,8 @@ export function reach(pieces: PieceDef[], heap: PieceDef) {
   }
   if (all.x1 - all.x0 < 1.9 || all.z1 - all.z0 < 1.9) return null; /* a truck or a barricade: there is no room around it */ L.x0 = Math.max(L.x0, all.x0 + 0.06); L.x1 = Math.min(L.x1, all.x1 - 0.06); L.z0 = Math.max(L.z0, all.z0 + 0.06); L.z1 = Math.min(L.z1, all.z1 - 0.06); return L;
 }
+/** The shadow of flying pieces. Their own, so that it is made ready while loading and not at the first explosion. */
+const SHADE = new THREE.MeshDepthMaterial();
 /** A building from Blender: at most three meshes (outside, furnishings, glass), however many pieces it has. */
 export class StructureModel {
   /** Named points such as chimney tops ("smoke") and lamps, in the building's own space. */
@@ -86,7 +88,7 @@ export class BreakView {
   readonly name = 'breakables'; readonly group = new THREE.Group(); private placed = new Map<Structure, Placed>(); private bits = new Map<ChunkKind, { mesh: THREE.InstancedMesh; n: number }>(); private drops = new Map<Falling, THREE.Group>(); private tmp = new THREE.Object3D(); private zero = new THREE.Matrix4().makeScale(0, 0, 0);
   /** Furniture is only drawn this close to the camera. */ innerRange = 42; eye = new THREE.Vector3();
   constructor(private d: Destruction, m: Materials, private surf: Surfaces, /** Height of the ground, for the snow around the feet of things. */ private level: Level | null = null) {
-    this.group.name = 'breakables'; for (const k of Object.keys(LOOK) as ChunkKind[]) { const [mat, geo] = LOOK[k], mesh = new THREE.InstancedMesh(geo(), m.get(mat, { snow: 0 }, true), CHUNK[k].slots); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = k !== 'splinter'; this.group.add(mesh); this.bits.set(k, { mesh, n: 0 }); }
+    this.group.name = 'breakables'; for (const k of Object.keys(LOOK) as ChunkKind[]) { const [mat, geo] = LOOK[k], mesh = new THREE.InstancedMesh(geo(), m.get(mat, { snow: 0 }, true), CHUNK[k].slots); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = k !== 'splinter'; mesh.customDepthMaterial = SHADE; this.group.add(mesh); this.bits.set(k, { mesh, n: 0 }); }
     d.chunks.onSpawn = (c) => this.put(c, 1); d.chunks.onRest = (c) => this.put(c, 1); d.chunks.onDrop = (c) => { this.bits.get(c.kind)!.mesh.setMatrixAt(c.slot, this.zero); };
     d.events.on('state', (e) => { this.show(e.piece); this.air(e.piece); }); d.events.on('pane', (e) => this.show(e.piece)); d.events.on('fall', (f) => this.drop(f)); d.events.on('moved', (m) => this.chair(m)); d.events.on('broke', (m) => this.endFree(m.piece)); d.events.on('hang', (e) => this.hang(e.piece, e.swing)); d.events.on('lamp', (e) => { const w = this.placed.get(e.piece.s); if (w) this.dark.add(w); }); d.events.on('land', (f) => { const g = this.drops.get(f); if (g) { g.removeFromParent(); g.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.drops.delete(f); } });
   }

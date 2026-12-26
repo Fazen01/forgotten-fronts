@@ -60,11 +60,11 @@ LINE = ((-.10, -.045, -.020, .004, .030, .050, .075), (1.588, 1.600, 1.640, 1.67
 def ears(P): X = sx(P); q = turn_(X, (.0815, -.020, 1.667), (12, 0, 21)); lobe = 1 - .22 * ss(0, -.03, q[2]); d = ell((q[0], q[1] / lobe, q[2]), (0, 0, 0), (.0060, .0165, .0285)); return smax(d, -ell(q, (.0080, .003, .004), (.0085, .0108, .0185)), .0025)
 def head_field(P): return smin(face_field(P), ears(P), .005)
 def face44(m, goal=1750):
-    hair = HAIR[m.side]; line = lambda Q: Q[2] - np.interp(Q[1], *LINE).astype(np.float32) - .004 * noise(Q[0] * 60, Q[1] * 60, Q[2] * 60, 161)
+    import men; men.WHO[0] = m.side; hair = HAIR[m.side]; line = lambda Q: Q[2] - np.interp(Q[1], *LINE).astype(np.float32) - .004 * noise(Q[0] * 60, Q[1] * 60, Q[2] * 60, 161)
     near = lambda Q: np.exp(-(ell(sx(Q), (.083, -.018, 1.667), (.013, .019, .031)) / .003).clip(0) ** 2)
     def fold(Q): h = ss(-.001, .007, line(Q)) * (1 - near(Q)); return h * (.0030 + .0011 * ridge(Q[0] * 95, Q[1] * 26, Q[2] * 26, 163))
     def c(Q): k = face_colour(Q); e = near(Q)[:, None] * .35; k = k * (1 - e) + np.array((.47, .19, .14), np.float32) * e; h = np.clip(ss(-.003, .006, line(Q)) * (1 - near(Q)) * (.92 + .25 * noise(Q[0] * 260, Q[1] * 90, Q[2] * 90, 165)), 0, .97)[:, None]; return k * (1 - h) + np.array(hair, np.float32) * (1 + .35 * noise(Q[0] * 300, Q[1] * 80, Q[2] * 80, 167))[:, None] * h
-    m.add('face', C.Clay((-.106, -.128, 1.47), (.106, .128, 1.80), .0014).shape(head_field, fold), c, goal, 'skin', 'head', r=.52, weight=2.2, bump=.35)
+    m.add('face', C.Clay((-.106, -.128, 1.47), (.106, .128, 1.80), .0011).shape(head_field, fold), c, goal, 'skin', 'head', r=.55, weight=2.5, bump=.35)
 def fieldcap(m):
     """Finnish field cap with a peak, two buttons and a blue and white cockade."""
     lean = lambda P: (P[0], P[1], P[2] - .11 * (P[1] + .015))

@@ -4,7 +4,7 @@ from works44 import *
 G2, BT, RT, PL = .79, .2, .4, 6.0  # half gauge, top of the ballast, top of the rails, length of one piece
 def bed(b, L, seed=0, wide=lambda x: 0, dip=lambda x, y: 0, y1=1.62, slope=1.15, mat='ballast'):
     """Broken stone under the track; wide(x) = how far the south edge has moved out (at points)."""
-    e = lambda x: max(0, min(1, (L / 2 - abs(x)) / .5)); f = lambda x, y: (BT if -y1 - wide(x) < y < y1 else BT - (abs(y) - y1 - (wide(x) if y < 0 else 0)) * (.36 / slope)) + .035 * nz(x * 3.1 + seed, y * 3.7) * e(x) - .03 * (abs(y) > y1) - dip(x, y); w = max(wide(-L / 2), wide(L / 2)); grid(b, -L / 2, L / 2, -y1 - slope - w, y1 + slope, f, mat, round(L / .5), 14 + round(w * 2))
+    e = lambda x: max(0, min(1, (L / 2 - abs(x)) / .5)); f = lambda x, y: (BT if -y1 - wide(x) < y < y1 else BT - (abs(y) - y1 - (wide(x) if y < 0 else 0)) * (.36 / slope)) + .035 * nz(x * 3.1 + seed, y * 3.7) * e(x) - .03 * (abs(y) > y1) - dip(x, y); w = max(wide(-L / 2), wide(L / 2)); grid(b, -L / 2, L / 2, -y1 - slope - w, y1 + slope, f, mat, round(L / .6), 14 + round(w * 2))  # corners halfway between the sleepers, so that none is dark from lying under one
 def bedbox(L, w=0, y1=1.62): r = math.atan2(.24, .95); return [box(0, -w / 2, BT / 2 - .1, L / 2, y1 + w / 2, BT / 2 + .1)] + [mbox(T(0, sy * (y1 + .44) - (w if sy < 0 else 0), .02, rx=-sy * math.degrees(r)), (0, 0, 0), (L / 2, .52, .075)) for sy in (-1, 1)]
 def railbar(b, p, q, top=RT):
     """One length of rail from p to q (x, y)."""

@@ -7,10 +7,10 @@ export type PrintKind = (typeof Print)[keyof typeof Print];
 export const STRIDE = 12;
 export interface PrintOpts { rim?: number; pack?: number; dirt?: number; seed?: number }
 const MAX = 60000, BIN = 4, FINE = 4, UNIT = 0.002, BINFULL = 420;
-/** How far a boot sinks in per kind of ground: snow, road, ice, mud, rock. */
-const SOFT = [0.17, 0.022, 0, 0.012, 0, 0.016, 0.004, 0.02, 0.03, 0.02, 0.014, 0, 0, 0];
+/** How far a boot sinks in per kind of ground: snow, road, ice, mud, rock … One number for every surface there is, otherwise men on the missing one lose their heads. */
+export const SOFT = [0.17, 0.022, 0, 0.012, 0, 0.016, 0.004, 0.02, 0.03, 0.02, 0.014, 0, 0, 0, 0.022, 0, 0.055, 0.008, 0.005];
 /** How far tracks and blasts dig in where there is no snow. */
-const SOIL = [0, 0, 0, 0.09, 0, 0.055, 0.028, 0.06, 0.09, 0.05, 0.05, 0, 0, 0];
+export const SOIL = [0, 0, 0, 0.09, 0, 0.055, 0.028, 0.06, 0.09, 0.05, 0.05, 0, 0, 0, 0.055, 0, 0.09, 0.035, 0.03];
 /** Snow you leave marks in. Holds how deep it is everywhere and every mark that was made, so a trail is still there when you come back to it. Pure numbers; SnowView draws them. */
 export class Snow {
   readonly depth: Float32Array; /** How far the snow is pressed down, 4 samples per metre, 2 mm steps. */ private low: Uint8Array; private m: number;
@@ -58,7 +58,7 @@ export class Snow {
     for (let p = 0; p < people; p++) { const back = p % 3 === 1, P = back ? [...pts].reverse() : pts, off = (rnd() - 0.5) * 0.7, ph = rnd() * 6; let left = false, u = rnd() * 0.5, run = 0; for (let i = 0; i + 1 < P.length; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], l = Math.hypot(bx - ax, bz - az) || 1, dx = (bx - ax) / l, dz = (bz - az) / l; for (; u < l; u += 0.68 + rnd() * 0.08) { const s = run + u, side = off + 0.35 * Math.sin(s * 0.21 + ph) + (left ? -0.1 : 0.1) + (rnd() - 0.5) * 0.04, x = ax + dx * u - dz * side, z = az + dz * u + dx * side; if (free(x, z)) this.boot(x, z, Math.atan2(-dx, -dz) + (left ? 0.1 : -0.1) + (rnd() - 0.5) * 0.12, left, 0, rnd, rnd() < 0.6); left = !left; } run += l; u -= l; } }
   }
   /** Snow thrown out by an explosion, down to the soil if it is strong enough. */
-  crater(x: number, z: number, r: number, rnd: () => number) { if (this.hf.summer) return this.hf.depth(x, z) > 0.25 || this.hf.surface(x, z) === 4 || this.hf.surface(x, z) > 10 ? 0 : this.press(Print.Crater, x, z, rnd() * 6.28, r, r, Math.min(0.42, 0.12 + r * 0.13), { rim: 0.05 + Math.min(0.09, r * 0.04), pack: 0.9, dirt: 1, seed: rnd() * 50 }); const s = this.sink(x, z); if (s < 0.006) return 0; return this.press(Print.Crater, x, z, rnd() * 6.28, r, r, Math.min(0.32, s * 1.15 + 0.05 + r * 0.02), { rim: 0.03 + Math.min(0.07, s * 0.4), pack: 0.35, dirt: 1, seed: rnd() * 50 }); }
+  crater(x: number, z: number, r: number, rnd: () => number) { if (this.hf.summer) return this.hf.depth(x, z) > 0.25 || this.hf.surface(x, z) === 4 || (this.hf.surface(x, z) > 10 && this.hf.surface(x, z) !== 14) ? 0 : this.press(Print.Crater, x, z, rnd() * 6.28, r, r, Math.min(0.42, 0.12 + r * 0.13), { rim: 0.05 + Math.min(0.09, r * 0.04), pack: 0.9, dirt: 1, seed: rnd() * 50 }); const s = this.sink(x, z); if (s < 0.006) return 0; return this.press(Print.Crater, x, z, rnd() * 6.28, r, r, Math.min(0.32, s * 1.15 + 0.05 + r * 0.02), { rim: 0.03 + Math.min(0.07, s * 0.4), pack: 0.35, dirt: 1, seed: rnd() * 50 }); }
   /** Marks touching a rectangle; each is given once. */
   collect(x0: number, z0: number, x1: number, z1: number, out: number[]) { const g = ++this.pass, { marks: M, seen } = this; for (let q = Math.floor(z0 / BIN); q <= Math.floor(z1 / BIN); q++) for (let p = Math.floor(x0 / BIN); p <= Math.floor(x1 / BIN); p++) for (const i of this.bins.get((q + 512) * 1024 + p + 512) ?? []) { if (seen[i] === g) continue; seen[i] = g; const o = i * STRIDE, r = M[o + 11]; if (M[o] + r > x0 && M[o] - r < x1 && M[o + 1] + r > z0 && M[o + 1] - r < z1) out.push(i); } return out; }
 }

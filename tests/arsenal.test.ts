@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { Arsenal, type Hands } from '../src/weapons/Arsenal';
+import { gunFolder, RENEWED } from '../src/weapons/Armoury';
 import { NATIONS, WEAPONS, type Nation, type WeaponId } from '../src/weapons/defs';
 import { Weapon, type Ev, type Situation } from '../src/weapons/Weapon';
 import { DT } from './world';
@@ -17,7 +18,7 @@ test('single rounds: a shot interrupts loading and what is loaded stays', () => 
 test('the heavy L-39 only fires when it rests on something', () => { const w = new Weapon(WEAPONS.l39); const e = run(w, 0.5, { trigger: true, rested: false }); expect(n(e, 'fire')).toBe(0); expect(n(e, 'needrest')).toBe(1); run(w, 0.1); expect(n(run(w, 0.2, { trigger: true }), 'fire')).toBe(1); });
 test('aiming, lying down and standing still make shots more accurate', () => { const w = new Weapon(WEAPONS.suomi), hip = w.spread({ ...calm, rested: false }), run1 = w.spread({ ...calm, rested: false, speed: 5 }); w.aim = 1; const ads = w.spread({ ...calm, rested: false }), prone = w.spread({ ...calm, rested: false, stance: 'prone' }); expect(run1).toBeGreaterThan(hip); expect(hip).toBeGreaterThan(ads * 3); expect(prone).toBeLessThan(ads); });
 test('empty gun without spare rounds only clicks', () => { const w = new Weapon(WEAPONS.tt33); w.rounds = 0; w.reserve = 0; const e = run(w, 1, { trigger: true }); expect(n(e, 'empty')).toBe(1); expect(n(e, 'fire')).toBe(0); expect(w.busy).toBe(false); });
-const all = (['fi', 'su'] as Nation[]).flatMap((k) => NATIONS[k].classes.map((c) => [k, c.id] as const));
+const all = (['fi', 'su', 'us', 'jp', 'de', 'cn'] as Nation[]).flatMap((k) => NATIONS[k].classes.map((c) => [k, c.id] as const));
 test.each(all)('%s %s: every item can be taken out, and every grenade thrown', (nation, cls) => {
   const a = new Arsenal(nation, cls), go = (s: number, o: Partial<Hands> = {}) => { const ev: Ev[] = []; for (let i = 0; i < Math.round(s * 60); i++) ev.push(...a.step(DT, { ...hold, ...o, slot: i ? null : o.slot ?? null, grenade: !i && !!o.grenade })); return ev; }; go(2);
   a.items.forEach((_, i) => { go(3, { slot: i }); expect(a.i).toBe(i); }); go(3, { slot: 0 });
@@ -25,5 +26,5 @@ test.each(all)('%s %s: every item can be taken out, and every grenade thrown', (
 });
 test('the grenade key throws and brings the gun back', () => { const a = new Arsenal('fi', 'rifle'); const ev: Ev[] = []; for (let i = 0; i < 360; i++) ev.push(...a.step(DT, { ...hold, grenade: i === 60 })); expect(n(ev, 'throw')).toBe(1); expect(a.i).toBe(0); expect(a.gun!.busy).toBe(false); });
 test('a grenade held too long goes off in the hand', () => { const a = new Arsenal('fi', 'rifle'); const ev: Ev[] = []; for (let i = 0; i < 900; i++) ev.push(...a.step(DT, { ...hold, slot: i === 40 ? 1 : null, trigger: i > 120 })); expect(n(ev, 'boom')).toBeGreaterThan(0); });
-const files = Object.keys(import.meta.glob(['../public/assets/guns/*', '../public/assets/tanks/*'])).map((f) => f.split('/assets/')[1]);
-test('every weapon, throwable and tank has its model and textures', () => { const f = (id: string) => { for (const t of ['.glb', '_color.webp', '_normal.webp', '_orm.webp']) expect(files).toContain(id + t); }; for (const q of ['gear', 't26', 't26_top', 'vickers', 'vickers_top']) f('tanks/' + q); for (const q of ['t26', 't26_top', 'vickers', 'vickers_top']) expect(files).toContain(`tanks/${q}_far.glb`); for (const q of ids) { f('guns/' + q); expect(files).toContain(`guns/${q}_far.glb`); } f('guns/throwables'); f('guns/arms_fi'); f('guns/arms_su'); });
+const files = Object.keys(import.meta.glob(['../public/assets/guns/*', '../public/assets/guns_new/*', '../public/assets/tanks/*'])).map((f) => f.split('/assets/')[1]);
+test('every weapon, throwable and tank has its model and textures', () => { const f = (id: string) => { for (const t of ['.glb', '_color.webp', '_normal.webp', '_orm.webp']) expect(files).toContain(id + t); }; for (const q of ['gear', 't26', 't26_top', 'vickers', 'vickers_top']) f('tanks/' + q); for (const q of ['t26', 't26_top', 'vickers', 'vickers_top']) expect(files).toContain(`tanks/${q}_far.glb`); for (const q of ids) { f(gunFolder(q, false) + '/' + q); if (RENEWED.has(q)) f(gunFolder(q, true) + '/' + q); expect(files).toContain(`guns/${q}_far.glb`); } for (const q of ['throwables', 'throws45', 'throws46', 'arms_fi', 'arms_su', 'arms_us', 'arms_jp', 'arms_de', 'arms_de44', 'arms_us44']) for (const fresh of [false, true]) f(gunFolder(q, fresh) + '/' + q); });

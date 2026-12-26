@@ -95,9 +95,9 @@ def legs(m, colour, top=1.0, boot=.36, baggy=1.0, weave=520):
     """Loose trousers, tucked into the boots."""
     g = C.Clay((-.27, -.19, boot - .05), (.27, .19, top + .01), .0042); rs = [(boot - .03, .056), (boot, .066), (boot + .05, .086 * baggy), (.50, .083 * baggy), (.60, .090), (.75, .104), (.88, .112)]
     def f(P):
-        x, y, z = sx(P); cx = np.interp(z, (.1, .505, .93), (.104, .100, .096)).astype(np.float32); cy = np.interp(z, (.1, .505, .93), (-.022, .010, -.004)).astype(np.float32); R = np.interp(z, [a for a, _ in rs], [b for _, b in rs]).astype(np.float32); d = np.sqrt((x - cx) ** 2 + ((y - cy) / 1.06) ** 2) - R; d = np.maximum(d, boot - .03 - z); return np.maximum(smin(np.maximum(d, z - .95), loft(P, [(top, .15, .11, 0), (.93, .175, .130, -.004), (.84, .160, .125, -.006), (.80, .09, .09, 0)]), .05), z - top)
+        x, y, z = sx(P); cx = np.interp(z, (.1, .505, .93), (.104, .100, .096)).astype(np.float32); cy = np.interp(z, (.1, .505, .93), (-.022, .010, -.004)).astype(np.float32); R = np.interp(z, [a for a, _ in rs], [b for _, b in rs]).astype(np.float32); d = np.sqrt((x - cx) ** 2 + ((y - cy) / 1.06) ** 2) - R; d = np.maximum(d, boot - .03 - z); d = np.maximum(smin(np.maximum(d, z - .95), loft(P, [(top, .15, .11, 0), (.93, .175, .130, -.004), (.84, .160, .125, -.006), (.80, .09, .09, 0)]), .05), z - top); return smax(d, .0095 - np.abs(P[0]) - np.maximum(0, z - .775) * .9, .012)  # the legs never grow together, or a web of cloth stretches between them when he walks
     def fold(Q):
-        x, y, z = Q; a = np.arctan2(np.abs(x) - .1, y); ring = ridge(np.cos(a) * 1.1 + 4 * np.sign(x), np.sin(a) * 1.1, z * 17 + .8 * np.sin(a), 41); near = .35 + 1.1 * np.exp(-((z - .505) / .08) ** 2) + 1.1 * np.exp(-((z - boot - .05) / .05) ** 2); return .0082 * ring * near + .0050 * ridge(x * 8, y * 8, z * 9, 43)
+        x, y, z = Q; a = np.arctan2(np.abs(x) - .1, y); ring = ridge(np.cos(a) * 1.1 + 4 * np.sign(x), np.sin(a) * 1.1, z * 17 + .8 * np.sin(a), 41); near = .35 + 1.1 * np.exp(-((z - .505) / .08) ** 2) + 1.1 * np.exp(-((z - boot - .05) / .05) ** 2); calm = 1 - (1 - ss(.004, .032, np.abs(x))) * ss(.84, .78, z); return (.0082 * ring * near + .0050 * ridge(x * 8, y * 8, z * 9, 43)) * calm
     m.add('legs', g.shape(f, fold), lambda Q: tone(Q, colour, .12, low=.75), 1150, skin='legs', weave=weave)
 def foot(P, h, ankle, calf, toe, sole=.022):
     """Boot shape: shaft, instep, round toe."""
@@ -115,20 +115,12 @@ def boots_su(m):
     def c(Q): k = tone(Q, FELT, .22); g_ = Q[2] < .034; k[g_] = (.030, .024, .020); snow = np.clip(1.1 * fbm(Q[0] * 24, Q[1] * 24, Q[2] * 24, 57) + 1.2 * ss(.20, .02, Q[2]) - .55, 0, .9)[:, None]; return k * (1 - snow) + np.array((.62, .65, .70), np.float32) * snow
     m.add('boots', g.shape(f, fold), c, 640, 'cloth', 'legs', weave=300, bump=.8)
 # ------------------------------------------------------------------ face
-NECK = [.0600, .0560]  # slimmer without a hood or a scarf round it
-def face_field(P):
-    X = sx(P); x, y, z = X; d = ell(P, (0, -.017, 1.700), (.0755, .0960, .0850)); d = smin(d, ell(P, (0, .020, 1.628), (.0585, .0660, .0600)), .045); d = smin(d, ell(P, (0, .071, 1.571), (.0260, .0190, .0170)), .032); d = smin(d, cap(X, (.052, -.010, 1.625), (.026, .060, 1.570), .018, .015), .030); d = smin(d, ell(X, (.043, .047, 1.643), (.0220, .0240, .0190)), .026)
-    d = smin(d, cap(X, (0, .076, 1.692), (.040, .062, 1.694), .0120, .0100), .018); d = smax(d, -ell(X, (.0315, .097, 1.6735), (.0190, .0175, .0120)), .016); d = smin(d, ell(P, (0, .066, 1.601), (.0350, .0260, .0290)), .024)
-    nose = smin(cap(P, (0, .083, 1.686), (0, .1000, 1.6465), .0068, .0080), ell(P, (0, .0985, 1.6440), (.0092, .0100, .0080)), .008); nose = smin(nose, ell(X, (.0105, .0905, 1.6405), (.0068, .0095, .0062)), .007); d = smin(d, nose, .013)
-    lipu = ell(P, (0, .0840, 1.6040), (.0250, .0090, .0042)); lipl = ell(P, (0, .0840, 1.5950), (.0205, .0090, .0050)); d = smin(d, lipu, .006); d = smin(d, lipl, .006); d = smax(d, -cap(P, (0, .095, 1.6300), (0, .0965, 1.6120), .0022), .006)
-    d = smin(d, cap(P, (0, -.030, 1.44), (0, -.018, 1.60), *NECK), .030); eye = np.sqrt((x - .0315) ** 2 + (y - .0725) ** 2 + (z - 1.6735) ** 2); q = (x - .0315) / .0150; slit = np.abs(z - 1.6728 - .0010 * q) - .0041 * np.sqrt(np.clip(1 - q * q, 0, 1)); lid = smax(eye - .0152, -slit, .0016); lid = np.maximum(lid, .070 - y); d = smin(d, lid, .004); return np.minimum(d, np.maximum(eye - .0134, .071 - y)).astype(np.float32)
-SKIN = (.455, .245, .165)
-def face_colour(Q):
-    x, y, z = Q; ax = np.abs(x); n = fbm(x * 40, y * 40, z * 40, 61); c = np.tile(np.array(SKIN, np.float32), (len(x), 1)); mix = lambda c, k, w: c * (1 - w[:, None]) + np.array(k, np.float32) * w[:, None]; blob = lambda cx, cy, cz, r: np.exp(-(((ax - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / r ** 2))
-    c = mix(c, (.50, .165, .125), np.clip(.75 * blob(0, .115, 1.643, .020) + .55 * blob(.042, .070, 1.640, .024) + .4 * blob(.07, 0, 1.65, .02) + .15 * n, 0, .8)); c = mix(c, (.215, .125, .092), np.clip((.62 + .35 * n) * ss(1.625, 1.605, z) * ss(1.54, 1.56, z) * ss(.0, .05, y) + .30 * np.exp(-((z - 1.617) / .007) ** 2 - (x / .026) ** 2) * (y > .074), 0, .55))
-    c = mix(c, (.31, .115, .095), np.clip(1.3 * np.exp(-((z - 1.5995) / .0085) ** 4 - (ax / .021) ** 4) * (y > .074), 0, .55)); c = mix(c, (.06, .03, .025), np.clip(np.exp(-((z - 1.5995) / .0013) ** 2 - (ax / .021) ** 6) * (y > .076), 0, .9)); c = mix(c, (.05, .02, .018), np.clip(1.4 * np.exp(-((ax - .0068) / .0034) ** 4 - ((z - 1.6358) / .0022) ** 4) * (y > .084), 0, .9)); arch = 1.6925 + .0032 * np.sin(np.clip((ax - .012) / .036, 0, 1) * 2.6); hair = np.exp(-((z - arch) / .0036) ** 2) * ss(.010, .016, ax) * ss(.053, .044, ax) * (y > .04); c = mix(c, (.085, .050, .028), np.clip(hair * (.95 + .4 * noise(x * 420, y * 90, z * 160, 63)), 0, .92)); c = mix(c, (.30, .14, .11), np.clip(.55 * blob(.0315, .078, 1.664, .012), 0, .6))
-    e = np.sqrt((ax - .0315) ** 2 + (y - .0725) ** 2 + (z - 1.6735) ** 2); q = (ax - .0315) / .0150; slit = np.abs(z - 1.6728 - .0010 * q) - .0041 * np.sqrt(np.clip(1 - q * q, 0, 1)); ball = (e < .0143) & (slit < .0004) & (y > .070); k = np.sqrt((ax - .0315) ** 2 + (z - 1.6735) ** 2); c[ball] = (.36, .33, .31); c[ball & (k < .0064)] = (.075, .115, .150); c[ball & (k > .0054) & (k < .0064)] = (.03, .04, .05); c[ball & (k < .0028)] = (.004, .004, .005); c[ball & (((ax - .0285) ** 2 + (z - 1.6765) ** 2) < .0011 ** 2)] = (.9, .9, .9); rim = (np.abs(slit) < .0010) & (e < .0165) & (y > .070) & ~ball; c[rim] = c[rim] * .35; return c
-def face(m, goal=1350): g = C.Clay((-.09, -.125, 1.47), (.09, .128, 1.80), .0014); m.add('face', g.shape(face_field), face_colour, goal, 'skin', 'head', r=.52, weight=2.4, bump=.35)
+import heads; NECK = heads.NECK
+import heads
+def face_field(P): return heads.field(P, WHO[0])
+def face_colour(Q): return heads.colour(Q, WHO[0])
+WHO = ['fi']  # whose face is being made
+def face(m, goal=1450): WHO[0] = m.side; g = C.Clay((-.09, -.125, 1.47), (.09, .128, 1.80), .0011); m.add('face', g.shape(face_field), face_colour, goal, 'skin', 'head', r=.55, weight=2.6, bump=.35)
 # ------------------------------------------------------------------ hats and hoods
 def opening(P, w, zt, zb, soft=2.4): x, y, z = P; c, h = (zt + zb) / 2, (zt - zb) / 2; return ((np.abs(x) / w) ** soft + (np.abs(z - c) / h) ** soft) ** (1 / soft) - 1  # below 0 inside, seen from the front
 def hood(m, mask=False):
@@ -288,14 +280,46 @@ def strip(m, lo):
                     if hit >= 2: seen[n][i] = True; break
     for n, o in lo.items():
         if n.startswith('hand'): continue
-        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); keep = {i for i in range(len(bm.faces)) if seen[n][i]}
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); keep = {i for i in range(len(bm.faces)) if seen[n][i] or (n == 'legs' and .47 < bm.faces[i].calc_center_median().z < .83) or (n == 'face' and bm.faces[i].calc_center_median().y > .03 and 1.555 < bm.faces[i].calc_center_median().z < 1.70)}  # inner thighs, nostrils and corners of the mouth must never be holes
         for _ in range(3 if n in ('legs', 'coat', 'camo') else 1): keep |= {f.index for i in list(keep) for vv in bm.faces[i].verts for f in vv.link_faces if n in ('legs', 'coat', 'camo') or f.normal.dot(bm.faces[i].normal) > .2}
         k = len(bm.faces); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in keep], context='FACES'); print('   ', n, k, '->', len(bm.faces)); bm.to_mesh(o.data); bm.free()
+# what lies on the cloth moves exactly as the cloth under it does, or the shoulder swallows it as soon as an arm comes forward
+ON_COAT = {'ammo', 'yoke', 'boards', 'strap'}
+def under(m, p):
+    """The spots of the coat right under these points."""
+    from mathutils.bvhtree import BVHTree; d = m.hi['coat'].data; T = BVHTree.FromPolygons([v.co[:] for v in d.vertices], [tuple(q.vertices) for q in d.polygons]); return np.array([T.find_nearest(V(q))[0][:] for q in p.tolist()], np.float32)
+def lift(m, q, coat, W, Wc, gap):
+    """The simple versions of belt and coat are cut up differently, so the coat comes through the belt here and there: push it out wherever that happens, standing straight and with both arms forward."""
+    from mathutils.bvhtree import BVHTree; get = lambda d: (lambda a: (d.vertices.foreach_get('co', a), a.reshape(-1, 3))[1])(np.zeros(len(d.vertices) * 3, np.float32)); p, c = get(q.data), get(coat.data); F = np.array([f.vertices[:] for f in q.data.polygons]); G = [tuple(f.vertices) for f in coat.data.polygons]; first = None; T0 = BVHTree.FromPolygons([V(v) for v in c.tolist()], G)
+    def pose(P, W, k):  # both arms swung forward by k
+        o = P.copy(); ca, sa = np.cos(k), np.sin(k)
+        for i, n in enumerate(NAMES):
+            if n[:-1] in ('uarm', 'farm', 'hand'): d = P - np.array(JOINTS['uarm' + n[-1]], np.float32); o += W[:, i:i + 1] * (np.stack([d[:, 0], d[:, 1] * ca - d[:, 2] * sa, d[:, 1] * sa + d[:, 2] * ca], 1) - d)
+        return o
+    trees = {k: BVHTree.FromPolygons([V(v) for v in pose(c, Wc, k).tolist()], G) for k in (0., .75, 1.35)}
+    for turn in range(8):
+        worst = 0.
+        for k, T in trees.items():
+            Q = pose(p, W, k); push = np.zeros(len(p))
+            for f in F:
+                tri = Q[f]
+                for s in (tri.mean(0), (tri[0] + tri[1]) / 2, (tri[1] + tri[2]) / 2, (tri[2] + tri[0]) / 2, *tri):
+                    h, n, _, _ = T.find_nearest(V(s.tolist()), .06)
+                    if h is not None: e = gap - (V(s.tolist()) - h).dot(n); push[f] = np.maximum(push[f], e)
+            worst = max(worst, float(push.max()))
+            for v in np.nonzero(push)[0]: p[v] += np.array(T0.find_nearest(V(p[v].tolist()))[1][:]) * min(push[v], .012)
+        first = first or worst
+    q.data.vertices.foreach_set('co', p.ravel()); q.data.update(); print('   ', q.name, 'lay up to %.1f mm too deep, now %.1f mm' % (first * 1000, worst * 1000))
 def bake(m, size=2048, threads=6):
     """Light copies of every part share one set of textures; three levels of detail."""
     t0 = time.time(); lo = {}; sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.use_denoising = False; sc.render.threads_mode = 'FIXED'; sc.render.threads = threads; wear = WEAR[m.side]
     for n, h in m.hi.items():
-        o = h.copy(); o.data = h.data.copy(); o.name = 'lo_' + n; bpy.context.scene.collection.objects.link(o); tri = sum(len(p.vertices) - 2 for p in o.data.polygons); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, m.goal[n] * (1 if n.startswith('hand') else 1.45) / tri); only(o); bpy.ops.object.modifier_apply(modifier='d'); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); o.data.materials.clear(); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); o.data.attributes.remove(o.data.color_attributes['Col']); lo[n] = o
+        o = h.copy(); o.data = h.data.copy(); o.name = 'lo_' + n; bpy.context.scene.collection.objects.link(o)
+        if n in getattr(m, 'plain', {}):  # many small loose pieces crumble when they are simplified: start from one smooth shape instead, the pieces come with the pictures
+            p, q = m.plain[n]; k = bpy.data.meshes.new('plain_' + n); k.from_pydata(p.tolist(), [], q.tolist()); k.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); o.data = k
+        tri = sum(len(p.vertices) - 2 for p in o.data.polygons); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, m.goal[n] * (1 if n.startswith('hand') else 1.45) / tri); only(o); bpy.ops.object.modifier_apply(modifier='d'); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); o.data.materials.clear(); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); o.data.attributes.remove(o.data.color_attributes['Col']); lo[n] = o
+    at = lambda o: (lambda a: (o.data.vertices.foreach_get('co', a), a.reshape(-1, 3))[1])(np.zeros(len(o.data.vertices) * 3, np.float32))
+    for n in ON_COAT & set(lo): lift(m, lo[n], lo['coat'], pull('coat', under(m, at(lo[n]))), pull(m.kind['coat']['skin'], at(lo['coat'])), .0045)  # first, or what still lies under the coat counts as hidden and is cut away
     strip(m, lo); print('  hidden sides cut away', round(time.time() - t0))
     for n, o in lo.items():
         k = len(o.data.polygons)
@@ -320,12 +344,16 @@ def bake(m, size=2048, threads=6):
         px = np.zeros(res * res * 4, np.float32); im.pixels.foreach_get(px); np.save(os.path.join(PV, f'{m.side}_{what}.npy'), (np.clip(px, 0, 1).reshape(res, res, 4)[::-1] * 255 + .5).astype(np.uint8)); print('  baked', what, round(time.time() - t0), 's', flush=True)
     out = []
     for lod, k in enumerate((1.0, .36, .105)):
+        late = []
         for n, o in lo.items():
             q = o.copy(); q.data = o.data.copy(); q.name = f'{n}_{lod}'; bpy.context.scene.collection.objects.link(q); q.hide_render = False; f = {'face': (1, .45, .10), 'handR': (1, .40, .12), 'handL': (1, .40, .12)}.get(n, (1, .34, .098))[lod]
             if lod: d = q.modifiers.new('d', 'DECIMATE'); d.ratio = f; only(q); bpy.ops.object.modifier_apply(modifier='d')
-            q.data.materials.clear(); p = np.zeros(len(q.data.vertices) * 3, np.float32); q.data.vertices.foreach_get('co', p); W = pull(m.kind[n]['skin'], p.reshape(-1, 3)); I = np.argsort(-W, axis=1)[:, :4]; w = np.take_along_axis(W, I, 1); w[w < .02] = 0; w /= w.sum(1, keepdims=True)
+            q.data.materials.clear(); p = np.zeros(len(q.data.vertices) * 3, np.float32); q.data.vertices.foreach_get('co', p); W = pull('coat', under(m, p.reshape(-1, 3))) if n in ON_COAT else pull(m.kind[n]['skin'], p.reshape(-1, 3)); I = np.argsort(-W, axis=1)[:, :4]; w = np.take_along_axis(W, I, 1); w[w < .02] = 0; w /= w.sum(1, keepdims=True)
+            if n == 'coat': coat_, Wc = q, W
             for nm, arr in (('_ji', I), ('_jw', w)): a = q.data.attributes.new(nm, 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', arr.astype(np.float32).ravel())
             out.append(q)
+            if n in ON_COAT: late.append((q, W))
+        for q, W in late: lift(m, q, coat_, W, Wc, (.0035, .006, .010)[lod])
         print('  level', lod, 'triangles per class', {c: sum(len(bpy.data.objects[f'{n}_{lod}'].data.polygons) for n in w_) for c, w_ in wear.items()})
     conv = lambda p: [round(float(p[0]), 5), round(float(p[2]), 5), round(-float(p[1]), 5)]; out[0]['rig'] = json.dumps({'names': NAMES, 'at': [conv(JOINTS[n]) for n in NAMES], 'wear': wear}); only(out); bpy.ops.export_scene.gltf(filepath=os.path.join(MEN, m.side + '.glb'), export_format='GLB', use_selection=True, export_yup=True, export_animations=False, export_materials='NONE', export_extras=True, export_vertex_color='NONE', export_attributes=True); print('wrote', m.side, round(time.time() - t0), 's')
 BODY = [((1.15, 3.3, 1.45), (0, 0, .93)), ((-2.2, -2.6, 1.5), (0, 0, .93))]; HEAD = [((.32, .92, 1.70), (0, 0, 1.655)), ((-.85, .42, 1.72), (0, 0, 1.655))]
