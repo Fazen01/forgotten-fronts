@@ -14,8 +14,10 @@ const shared = { uLook: { value: looks }, uSkyA: { value: skyA }, uSkyB: { value
 export const LOOK_GLSL = `#ifndef LOOKS\n#define LOOKS\nuniform vec4 uLook[${LOOK_N}];\n#endif\n`;
 /** Heights above the ground (metres) at which the open share of the sky is kept: for everybody, and for the trees above houses. */
 const HIGH = [0.3, 2, 5, 11], TOPS = [2, 7, 14, 24];
-/** Clouds pass between the sun and the ground: a big soft pattern that drifts. Also used on the processor, for the light on the weapon. */
-export const CLOUD_EDGE = [0.50, 0.74] as const;
+/** Clouds pass between the sun and the ground: a big soft pattern that drifts so slowly that nobody sees it move. Also used on the processor, for the light on the weapon. A small version of the picture is used (`CLOUD_N` dots wide): the full one has ragged edges, and then dark specks hurry over the ground. */
+export const CLOUD_EDGE = [0.38, 0.78] as const, CLOUD_N = 16, CLOUD_LOD = Math.log2(1024 / CLOUD_N);
+/** How much cloud there is at a place, 0 to 1, where 1 is as wide as the whole picture. d = the small picture, four numbers for each dot, the first row at the top. */
+export function cloudOver(d: ArrayLike<number>, u: number, v: number) { const n = CLOUD_N, w = (x: number) => ((x % n) + n) % n, a = u * n - 0.5, b = v * n - 0.5, i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, at = (x: number, y: number) => d[((n - 1 - w(y)) * n + w(x)) * 4] / 255, m = (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - g) + (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * g, q = Math.min(1, Math.max(0, (m - CLOUD_EDGE[0]) / (CLOUD_EDGE[1] - CLOUD_EDGE[0]))); return q * q * (3 - 2 * q); }
 /** Teaches three.js' lit materials to ask how much sky a spot sees and whether a cloud is in front of the sun. Call before materials compile. */
 export function installSkyLight(sun: THREE.Vector3, /** Fog in the valleys keeps the sun off whatever stands in it. */ sea = false) {
   for (const s of [...Object.values(THREE.ShaderLib) as { uniforms: Record<string, THREE.IUniform> }[], { uniforms: THREE.UniformsLib.fog as Record<string, THREE.IUniform> }]) Object.assign(s.uniforms, shared);
@@ -39,7 +41,7 @@ float sunHere(){ vec3 p = spotHere(); float low = ${sea ? 'exp(-max(0.0, uLook[6
 #ifdef DUST
   low = dustSun(p);
 #endif
-  if (uLook[0].z <= 0.0) return low; vec2 q = (p.xz - vec2(${(sun.x / sun.y).toFixed(4)}, ${(sun.z / sun.y).toFixed(4)}) * p.y - uLook[1].xy) * uLook[1].z; return low - low * uLook[0].z * smoothstep(${CLOUD_EDGE[0].toFixed(2)}, ${CLOUD_EDGE[1].toFixed(2)}, texture2D(CLOUDS, q).r); }
+  if (uLook[0].z <= 0.0) return low; vec2 q = (p.xz - vec2(${(sun.x / sun.y).toFixed(4)}, ${(sun.z / sun.y).toFixed(4)}) * p.y - uLook[1].xy) * uLook[1].z; return low - low * uLook[0].z * smoothstep(${CLOUD_EDGE[0].toFixed(2)}, ${CLOUD_EDGE[1].toFixed(2)}, textureLod(CLOUDS, q, ${CLOUD_LOD.toFixed(1)}).r); }
 /* share of the sky that can be seen from here */
 float skyHere(){ vec3 p = spotHere(); vec2 u = p.xz * uLook[0].y + 0.5;
 #if defined( SKY_GROUND )

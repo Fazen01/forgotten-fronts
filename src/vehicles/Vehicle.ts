@@ -61,7 +61,7 @@ export class Vehicle {
     if (this.def.room) { const q = clamp01(1 - g / (b.radius * 0.6)); if (q) { this.harm(b.damage * 0.62 * q); if (q > 0.6 && this.rng.chance(0.25)) this.ignite(8); } return; } const f = clamp01(1 - g / (b.radius * 0.36)); if (!f) return; const k = b.breach ?? b.damage * 0.25; this.harm(Math.min(150, k * 0.096) * f); if (this.dead) return; if (k > 80 && g < 0.9 && Math.abs(l.x) > 0.5 && l.y < 0.3 && this.rng.chance(k > 900 ? 1 : k > 250 ? 0.6 : 0.35)) this.snap(l.x < 0 ? 'l' : 'r');
   }
   private snap(s: 'l' | 'r') { if (this.tank.broken[s] || this.dead) return; this.tank.broken[s] = true; this.mend = 0; this.out.push({ type: 'sound', name: 'hit_metal' }, { type: 'say', text: `The ${s === 'l' ? 'left' : 'right'} track is broken. Stand still to mend it` }); }
-  ignite(t: number) { if (this.dead) return; if (this.fire <= 0) this.out.push({ type: 'say', text: this.def.room ? 'The truck is on fire' : 'The tank is on fire' }); this.fire = Math.max(this.fire, t); }
+  ignite(t: number) { if (this.dead) return; if (this.fire <= 0) this.out.push({ type: 'say', text: this.def.room ? 'The truck is on fire. F to get out' : 'The tank is on fire. F to get out' }); this.fire = Math.max(this.fire, t); }
   /** Take damage. rack = the ammunition inside goes off. */
   harm(d: number, rack = false) { if (this.dead) return; this.hp -= d / (this.def.tough ?? 1); if (this.hp > 0) return; this.hp = 0; this.dead = true; this.blown = !this.def.room && !this.def.tank.limit && (rack || (this.store.ap + this.store.he > 12 && this.rng.chance(0.4))); this.fire = 0; const t = this.tank; t.engineOn = false; t.brake = true; t.throttle = t.steer = 0; t.aimAt(null); if (this.blown) t.turretOn(false); this.out.push({ type: 'dead', blown: this.blown }); }
 }

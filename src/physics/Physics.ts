@@ -8,6 +8,8 @@ export const Layer = { World: 1, Terrain: 2, Character: 4, Vehicle: 8, Debris: 1
 export const SOLID = Layer.World | Layer.Terrain | Layer.Vehicle;
 /** Interaction groups: what I am, and what I touch. */
 export const groups = (member: number, filter: number) => ((member << 16) | filter) >>> 0;
+/** Things people walk through and bullets hit. */
+export const BRUSH = groups(Layer.Loose, 0xffff & ~(Layer.Debris | Layer.Vehicle | Layer.Loose | Layer.Chunk));
 /** Materials decide bullet penetration, ricochet, sound and effect. resist = how much energy (J) one cm absorbs. */
 export const MATERIAL: Record<string, { resist: number; ricochet: number }> = {
   wood: { resist: 95, ricochet: 0 }, log: { resist: 110, ricochet: 0 }, brick: { resist: 520, ricochet: 0.1 }, concrete: { resist: 900, ricochet: 0.25 }, rock: { resist: 1100, ricochet: 0.4 }, metal: { resist: 2600, ricochet: 0.5 }, armor: { resist: 1e9, ricochet: 0.7 },
@@ -59,7 +61,7 @@ export class Physics {
   /** Invisible border around the battlefield. */
   addEdge(x0: number, z0: number, x1: number, z1: number) { const w = (x1 - x0) / 2, l = (z1 - z0) / 2, x = (x0 + x1) / 2, z = (z0 + z1) / 2; for (const [cx, cz, hx, hz] of [[x0 - 2, z, 2, l + 4], [x1 + 2, z, 2, l + 4], [x, z0 - 2, w + 4, 2], [x, z1 + 2, w + 4, 2]]) this.tag(this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, 60, hz).setTranslation(cx, 0, cz).setFriction(0).setCollisionGroups(groups(Layer.Edge, 0xffff))), { material: 'snow', tag: 'edge' }); }
   /** Something bullets can hit but people cannot bump into. Not among the statics: the bots' map does not know about it. */
-  addLoose(c: V3, half: V3, rot: BoxOpts['rot'], owner: unknown, material: string) { const d = RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z).setTranslation(c.x, c.y, c.z).setCollisionGroups(groups(Layer.Loose, 0xffff & ~(Layer.Debris | Layer.Vehicle | Layer.Loose | Layer.Chunk))); if (rot) d.setRotation(rot); return this.tag(this.world.createCollider(d), { material, owner, tag: 'loose' }); }
+  addLoose(c: V3, half: V3, rot: BoxOpts['rot'], owner: unknown, material: string) { const d = RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z).setTranslation(c.x, c.y, c.z).setCollisionGroups(BRUSH); if (rot) d.setRotation(rot); return this.tag(this.world.createCollider(d), { material, owner, tag: 'loose' }); }
   addCylinder(c: V3, halfHeight: number, r: number, o: BoxOpts = {}) { return this.static(RAPIER.ColliderDesc.cylinder(halfHeight, r), c, o); }
   addHull(pts: Float32Array, c: V3, o: BoxOpts = {}) { const d = RAPIER.ColliderDesc.convexHull(pts); return d ? this.static(d, c, o) : null; }
   addMesh(v: Float32Array, idx: Uint32Array, c: V3, o: BoxOpts = {}) { return this.static(RAPIER.ColliderDesc.trimesh(v, idx), c, o); }

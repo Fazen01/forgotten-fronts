@@ -10,6 +10,12 @@ export class Arsenal {
   get gun() { const c = this.cur; return c.kind === 'gun' ? c.w : null; }
   /** Fills the pouches again. False if nothing was missing. */
   refill() { let any = false; this.items.forEach((c, k) => { if (c.kind === 'gun') { if (c.w.reserve < c.w.def.reserve) { c.w.reserve = c.w.def.reserve; any = true; } } else { const n = this.cls.throws[k - this.cls.guns.length][1]; if (c.w.count < n) { c.w.count = n; any = true; } } }); return any; }
+  /** Guns with room for at least one more magazine. */
+  private get hungry() { return this.items.flatMap((c) => (c.kind === 'gun' && c.w.def.load !== 'tube' && c.w.reserve + c.w.def.mag <= c.w.def.reserve ? [c.w] : [])); }
+  /** Could a fallen soldier's ammunition be of use? */
+  get wants() { return this.hungry.length > 0; }
+  /** What one finds on a fallen soldier: about a quarter of what one carries, in whole magazines or clips. */
+  scavenge() { return this.hungry.map((w) => { const { mag, reserve, name } = w.def, one = Math.min(mag, reserve), n = Math.min(reserve - w.reserve, Math.ceil((reserve * 0.25) / one) * one); w.reserve += n; return { name, n }; }); }
   /** Room for one more of this in the pouches? */
   lacks(id: string) { const k = this.items.findIndex((c) => c.id === id), c = this.items[k]; return c?.kind === 'throw' && c.w.count < this.cls.throws[k - this.cls.guns.length][1] ? c.w : null; }
   private usable(k: number) { const c = this.items[k]; return !!c && (c.kind === 'gun' ? c.w.def.load !== 'tube' || !c.w.dry : c.w.count > 0); }
