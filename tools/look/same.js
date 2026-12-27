@@ -4,7 +4,7 @@ await (await import('/tools/look/go.js')).go(20); await import('/tools/look/spee
 const ff = window.ff, S = window.S, G = window.G, st = ff.stage, F = window.fixed, area = new URLSearchParams(location.search).get('area') ?? 'front', key = (n) => `/same/${area}/${n}`;
 const grab = () => { const s = st.gl.domElement, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(s, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
 const breath = () => new Promise((r) => setTimeout(r, 0));
-const ready = async () => { st.auto.enabled = false; st.pipe.scale = -1; st.pipe.setScale(1); st.resize(); F.stop(5000); F.seed(11); for (let i = 0; i < 40; i++) { G.run(0.1); await breath(); } };
+const ready = async () => { st.auto.enabled = false; st.pipe.q = { ...st.pipe.q, dots: 1 }; st.pipe.scale = -1; st.pipe.setScale(1); st.resize(); F.stop(5000); F.seed(11); for (let i = 0; i < 40; i++) { G.run(0.1); await breath(); } };
 /** Every place, looked at in four directions; then with things happening: aiming, shooting, reloading, a shell. */
 async function* look(places, turns = 2) {
   F.seed(12); for (const k of places) for (let q = 0; q < turns; q++) { S.go(k); const p = ff.player; p.yaw += (q * 2 * Math.PI) / turns; p.pitch = q % 2 ? -0.12 : 0; S.T(6); yield [`${k}${q}`, grab()]; await breath(); }

@@ -6,6 +6,7 @@ export const store = {
   get(k: string, d: number) { const v = read(k), n = v === null ? NaN : Number(v); return Number.isFinite(n) ? n : d; }, set(k: string, v: number) { write(k, String(v)); },
   word(k: string, d: string) { return read(k) ?? d; }, setWord(k: string, v: string) { write(k, v); },
 };
+if (store.get('quality', 2) > 2) store.set('quality', 2); // for one afternoon "Smart" was a fourth choice here
 /** Called with the name of every setting that changes. */
 export const onSetting = (f: (key: string) => void) => { ears.add(f); return () => { ears.delete(f); }; };
 export interface Choice { key: string; label: string; about?: string; /** What it is when nobody has chosen. */ d: number; options: readonly (readonly [value: number, text: string])[] }
