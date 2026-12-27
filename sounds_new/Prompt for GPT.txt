@@ -1,41 +1,88 @@
-Make new sounds for my game "Forgotten Fronts" with your sound generation tool. It is a first-person WW2 game (eight maps: Finland, Soviet Union, USA, Japan, Germany, China, Britain, Italy) that runs in the browser.
+Make the missing sounds for my game "Forgotten Fronts" with your sound generation tool. It is a first-person WW2 game that runs in the browser. You have already made 340 files for it. They are finished: do not make them again. The game has new maps since then, and their guns still have no new sounds. This list has only what is missing.
 
 First check that you really can generate audio in this session. If you cannot, tell me and stop. Do not make the sounds with Python, noise or code instead: the game already has sounds like that, and the reason I ask you is to get better ones.
 
 WHERE
-- Project folder: the one you are in (it has index.html and sounds_new)
+- Work in the project folder (it has index.html and sounds_new in it).
 - Put your sound files ONLY in the folder sounds_new.
-- Do not change, move or delete anything else. No code, no other sounds, nothing in public or src. The game already has a button "Sounds: Old / New", so there is nothing to program.
-- Do not make any voices. No speech, shouts, screams or breathing. The soldiers' voices are finished and stay as they are.
+- Do not change, move, rename or delete anything else, also not the files that are already in sounds_new. No code, nothing in public or src by hand. The game already has a button "Sounds: Old / New", so there is nothing to program.
+- File name = name + _ + number: k98k_1.wav, k98k_2.wav, k98k_3.wav, k98k_far_1.wav. WAV, 48000 Hz. Guns in stereo.
 
-WHICH SOUNDS
-- Run this to see every sound with its name, number of versions, length and what it is:
-  python tools/sound/new.py list
-- File name = name + _ + number, for example suomi_1.wav, suomi_2.wav, mosin_fi_far_1.wav. WAV, 48000 Hz, if you can.
-- Make them in this order. The game keeps the old sound for everything that is missing, so you can stop after any group:
-  1. Guns: mosin_fi, mosin_su, suomi, ppd, ppsh, ls26, dp27, svt38, l35, tt33, and their _far versions
-     Then the guns of the newer maps, each with _far:
-       USA and Japan: m1903, garand, thompson, bar, m1911, type38, type100, type96, nambu
-       Germany: k98k, mp40, mg42, p38. China: type24, m1932, zb26, c96
-       Britain: smle, sten, bren, enfield2. Italy: carcano, mab38, breda30, m34
-  2. Explosions and heavy guns: explosion, explosion_far, faust, l39, ptrd, gun37, gun45, gun75, gun85, coax, with _far
-  3. Bullets hitting things, glass, wood, houses falling: hit_..., crack, whiz, ricochet, glass..., wood_break, stone_break, collapse
-  4. Reloading and other handling: bolt_..., mag_..., clip_..., drum_..., pan_..., slide_..., pin, pull, match
-  5. Footsteps, then tanks and engines, then nature (also: howl, crownburst, whistle, churchbell, dustroar, duststorm)
+DO NOT MAKE
+- No voices of any kind: no speech, shouts, screams or breathing.
+- No sandstorm: leave out dustroar and duststorm, even if the tool says that they are missing.
+
+WHICH SOUNDS, IN THIS ORDER
+The number is how many versions, then the length. The game keeps the old sound for everything that is missing, so you can stop after any part.
+
+1. Guns, close (94 files). ONE single shot each, also for machine guns.
+  Germany
+  k98k          3 x 2.3 s   Karabiner 98k bolt-action rifle, one shot: full, hard crack with a deep body
+  mp40          4 x 0.9 s   MP 40 submachine gun, ONE single shot of a burst (500 a minute), soft and rattling
+  mg42          4 x 0.9 s   MG 42 machine gun, ONE single shot of a burst (1200 a minute, so very short), tearing and hard
+  p38           4 x 1.1 s   P 38 pistol, 9 mm, one shot
+  USA
+  m1903         3 x 2.3 s   M1903 Springfield bolt-action rifle, one shot: sharp crack, a little brighter than the Mosin
+  garand        3 x 2.0 s   M1 Garand self-loading rifle, one shot, the action slams right after (NOT the ping of the empty clip)
+  thompson      4 x 0.9 s   Thompson M1 submachine gun, .45, ONE single shot of a burst (700 a minute), deep and round
+  bar           4 x 1.2 s   BAR automatic rifle, ONE single shot of a burst (550 a minute), heavy and solid
+  m1911         4 x 1.2 s   M1911 pistol, .45, one shot, deep and short
+  Japan
+  type38        3 x 2.1 s   Japanese Type 38 bolt-action rifle, 6.5 mm, one shot: thin, dry and light crack with little bang
+  type100       4 x 0.8 s   Japanese Type 100 submachine gun, 8 mm, ONE single shot of a burst (800 a minute), light and quick
+  type96        4 x 1.1 s   Japanese Type 96 light machine gun, 6.5 mm, ONE single shot of a burst (500 a minute), dry with a light metal clank
+  nambu         4 x 1.0 s   Japanese Type 14 pistol, 8 mm, one shot, light and snappy
+  China
+  type24        4 x 1.1 s   Chinese Type 24 rifle (Mauser), one shot: like the German rifle, a little rougher
+  m1932         4 x 0.9 s   Mauser M1932 machine pistol, one shot out of a very fast burst: light, sharp, high
+  zb26          4 x 1.0 s   ZB vz. 26 light machine gun, one shot out of a burst: dry and even, a clear metal click after it
+  c96           4 x 1.1 s   Mauser C96 pistol, one shot: sharp and high
+  Britain
+  smle          3 x 2.3 s   British Lee-Enfield rifle, one shot: full, hard crack, deep
+  sten          4 x 0.9 s   British Sten submachine gun, one shot out of a burst: dull bang, loud clatter of the heavy bolt
+  bren          4 x 1.1 s   British Bren light machine gun, one shot out of a slow, steady burst: full and heavy
+  enfield2      4 x 1.1 s   British Enfield revolver, one shot: dull and round, no slide moving
+  Italy
+  carcano       3 x 2.1 s   Italian Carcano rifle, one shot: lighter and drier than the British one
+  mab38         4 x 0.9 s   Italian Beretta 38A submachine gun, one shot out of a burst: sharper and cleaner than the Sten
+  breda30       4 x 1.1 s   Italian Breda 30 light machine gun, one shot out of a slow burst: light and rattling
+  m34           4 x 1.0 s   small Italian Beretta M34 pistol, one shot: short and thin
+
+2. The same guns from far away (25 files): 1 version each, name + _far, about one and a half times as long as the close shot. From several hundred metres: a soft, low roll without the sharp crack.
+  k98k_far, mp40_far, mg42_far, p38_far, m1903_far, garand_far, thompson_far, bar_far, m1911_far, type38_far, type100_far, type96_far, nambu_far, type24_far, m1932_far, zb26_far, c96_far, smle_far, sten_far, bren_far, enfield2_far, carcano_far, mab38_far, breda30_far, m34_far
+
+3. Other sounds of the new maps (14 files)
+  ping          2 x 0.8 s   the empty clip of the M1 Garand flying out: one clear high metal ping
+  howl          3 x 4.4 s   shells on their way: a thin whistle far off that sinks and grows into a rush of air
+  crownburst    4 x 2.9 s   a shell bursts in the crown of a big tree: hard crack, wood tearing, then branches coming down
+  whistle       3 x 1.5 s   an officer blows his pea whistle once for the attack: one long rattling breath
+  churchbell    2 x 6.5 s   one stroke of a big old church bell, far away through a snowstorm, long ringing
+
+4. Nature for the jungle map and the desert map (19 files). The game does not know these names yet, so the packing tool says "NOT USED" about them. That is fine: just leave the files in sounds_new, they are connected later.
+  step_sand      6 x 0.3 s   one footstep with a boot in dry sand: soft, short, quiet
+  surf           1 x 12.0 s   LOOP small calm waves running up a sandy beach
+  jungle_insects 1 x 12.0 s   LOOP cicadas and a few small frogs in a rainforest by day, even and quiet
+  bird_jungle    6 x 2.5 s   one call of a tropical bird, each version a different bird: parrot, pigeon, honeyeater and so on
+  desert_insects 1 x 10.0 s   LOOP a few crickets in dry grass, very quiet, lots of air between them
+  bird_desert    4 x 2.5 s   one short song of a small desert bird, thin and clear
 
 HOW THEY SHOULD SOUND
-- Like real recordings made outdoors, not like a film trailer and not like an arcade game. No music, no voices, no hum or hiss in the background.
-- Start with one gun (suomi). Make 3 different versions, listen to them or look at the waveform, and only then do the rest in the same style.
-- Every file is ONE event: one shot, one step, one click. Machine guns too: the game itself repeats the single shot up to 950 times a minute, so the shot must be short and dry with only a little echo.
+- Like real recordings made outdoors, not like a film trailer and not like an arcade game. No music, no hum or hiss in the background.
+- They must fit the ones you made before. Compare with mosin_fi_1.wav, suomi_1.wav, dp27_1.wav and tt33_1.wav in sounds_new: the same distance, the same kind of echo.
+- Start with one gun (k98k). Make its 3 versions, check them, and only then do the rest in the same style.
+- Many play on small laptop speakers, which cannot play deep bass. The punch of a shot must be in the middle and upper tones (about 200 to 5000 Hz), not only a deep boom.
+- Every file is ONE event: one shot, one step, one bird call. The game repeats the single shot itself, the MG 42 up to 1200 times a minute. So shots of machine guns and submachine guns are short and dry with only a little echo.
 - The sound starts at once, without silence before it.
-- The versions of a sound are the same gun or the same boots, only slightly different each time. Not three different guns.
-- The guns must be easy to tell apart: Suomi dry and tight, PPSh light and buzzing, rifles a hard crack with an echo that rolls away, 20 mm and 14.5 mm rifles huge.
-- _far = the same thing from several hundred metres: a soft, low roll without the sharp crack.
-- Footsteps are quiet and short. You hear thousands of them.
-- Lines marked LOOP are played round and round: steady, 6 to 10 seconds, nothing in them that stands out.
+- The versions of a sound are the same gun, only slightly different each time. Only bird_jungle has different birds.
+- The guns must be easy to tell apart, most of all the two sides that fight each other:
+  Germany against USA: MG 42 like tearing cloth, BAR slow and heavy. MP 40 soft and rattling, Thompson deep and round.
+  USA against Japan: Springfield and Garand full and hard, Type 38 thin and dry.
+  China against Japan: ZB 26 dry and even, Type 96 lighter with a small clank.
+  Britain against Italy: Lee-Enfield deep and full, Carcano lighter. Bren heavy and steady, Breda light and rattling.
+- Lines marked LOOP are played round and round: steady, nothing in them that stands out.
 - Everything must be made by you. Do not download sounds and do not copy sounds from other games, films or libraries.
 
-WHEN A GROUP IS FINISHED
+WHEN A PART IS FINISHED
 - Run: python tools/sound/new.py
-  It cuts silence, sets the loudness like the old sounds, and packs them for the game. Read what it says and fix what it complains about.
+  It cuts silence, sets the loudness, and packs all files in sounds_new for the game, old ones too. Read what it says and fix what it complains about (except "NOT USED" for part 4, and dustroar and duststorm).
 - Tell me which sounds are new, and which ones you are not happy with yourself.

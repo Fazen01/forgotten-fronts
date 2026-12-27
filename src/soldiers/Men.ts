@@ -11,7 +11,7 @@ import { MenKit, LODS } from './MenKit';
 /** Everybody on the field, alive or not. Picks how finely each one is drawn and tidies up the dead. */
 export class Men {
   readonly group = new THREE.Group(); readonly kit = new MenKit(); readonly fallen: Man[] = []; /** How many dead stay on the field. */ keep = 16; private ground: Ground; private turn = 0; /** The camera that draws the shadow picture of the whole map; people are left out of it because they move. */ mapCam: THREE.Camera | null = null;
-  constructor(ph: Physics) { this.group.name = 'soldiers'; const t = ph.terrain; const height = (x: number, z: number) => (t ? t.height(x, z) : 0), sink = (x: number, z: number) => t?.snow?.sink(x, z) ?? 0, hit: Ground['hit'] = (o, d, max) => ph.cast(o, d, max, SOLID & ~Layer.Terrain); this.ground = { height, hit, sink, lying: { height: (x, z) => height(x, z) - Men.bed(sink(x, z)), hit } }; }
+  constructor(ph: Physics) { this.group.name = 'soldiers'; this.group.userData.still = true; /* their bones carry them, the bodies themselves stay where they are: see Stage.place */ const t = ph.terrain; const height = (x: number, z: number) => (t ? t.height(x, z) : 0), sink = (x: number, z: number) => t?.snow?.sink(x, z) ?? 0, hit: Ground['hit'] = (o, d, max) => ph.cast(o, d, max, SOLID & ~Layer.Terrain); this.ground = { height, hit, sink, lying: { height: (x, z) => height(x, z) - Men.bed(sink(x, z)), hit } }; }
   /** How deep a body lies in snow of this depth. */
   static bed(sink: number) { return Math.min(0.1, sink * 0.55); }
   async spawn(nation: Nation, cls: string, gun: string) { const model = await this.kit.model(nation, cls, gun); return this.dress(new Man(model, this.kit.rest, this.ground)); }

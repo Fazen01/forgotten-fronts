@@ -30,7 +30,7 @@ export async function play(front: Front, menu: Menu) {
   /** Two sets of sounds; the new ones come from sounds_new (tools/sound/new.py). The voices are the same in both. */
   let haveNew = false; const sounds = async (tell = false) => { const next = flag('newsounds'); if (next && !haveNew) { if (tell) game.say('No new sounds have been made yet', 2.5); store.set('newsounds', 0); return; } await game.audio.useNew(next); if (tell) says('Sounds', next); };
   const apply: Record<string, () => void> = {
-    sound: () => game.audio.setVolume(store.get('sound', 80) / 100), wind: () => game.audio.setWind(store.get('wind', 50) / 100), voices: () => { game.voices = !!store.get('voices', 1); }, newsounds: () => void sounds(),
+    sound: () => game.audio.setVolume(store.get('sound', 50) / 100), wind: () => game.audio.setWind(store.get('wind', 50) / 100), voices: () => { game.voices = !!store.get('voices', 1); }, newsounds: () => void sounds(),
     mouse: () => { game.input.sensitivity = store.get('mouse', 100) / 100; }, invert: () => { game.input.invertY = flag('invert'); },
     level: () => { if (game.war) game.war.level = LEVELS[(['easy', 'normal', 'hard'] as const)[store.get('level', 1)] ?? 'normal']; }, bots: () => { game.wits = flag('bots') ? 'old' : 'mixed'; game.war?.useWits(game.wits); },
     quality: () => { if (loaded) game.setQuality(quality()); }, oldlook: () => { if (loaded) game.stage.setLook(!flag('oldlook')); }, oldhands: () => hands(), oldjungle: () => jungle(),

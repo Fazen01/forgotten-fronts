@@ -23,7 +23,7 @@ export const SETTINGS: { title: string; rows: (Choice | Slider)[] }[] = [
     { key: 'oldhands', label: 'Hands and guns', about: 'Y switches while you play.', d: 0, options: [[0, 'New'], [1, 'Old']] },
   ] },
   { title: 'Sound', rows: [
-    { key: 'sound', label: 'Loudness', d: 80, min: 0, max: 100, step: 5, text: pct }, { key: 'wind', label: 'Wind and birds', d: 50, min: 0, max: 100, step: 5, text: pct },
+    { key: 'sound', label: 'Loudness', d: 50, min: 0, max: 100, step: 5, text: pct }, { key: 'wind', label: 'Wind and birds', d: 50, min: 0, max: 100, step: 5, text: pct },
     { key: 'voices', label: 'Voices', d: 1, options: [[1, 'On'], [0, 'Off']] }, { key: 'newsounds', label: 'Sounds', about: 'N switches while you play.', d: 0, options: [[1, 'New'], [0, 'Old']] },
   ] },
   { title: 'Mouse', rows: [{ key: 'mouse', label: 'Speed', d: 100, min: 20, max: 300, step: 5, text: (v) => `${v}%` }, { key: 'invert', label: 'Up and down', d: 0, options: [[0, 'Normal'], [1, 'Flipped']] }] },
