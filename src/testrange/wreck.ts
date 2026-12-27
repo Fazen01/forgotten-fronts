@@ -17,7 +17,7 @@ const ground = (x: number, z: number) => {
 };
 export const wreckPlace: Area = {
   birds: [{ x: 6, z: -84, r: 34, h: 27 }],
-  season: 'summer', tropic: true, sides: ['us', 'jp'], packs: ['laiva_a', 'laiva_b', 'laiva_c'], start: { x: 33, z: -52, yaw: 0.62 }, tanks: [], air: JUNGLE_AFTERNOON, ground, water: (x, z) => (inland(x, z) < 6 ? 0 : DRY), flow: () => [0.04, 0.08],
+  season: 'summer', tropic: true, sides: ['us', 'jp'], packs: ['laiva_a', 'laiva_b', 'laiva_c'], start: { x: 33, z: -52, yaw: 0.62 }, tanks: [], air: JUNGLE_AFTERNOON, ground, water: (x, z) => (inland(x, z) < 6 ? 0 : DRY), surf: () => true, flow: () => [0.04, 0.08],
   surface: (x, z): SurfaceId => (inland(x, z) < 15 + 3 * noise(x / 6, z / 6, 11) ? 9 : wood(x, z) > 0.22 ? 7 : 5),
   trees: () => [],
   plants: (hf: Heightfield) => {

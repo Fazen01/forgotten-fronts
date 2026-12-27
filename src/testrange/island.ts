@@ -23,7 +23,7 @@ const wood = (x: number, z: number) => smoothstep(62, 84, z + 7 * noise(x / 17, 
 const ground = (x: number, z: number) => { const d = inland(x, z), n = noise(x / 16, z / 16, 1) * 0.16 + noise(x / 5, z / 5, 2) * 0.05; if (d < 0) return Math.max(-5, d * 0.08); return d * 0.085 * smoothstep(24, 4, d) + 1.3 * smoothstep(8, 22, d) + n * smoothstep(8, 30, d) + smoothstep(80, 170, z) * 9; };
 export const island: Area = {
   birds: [{ x: 10, z: -50, r: 40, h: 26 }],
-  season: 'summer', tropic: true, sides: ['us', 'jp'], packs: [...new Set(SHOWN.map((s) => s[0]).filter((n) => !SMALL.includes(n))), 'rihkama'], start: { x: -18, z: -6, yaw: Math.PI }, tanks: [], air: JUNGLE_AFTERNOON, ground, water: (x, z) => (inland(x, z) < 7 ? 0 : DRY), flow: () => [0.05, 0.1],
+  season: 'summer', tropic: true, sides: ['us', 'jp'], packs: [...new Set(SHOWN.map((s) => s[0]).filter((n) => !SMALL.includes(n))), 'rihkama'], start: { x: -18, z: -6, yaw: Math.PI }, tanks: [], air: JUNGLE_AFTERNOON, ground, water: (x, z) => (inland(x, z) < 7 ? 0 : DRY), surf: () => true, flow: () => [0.05, 0.1],
   surface: (x, z): SurfaceId => (inland(x, z) < 15 + 3 * noise(x / 6, z / 6, 11) ? 9 : Math.hypot(x + 19, (z - 15) * 0.9) < 15 + 3 * noise(x / 5, z / 5, 3) ? 6 : wood(x, z) > 0.22 ? 7 : 5),
   trees: () => [],
   plants: (hf: Heightfield) => {

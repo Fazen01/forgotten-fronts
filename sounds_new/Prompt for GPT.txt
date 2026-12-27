@@ -58,7 +58,7 @@ The number is how many versions, then the length. The game keeps the old sound f
   whistle       3 x 1.5 s   an officer blows his pea whistle once for the attack: one long rattling breath
   churchbell    2 x 6.5 s   one stroke of a big old church bell, far away through a snowstorm, long ringing
 
-4. Nature for the jungle map and the desert map (19 files). The game does not know these names yet, so the packing tool says "NOT USED" about them. That is fine: just leave the files in sounds_new, they are connected later.
+4. Nature for the jungle map and the desert map (19 files).
   step_sand      6 x 0.3 s   one footstep with a boot in dry sand: soft, short, quiet
   surf           1 x 12.0 s   LOOP small calm waves running up a sandy beach
   jungle_insects 1 x 12.0 s   LOOP cicadas and a few small frogs in a rainforest by day, even and quiet
@@ -84,5 +84,5 @@ HOW THEY SHOULD SOUND
 
 WHEN A PART IS FINISHED
 - Run: python tools/sound/new.py
-  It cuts silence, sets the loudness, and packs all files in sounds_new for the game, old ones too. Read what it says and fix what it complains about (except "NOT USED" for part 4, and dustroar and duststorm).
+  It cuts silence, sets the loudness, and packs all files in sounds_new for the game, old ones too. Read what it says and fix what it complains about (except dustroar and duststorm).
 - Tell me which sounds are new, and which ones you are not happy with yourself.

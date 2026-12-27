@@ -1,4 +1,4 @@
-import { BASES, EDGE, FLAGS, PATHS, flow, guadalcanal, level, plants, trodden } from '../maps/guadalcanal';
+import { BASES, EDGE, FLAGS, PATHS, flow, guadalcanal, inland, level, plants, trodden } from '../maps/guadalcanal';
 import { ISLAND_MORNING } from '../render/Atmosphere';
 import type { Area } from './areas';
 const { us, jp } = BASES;
@@ -9,7 +9,7 @@ export const guadal: Area = {
   plumes: [[303, 410, 150, 105, 1], [318, 415, 90, 70, 0.6]],
   birds: [{ x: 8, z: -20, r: 46, h: 40 }, { x: -96, z: 4, r: 38, h: 30 }, { x: 60, z: 70, r: 42, h: 36 }],
   words: [['Fallen tree', -35, 20], ['Footbridge', 37, 1], ['Lookout', -47, -34]],
-  field: () => guadalcanal().land.field(), water: level, flow, trees: () => [], plants, ruts: trodden,
+  field: () => guadalcanal().land.field(), water: level, surf: (x, z) => inland(x, z) < 6, flow, trees: () => [], plants, ruts: trodden,
   war: { flags: FLAGS, rules: { tickets: 160, limit: 30 * 60 }, roads: () => PATHS.map((p) => p.map(([x, z]) => ({ x, z }))) },
   build(g) {
     const m = guadalcanal(); for (const t of m.things.items) g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); for (const b of m.banks) g.bank(b);

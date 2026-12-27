@@ -14,7 +14,7 @@ const ground = (x: number, z: number) => { const d = inland(x, z), n = noise(x /
 const farm = (x: number, z: number) => x > -122 && x < -24 && z > shore(x) + 26 && z < 48 && wood(x, z) < 0.05;
 export const jungle: Area = {
   birds: [{ x: 14, z: 6, r: 38, h: 34 }, { x: -52, z: -28, r: 46, h: 27 }],
-  season: 'summer', tropic: true, sides: ['us', 'jp'], packs: [], start: { x: -8, z: 56, yaw: 0.35 }, tanks: [], air: JUNGLE_AFTERNOON, ground, water: (x, z) => (inland(x, z) < 7 ? 0 : DRY), flow: () => [0.05, 0.1],
+  season: 'summer', tropic: true, sides: ['us', 'jp'], packs: [], start: { x: -8, z: 56, yaw: 0.35 }, tanks: [], air: JUNGLE_AFTERNOON, ground, water: (x, z) => (inland(x, z) < 7 ? 0 : DRY), surf: () => true, flow: () => [0.05, 0.1],
   surface: (x, z): SurfaceId => { const d = inland(x, z); if (d < 15 + 3 * noise(x / 6, z / 6, 11)) return 9; if (Math.abs(x - pathX(z)) < 1.1 && z < 100) return 6; if (wood(x, z) > 0.22) return 7; return 5; },
   trees: () => [],
   plants: (hf: Heightfield) => {

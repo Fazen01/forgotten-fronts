@@ -51,7 +51,7 @@ import { Assault } from '../battle/Assault';
 import { Barrage } from '../battle/Barrage';
 import { Effects } from '../render/Effects';
 import { AudioEngine, type Loop as SoundLoop } from '../audio/AudioEngine';
-import { Ambience, TOWN_SONGS } from '../audio/Ambience';
+import { Ambience, DRYLAND, RAINFOREST, TOWN_SONGS } from '../audio/Ambience';
 import { Destruction, type Piece, type Region, type Structure } from '../physics/Destruction';
 import { Timber } from '../physics/Timber';
 import { BreakView, StructureModel } from '../render/Breakables';
@@ -275,11 +275,11 @@ export class TestRange {
     timber.events.on('land', ({ tree: t }) => { if (!t.r) return; const g = this.ph.terrain!; for (let s = 0.8; s < t.h * 0.95; s += 0.9) { const p = timber.point(t, s), w = 0.16 + (s > 2 ? (1 - s / t.h) * this.rng.range(0.4, 1.1) : 0); if (Math.abs(p.y - g.height(p.x, p.z)) < 1.2) this.snow.press(Print.Blob, p.x, p.z, Math.atan2(-t.dir.x, -t.dir.z), 0.75, w, this.snow.sink(p.x, p.z) * this.rng.range(0.4, 0.75)); } });
   }
   /** Which crunch belongs to the snow here: fresh and deep, or packed and squeaking. */
-  private stepSound(x: number, z: number) { if (this.green) { if (this.wet(x, z) > 0.06) return 'step_water'; const u = this.ph.terrain!.surface(x, z); if (this.ph.terrain!.top) { if ((this.ph.terrain!.pool?.(x, z) ?? 0) > 0.55) return 'step_puddle'; if (u > 10 || this.ph.terrain!.paved(x, z)) return 'step_stone'; } return u === 6 || u === 10 || u === 3 ? 'step_dirt' : 'step_grass'; } const s = this.snow.sink(x, z), p = this.snow.pack(x, z); return s < 0.008 ? 'step_hard' : s > 0.09 && p < 0.55 ? 'step_deep' : p > 0.8 ? 'step_pack' : 'step_snow'; }
+  private stepSound(x: number, z: number) { if (this.green) { if (this.wet(x, z) > 0.06) return 'step_water'; const u = this.ph.terrain!.surface(x, z); if (this.ph.terrain!.top) { if ((this.ph.terrain!.pool?.(x, z) ?? 0) > 0.55) return 'step_puddle'; if (u > 10 || this.ph.terrain!.paved(x, z)) return 'step_stone'; } if ((u > 15 || (u === 9 && this.ph.terrain!.tropic)) && this.audio.has('step_sand')) return u > 16 ? 'step_dirt' : 'step_sand'; /* beach and dunes; gravel and clay */ return u === 6 || u === 10 || u === 3 ? 'step_dirt' : 'step_grass'; } const s = this.snow.sink(x, z), p = this.snow.pack(x, z); return s < 0.008 ? 'step_hard' : s > 0.09 && p < 0.55 ? 'step_deep' : p > 0.8 ? 'step_pack' : 'step_snow'; }
   /** A soldier's foot or knee comes down. */
   private tread(m: Man, part: number, x: number, z: number, yaw: number, run: number) {
     const { snow } = this, at = { x, y: this.ph.terrain!.height(x, z), z }, mine = m === this.self.man, far = dist(at, this.stage.cam.position), name = this.stepSound(x, z); if (part === 2) { snow.press(Print.Blob, x, z, yaw, 0.12, 0.09, snow.sink(x, z)); return; }
-    if (this.green) { if (name === 'step_water') { if (far < 60) this.splash(x, z, 0.5 + run * 0.7, false); } else if (name === 'step_puddle') { if (far < 35 && run > 0.2) this.fx.splash(at, 0.22 + run * 0.34); } else if (name === 'step_dirt' && run > 0.6 && far < 40) this.fx.kick(at, yaw, run * 0.7); }
+    if (this.green) { if (name === 'step_water') { if (far < 60) this.splash(x, z, 0.5 + run * 0.7, false); } else if (name === 'step_puddle') { if (far < 35 && run > 0.2) this.fx.splash(at, 0.22 + run * 0.34); } else if (name === 'step_dirt' && this.ph.terrain!.surface(x, z) < 16 && run > 0.6 && far < 40) this.fx.kick(at, yaw, run * 0.7); }
     const d = snow.boot(x, z, yaw, part === 1, run, () => this.rng.next()); if (d > 0.05 && run > 0.25 && far < 50) this.fx.kick(at, yaw, 0.5 + run * 0.6); if (!mine) this.footfall(m, name, at, run);
   }
   /** Others are heard walking and running, louder the closer they are: whoever sneaks up crouching is hard to hear. */
@@ -375,8 +375,11 @@ export class TestRange {
   private splash(x: number, z: number, k: number, loud = true) { const y = this.ph.terrain!.level(x, z), at = { x, y, z }; this.water?.ring(x, z, Math.min(3, k)); if (k < 4) this.fx.splash(at, k); if (loud) this.audio.play(k > 3 ? 'splash' : 'splash_small', at, { near: k > 3 ? 10 : 2, far: k > 3 ? 300 : 80, volume: 0.8 }); }
   /** What a summer place sounds like: birds in the trees near you, the river along its banks, houses on fire. */
   private outdoors(trees: { x: number; y: number; z: number }[]) {
-    const a = this.ambience, hf = this.ph.terrain!, wet: V3[] = [], half = hf.size / 2; this.fx.summer(); if (this.area.sandy) this.fx.desert(); a.summer = true; for (let x = -half + 4; x < half; x += 6) for (let z = -half + 4; z < half; z += 6) if (hf.depth(x, z) > 0.1) wet.push({ x, y: hf.level(x, z), z }); if (hf.top) { a.songs = TOWN_SONGS; a.meadow = 0; a.add('lapping', wet.filter((p) => [[6, 0], [-6, 0], [0, 6], [0, -6]].some(([x, z]) => hf.depth(p.x + x, p.z + z) <= 0)), 34, 5, 0.42); } else a.add('river', wet, 38, 5, 0.5); a.add('fire', this.hot.map((h) => ({ x: h.x, y: hf.height(h.x, h.z) + 2, z: h.z })), 90, 9, 0.75);
-    a.perch = () => { const c = this.stage.cam.position; for (let i = 0; i < 24; i++) { const t = trees[this.rng.int(0, trees.length - 1)], d = t ? Math.hypot(t.x - c.x, t.z - c.z) : 0; if (t && d > 12 && d < 90) return { x: t.x, y: t.y + 9, z: t.z }; } return null; };
+    const a = this.ambience, hf = this.ph.terrain!, wet: V3[] = [], half = hf.size / 2, /** Water with land beside it. */ shore = (p: V3) => [[6, 0], [-6, 0], [0, 6], [0, -6]].some(([x, z]) => hf.depth(p.x + x, p.z + z) <= 0); this.fx.summer(); if (this.area.sandy) this.fx.desert(); a.summer = true; for (let x = -half + 4; x < half; x += 6) for (let z = -half + 4; z < half; z += 6) if (hf.depth(x, z) > 0.1) wet.push({ x, y: hf.level(x, z), z }); if (hf.top) { a.songs = TOWN_SONGS; a.meadow = 0; a.add('lapping', wet.filter(shore), 34, 5, 0.42); } else {
+      const sea = this.area.surf, fresh = () => this.audio.has('surf'); a.add('river', wet, 38, 5, 0.5, sea && (() => !fresh())); if (sea) { /* the new sounds have waves on a beach: they follow the shore, and the river keeps its own sound */ a.add('river', wet.filter((p) => !sea(p.x, p.z)), 38, 5, 0.5, fresh); a.add('surf', wet.filter((p) => sea(p.x, p.z) && shore(p)), 75, 9, 0.45, fresh); }
+      a.nature = hf.sandy ? DRYLAND : hf.tropic ? RAINFOREST : null;
+    } a.add('fire', this.hot.map((h) => ({ x: h.x, y: hf.height(h.x, h.z) + 2, z: h.z })), 90, 9, 0.75);
+    a.perch = (low) => { const c = this.stage.cam.position; for (let i = 0; i < 24; i++) { const t = trees[this.rng.int(0, trees.length - 1)], d = t ? Math.hypot(t.x - c.x, t.z - c.z) : 0; if (t && d > 12 && d < 90) return { x: t.x, y: t.y + 9, z: t.z }; } if (!low) return null; const q = this.rng.range(0, 6.283), r = this.rng.range(18, 50), x = c.x + C(q) * r, z = c.z + S(q) * r; return { x, y: hf.height(x, z) + 1, z }; };
   }
   /** Seconds until the heat of a burning house hurts again. */ private heat = 0;
   private scorch(dt: number) { if (!this.hot.length || (this.heat -= dt) > 0) return; this.heat = 0.5; const p = this.player.body.pos; if (this.dead || this.inTank || !this.hot.some((h) => Math.hypot(p.x - h.x, p.z - h.z) < h.r && p.y < this.ph.terrain!.height(h.x, h.z) + 7)) return; this.hurt(this.me, 7, 'burnt', undefined, { by: 0, arm: 'Fire' }); }

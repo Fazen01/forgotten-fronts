@@ -187,5 +187,11 @@
   "enfield2": {"versions": 4, "seconds": 1.15, "what": "British Enfield revolver, one shot: dull and round, no slide moving", "stereo": true, "kb": 88},
   "enfield2_far": {"versions": 1, "seconds": 1.73, "what": "British Enfield revolver, heard from several hundred metres: soft low roll, no sharp crack", "stereo": true, "kb": 40},
   "m34": {"versions": 4, "seconds": 1.0, "what": "small Italian Beretta M34 pistol, one shot: short and thin", "stereo": true, "kb": 88},
-  "m34_far": {"versions": 1, "seconds": 1.5, "what": "small Italian Beretta M34 pistol, heard from several hundred metres: soft low roll, no sharp crack", "stereo": true, "kb": 40}
+  "m34_far": {"versions": 1, "seconds": 1.5, "what": "small Italian Beretta M34 pistol, heard from several hundred metres: soft low roll, no sharp crack", "stereo": true, "kb": 40},
+  "step_sand": {"versions": 6, "seconds": 0.3, "what": "one footstep with a boot in dry sand", "db": -16.5},
+  "surf": {"versions": 1, "seconds": 12.0, "what": "small calm waves running up a sandy beach", "loop": true, "db": -21},
+  "jungle_insects": {"versions": 1, "seconds": 12.0, "what": "cicadas and small frogs in a rainforest by day, even and quiet", "loop": true, "stereo": true, "kb": 72, "db": -24},
+  "bird_jungle": {"versions": 6, "seconds": 2.5, "what": "one call of a tropical bird, each version another bird", "db": -11.5},
+  "desert_insects": {"versions": 1, "seconds": 10.0, "what": "a few crickets in dry grass, very quiet, lots of air between them", "loop": true, "stereo": true, "kb": 72, "db": -37},
+  "bird_desert": {"versions": 4, "seconds": 2.5, "what": "one short song of a small desert bird, thin and clear", "db": -11.5}
 }

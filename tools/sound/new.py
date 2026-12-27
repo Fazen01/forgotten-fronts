@@ -1,14 +1,16 @@
 """The New sounds: files made by somebody else, next to the game's own ones (tools/sound/make.py), which stay as they are.
 python tools/sound/new.py list    -> every sound the game knows: name, how many versions, length, what it is
 python tools/sound/new.py         -> packs sounds_new/<name>_<number>.wav (or mp3, ogg, flac, m4a) into public/assets/sounds/new.pack
+python tools/sound/new.py surf mp40 -> only these; all others stay in the pack as they are
 Cuts silence off the start, makes each sound as loud as the old one on small speakers too, takes away bass far beyond what the old one has, and makes engines, fire and water run round without a gap. A sound without a new file keeps the old one."""
 import sys, os, re, json, struct, subprocess, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..'); SRC = os.environ.get('NEWSOUNDS') or os.path.join(ROOT, 'sounds_new'); PACKS = os.path.join(ROOT, 'public', 'assets', 'sounds'); OUT = os.environ.get('NEWPACK') or os.path.join(PACKS, 'new.pack'); SR = 48000
 ABOUT = json.load(open(os.path.join(HERE, 'soundlist.json'), encoding='utf8')); KINDS = ('.wav', '.mp3', '.ogg', '.flac', '.m4a', '.opus')
 def run(a, x=b''): return subprocess.run(['ffmpeg', '-y', '-v', 'error', *a], input=x, capture_output=True, check=True).stdout
-def pack():
-    b = open(os.path.join(PACKS, 'sounds.pack'), 'rb').read(); n = struct.unpack('<I', b[:4])[0]; return {k: (b[4 + n + a:4 + n + a + l], c) for k, (a, l, c) in json.loads(b[4:4 + n]).items()}
+PACK = os.path.join(PACKS, 'new.pack')
+def pack(name='sounds.pack'):
+    b = open(os.path.join(PACKS, name), 'rb').read(); n = struct.unpack('<I', b[:4])[0]; return {k: (b[4 + n + a:4 + n + a + l], c) for k, (a, l, c) in json.loads(b[4:4 + n]).items()}
 def loud(x):
     """Loudest twentieth of a second, dB."""
     h = SR // 20; e = (x ** 2).mean(1); e = e[:max(h, len(e) // h * h)]; e = np.pad(e, (0, -len(e) % h)); return 10 * np.log10(e.reshape(-1, h).mean(1).max() + 1e-12)
@@ -75,9 +77,14 @@ def main():
     for b in sorted({re.sub(r'_\d+$', '', k) for k in found}):  # versions without a hole in the numbers
         ks = sorted((k for k in found if re.sub(r'_\d+$', '', k) == b), key=lambda k: int(k.rsplit('_', 1)[1])); paths = [found.pop(k) for k in ks]
         for i, p in enumerate(paths): found[f'{b}_{i + 1}'] = p
+    keep, only = [], set(sys.argv[1:])
+    if only - set(ABOUT): print('No such name (see: python tools/sound/new.py list):', ', '.join(sorted(only - set(ABOUT)))); return
+    if only:
+        found = {k: p for k, p in found.items() if re.sub(r'_\d+$', '', k) in only}
+        if os.path.isfile(PACK): keep = [(k, b, n, []) for k, (b, n) in pack('new.pack').items() if re.sub(r'_\d+$', '', k) not in only]
     old = pack()
     names = sorted({re.sub(r'_\d+$', '', k) for k in found})
-    with ThreadPoolExecutor(6) as ex: like = dict(zip(names, ex.map(lambda b: model(old, b), names))); R = list(ex.map(lambda q: one(*q, like), found.items()))
+    with ThreadPoolExecutor(6) as ex: like = dict(zip(names, ex.map(lambda b: model(old, b), names))); R = sorted(keep + list(ex.map(lambda q: one(*q, like), found.items())), key=lambda r: (re.sub(r'_\d+$', '', r[0]), int(r[0].rsplit('_', 1)[1])))
     idx, off, blob = {}, 0, b''
     for k, b, n, notes in R:
         if notes: print(f'  {k}: ' + '; '.join(notes))
