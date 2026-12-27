@@ -2,6 +2,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import type { V3 } from '../core/math';
 import { Heightfield, SURFACE } from './Heightfield';
 import type { Ladder } from './Ladder';
+import type { Skin } from './Skin';
 export { RAPIER };
 /** Collision layers. */
 export const Layer = { World: 1, Terrain: 2, Character: 4, Vehicle: 8, Debris: 16, Ghost: 32, /** Small wreckage: never trips people. */ Chunk: 64, /** Border of the map: stops people and tanks, not bullets or eyes. */ Edge: 128, /** Chairs and lamps: people walk through them and push them aside, bullets hit them. */ Loose: 256 } as const;
@@ -15,9 +16,9 @@ export const MATERIAL: Record<string, { resist: number; ricochet: number }> = {
   wood: { resist: 95, ricochet: 0 }, log: { resist: 110, ricochet: 0 }, brick: { resist: 520, ricochet: 0.1 }, concrete: { resist: 900, ricochet: 0.25 }, rock: { resist: 1100, ricochet: 0.4 }, metal: { resist: 2600, ricochet: 0.5 }, armor: { resist: 1e9, ricochet: 0.7 },
   /** Thin sheet steel, as on a truck. */ tin: { resist: 75, ricochet: 0.06 }, snow: { resist: 60, ricochet: 0 }, dirt: { resist: 220, ricochet: 0.03 }, ice: { resist: 240, ricochet: 0.45 }, sandbag: { resist: 260, ricochet: 0 }, glass: { resist: 4, ricochet: 0 }, stone: { resist: 900, ricochet: 0.3 }, steel: { resist: 2600, ricochet: 0.5 }, canvas: { resist: 6, ricochet: 0 }, hay: { resist: 70, ricochet: 0 }, fuel: { resist: 300, ricochet: 0.1 }, cloth: { resist: 6, ricochet: 0 }, /** Leaves and thin branches: nobody sees through, but bullets go through. */ hedge: { resist: 12, ricochet: 0 }, flesh: { resist: 60, ricochet: 0 },
 };
-export interface ColliderInfo { material: string; owner?: unknown; tag?: string }
+export interface ColliderInfo { material: string; owner?: unknown; tag?: string; /** What one can see of it, when that is less than the box. */ skin?: Skin }
 export interface RayHit { point: V3; normal: V3; dist: number; material: string; collider: RAPIER.Collider; info: ColliderInfo | undefined }
-export interface BoxOpts { rot?: { x: number; y: number; z: number; w: number }; material?: string; layer?: number; owner?: unknown; tag?: string }
+export interface BoxOpts { rot?: { x: number; y: number; z: number; w: number }; material?: string; layer?: number; owner?: unknown; tag?: string; skin?: Skin }
 
 /** Pose snapshot pair for smooth rendering between simulation steps. */
 export class BodyPose {
@@ -55,7 +56,7 @@ export class Physics {
   }
   private static(d: RAPIER.ColliderDesc, c: V3, o: BoxOpts) {
     d.setTranslation(c.x, c.y, c.z).setCollisionGroups(groups(o.layer ?? Layer.World, 0xffff)).setFriction(0.8); if (o.rot) d.setRotation(o.rot);
-    const k = this.tag(this.world.createCollider(d), { material: o.material ?? 'wood', owner: o.owner, tag: o.tag }); this.statics.push(k); return k;
+    const k = this.tag(this.world.createCollider(d), { material: o.material ?? 'wood', owner: o.owner, tag: o.tag, skin: o.skin }); this.statics.push(k); return k;
   }
   addBox(c: V3, half: V3, o: BoxOpts = {}) { return this.static(RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z), c, o); }
   /** Invisible border around the battlefield. */
@@ -77,10 +78,10 @@ export class Physics {
     this.tag(this.world.createCollider(RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z).setMass(mass).setFriction(0.7).setRestitution(0.08).setCollisionGroups(groups(Layer.Debris, 0xffff)), b), { material: o.material ?? 'wood', owner: o.owner, tag: o.tag }); return b;
   }
 
-  /** Closest hit along a normalised direction. */
-  cast(from: V3, dir: V3, max: number, mask: number = SOLID | Layer.Debris, skip?: RAPIER.RigidBody | null): RayHit | null {
+  /** Closest hit along a normalised direction. without = colliders that do not count. */
+  cast(from: V3, dir: V3, max: number, mask: number = SOLID | Layer.Debris, skip?: RAPIER.RigidBody | null, without?: ReadonlySet<number>): RayHit | null {
     const r = this.ray; r.origin.x = from.x; r.origin.y = from.y; r.origin.z = from.z; r.dir.x = dir.x; r.dir.y = dir.y; r.dir.z = dir.z;
-    const h = this.world.castRayAndGetNormal(r, max, true, undefined, groups(0xffff, mask), undefined, skip ?? undefined); if (!h) return null;
+    const h = this.world.castRayAndGetNormal(r, max, true, undefined, groups(0xffff, mask), undefined, skip ?? undefined, without && ((c) => !without.has(c.handle))); if (!h) return null;
     const t = h.timeOfImpact, p = { x: from.x + dir.x * t, y: from.y + dir.y * t, z: from.z + dir.z * t }, info = this.info.get(h.collider.handle); let material = info?.material ?? 'wood';
     if (this.terrain && h.collider === this.terrainCollider) material = SURFACE[this.terrain.surface(p.x, p.z)].material;
     return { point: p, normal: { x: h.normal.x, y: h.normal.y, z: h.normal.z }, dist: t, material, collider: h.collider, info };
@@ -89,6 +90,13 @@ export class Physics {
   clear(a: V3, b: V3, mask: number = SOLID, skip?: RAPIER.RigidBody | null) {
     const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.hypot(x, y, z); if (l < 1e-4) return true;
     const r = this.ray; r.origin.x = a.x; r.origin.y = a.y; r.origin.z = a.z; r.dir.x = x / l; r.dir.y = y / l; r.dir.z = z / l; return !this.world.castRay(r, l - 0.02, true, undefined, groups(0xffff, mask), undefined, skip ?? undefined);
+  }
+  /** How far it is from a point on or in something solid to where one comes out again. */
+  depth(c: RAPIER.Collider, p: V3, d: V3, max = 60) { const r = this.ray; r.origin.x = p.x + d.x * 1e-3; r.origin.y = p.y + d.y * 1e-3; r.origin.z = p.z + d.z * 1e-3; r.dir.x = d.x; r.dir.y = d.y; r.dir.z = d.z; const t = c.castRay(r, max, false); return t < 0 ? 0 : t + 1e-3; }
+  /** Can one see from one point to the other? Like clear, but one looks through the gaps of fences, railings and ladders. */
+  view(a: V3, b: V3) {
+    const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.hypot(x, y, z); if (l < 1e-4) return true; const d = { x: x / l, y: y / l, z: z / l }, r = this.ray, end = l - 0.02; r.origin.x = a.x; r.origin.y = a.y; r.origin.z = a.z; r.dir.x = d.x; r.dir.y = d.y; r.dir.z = d.z; const h = this.world.castRay(r, end, true, undefined, groups(0xffff, SOLID)); if (!h) return true;
+    let c = h.collider, t = h.timeOfImpact, past: Set<number> | null = null; for (let k = 0; k < 6; k++) { const s = this.info.get(c.handle)?.skin; if (!s?.airy) return false; const p = { x: a.x + d.x * t, y: a.y + d.y * t, z: a.z + d.z * t }; if (s.first(p, d, Math.min(this.depth(c, p, d) + 0.05, end - t))) return false; (past ??= new Set()).add(c.handle); const n = this.cast(a, d, end, SOLID, null, past); if (!n) return true; c = n.collider; t = n.dist; } return false;
   }
   overlapsCapsule(c: V3, halfHeight: number, r: number, mask: number = Layer.World, skip?: RAPIER.RigidBody | null) { let hit = false; this.world.intersectionsWithShape(c, { x: 0, y: 0, z: 0, w: 1 }, new RAPIER.Capsule(halfHeight, r), () => { hit = true; return false; }, undefined, groups(0xffff, mask), undefined, skip ?? undefined); return hit; }
   /** Bodies are collected first: Rapier must not be modified from inside its own query callback. */

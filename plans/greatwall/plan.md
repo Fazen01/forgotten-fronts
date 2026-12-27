@@ -12,7 +12,7 @@ At daybreak the valleys are full of fog like a sea, the Great Wall climbs out of
 
 ## What only this map has
 
-- **The sea of fog.** It fills the valleys at the start and only the towers stand in the sun. After a minute or so it sinks, some minutes later it comes up again, each time a little lower. The line under the clock tells you: "The fog will sink soon". When it is up, you can walk right up to the gate unseen. The bots see just as badly in it as you do.
+- **The morning mist.** A thin mist lies in the valleys at the start and only the towers stand in the sun. After a while it dissolves, once, and does not come back (changed on 2026-12-27: the thick fog that came and went looked bad). While it lies there, you can walk right up to the gate unseen. The bots see just as badly in it as you do.
 - **The Wall is a road.** You can walk along the top of it, from tower to gate to tower. There are stairs, two breaches full of rubble and six **storm ladders** leaning against it.
 - **The tunnel.** The railway runs under the fortress. Dark, echoing, lamps you can shoot out, and a shaft that brings you up into the middle of the yard.
 - **Signal fires.** Whoever takes a tower lights the fire on its roof. You see from anywhere who has it.

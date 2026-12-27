@@ -60,7 +60,7 @@ export async function play(front: Front, menu: Menu) {
   const rest = (): Screen => (game.state === 'over' ? 'over' : 'pick');
   /** Take the mouse and the keyboard; the browser refuses for a moment after Esc. */
   const grab = async () => { game.audio.start(); if (!(await game.input.lock())) return false; void game.input.capture(); return true; };
-  const enter = async (id: string) => { if (game.input.locked) return; if (!(await grab())) { hud!.ask(); return; } await changing; if (!(await game.deploy(id))) game.input.unlock(); };
+  const enter = async (id: string) => { if (game.input.locked) return; if (!game.landing(id)) { hud!.refuse(id); return; } if (!(await grab())) { hud!.ask(); return; } await changing; if (!(await game.deploy(id))) game.input.unlock(); };
   const go = async () => { if (game.input.locked || body.contains('choosing') || body.contains('ended')) return; if (resting()) { game.audio.start(); screen(rest()); return; } if (!(await grab())) menu.ask('Click once more'); };
   game.input.onCtrl = () => game.say('Crouch with C', 2.5); game.input.onLock((on) => screen(on ? 'play' : resting() ? rest() : 'menu')); canvas.addEventListener('click', () => void go());
   game.onState = () => { if (game.state !== 'pick' && game.state !== 'over') return; const s = game.state; setTimeout(() => { if (game.state !== s) return; if (game.input.locked) game.input.unlock(); else if (!body.contains('choosing') || s === 'over') { if (game.loop.paused && s === 'pick') return; screen(s); } else hud!.open(); }, s === 'over' ? 1800 : 0); };

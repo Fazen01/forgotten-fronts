@@ -104,10 +104,20 @@ def qiang(name, L=4.0, h=2.15, out='loess', gap=None, seed=0, moon=False, low=No
         def rim(x, z): d = (x - L / 2, z - c); f = min((L / 2) / abs(d[0]) if abs(d[0]) > 1e-6 else 9, ((h - c) if d[1] > 0 else c + .3) / abs(d[1]) if abs(d[1]) > 1e-6 else 9); return (L / 2 + d[0] * f, c + d[1] * f)
         for k in range(m):
             p, q = P[k], P[k + 1]; a, e = rim(*p), rim(*q); F4 = [p, q, e, a]
-            for sg in (-1, 1): f = [(x, sg * th / 2, z) for x, z in F4]; quad(b, f if sg > 0 else f[::-1], out, M, cell=9)
+            for sg in (-1, 1): f = [(x, sg * th / 2, z) for x, z in F4]; quad(b, f if sg < 0 else f[::-1], out, M, cell=9)
             if abs(a[0] - e[0]) > .01 and abs(a[1] - e[1]) > .01: K = (0 if a[0] < L / 2 else L, h if a[1] > c else -.3); [b.add([(a[0], sg * th / 2, a[1]), (K[0], sg * th / 2, K[1]), (e[0], sg * th / 2, e[1])], [(0, 1, 2) if (sg < 0) == ((K[0] - a[0]) * (e[1] - a[1]) - (K[1] - a[1]) * (e[0] - a[0]) > 0) else (2, 1, 0)], [[(a[0], a[1]), (K[0], K[1]), (e[0], e[1])][:: 1 if (sg < 0) == ((K[0] - a[0]) * (e[1] - a[1]) - (K[1] - a[1]) * (e[0] - a[0]) > 0) else -1]], out, False, M) for sg in (-1, 1)]
-            g = lambda r, y: [(L / 2 + r * math.sin(t / m * 6.2832), y, c + r * math.cos(t / m * 6.2832)) for t in (k, k + 1)]; quad(b, g(R - .02, -th / 2 - .03) + g(R - .02, th / 2 + .03)[::-1], 'wallstone', M, [(k * .29, 0), (k * .29 + .29, 0), (k * .29 + .29, .4), (k * .29, .4)], 9)
-            for sg in (-1, 1): i0, i1 = g(R - .02, sg * (th / 2 + .03)); o0, o1 = g(R + .14, sg * (th / 2 + .03)); f = [i0, i1, o1, o0]; uv = [(k * .29, 0), (k * .29 + .29, 0), (k * .29 + .29, .16), (k * .29, .16)]; quad(b, f if sg > 0 else f[::-1], 'wallstone', M, uv if sg > 0 else uv[::-1], 9)
+            g = lambda r, y: [(L / 2 + r * math.sin(t / m * 6.2832), y, c + r * math.cos(t / m * 6.2832)) for t in (k, k + 1)]; quad(b, (g(R - .02, -th / 2 - .055) + g(R - .02, th / 2 + .055)[::-1])[::-1], 'wallstone', M, [(k * .29, 0), (k * .29 + .29, 0), (k * .29 + .29, .4), (k * .29, .4)][::-1], 9)
+            for sg in (-1, 1):
+                i0, i1 = g(R - .02, sg * (th / 2 + .055)); o0, o1 = g(R + .14, sg * (th / 2 + .055)); f = [i0, i1, o1, o0]; uv = [(k * .29, 0), (k * .29 + .29, 0), (k * .29 + .29, .16), (k * .29, .16)]; quad(b, f if sg < 0 else f[::-1], 'wallstone', M, uv if sg < 0 else uv[::-1], 9)
+                w0, w1 = g(R + .14, sg * th / 2); f = [o0, o1, w1, w0]; quad(b, f if sg < 0 else f[::-1], 'wallstone', M, uv if sg < 0 else uv[::-1], 9)  # the ring stands out from the wall
+        zs = [-.3, c - R, c - R + .06, c - R + .16, c - R + .28, .5]; ins = lambda z: L / 2 - math.sqrt(max(0, (R + .05) ** 2 - (c - z) ** 2)) if z > c - R - .05 else L / 2
+        for z0, z1 in zip(zs, zs[1:]):  # a foot of brick, like the walls on either side
+            for sg in (-1, 1):
+                y = sg * (th / 2 + .03); l = [(0, y, z0), (ins(z0), y, z0), (ins(z1), y, z1), (0, y, z1)]; r = [(L - ins(z0), y, z0), (L, y, z0), (L, y, z1), (L - ins(z1), y, z1)]
+                for f in (l, r): quad(b, f if sg < 0 else f[::-1], 'wallbrick', M, cell=1)
+        for sg in (-1, 1):
+            for x0, x1 in ((0, ins(.5)), (L - ins(.5), L)): f = [(x0, sg * (th / 2 + .03), .5), (x1, sg * (th / 2 + .03), .5), (x1, sg * th / 2, .5), (x0, sg * th / 2, .5)]; quad(b, f if sg < 0 else f[::-1], 'wallbrick', M, cell=9)
+            for x, e in ((0, -1), (L, 1)): f = [(x, sg * (th / 2 + .03), -.3), (x, sg * th / 2, -.3), (x, sg * th / 2, .5), (x, sg * (th / 2 + .03), .5)]; quad(b, f if sg * e > 0 else f[::-1], 'wallbrick', M, cell=9)
         [quad(b, [(x, sg * th / 2, -.3), (x, -sg * th / 2, -.3), (x, -sg * th / 2, h), (x, sg * th / 2, h)], out, M) for x, sg in ((0, 1), (L, -1))]; cope(b, 0, L, h, M, th); B = []
         for sg in (-1, 1): e = L / 2 + sg * L / 2; w = (L / 2 - .92) / 2; B += [mbox(M, (e - sg * w, 0, h / 2), (w, th / 2, h / 2 + .1)), mbox(M, (L / 2 + sg * .75, 0, h - .06), (.22, th / 2, .24))]
         B.append(mbox(M, (L / 2, 0, h + .1), (L / 2, th / 2, .1))); s.put(b, 'w', 'fixed', 'brick', B); return s

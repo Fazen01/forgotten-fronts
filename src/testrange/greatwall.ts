@@ -8,8 +8,8 @@ import { DAYBREAK } from '../render/Atmosphere';
 import type { Area } from './areas';
 import type { Approach } from '../battle/War';
 const { cn, jp } = BASES;
-/** The fog: at first only the towers and the top of the Wall stand out of it. */
-export const SEA: SeaDef = { sight: 31, tops: [14.2, 13, 11.4, 9.6, 8], low: -5, up: [72, 96], away: [125, 170], turn: 34, seed: 37 };
+/** Thin mist in the valleys at the beginning: the Wall and the towers stand clear above it. */
+export const SEA: SeaDef = { sight: 72, top: 5.5, low: -5, stays: 50, turn: 50 };
 /** Good ways to attack, for the northern half; the southern one is the same turned round. Without them everybody walks straight up the slope and nobody uses the Wall, the tunnel or the sunken lanes. */
 const approaches = (): Approach[] => {
   const { land } = greatwall(), g = (x: number, z: number) => ({ x, y: land.height(x, z), z }), on = (s: number) => { const p = beyond(s, 0); return { x: p.x, y: way(s), z: p.z }; }, by = (s: number, off: number) => { const p = beyond(s, off); return g(p.x, p.z); }, t = (u: number) => { const [x, z] = fromTunnel(u, 0); return { x, y: RAIL, z }; }, out = [1, -1].map((q) => by(BREACH.s, 9 * q));

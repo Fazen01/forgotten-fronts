@@ -5,10 +5,16 @@ import { ALL, FLAG, FRONTS, LANDS, TESTS, type Front } from './fronts';
 import SHEETS from './sheets.json';
 import { BOTS, LEVEL, SETTINGS, SIZES, onSetting, store, type Choice, type Slider } from './settings';
 const pic = (f: Front, small = false) => `assets/menu/${f.id}${small ? '_s' : ''}.avif`;
+/** Where the names on the little map go, so that none covers another or a flag: right or left of its mark, a little higher or lower if need be. Places in dots of a map 560 wide. */
+export function labels(marks: [string, number, number][], wide = 560): { left: boolean; down: number }[] {
+  type Box = [number, number, number, number]; const put: Box[] = marks.map(([, x, y]) => [x - 11, y - 11, x + 11, y + 11]), over = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  return marks.map(([name, x, y], i) => { const w = name.length * 7.6; let best = { left: false, down: 0 }, low = 1e9, at: Box = [0, 0, 0, 0]; for (const down of [0, 17, -17, 26, -26]) for (const left of x > wide * 0.7 ? [true, false] : [false, true]) { const b: Box = [left ? x - 15 - w : x + 15, y - 9 + down, left ? x - 15 : x + 15 + w, y + 9 + down]; let bad = Math.abs(down) * 0.4 + Math.max(0, -b[0]) * 20 + Math.max(0, b[2] - wide) * 20; put.forEach((q, k) => { if (k !== i) bad += over(b, q); }); if (bad < low - 1e-6) { low = bad; best = { left, down }; at = b; } } put.push(at); return best; });
+}
 /** The map seen from above, with its flags, to look at while everything loads. */
 function plan(f: Front) {
   const s = (SHEETS as unknown as Record<string, { box: number[]; posts: [string, number, number, number][] } | undefined>)[f.id]; if (!s) return null; const [x0, z0, x1, z1] = s.box, i = el('img'), box = el('figure', 'plan', i); i.src = `assets/maps/${f.id}_s.avif`; i.alt = ''; i.decoding = 'async'; box.style.setProperty('--r', String((x1 - x0) / (z1 - z0))); let n = 0;
-  for (const [name, x, z, point] of s.posts) { const a = (x - x0) / (x1 - x0), m = el('span', point ? 'mark' : 'mark camp', el('b', '', point ? 'ABCDEFGH'[n++] : ''), el('i', '', name)); m.classList.toggle('left', a > 0.7); m.style.left = `${a * 100}%`; m.style.top = `${((z - z0) / (z1 - z0)) * 100}%`; box.append(m); } return box;
+  const spots = labels(s.posts.map(([name, x, z]) => [name, ((x - x0) / (x1 - x0)) * 560, ((z - z0) / (z1 - z0)) * 376])); let k = 0;
+  for (const [name, x, z, point] of s.posts) { const a = (x - x0) / (x1 - x0), spot = spots[k++], m = el('span', point ? 'mark' : 'mark camp', el('b', '', point ? 'ABCDEFGH'[n++] : ''), el('i', '', name)); m.classList.toggle('left', spot.left); (m.lastElementChild as HTMLElement).style.marginTop = `${spot.down}px`; m.style.left = `${a * 100}%`; m.style.top = `${((z - z0) / (z1 - z0)) * 100}%`; box.append(m); } return box;
 }
 /** What the game puts on the pause page. */
 export interface Pause { /** The words on the first button. */ go: string; title: string; under: string; on(): void; /** Side and class, where there is no battle to choose them for. */ extra?: HTMLElement }

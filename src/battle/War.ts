@@ -5,7 +5,7 @@ import { Agent } from '../ai/Agent';
 import type { Perception } from '../ai/Perception';
 import type { NavGrid } from '../nav/NavGrid';
 import { dirBit, type CoverMap, type CoverSpot } from '../nav/Cover';
-import { Ballistics, type Ammo } from '../physics/Ballistics';
+import { Ballistics, mild, type Ammo } from '../physics/Ballistics';
 import type { Throwables } from '../physics/Explosions';
 import { Hitboxes, type HitTarget } from '../physics/Hitboxes';
 import { Layer, SOLID, type Physics } from '../physics/Physics';
@@ -34,15 +34,16 @@ export interface Field { ph: Physics; nav: NavGrid; cover: CoverMap; sense: Perc
 export interface Plan { size: number; flags: ConstructorParameters<typeof Battle>[0]; camps: Camps; roads: readonly (readonly { x: number; z: number }[])[]; seed?: number; /** First side, second side. */ wits?: [Wits, Wits]; /** Other numbers than usual. */ rules?: Partial<typeof RULES>; /** Good ways to attack a flag, stop by stop. want: how often, 1 = as often as just walking there. */ approaches?: readonly Approach[] }
 export interface Approach { to: string; way: readonly V3[]; want?: number }
 /** How hard the enemy makes it for you. It only counts for shots at you, so the battle itself stays even. */
-export interface Level { name: string; aim: number; react: number; hurt: number; /** How often they get it wrong when it is about you. */ slip: number; /** How often the first shots at you go past. */ warn: number; /** How many aim well at you at the same time. */ aims: number; /** The most one bullet in the body can do to you, before `hurt`: one rifle bullet only kills you on Hard. */ most: number }
-export const LEVELS: Record<'easy' | 'normal' | 'hard', Level> = { easy: { name: 'Easy', aim: 2.4, react: 1.9, hurt: 0.46, slip: 1.9, warn: 1, aims: 2, most: 90 }, normal: { name: 'Normal', aim: 1.2, react: 1.2, hurt: 0.8, slip: 1, warn: 0.7, aims: 2, most: 90 }, hard: { name: 'Hard', aim: 0.8, react: 0.8, hurt: 1.1, slip: 0.5, warn: 0.35, aims: 3, most: 999 } };
+export interface Level { name: string; aim: number; react: number; hurt: number; /** How often they get it wrong when it is about you. */ slip: number; /** How often the first shots at you go past. */ warn: number; /** How many aim well at you at the same time. */ aims: number }
+export const LEVELS: Record<'easy' | 'normal' | 'hard', Level> = { easy: { name: 'Easy', aim: 2.4, react: 1.9, hurt: 0.46, slip: 1.9, warn: 1, aims: 2 }, normal: { name: 'Normal', aim: 1.2, react: 1.2, hurt: 0.8, slip: 1, warn: 0.7, aims: 2 }, hard: { name: 'Hard', aim: 0.8, react: 0.8, hurt: 1.1, slip: 0.5, warn: 0.35, aims: 3 } };
 export interface Blow { by: number; arm: string; head?: boolean; /** What was hit: head, torso, arms or legs. */ part?: string; at: V3 | null; push: V3; from?: V3 }
 export interface WarEvents {
   fire: { bot: Bot; from: V3; dir: V3 }; load: { bot: Bot }; wield: { bot: Bot }; lob: { bot: Bot; id: ThrowId }; hurt: { who: Fighter; by: Fighter | null; damage: number; blow: Blow };
   died: { who: Fighter; by: Fighter | null; blow: Blow }; born: { bot: Bot }; points: { who: Fighter; n: number; why: string }; board: { bot: Bot; hull: Hull; /** It is the tank you left behind. */ yours: boolean }; again: Record<string, never>; /** Somebody calls something out. */ say: { bot: Bot; what: Line };
 }
 export interface Squad { team: Team; men: Bot[]; order: Point | null; via: V3 | null; /** A route the map lays down, stop by stop. */ trail?: readonly V3[] | null; since: number }
-export interface Place { id: string; name: string; x: number; z: number; point: Point | null }
+export interface Place { id: string; name: string; x: number; z: number; point: Point | null; /** Why nobody can come in there just now: the battle has only begun, or enemies are close. */ shut?: 'early' | 'foe' }
+/** Seconds in which everybody starts from the camp, and how close an enemy may be to a flag where somebody comes in, metres. */ const EARLY = 60, CLOSE = 32;
 const WAIT = [7, 12], TANK = 2000, gone = (t: Hull) => t.v.dead;
 /** Everything that happens between two sides on one map: orders, soldiers, tanks, wounds, points. No graphics in here. */
 export class War {
@@ -80,7 +81,7 @@ export class War {
   /** Would a shot from here pass close to one of our own? */
   friendIn(b: Fighter, o: V3, d: V3, far: number) { for (const f of this.fighters) { if (f === b || f.down || f.out || f.team !== b.team || (f.ride && f.ride === b.ride)) continue; const x = f.pos.x - o.x, y = f.pos.y + (sheltered(f) ? 0.4 : 0.95) - o.y, z = f.pos.z - o.z, k = x * d.x + y * d.y + z * d.z; if (k < 0.4 || k > far + 4) continue; const e = Math.hypot(x - d.x * k, (y - d.y * k) * 0.6, z - d.z * k); if (e < (f.ride ? 2 : 0.5) + k * 0.012) return true; } return false; }
   // ---- shooting and throwing
-  shoot(b: Bot, from: V3, dir: V3) { const g = b.gun.def; b.loud = 1; this.f.shots.fire({ from, dir, ammo: g.ammo, owner: b.hit.id, body: b.a.body.body, spread: g.kind === 'smg' ? 0.006 : 0.0015, arm: g.name }); this.sense.sound({ at: from, radius: g.scope ? 120 : 150, team: b.team, source: b.id }, () => this.rng.next()); this.events.emit('fire', { bot: b, from, dir }); if (!b.gun.rounds) this.loading(b); }
+  shoot(b: Bot, from: V3, dir: V3) { const g = b.gun.def; b.loud = 1; this.f.shots.fire({ from, dir, ammo: mild(g.ammo), owner: b.hit.id, body: b.a.body.body, spread: g.kind === 'smg' ? 0.006 : 0.0015, arm: g.name }); this.sense.sound({ at: from, radius: g.scope ? 120 : 150, team: b.team, source: b.id }, () => this.rng.next()); this.events.emit('fire', { bot: b, from, dir }); if (!b.gun.rounds) this.loading(b); }
   /** Take another weapon in the hands. */
   wield(b: Bot, g: Bot['gun']) { if (b.gun === g) return; b.gun = g; g.cool = Math.max(g.cool, 1.1); this.events.emit('wield', { bot: b }); }
   private loads = new WeakSet<Bot>();
@@ -98,7 +99,7 @@ export class War {
   lob(b: Bot, id: ThrowId, at: V3) { const it = THROWS[id], o = { x: b.pos.x, y: b.pos.y + 1.7, z: b.pos.z }, v = this.arc(o, at, it.speed) ?? { x: (at.x - o.x) * 0.5, y: 4, z: (at.z - o.z) * 0.5 }, k = 1 + this.rng.gauss(0.045), s = this.rng.gauss(0.05), l = Math.hypot(v.x, v.z) || 1, d = { x: v.x / l, z: v.z / l }; this.throws.throw(it.def, { x: o.x + d.x * 0.5, y: o.y, z: o.z + d.z * 0.5 }, { x: (v.x - v.z * s) * k, y: v.y * k, z: (v.z + v.x * s) * k }, b.hit.id, it.cook ? it.def.fuse * 0.72 : it.def.fuse); }
   // ---- wounds and points
   hurt(t: HitTarget, damage: number, blow: Blow) {
-    const v = this.byHit.get(t.id), k = this.byHit.get(blow.by) ?? null; if (!v || v.down || v.out || sheltered(v) || damage <= 0) return; if (k && k !== v && k.team === v.team && !k.you) return; if (blow.arm === BURST && this.barrage && (damage = this.barrage.share(v, damage)) <= 0) return; if (v.you && k !== v) { if (blow.part && !blow.head && damage < 200) damage = Math.min(damage, this.level.most); /* more than 200 is a shell */ damage *= this.level.hurt; } v.hp -= damage; v.hurtAt = this.time; if (v instanceof Bot && v.hp < 60) v.wound = { leg: blow.part ? blow.part === 'legs' : this.rng.chance(0.5), side: this.rng.chance(0.5) ? 1 : -1 }; if (v instanceof Bot && blow.from && !v.ride) v.brain!.startle(blow.from, 1); this.events.emit('hurt', { who: v, by: k, damage, blow }); if (v.hp <= 0) this.kill(v, k, blow);
+    const v = this.byHit.get(t.id), k = this.byHit.get(blow.by) ?? null; if (!v || v.down || v.out || sheltered(v) || damage <= 0) return; if (k && k !== v && k.team === v.team && !k.you) return; if (blow.arm === BURST && this.barrage && (damage = this.barrage.share(v, damage)) <= 0) return; if (v.you && k !== v) damage *= this.level.hurt; v.hp -= damage; v.hurtAt = this.time; if (v instanceof Bot && v.hp < 60) v.wound = { leg: blow.part ? blow.part === 'legs' : this.rng.chance(0.5), side: this.rng.chance(0.5) ? 1 : -1 }; if (v instanceof Bot && blow.from && !v.ride) v.brain!.startle(blow.from, 1); this.events.emit('hurt', { who: v, by: k, damage, blow }); if (v.hp <= 0) this.kill(v, k, blow);
   }
   kill(v: Fighter, k: Fighter | null, blow: Blow) {
     if (v.down || v.out) return; v.hp = 0; v.deaths++; v.down = this.rng.range(WAIT[0], WAIT[1]); v.hit.active = false; this.battle.died(v.team); const u = this.sense.units.get(v.id); if (u) u.alive = false; this.nav.addDanger(v.pos, 7, 2.5); if (k && k !== v) { if (k.team === v.team) { this.award(k, -20, `${v.name} was one of yours`); } else { k.kills++; this.award(k, blow.head ? 12 : 10, `${blow.head ? 'Head shot, ' : ''}${v.name}`); } }
@@ -177,15 +178,18 @@ export class War {
   /** Where the enemy is most likely to come from, more or less. */
   outlook(b: Bot, o: Point): V3 { const foe = other(b.team), c = this.plan.camps[SIDES[foe]]!; let x = c.x, z = c.z, bd = Math.hypot(c.x - o.x, c.z - o.z); for (const p of this.battle.points) if (p !== o && p.owner === foe) { const d = Math.hypot(p.x - o.x, p.z - o.z); if (d < bd) { bd = d; x = p.x; z = p.z; } } const a = Math.atan2(z - b.pos.z, x - b.pos.x) + this.rng.gauss(0.6); return { x: b.pos.x + Math.cos(a) * 30, y: b.pos.y + 1.4, z: b.pos.z + Math.sin(a) * 30 }; }
   // ---- coming back
+  /** The first minute: both sides come from their camps, whoever holds the flags. */ get early() { return this.battle.time < EARLY; }
+  /** The camp and every flag that is ours, also those where nobody can come in just now, and why not. */
+  ways(team: Team): Place[] { const c = this.plan.camps[SIDES[team]]!, out: Place[] = [{ id: 'camp', name: NATIONS[SIDES[team]].adjective + ' camp', x: c.x, z: c.z, point: null }]; for (const p of this.battle.points) if (p.owner === team) out.push({ id: p.id, name: p.name, x: p.x, z: p.z, point: p, shut: this.early ? 'early' : p.men[other(team)] || Math.abs(p.hold) <= 0.95 || this.fighters.some((f) => f.team !== team && !f.down && !f.out && Math.hypot(f.pos.x - p.x, f.pos.z - p.z) < CLOSE) ? 'foe' : undefined }); return out; }
   /** Where someone of this side can come in now: the camp, and every flag that is safely ours. */
-  places(team: Team): Place[] { const c = this.plan.camps[SIDES[team]]!, out: Place[] = [{ id: 'camp', name: NATIONS[SIDES[team]].adjective + ' camp', x: c.x, z: c.z, point: null }]; for (const p of this.battle.points) if (p.owner === team && !p.men[other(team)] && Math.abs(p.hold) > 0.95) out.push({ id: p.id, name: p.name, x: p.x, z: p.z, point: p }); return out; }
+  places(team: Team): Place[] { return this.ways(team).filter((p) => !p.shut); }
   private campSpot(team: Team): V3 { const c = this.plan.camps[SIDES[team]]!; for (let i = 0; i < 30; i++) { const a = this.rng.range(0, 6.283), d = this.rng.range(2, 15), k = this.nav.nearest(this.nav.top(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d), 3, 1); if (k >= 0 && this.open(this.nav.point(k)) && !this.fighters.some((f) => !f.down && dist(f.pos, this.nav.point(k)) < 1.2)) return this.nav.point(k); } return this.nav.point(Math.max(0, this.nav.nearest(this.nav.top(c.x, c.z), 20))); }
   /** Under the open sky and with room around it, not on a roof or in a cupboard. */
   private open(p: V3) { const g = this.f.ph.terrain; return (!g || Math.abs(p.y - g.height(p.x, p.z)) < 0.12 || (this.nav.storeys && this.nav.at(p) >= this.nav.ground)) && this.ph.clear({ x: p.x, y: p.y + 0.3, z: p.z }, { x: p.x, y: p.y + 7, z: p.z }) && !this.hulls.some((h) => h.v.tank.gap(p) < 1.6); }
   /** A spot at this place that no enemy is looking at. */
-  spotAt(team: Team, at: Place): V3 | null {
-    if (!at.point) return this.campSpot(team); const c = this.plan.camps[SIDES[team]]!, l = Math.hypot(c.x - at.x, c.z - at.z) || 1, foes = this.fighters.filter((f) => f.team !== team && !f.down && !f.out && Math.hypot(f.pos.x - at.x, f.pos.z - at.z) < 110); if (foes.some((f) => Math.hypot(f.pos.x - at.x, f.pos.z - at.z) < 32)) return null;
-    for (let i = 0; i < 14; i++) { const t = this.rng.gauss(0.8), x = (c.x - at.x) / l, z = (c.z - at.z) / l, d = this.rng.range(8, 26), k = this.nav.nearest(this.nav.top(at.x + (x * Math.cos(t) - z * Math.sin(t)) * d, at.z + (z * Math.cos(t) + x * Math.sin(t)) * d), 3, 1); if (k < 0) continue; const p = this.nav.point(k); if (!this.open(p) || foes.some((f) => this.ph.clear({ x: f.pos.x, y: f.pos.y + 1.6, z: f.pos.z }, { x: p.x, y: p.y + 1.2, z: p.z }, SOLID))) continue; return p; } return null;
+  spotAt(team: Team, at: Place, tries = 14): V3 | null {
+    if (!at.point) return this.campSpot(team); const c = this.plan.camps[SIDES[team]]!, l = Math.hypot(c.x - at.x, c.z - at.z) || 1, foes = this.fighters.filter((f) => f.team !== team && !f.down && !f.out && Math.hypot(f.pos.x - at.x, f.pos.z - at.z) < 110); if (foes.some((f) => Math.hypot(f.pos.x - at.x, f.pos.z - at.z) < CLOSE)) return null;
+    for (let i = 0; i < tries; i++) { const t = this.rng.gauss(0.8), x = (c.x - at.x) / l, z = (c.z - at.z) / l, d = this.rng.range(8, 26), k = this.nav.nearest(this.nav.top(at.x + (x * Math.cos(t) - z * Math.sin(t)) * d, at.z + (z * Math.cos(t) + x * Math.sin(t)) * d), 3, 1); if (k < 0) continue; const p = this.nav.point(k); if (!this.open(p) || foes.some((f) => this.ph.clear({ x: f.pos.x, y: f.pos.y + 1.6, z: f.pos.z }, { x: p.x, y: p.y + 1.2, z: p.z }, SOLID))) continue; return p; } return null;
   }
   private rise(b: Bot) {
     const empty = this.hulls.find((h) => teamOf(h.v.def.side) === b.team && this.parked(h) && !this.boards.has(h) && h.idle > 3); if (empty) { this.put(b, this.campSpot(b.team)); this.boards.set(empty, b); empty.due = this.time + 12 + dist(b.pos, empty.v.tank.body.translation()) / 2.5; return; } // the next crew for a tank that everybody walked away from

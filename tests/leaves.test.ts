@@ -8,7 +8,7 @@ import type { Mind } from '../src/battle/Mind';
 import type { Bot } from '../src/battle/Bot';
 import type { Physics } from '../src/physics/Physics';
 import { yawOf, type V3 } from '../src/core/math';
-const air = { clear: () => true, terrain: null } as unknown as Physics, fir = (x: number, z: number, n = 'spruceB', i?: number): Plant => ({ n, x, y: 0, z, s: 1, i }), man = (id: number, team: number, x: number, z: number, eye = 1.6, more: Partial<Sensed> = {}): Sensed => ({ id, team, pos: { x, y: 0, z }, eye: { x, y: eye, z }, yaw: 0, vel: { x: 0, y: 0, z: 0 }, alive: true, camo: 0, ...more } as Sensed);
+const air = { clear: () => true, view: () => true, terrain: null } as unknown as Physics, fir = (x: number, z: number, n = 'spruceB', i?: number): Plant => ({ n, x, y: 0, z, s: 1, i }), man = (id: number, team: number, x: number, z: number, eye = 1.6, more: Partial<Sensed> = {}): Sensed => ({ id, team, pos: { x, y: 0, z }, eye: { x, y: eye, z }, yaw: 0, vel: { x: 0, y: 0, z: 0 }, alive: true, camo: 0, ...more } as Sensed);
 /** He stands at z = 0 and looks north; the other one is somewhere in front of him. */
 function look(leaves: Plant[], them: Sensed, secs: number) { const s = new Perception(air); s.leaves = new Leaves(leaves, false); s.set(man(1, 1, 0, 0)); let first = 99; for (let t = 0; t < secs; t += 1 / 60) { s.set({ ...them }); s.fixed(1 / 60); const c = s.contacts(1).get(them.id); if (c?.visible && c.awareness >= 1 && first > secs) first = t; } return { first, c: s.contacts(1).get(them.id) }; }
 describe('branches and bushes hide people', () => {

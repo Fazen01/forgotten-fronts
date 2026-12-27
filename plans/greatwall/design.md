@@ -35,7 +35,7 @@ A wall across the middle of a map usually means: nobody gets over, everybody wai
 5. **The Station** (Japanese first flag, east valley): the little station with its platform, a goods train that never left, houses behind it.
 
 ## The three special things
-1. **The sea of fog.** It fills the valleys at the start; the towers stand in the sun above it. Then it sinks, and a few minutes later it comes up again, slower and lower each time. When it is up, one can walk up to the gate unseen; when it is down, the towers see everything. A line under the clock says so a little before. The bots see just as badly in it as the player.
+1. **The sea of fog.** (Changed on 2026-12-27: now a thin mist that dissolves once and does not come back.) It fills the valleys at the start; the towers stand in the sun above it. Then it sinks, and a few minutes later it comes up again, slower and lower each time. When it is up, one can walk up to the gate unseen; when it is down, the towers see everything. A line under the clock says so a little before. The bots see just as badly in it as the player.
 2. **The tunnel.** The railway runs under the pass, straight below the gate fortress. The real one was dug at the same time from both ends and from shafts in the middle; one of these shafts is the hidden way up into the yard. Dark, narrow, echoing, a tipped goods wagon as cover.
 3. **The Wall itself.** See above.
 

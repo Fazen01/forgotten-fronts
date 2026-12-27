@@ -7,11 +7,12 @@ import type { Hitboxes, HitTarget } from './Hitboxes';
 import type { Tank } from './Tank';
 import { Chunks, mulQ, turn, type Quat } from './Chunks';
 import { ladderOf, type Ladder } from './Ladder';
+import { PieceSkin, type Looks } from './Skin';
 /** wall/roof/beam/panel can be destroyed and need support, fixed never breaks, rubble appears when what stood above it is gone. */
 export type PieceKind = 'wall' | 'roof' | 'beam' | 'panel' | 'door' | 'window' | 'glass' | 'chimney' | 'fixed' | 'rubble';
 export interface PieceBox { c: V3; h: V3; q: Quat }
 export interface PieceDef { id: string; kind: PieceKind; material: string; boxes: PieceBox[]; hp?: number; /** Looks only: nothing collides with it. */ ghost?: boolean }
-export interface StructureDef { name: string; pieces: PieceDef[] }
+export interface StructureDef { name: string; pieces: PieceDef[]; /** What one sees of it, so that bullets fly through its gaps. */ looks?: Looks }
 /** moved = no longer part of the house but a thing of its own, such as a chair somebody walked into. */
 export type PieceState = 'ok' | 'hurt' | 'falling' | 'gone' | 'hidden' | 'moved';
 /** hp: blast damage a section takes. bullet: damage per joule. ram: tank speed (m/s) that smashes through. solid: gets scarred but always stands. */
@@ -96,7 +97,7 @@ export class Destruction {
     const taken = new Set(this.plots.filter((o) => (['x', 'y', 'z'] as const).every((a) => o.min[a] < b.max[a] + g && o.max[a] > b.min[a] - g)).map((o) => o.c)); while (taken.has(b.c)) b.c++; this.plots.push(b); const k = [0, 1, -1, 2, -2][b.c % 5]; return { x: at.x + 0.0045 * k, y: at.y + 0.005 * k, z: at.z + 0.0055 * k }; /* tried out: with these three nothing else ends up in the same place */
   }
   add(def: StructureDef, at: V3, yaw = 0, pitch = 0, roll = 0) { const s = new Structure(def, this.apart && !pitch && !roll ? this.aside(def, at, yaw) : at, yaw, pitch, roll); for (const p of s.pieces) if (p.state !== 'hidden') this.solid(p); this.structures.push(s); return s; }
-  private solid(p: Piece) { if ((p.def.id.endsWith('ladder') || p.s.def.name === 'tikkaat') && p.def.kind !== 'rubble') this.ph.ladders.push((p.ladder = ladderOf(p, p.world[0]))); if (isLamp(p.def)) p.hook = this.ph.addLoose(p.world[0].c, { x: 0.14, y: 0.19, z: 0.14 }, p.world[0].q, p, 'glass'); if (p.def.ghost) return; p.colliders = p.world.map((b) => this.ph.addBox(b.c, b.h, { rot: b.q, material: p.def.material, owner: p, tag: p.s.house ? 'house' : 'piece' })); if (/^maja_/.test(p.s.def.name) && /^f[snew]\d?$/.test(p.def.id)) for (const c of p.colliders) c.setCollisionGroups(BRUSH); /* shutters of leaves under the eaves: a man could end up lying on one and never get down */ if (p.def.kind === 'glass') p.panes = p.world.map((b, i) => ({ hp: (1 + 8 * b.h.x * b.h.y) * this.rng.range(0.6, 1.15), hits: 0, open: false, c: p.colliders[i] })); }
+  private solid(p: Piece) { if ((p.def.id.endsWith('ladder') || p.s.def.name === 'tikkaat') && p.def.kind !== 'rubble') this.ph.ladders.push((p.ladder = ladderOf(p, p.world[0]))); if (isLamp(p.def)) p.hook = this.ph.addLoose(p.world[0].c, { x: 0.14, y: 0.19, z: 0.14 }, p.world[0].q, p, 'glass'); if (p.def.ghost) return; const { looks } = p.s.def, skin = looks && p.def.kind !== 'glass' && p.def.material !== 'glass' ? new PieceSkin(p, looks) : undefined; p.colliders = p.world.map((b) => this.ph.addBox(b.c, b.h, { rot: b.q, material: p.def.material, owner: p, tag: p.s.house ? 'house' : 'piece', skin })); if (/^maja_/.test(p.s.def.name) && /^f[snew]\d?$/.test(p.def.id)) for (const c of p.colliders) c.setCollisionGroups(BRUSH); /* shutters of leaves under the eaves: a man could end up lying on one and never get down */ if (p.def.kind === 'glass') p.panes = p.world.map((b, i) => ({ hp: (1 + 8 * b.h.x * b.h.y) * this.rng.range(0.6, 1.15), hits: 0, open: false, c: p.colliders[i] })); }
   addLoose(l: Omit<Loose, 'gone' | 'hp'> & { hp?: number }) { const o: Loose = { hp: TOUGH[l.material]?.hp ?? 45, gone: false, ...l }; this.loose.push(o); return o; }
   /** Somebody walked into a chair: from now on it slides, topples and breaks by itself. */
   loosen(p: Piece) {

@@ -17,10 +17,10 @@ export class Hitboxes {
   add(t: Omit<HitTarget, 'id'>) { const x = { ...t, id: this.next++ }; this.targets.set(x.id, x); return x; }
   remove(id: number) { this.targets.delete(id); }
   /** Rough standing/crouched/prone parts, for whoever has no body on the screen to take exact ones from. */
-  static pose(t: HitTarget, p: V3, yaw: number, stance: 'stand' | 'crouch' | 'prone') {
+  static pose(t: HitTarget, p: V3, yaw: number, stance: 'stand' | 'crouch' | 'prone', /** Head this far to the right, metres. */ lean = 0) {
     t.pos = { ...p }; const s = Math.sin(yaw), c = Math.cos(yaw), at = (f: number, y: number, side = 0): V3 => ({ x: p.x - s * f + c * side, y: p.y + y, z: p.z - c * f - s * side });
     if (stance === 'prone') t.parts = [{ name: 'head', a: at(0.62, 0.3), b: at(0.7, 0.32), r: 0.13, mult: 4 }, { name: 'torso', a: at(0.35, 0.2), b: at(-0.2, 0.18), r: 0.2, mult: 1 }, { name: 'legs', a: at(-0.4, 0.14), b: at(-1, 0.12), r: 0.15, mult: 0.6 }];
-    else { const k = stance === 'crouch' ? 0.64 : 1, f = stance === 'crouch' ? 0.12 : 0; t.parts = [{ name: 'head', a: at(f, 1.6 * k), b: at(f, 1.68 * k), r: 0.13, mult: 4 }, { name: 'torso', a: at(f, 1.36 * k), b: at(0, 0.98 * k), r: 0.21, mult: 1 }, { name: 'legs', a: at(0, 0.8 * k), b: at(0, 0.16), r: 0.17, mult: 0.6 }]; }
+    else { const k = stance === 'crouch' ? 0.64 : 1, f = stance === 'crouch' ? 0.12 : 0; t.parts = [{ name: 'head', a: at(f, 1.6 * k, lean), b: at(f, 1.68 * k, lean), r: 0.13, mult: 4 }, { name: 'torso', a: at(f, 1.36 * k, lean * 0.75), b: at(0, 0.98 * k, lean * 0.25), r: 0.21, mult: 1 }, { name: 'legs', a: at(0, 0.8 * k), b: at(0, 0.16), r: 0.17, mult: 0.6 }]; }
   }
   cast(o: V3, d: V3, max: number, skip?: number): { target: HitTarget; part: HitPart; dist: number } | null {
     let best: { target: HitTarget; part: HitPart; dist: number } | null = null;
