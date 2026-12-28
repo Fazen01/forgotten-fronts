@@ -2,13 +2,13 @@ import { expect, test } from 'vitest';
 // @ts-expect-error tests run in Node, which the game code itself never needs
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { ALL, FLAG, FRONTS, LANDS, TESTS, frontOf } from '../src/ui/fronts';
-import { SETTINGS, SIZES, onSetting, store } from '../src/ui/settings';
+import { SETTINGS, onSetting, sizesOf, store } from '../src/ui/settings';
 import { AREAS, type Area, type AreaName } from '../src/testrange/areas';
 import { NATIONS } from '../src/weapons/defs';
 test('the menu offers every place of the game exactly once, and says what is true about it', () => {
   expect(ALL.map((f) => f.id).sort()).toEqual(Object.keys(AREAS).sort());
-  for (const f of ALL) { const a = AREAS[f.id as AreaName] as Area; expect(f.sides, f.id).toEqual(a.sides ?? ['fi', 'su']); expect(f.flags, f.id).toBe(a.war?.flags.length ?? 0); expect(f.ways === 'None', f.id + ': vehicles').toBe(!a.tanks.length); expect(!!f.test, f.id).toBe(TESTS.includes(f)); expect(SIZES).toContain(f.crowd); expect(f.tone).toMatch(/^#[0-9a-f]{6}$/); expect(frontOf(f.id)).toBe(f); }
-  expect(frontOf('nowhere')).toBeNull(); expect(FRONTS.every((f) => f.flags >= 5)).toBe(true); expect(FRONTS.map((f) => f.year)).toEqual(FRONTS.map((f) => f.year).sort());
+  for (const f of ALL) { const a = AREAS[f.id as AreaName] as Area; expect(f.sides, f.id).toEqual(a.sides ?? ['fi', 'su']); expect(f.flags, f.id).toBe(a.war?.flags.length ?? 0); expect(f.ways === 'None', f.id + ': vehicles').toBe(!a.tanks.length); expect(!!f.test, f.id).toBe(TESTS.includes(f)); expect(sizesOf(f)).toContain(f.crowd); expect(sizesOf(f).length, f.id).toBe(f.crowd > 18 ? 5 : 4); expect(f.tone).toMatch(/^#[0-9a-f]{6}$/); expect(frontOf(f.id)).toBe(f); }
+  expect(frontOf('nowhere')).toBeNull(); for (const f of FRONTS) expect(f.flags, f.id).toBeGreaterThanOrEqual(/^big/.test(f.id) ? 6 : 5); expect(FRONTS.map((f) => f.year)).toEqual(FRONTS.map((f) => f.year).sort());
   for (const [n, l] of Object.entries(LANDS)) { expect(l.name).toBe(NATIONS[n as keyof typeof NATIONS].name); expect(FLAG[n as keyof typeof FLAG]).toContain('<svg'); }
 });
 test('every place has its two pictures, and they are small files', () => { for (const f of ALL) for (const s of ['', '_s']) { const p = `public/assets/menu/${f.id}${s}.avif`; expect(existsSync(p), p).toBe(true); expect(statSync(p).size, p).toBeLessThan(s ? 40e3 : 320e3); } });

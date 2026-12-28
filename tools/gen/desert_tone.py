@@ -14,10 +14,12 @@ TONE = {
     'd_bed': (H(38, .10, .80), H(18, .20, .50), 1.1),       # washed river stones, almost white
     'sandrock': (H(29, .27, .86), H(17, .39, .62), 1.0),   # rose rock with cream bands
     'adobe': (H(36, .38, .82), H(27, .48, .62), 1.0),       # honey: the storehouse
+    'matmata': (H(33, .30, .87), H(24, .38, .69), .9),     # pale honey and rose: the walls of the pit houses
     'd_rubble': (H(35, .34, .84), H(25, .46, .50), 1.0),    # the fallen walls of the storehouse
+    'drystone': (H(39, .22, .84), H(27, .32, .54), 1.0),     # the watchtower on the ridge and its walls
     'forumslab': (H(43, .16, .88), H(34, .24, .70), 1.0), 'romanstone': (H(42, .19, .84), H(30, .30, .62), 1.0), 'opus': (H(30, .17, .78), H(24, .27, .58), 1.0),
 }
-KEEP = {'sandrock': .35, 'opus': .35, 'd_rubble': .25}  # how much of the painter's own hues stays
+KEEP = {'drystone': .6, 'matmata': .5, 'sandrock': .35, 'opus': .35, 'd_rubble': .25}  # how much of the painter's own hues stays
 def tone(name, col):
     if name not in TONE: return col
     a, b, k = TONE[name]; lum = col @ np.array([.30, .55, .15]); lo, mid, hi = np.percentile(lum, [12, 50, 88]); t = np.clip((lum - lo) / (hi - lo + 1e-6), 0, 1)[..., None]; want = b + (a - b) * t

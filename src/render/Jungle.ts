@@ -31,18 +31,16 @@ export const solids = (f: ArrayLike<number>[], t: Plant) => { const [x, y, z, w]
 /** The game takes pictures of the plants for far away, from eight sides, or small ones from four. */
 const COLS = 16, ROWS = 8, CELL = 256;
 const CELLM = 16, M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4();
-/** A storm that bends the trees: which way (x, z) and how hard, 0 to 1. */
-export const gust = { value: new THREE.Vector3() };
-const uni = { uGust: gust, wind: windUniform, uMe: { value: new THREE.Vector3(0, -99, 0) }, uSunD: { value: new THREE.Vector3(0, 1, 0) } };
+const uni = { wind: windUniform, uMe: { value: new THREE.Vector3(0, -99, 0) }, uSunD: { value: new THREE.Vector3(0, 1, 0) } };
 /** Where a corner of a plant is in the world. Trees lean with slow gusts, leaves tremble, and leaves close to you are pushed aside when you walk through them. */
-const PLACE = `attribute vec4 iA, iB; attribute vec2 iC; attribute vec4 aCol; attribute float aBend; attribute vec3 aTo; uniform float wind; uniform vec3 uMe, uSunD, uGust;
+const PLACE = `attribute vec4 iA, iB; attribute vec2 iC; attribute vec4 aCol; attribute float aBend; attribute vec3 aTo; uniform float wind; uniform vec3 uMe, uSunD;
 /* Every corner of the detailed version knows where it lies in the simple one (aTo). It slides there bit by bit as you walk away (iC.y from 1 to 2); when the simple version takes over, both look the same and nothing jumps. */
 vec3 growJ(vec3 p){ return iC.y > 1.0 ? mix(p, aTo, iC.y - 1.0) : p; }
 vec3 turnQ(vec3 v, vec4 q){ return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 vec3 placeJ(vec3 p, float sway){ vec3 w = turnQ(p * iA.w, iB); float ph = iC.x * 40.0, g = 0.5 + 0.5 * sin(wind * 0.42 + iA.x * 0.045 + iA.z * 0.03) * sin(wind * 0.23 + iA.z * 0.021 + 1.7);
   w.xz += (vec2(0.80, 0.45) * (0.15 + 0.85 * g) + vec2(sin(wind * 0.9 + ph), cos(wind * 0.75 + ph)) * 0.22) * aBend * iA.w;
   w += vec3(sin(wind * 1.9 + ph + p.x * 1.7 + p.y * 1.3), sin(wind * 2.6 + ph * 1.7 + p.z * 2.1 + p.x) * 0.7, cos(wind * 1.6 + ph + p.z * 1.9)) * sway * (0.018 + 0.055 * g);
-  if (uGust.z > 0.0) { float e = 0.72 + 0.28 * sin(wind * 1.7 + iA.x * 0.11 + iA.z * 0.07); w.xz += (uGust.xy * 3.4 * e + vec2(-uGust.y, uGust.x) * 0.55 * sin(wind * 5.3 + ph)) * uGust.z * aBend * iA.w; w += vec3(sin(wind * 9.1 + ph + p.y * 2.3), sin(wind * 11.3 + p.x * 2.1 + ph), cos(wind * 8.3 + p.z * 2.4)) * sway * 0.075 * uGust.z; }
+
   w += iA.xyz; vec2 d = w.xz - uMe.xz; float l = length(d), k = smoothstep(1.05, 0.2, l) * min(1.0, sway * 1.6) * step(w.y, uMe.y + 0.5) * step(uMe.y - 2.4, w.y); w.xz += d / max(l, 0.05) * k * 0.55; w.y -= k * 0.22; return w; }
 `;
 /** Light on a leaf: from the front, through it from behind (strongest when you look toward the sun), and a waxy shine. */

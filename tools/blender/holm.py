@@ -65,9 +65,36 @@ def slope(b, x0, x1, hw, h0, h1, fall, seed, z=0):
     n = max(2, round(abs(h1 - h0) / .24)); B = []
     for k in range(n): a, e = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n; h = H((a + e) / 2) - .02; B += [box((a + e) / 2, 0, z + h / 2, abs(e - a) / 2 + .01, hw + .15, h / 2)] + ([box((a + e) / 2, sy * (hw + .15 + fall * .22), z + h * .36, abs(e - a) / 2 + .01, fall * .22, h * .36) for sy in (-1, 1)] if h > .5 else [])
     return B, f
+def talus(b, x0, x1, hw, h1, fall, seed, over=2.0):
+    """Rubble one can climb up to a floor, and on over its broken edge: one skin from the street to the boards, so that no gap shows where they meet. Snow sinks into it and comes out of it again instead of ending in a cut edge. Returns the boxes to stand on and how high it lies."""
+    sm = lambda t: (lambda c: c * c * (3 - 2 * c))(min(1, max(0, t))); H = lambda X: h1 * min(1, max(0, (X - x0) / (x1 - x0))) + .13 * G_(X, x1 - .1, .8); wob = lambda X, Y: .08 * nz(X * 2.4 + seed, Y * 2.4) + .05 * nz(X * 7, Y * 7 + seed)
+    def f(X, Y):
+        a = abs(Y); w = hw + .35 * nz(X * .8, Y * .2 + seed)
+        if X <= x1 - .05: k = sm(1 - (a - w) / fall); h = H(X) * k; return h + wob(X, Y) * min(1, h * 2 + .1) - .02
+        t = (X - x1) / over; return max(h1 - .15, H(X) - .07 * sm((a - w) / .5) - .16 * sm(t) + wob(X, Y) * .45 * (1 - t) - .06 * sm((a - w) / .9))
+    xe = x1 + over; nx, ny = round((x1 - x0) / .4), round(2 * (hw + fall) / .4); grid(b, x0, x1 - .05, -hw - fall, hw + fall, f, 'sora', nx, ny); grid(b, x1 - .05, xe, -hw - 1.2, hw + 1.2, f, 'sora', 6, 16)
+    t = lambda X, Y: .035 + .13 * nz(X * .9 + seed, Y * 1.1) + .05 * sm((abs(Y) - hw) / .8) - .035 * nz(X * 3, Y * 3) + .03 * G_(X, x1, .9); step = .38; nx, ny = round((xe - x0) / step), round(2 * (hw + fall) / step); X = [x0 + (xe - x0) * i / nx for i in range(nx + 1)]; Y = [-hw - fall + 2 * (hw + fall) * j / ny for j in range(ny + 1)]; at, v, F_ = {}, [], []
+    def vert(i, j):
+        if (i, j) not in at: at[i, j] = len(v); v.append((X[i], Y[j], f(X[i], Y[j]) + max(-.10, t(X[i], Y[j]))))
+        return at[i, j]
+    for i in range(nx):
+        for j in range(ny):
+            c = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            if max(t(X[a], Y[e]) for a, e in c) > .004 and (X[i] < x1 - .1 or abs(Y[j]) < hw + 1.0): F_.append(tuple(vert(*q) for q in c))
+    b.add(v, F_, [[(v[k][0], v[k][1]) for k in q] for q in F_], 'snowcap', True); n = max(2, round(h1 / .24)); B = []
+    for k in range(n): a, e = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n; h = h1 * (k + .5) / n - .02; B += [box((a + e) / 2, 0, h / 2, abs(e - a) / 2 + .01, hw + .15, h / 2)] + ([box((a + e) / 2, sy * (hw + .15 + fall * .22), h * .36, abs(e - a) / 2 + .01, fall * .22, h * .36) for sy in (-1, 1)] if h > .5 else [])
+    return B, f
+def lip(b, x, y0, y1, z, seed, th=.2):
+    """What is left of a floor along the edge where it broke off: stumps of concrete and brick with snow on them, instead of a clean cut."""
+    q = random.Random(seed); n = round((y1 - y0) / .42); v = []
+    for j in range(n + 1): y = y0 + (y1 - y0) * j / n; a, c, d = q.uniform(-.16, .16), q.uniform(0, 1), q.uniform(-.05, .05); v += [(x + .16 + a * .5, y, z - th - .10), (x - .05 + a, y + d, z - th - .07 + .09 * c), (x - .16 + a, y - d, z - .02 + .05 * c), (x + .06 + a * .7, y + d, z + .05 + .09 * c), (x + .34 + a, y, z + .06 + .05 * c), (x + .75 + a, y, z - .03)]
+    F_ = [(j * 6 + k, j * 6 + k + 1, (j + 1) * 6 + k + 1, (j + 1) * 6 + k) for j in range(n) for k in range(5)]; F_ = [f[::-1] for f in F_]; b.add(v, F_, [[(v[k][1], v[k][0] + v[k][2]) for k in f] for f in F_], 'sora', True)
 def litter(b, pts, seed, z, mats=('brick', 'brick', 'palow', 'soot')):
+    """Broken masonry lying about, a good part of it sunk into what lies under it. pts: x, y and the height of the ground there."""
     q = random.Random(seed)
-    for x, y, h in pts: b.box((x, y, z + h), [q.uniform(.1, .5) for _ in range(3)], q.choice(mats), (q.uniform(-40, 40), q.uniform(-40, 40), q.uniform(0, 180)), ch=.015)
+    for i, (x, y, h) in enumerate(pts):
+        if q.random() < .55: r = q.uniform(.09, .24); rock(b, (x, y, z + h + r * .12), r, seed + i, (q.uniform(1.1, 1.6), 1, .72), q.choice(mats), 6, 4)
+        else: d = [q.uniform(.2, .48), q.uniform(.14, .34), q.uniform(.1, .2)]; b.box((x, y, z + h + d[2] * .16), d, q.choice(mats), (q.uniform(-14, 14), q.uniform(-14, 14), q.uniform(0, 180)), ch=.015)
 # ------------------------------------------------------------------ the prison
 def vankila():
     """Three floors of brick, hit by bombs. East wing (+x): cells, two flights of stairs, an open top floor to look out from. Middle: the hall, open to the sky, where the flag stands, a gate in front and a breach behind. West wing (-x): its end wall has slid out, one climbs over the rubble to the first floor and crosses the hall on a gangway."""
@@ -125,10 +152,10 @@ def vankila():
     pillow(b, -3.9, -.8, 2.7, 3.7, U, .07, seed=1); pillow(b, .3, 2.6, 2.8, 3.8, U, .06, seed=4); s.put(b, 'silta', 'beam', 'wood', [box((gx - hx) / 2, 3.25, U - .05, (gx + hx) / 2, .75, .06)], hp=170); b = MB(); [b.box((x, 2.55, U + .5), (.08, .08, 1.0), 'oldcut', grain=2) for x in (-4.2, -1.8, .7, 3.0)]; b.box((-.6, 2.5, U + .95), (7.6, .04, .1), 'oldcut', grain=0); s.put(b, 'kaide', 'panel', 'wood', [box(-.6, 2.53, U + .5, 3.7, .03, .5)], hp=40)
     # what fell into the hall: heaps along the walls, pieces of wall, beams, snow in the middle
     b = MB(); hb = lambda X, Y: F - .03 + max(0, .62 * G_(X, -4.6, 1.3) * (1 - .8 * G_(Y, -3.4, .9) - .8 * G_(Y, 1.6, .9)) + .5 * G_(X, 4.4, .9) * (1 - G_(Y, 0, 1.2)) + .34 * G_(Y, 6.4, 1.2) + .05 * nz(X * 3, Y * 3)); grid(b, -4.35, 4.35, -5.85, 6.6, hb, 'sora', 20, 28); snowover(b, hb, lambda X, Y: -.055 + .17 * G_(X, .3, 2.7) * G_(Y, .6, 4.6) + .07 * nz(X * 1.1, Y * 1.2) + .03 * nz(X * 3.1, Y * 2.9) + .08 * G_(Y, 6.6, 1.0), -4.3, 4.3, -5.8, 6.6, .3)
-    litter(b, [(sg * q.uniform(2.9, 4.2), y, .1 + q.random() * .25) for sg in (-1, 1) for y in (-5.4, -4.9, -1.9, -1.2, -.6, 3.1, 3.9, 4.6, 5.3)] + [(q.uniform(-2.6, 2.6), q.uniform(5.2, 7.6), .05 + q.random() * .25) for _ in range(26)], 4, F); s.put(b, 'heaps', 'fixed', 'rock', [box(-4.1, -.9, F + .12, .3, 1.3, .22), box(-4.1, 4.2, F + .12, .3, 1.5, .22)])
+    litter(b, [(x, y, hb(x, y) if y < 6.6 else .02) for x, y in [(sg * q.uniform(2.9, 4.2), y) for sg in (-1, 1) for y in (-5.4, -4.9, -1.9, -1.2, -.6, 3.1, 3.9, 4.6, 5.3)] + [(q.uniform(-2.6, 2.6), q.uniform(5.2, 7.6)) for _ in range(26)]], 4, 0); s.put(b, 'heaps', 'fixed', 'rock', [box(-4.1, -.9, F + .12, .3, 1.3, .22), box(-4.1, 4.2, F + .12, .3, 1.5, .22)])
     fallen(s, 'k0', -1.9, -2.7, F, 24, 2.7, 1.25, .5, 3, 16); fallen(s, 'k1', 2.1, 1.7, F, -62, 2.3, 1.1, .5, 6, -14); fallen(s, 'k2', -1.6, 8.6, 0, 12, 3.2, 1.3, .55, 8, 20); b = MB(); [strut(b, p, e, .2, .24, 'char') for p, e in (((-3.9, 4.9, U + 1.6), (-1.0, 1.3, F + .1)), ((2.9, -5.2, F + .1), (4.2, -3.2, U - .3)), ((-3.6, -5.5, F + .2), (-2.2, -4.0, U + 1.4)))]; s.put(b, 'palkit', 'fixed', 'log', [mbox(along(p, e), (math.dist(p, e) / 2, 0, 0), (math.dist(p, e) / 2, .1, .12)) for p, e in (((2.9, -5.2, F + .1), (4.2, -3.2, U - .3)), ((-3.6, -5.5, F + .2), (-2.2, -4.0, U + 1.4)))])
     # the slide outside the west wing
-    b = MB(); B, f = slope(b, -20.6, -12.7, 2.3, .0, U, 2.7, 3); litter(b, [(x, y, f(x, y) + .02) for x, y in ((q.uniform(-20, -13.2), q.uniform(-4.4, 4.4)) for _ in range(70)) if abs(y) > 1.0 or q.random() < .25], 9, 0); [strut(b, (x, y, f(x, y) - .3), (x + dx, y + dy, f(x, y) + dz), .2, .22, 'char') for x, y, dx, dy, dz in ((-14.2, -3.3, 1.2, -.8, 2.1), (-16.4, 3.4, -1.6, .6, 1.2), (-13.4, 3.9, -.4, .5, 1.7))]; s.put(b, 'vyory', 'fixed', 'rock', B); fallen(s, 'k3', -17.8, -4.6, 0, 8, 3.0, 1.5, .55, 12, 24); fallen(s, 'k4', -16.6, 5.2, 0, 175, 2.6, 1.2, .55, 14, 22)
+    b = MB(); B, f = talus(b, -20.6, -12.7, 2.3, U, 2.7, 3); lip(b, -12.7, y0 - .05, y1 + .05, U, 4); litter(b, [(x, y, f(x, y)) for x, y in ((q.uniform(-20, -12.9), q.uniform(-4.4, 4.4)) for _ in range(70)) if abs(y) > 1.0 or q.random() < .25], 9, 0); [strut(b, (x, y, f(x, y) - .3), (x + dx, y + dy, f(x, y) + dz), .2, .22, 'char') for x, y, dx, dy, dz in ((-14.2, -3.3, 1.2, -.8, 2.1), (-16.4, 3.4, -1.6, .6, 1.2), (-13.4, 3.9, -.4, .5, 1.7))]; s.put(b, 'vyory', 'fixed', 'rock', B); fallen(s, 'k3', -17.8, -4.6, 0, 8, 3.0, 1.5, .55, 12, 24); fallen(s, 'k4', -16.6, 5.2, 0, 175, 2.6, 1.2, .55, 14, 22)
     b = MB(); grid(b, x0 + .02, -9.1, -5.6, 5.6, lambda X, Y: F - .03 + max(0, 2.3 * G_(X, -13.2, 1.6) * G_(Y, 0, 3.4) + .1 * nz(X * 2, Y * 2)), 'sora', 10, 24); s.put(b, 'sisalla', 'fixed', 'rock', [box(-12.4, 0, F + .7, .6, 2.6, .8), box(-11.4, 0, F + .3, .5, 2.3, .4)])
     # rooms
     bunk(s, 'b0', 6.9, -4.95, F, 0, 1); bunk(s, 'b1', 9.6, -4.95, F, 0, 2); bunk(s, 'b2', 11.2, -4.95, F, 180, 3); bunk(s, 'b3', 5.6, -5.3, U, 0, 5); bunk(s, 'b4', 7.6, -5.3, U, 180, 4); b = MB(); hk(b, 'days', (0, -.13, F + 1.75), .9, .45, T(8.85, y0 + .13 - .0, rz=180) if False else T(7.6, -3.6, rz=90)); s.put(b, 'paivat', 'window', 'brick', [box(7.6, -3.6, F + 1.7, .04, .4, .3)], ghost=True, inner=True, hp=30); b = MB(); [(b.lathe([(0, 0), (.13, 0), (.15, .28), (.14, .28), (.12, .02), (0, .02)], 'tin', 10, M=T(x, y, F))) for x, y in ((5.2, -1.8), (7.95, -5.5), (12.5, -1.8))]; s.put(b, 'sangot', 'panel', 'tin', [box(5.2, -1.8, F + .14, .13, .13, .14)], inner=True, hp=10)
@@ -165,16 +192,20 @@ def kirkko():
     P, ov, R = 25, .42, 3.25; Lr = (N / 2 + ov - R) / math.cos(rad(P)); zt = Z + (N / 2 - R) * math.tan(rad(P))
     for i, d in enumerate('seno'): pslope(s, 'r' + d, slopeN('w' if d == 'o' else d, N, N, Z, P, ov), [(-N / 2 - ov, 0), (N / 2 + ov, 0), (R, Lr), (-R, Lr)], 5, 2, 'tingreen', 'planks', (0,), 'whitel', 90)
     [ridgecap(s, f'h{i}', (sx * (N / 2 + ov), sy * (N / 2 + ov), Z - ov * math.tan(rad(P)) + .06), (sx * R, sy * R, zt + .06), 'tingreen') for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1)))]
-    Hd = [.5, .2, 1.0, 2.5, 3.0, 3.1, 2.7, 1.4]; Ro = 3.35; pt = lambda k, r: (math.cos(rad(22.5 + 45 * k)) * r, math.sin(rad(22.5 + 45 * k)) * r)
+    Hd = [.5, .2, 1.9, 3.0, 3.05, 3.0, 2.8, 1.4]; Ro = 3.35; pt = lambda k, r: (math.cos(rad(22.5 + 45 * k)) * r, math.sin(rad(22.5 + 45 * k)) * r)
     for k in range(8):
         p, e = pt(k, Ro), pt(k + 1, Ro); Lk = math.dist(p, e); M = T(p[0], p[1], 0, rz=math.degrees(math.atan2(e[1] - p[1], e[0] - p[0]))); h0, h1 = Hd[k], Hd[(k + 1) % 8]; edge(s, f'dr{k}', M, Lk, zt - .45, lambda x, h0=h0, h1=h1: .5 + h0 + (h1 - h0) * x / Lk, 'whitel', 'palow', .42, 2, 60 + k, 170)
+    b = MB(); m = 32; ring = []  # sheet round the foot of the drum closes the hole in the roof
+    for r_, z_ in ((3.0, zt + .30), (3.5, zt + .16), (3.95, 0)):
+        for i in range(m): c, d = math.cos(2 * math.pi * i / m), math.sin(2 * math.pi * i / m); k = 1 if z_ else 1 / max(abs(c), abs(d)); x_, y_ = c * r_ * k, d * r_ * k; ring.append((x_, y_, z_ or zt + .07 - (max(abs(x_), abs(y_)) - R) * math.tan(rad(P))))
+    F_ = [(j * m + i, (j + 1) * m + i, (j + 1) * m + (i + 1) % m, j * m + (i + 1) % m) for j in range(2) for i in range(m)]; b.add(ring, F_, [[(ring[g][0], ring[g][1]) for g in f] for f in F_], 'tingreen', True); s.put(b, 'helma', 'roof', 'steel', [box(sx * 3.55, sy * 3.55, zt - .02, .3 if sx else 3.6, .3 if sy else 3.6, .1) for sx, sy in ((-1, 0), (1, 0), (0, -1), (0, 1))], hp=260)
     b = MB(); pr = lambda t: (Ro + .12 - .0 * t) * (1.0 + .16 * math.sin(min(1, t * 1.6) * math.pi) - .78 * max(0, t - .35) ** 1.35); zr = lambda t: zt + 2.95 + 4.6 * t; seg = 24
     for k in range(seg):  # ribs of the dome, sheet left on the sheltered side
         a = 360 * k / seg; lean = max(0, math.cos(rad(a - 205))); top = .95 if lean > .75 else .62 if lean > .45 else .3 if lean > .15 else 0
         if top and k % 2 == 0: b.tube([(math.cos(rad(a)) * pr(t), math.sin(rad(a)) * pr(t), zr(t)) for t in np.linspace(0, top, 8)], .045, 'iron', 5)
         cov = (.5 if lean > .8 else .34 if lean > .5 else .16 if lean > .3 else 0) * q.uniform(.75, 1.15); n = 5
         if cov: v = [(math.cos(rad(a + d * 360 / seg)) * (pr(t) + .03), math.sin(rad(a + d * 360 / seg)) * (pr(t) + .03), zr(t) + (q.uniform(-.12, .12) if t == cov else 0)) for t in [cov * i / n for i in range(n)] + [cov] for d in (0, 1)]; F_ = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)]; b.add(v, F_, [[(v[g][2], g % 2 * .8) for g in f] for f in F_], 'tingreen', True); b.add(v, [f[::-1] for f in F_], [[(v[g][2], g % 2 * .8) for g in f[::-1]] for f in F_], 'planks', True)
-    [b.tube([(math.cos(rad(a)) * pr(t), math.sin(rad(a)) * pr(t), zr(t)) for a in np.linspace(130, 280, 11)], .03, 'iron', 4, caps=False) for t in (.02, .3)]; b.tube([(math.cos(rad(a)) * pr(.6), math.sin(rad(a)) * pr(.6), zr(.6)) for a in np.linspace(165, 245, 7)], .03, 'iron', 4, caps=False); s.put(b, 'kupoli', 'roof', 'steel', [box(-2.6, -1.4, zt + 3.8, .5, 1.4, .8)], hp=260)
+    [b.tube([(math.cos(rad(a)) * pr(t), math.sin(rad(a)) * pr(t), zr(t)) for a in np.linspace(130, 280, 11)], .03, 'iron', 4, caps=False) for t in (.02, .3)]; b.tube([(math.cos(rad(a)) * pr(.6), math.sin(rad(a)) * pr(.6), zr(.6)) for a in np.linspace(165, 245, 7)], .03, 'iron', 4, caps=False); b.tube([(math.cos(rad(a)) * (Ro - .02), math.sin(rad(a)) * (Ro - .02), zt + 2.93) for a in np.linspace(126, 284, 15)], .15, 'whitel', 6, caps=True); s.put(b, 'kupoli', 'roof', 'steel', [box(-2.6, -1.4, zt + 3.8, .5, 1.4, .8)], hp=260)
     # vault: pale blue plaster rising from the walls to the hole
     sq = []; m = 24
     for r_, z, k in ((x1, 6.7, 1.0), (4.65, 7.55, .85), (3.85, 8.1, .45), (3.05, 8.5, 0)): sq.append([(c * r_ * ((1 / max(abs(c), abs(d))) * k + (1 - k)), d * r_ * ((1 / max(abs(c), abs(d))) * k + (1 - k)), z) for c, d in ((math.cos(2 * math.pi * (i + .5) / m), math.sin(2 * math.pi * (i + .5) / m)) for i in range(m))])
@@ -187,7 +218,7 @@ def kirkko():
     ra, ta = 3.55, .6; A_ = [(math.cos(rad(36 * k)) * ra, N / 2 - .1 + math.sin(rad(36 * k)) * ra) for k in range(6)]
     for k, (p, e) in enumerate(zip(A_, A_[1:])):
         Lk = math.dist(p, e); M = T(p[0], p[1], 0, rz=math.degrees(math.atan2(e[1] - p[1], e[0] - p[0]))) @ T(0, ta / 2)
-        if k == 3: edge(s, 'apr', M @ T(0, -ta / 2), Lk, F, lambda x: .2 + 4.4 * G_(x, 0, .55) + .5 * G_(x, Lk, .5), out, 'palow', ta, 2, 71, 200); continue
+        if k == 3: edge(s, 'apr', M @ T(0, -ta / 2), Lk, F, lambda x: .05 + 4.4 * G_(x, 0, .36) + .10 * G_(x, Lk, .5), out, 'palow', ta, 4, 71, 200); continue
         w_ = [(Lk / 2, .85, F + 1.3, F + 3.3)] if k in (1, 4) else []; wall(s, f'ap{k}', M, Lk, F, 5.2, w_, (), out, ['palod2', 'palow'], th=ta, step=2.5, zs=[F, F + 1.6, 5.2], corner=(0, 0), trim=None, frames=False, make=partial(mpanel, reveal='palow'), mat='brick', core='brick', seed=80 + k)
         for w in w_: grille(s, f'apg{k}', M, w[0], w[1], w[2], w[3], ta, .4, k); archtop(s, f'apa{k}', M, w[0], w[1] - .02, w[3], .4, ta, out, 'palow', 'whitel')
     b = MB(); top = (0, N / 2 + .0, 7.3)

@@ -22,14 +22,18 @@ def shadows(top, px, el, far):
 LOOK = { # gain: takes the blue of the sky out of the photograph; road, water (shallow, deep), roof: colour and how much of it; line: height lines; shade: colour of the shadows
     'front': dict(gain=(1.0, 0.985, 0.80), exposure=3.9, sat=0.9, road=('#8d7c6a', 0.62), water=('#a9bfca', '#7fa0b3', 0.85), roof=('#6b3426', 0.8), line='#5d6f86', shade=(0.60, 0.69, 0.85)),
     'kholm': dict(gain=(1.0, 0.985, 0.80), exposure=3.9, sat=0.9, road=('#8d7c6a', 0.62), water=('#a9bfca', '#7fa0b3', 0.85), roof=('#6b3426', 0.8), line='#5d6f86', shade=(0.60, 0.69, 0.85), even=3.2),
+    'bigkholm': dict(gain=(1.0, 0.985, 0.80), exposure=3.9, sat=0.9, road=('#8d7c6a', 0.62), water=('#a9bfca', '#7fa0b3', 0.85), roof=('#6b3426', 0.8), line='#5d6f86', shade=(0.60, 0.69, 0.85), even=3.2),
     'raate': dict(gain=(1.0, 0.985, 0.80), exposure=3.9, sat=0.9, road=('#8d7c6a', 0.55), water=('#a9bfca', '#7fa0b3', 0.85), roof=('#6b3426', 0.8), line='#5d6f86', shade=(0.60, 0.69, 0.85), even=3.2),
     'stalingrad': dict(gain=(1.0, 0.935, 0.86), exposure=5.2, sat=0.72, road=('#b79c7c', 0.30), water=('#86a3ab', '#476979', 0.85), roof=('#6b3426', 0.25), line='#4a3a22', shade=(0.60, 0.67, 0.80), plain=5),
     'ruiskoski': dict(gain=(1.0, 0.97, 0.86), exposure=5.6, sat=0.80, road=('#d9c39a', 0.55), water=('#7fa4ae', '#3f6a7c', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.62, 0.72, 0.80)),
     'suzhou': dict(gain=(1.0, 1.17, 0.66), exposure=8.5, sat=0.95, road=('#a59a8b', 0.0), water=('#6f929c', '#2f5061', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.58, 0.66, 0.80), thin=True),
     'viipuri': dict(gain=(1.0, 0.97, 0.88), exposure=5.0, sat=0.85, road=('#a59a8b', 0.35), water=('#7d9fa8', '#3c6172', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.60, 0.68, 0.80)),
     'huertgen': dict(gain=(1.0, 0.95, 0.88), exposure=6.6, sat=0.92, road=('#a98a63', 0.55), water=('#7fa0a6', '#3f6470', 0.85), roof=('#6b3426', 0.55), line='#4a3a22', shade=(0.62, 0.70, 0.80), plain=5),
+    'bigwood': dict(gain=(1.0, 0.95, 0.88), exposure=6.6, sat=0.92, road=('#a98a63', 0.55), water=('#7fa0a6', '#3f6470', 0.85), roof=('#6b3426', 0.55), line='#4a3a22', shade=(0.62, 0.70, 0.80), plain=5),
     'greatwall': dict(gain=(1.0, 0.95, 0.86), exposure=4.7, sat=0.90, road=('#c9a878', 0.45), water=('#7fa0a6', '#3f6470', 0.85), roof=('#54585c', 0.45), line='#4a3a22', shade=(0.60, 0.68, 0.80), plain=5, under=(-21.4, -12.6, 21.4, 12.6)),
+    'bigwall': dict(gain=(1.0, 0.95, 0.86), exposure=4.7, sat=0.90, road=('#c9a878', 0.45), water=('#7fa0a6', '#3f6470', 0.85), roof=('#54585c', 0.45), line='#4a3a22', shade=(0.60, 0.68, 0.80), plain=5, under=(-21.4, -12.6, 21.4, 12.6)),
     'wadi': dict(gain=(1.0, 0.885, 0.60), exposure=4.6, sat=1.0, road=('#f3dcb0', 0.62), water=('#6fb0a8', '#2c6f7c', 0.85), roof=('#efe6d4', 0.35), line='#6a4424', shade=(0.64, 0.64, 0.72), plain=(16, 17, 10, 18, 0, 3), mound=(-126, -32, -50, 32)),
+    'bigwadi': dict(gain=(1.0, 0.885, 0.60), exposure=4.6, sat=1.0, road=('#f3dcb0', 0.62), water=('#6fb0a8', '#2c6f7c', 0.85), roof=('#efe6d4', 0.35), line='#6a4424', shade=(0.64, 0.64, 0.72), plain=(16, 17, 10, 0, 3), mound=(-126, -32, -50, 32)),
     'holland': dict(gain=(1.0, 0.95, 0.84), exposure=4.6, sat=0.95, road=('#d9c39a', 0.35), water=('#7fa4ae', '#3f6a7c', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.62, 0.70, 0.80), thin=True, wade=True),
     'guadalcanal': dict(gain=(1.0, 0.95, 0.85), exposure=6.5, sat=0.82, road=('#b08a60', 0.45), water=('#6fb0b4', '#2b6c86', 0.35), roof=('#6b3426', 0.0), line='#3a3a1c', shade=(0.60, 0.72, 0.78)),
 }
