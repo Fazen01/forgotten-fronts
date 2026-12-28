@@ -21,7 +21,7 @@ export class Ground {
   /** Metres one can be seen from, for each of the eight directions, standing and crouching. */ readonly far: Uint8Array; readonly deep: Uint8Array;
   /** 0 = hidden from everywhere, 255 = on a plate. For someone who stands, and for someone who crouches. */ readonly open: Uint8Array; readonly bare: Uint8Array;
   /** Bit k: whoever crouches there cannot be seen from more than a few steps away in direction k. */ readonly shade: Uint8Array;
-  private step = 0; private at = 0; private list: RAPIER.Collider[]; private views: View[] = []; private clock = 0; private dirty: Region[] = [];
+  private step = 0; private at = 0; private list: RAPIER.Collider[]; private views: View[] = []; private clock = 0; /** New views in this step: after two of them an older one from close by has to do. */ private fresh = 0; private dirty: Region[] = [];
   /** For the tests: how long it took, and how much is done. */ spent = 0; made = 0;
   constructor(private ph: Physics, private nav: NavGrid, private leaves: () => Leaves | null) {
     const t = ph.terrain!; this.cell = nav.cell * 2; this.n = Math.ceil(t.size / this.cell); this.half = t.size / 2; const c = this.n * this.n; this.floor = new Float32Array(c); this.top = new Float32Array(c); this.veil = new Uint8Array(c); this.brush = new Uint8Array(c); this.roof = new Uint8Array(c); this.far = new Uint8Array(c * 8); this.deep = new Uint8Array(c * 8); this.open = new Uint8Array(c); this.bare = new Uint8Array(c); this.shade = new Uint8Array(c); this.list = ph.statics.slice();
@@ -73,8 +73,8 @@ export class Ground {
   }
   /** What is seen from this eye, up to m metres away. Remembered for a while, because several soldiers often think about the same enemy. */
   view(at: V3, eye = EYE, m = 66, /** Exactly from here; otherwise the view from two steps away will do. */ sharp = false): View {
-    const n = this.n, i = this.index(at.x, at.z), key = i * 4 + (eye < 1 ? 1 : 0), R = Math.ceil(m / this.cell), low = eye < 1, found = this.views.find((v) => v.w === R * 2 + 1 && v.low === low && (v.key === key || (!sharp && (v.at.x - at.x) ** 2 + (v.at.z - at.z) ** 2 < 5)) && Math.abs(v.at.y - at.y) < 1.5); this.clock++; if (found) { found.used = this.clock; return found; }
-    let v = this.views.length < 40 ? undefined : this.views.reduce((a, b) => (a.used < b.used ? a : b)); const w = R * 2 + 1; if (!v || v.see.length < w * w) { const o: View = { key, x0: 0, z0: 0, w, see: new Uint8Array(w * w), used: 0, at: { ...at }, low }; if (v) this.views[this.views.indexOf(v)] = o; else this.views.push(o); v = o; } else v.see.fill(0);
+    const n = this.n, i = this.index(at.x, at.z), key = i * 4 + (eye < 1 ? 1 : 0), R = Math.ceil(m / this.cell), low = eye < 1, found = this.views.find((v) => v.w === R * 2 + 1 && v.low === low && (v.key === key || (!sharp && (v.at.x - at.x) ** 2 + (v.at.z - at.z) ** 2 < (this.fresh > 1 ? 50 : 8))) && Math.abs(v.at.y - at.y) < 1.5); this.clock++; if (found) { found.used = this.clock; return found; }
+    if (!sharp) this.fresh++; let v = this.views.length < 40 ? undefined : this.views.reduce((a, b) => (a.used < b.used ? a : b)); const w = R * 2 + 1; if (!v || v.see.length < w * w) { const o: View = { key, x0: 0, z0: 0, w, see: new Uint8Array(w * w), used: 0, at: { ...at }, low }; if (v) this.views[this.views.indexOf(v)] = o; else this.views.push(o); v = o; } else v.see.fill(0);
     v.key = key; v.low = low; v.w = w; v.used = this.clock; v.at = { ...at }; const ci = i % n, cj = (i / n) | 0, { floor, top, veil, brush, roof } = this, y = Math.max(at.y, floor[i] - 30) + eye, see = v.see, x0 = (v.x0 = ci - R), z0 = (v.z0 = cj - R), rays = Math.ceil(R * 6.6), house = !!roof[i]; see[R * w + R] = 2;
     for (let q = 0; q < rays; q++) {
       const t = (q / rays) * 6.28319, dx = Math.cos(t), dz = Math.sin(t); let slope = -9, va = 0, vb = 0, inside = house;
@@ -92,7 +92,7 @@ export class Ground {
   patch(r: Region) { if (this.ready) { const m = 0.8; this.dirty.push({ x0: r.x0 - m, x1: r.x1 + m, z0: r.z0 - m, z1: r.z1 + m }); } }
   private job: { r: Region; cells: number[]; things: RAPIER.Collider[]; at: number; all: readonly RAPIER.Collider[] } | null = null;
   fixed() {
-    let j = this.job; const { nav, ph, n } = this; if (!j) { const r = this.dirty.shift(); if (!r) return; j = this.job = { r, cells: [], things: [], at: 0, all: ph.statics.slice() }; const a = this.index(r.x0, r.z0), b = this.index(r.x1, r.z1); for (let z = (a / n) | 0; z <= ((b / n) | 0); z++) for (let x = a % n; x <= b % n; x++) j.cells.push(z * n + x); return; }
+    this.fresh = 0; let j = this.job; const { nav, ph, n } = this; if (!j) { const r = this.dirty.shift(); if (!r) return; j = this.job = { r, cells: [], things: [], at: 0, all: ph.statics.slice() }; const a = this.index(r.x0, r.z0), b = this.index(r.x1, r.z1); for (let z = (a / n) | 0; z <= ((b / n) | 0); z++) for (let x = a % n; x <= b % n; x++) j.cells.push(z * n + x); return; }
     if (j.at < j.all.length) { const { r } = j; for (let k = 0; k < 1500 && j.at < j.all.length; k++) { const c = j.all[j.at++], p = nav.place(c); if (p.x + p.ex > r.x0 && p.x - p.ex < r.x1 && p.z + p.ez > r.z0 && p.z - p.ez < r.z1) j.things.push(c); } return; }
     const t = ph.terrain!; for (const c of j.cells) { let y = t.height(this.x(c), this.z(c)); if (nav.storeys) y = Math.max(y, nav.top(this.x(c), this.z(c)).y); this.floor[c] = this.top[c] = y; this.roof[c] = 0; } const live = new Set(ph.statics); for (const c of j.things) if (live.has(c)) this.thing(c, j.r); if (j.cells.length < 400) for (const c of j.cells) this.look(c); this.views.length = 0; this.job = null;
   }

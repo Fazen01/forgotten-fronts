@@ -21,3 +21,38 @@ The aim of the soldiers, their weapons and the levels (Easy, Normal, Hard) stay 
     python3 tools/map/bots.py /tmp/battles -m kholm,viipuri -s 1,2 -k cc,rr -n 18 -t 8 -j 4
 
 "An enemy could shoot at him" is the share of time in which one of the four nearest enemies has a free line to him. "In the open" means: he can be seen from more than 28 m in more than half of all directions. "Nothing in front of him": no wall, bank or trunk within 2 m toward the enemy.
+
+## The rounds
+
+Numbers of the first rounds: battles of 3 minutes with 18 on each side. "Classic" fights Classic, "Realistic" fights Realistic. Battles are never quite the same twice, so small differences mean nothing.
+
+### Before anything was changed (Classic, 8 maps)
+
+In the open 22.5 % of the time, an enemy could shoot at him 38.3 %, 9.2 deaths a minute on each side, 54.5 % fell upright, 52.8 % of the shots were fired standing, 32.7 % while moving, 63.6 % of the magazines were changed in sight of an enemy, 9.7 % of the time closer than 2 m to a comrade, 309 squares of the map used. Watched from above: they run along two or three lines, in single file, straight to the flag.
+
+### Round 1: ways by the ground, rushes, small parties
+
+First the way was searched once over the whole map with the new costs: 20 to 43 ms for one long way, far too slow. Now the coarse map finds the strip and the fine search only looks inside it: 6 to 11 ms spread over several steps, and fewer searches than Classic.
+
+| 8 maps, 18 a side, 3 min | Classic | Realistic |
+|---|---|---|
+| in the open % | 22.5 | 15.8 |
+| an enemy could shoot at him % | 38.3 | 29.7 |
+| closer than 2 m to a comrade % | 9.7 | 5.0 |
+| deaths a minute, each side | 9.2 | 7.8 |
+| shots fired standing % | 52.8 | 27.2 |
+| shots fired on the move % | 32.7 | 15.9 |
+| squares of the map used | 309 | 374 |
+| flags taken in 10 minutes, each side | 7.1 | 6.2 |
+
+### Round 2: what they hide behind must really protect
+
+A list of how everybody fell showed: many died "behind cover" that did not cover them from the man who shot, or while they ran away badly hurt. Now they check the line from the enemy to the place, stay down when hit and crawl, and make themselves small while they load. Deaths 16.7 to 15.0 a minute (both sides together), from behind 20 to 17 %, reloads in sight 58 to 52 %.
+
+### Round 3: guards
+
+Two guards stood side by side in a prison yard and looked the same way. Now each one looks for a side nobody watches yet, with something in front of him, and lies down where the ground is bare. The longest time somebody sat upright in the open fell from 50 to 25 seconds, attacks from two sides rose from 53 to 63 %.
+
+### Round 4: every class has its job
+
+Snipers leave their place after two to four shots. Submachine gunners do not lie down for somebody far away, they get closer. Machine gunners nearly always look for a place with a view first. A grenade is thrown before somebody looks behind a wall. Tank hunters go to the side of a tank and wait there. Tanks stop before a flag of the enemy until some of their infantry are with them, at most 45 seconds.

@@ -3,6 +3,7 @@ import { warWorld } from './warworld';
 import { away, field, only, put, still } from './minds';
 import { Soldier } from '../src/battle/Soldier';
 import { TEMPERS } from '../src/battle/Temper';
+import { Panzer } from '../src/battle/Panzer';
 import type { Bot } from '../src/battle/Bot';
 import type { Point } from '../src/battle/rules';
 /** One realistic soldier at a time, on the real map: does he do what somebody would do who wants to live? */
@@ -29,4 +30,19 @@ describe('the realistic soldiers', () => {
   test('while he loads he makes himself small', () => {
     let up = 0, n = 0; for (let k = 0; k < 2; k++) { fresh(); off(b, c); put(w, a, f.a.x, f.a.z, f.b); put(w, foe, f.b.x, f.b.z, f.a); run(4, () => !!mind(a).c?.visible && a.a.arrived); a.gun.rounds = 0; w.war.reload(a); run(0.6); run(3, () => { if (a.gun.loading && a.a.arrived) { n++; if (a.a.body.stance === 'stand') up++; } return !a.gun.loading; }); } expect(n).toBeGreaterThan(20); expect(up / n).toBeLessThan(0.2);
   });
+});
+describe('every class has its job', () => {
+  let w: Awaited<ReturnType<typeof warWorld>>, f: ReturnType<typeof field>; const run = (s: number, stop = () => false) => { let i = 0; for (; i < s * 60 && !stop(); i++) w.step(); return i / 60; };
+  beforeAll(async () => { w = await warWorld(12, 5, true, { wits: ['real', 'real'] }); while (w.war.lore!.learn(100)); w.step(); f = field(w, 60); }, 90000);
+  const alone = (q: Bot, foe: Bot) => { only(w.war, [q, foe]); for (const k of [q, foe]) { k.out = false; k.down = 0; k.hp = 100; k.scare = 0; k.hurtAt = -99; k.hit.active = true; k.a.body.setSolid(true); } foe.hp = 1e6; run(0.1); q.temper = { ...TEMPERS.calm, slip: 0, jumpy: 0 }; still(foe); put(w, q, f.a.x, f.a.z, f.b); put(w, foe, f.b.x, f.b.z, f.a); };
+  test('a sniper is somewhere else after a few shots', () => {
+    const { war } = w, s = war.bots.find((q) => !q.team && q.cls === 'sniper')!, foe = war.bots.find((q) => q.team === 1 && q.cls === 'rifle')!; alone(s, foe); let shots = 0, from: { x: number; z: number } | null = null, moved = 0; war.events.on('fire', ({ bot }) => { if (bot !== s) return; if (from && away(from, s.pos) > 5) moved++; from = { ...s.pos }; shots++; }); run(60, () => moved > 0); expect(shots).toBeGreaterThan(1); expect(moved).toBeGreaterThan(0);
+  });
+  test('a submachine gunner does not lie down to shoot at somebody far away', () => { const { war } = w, s = war.bots.find((q) => !q.team && q.cls === 'smg')!, foe = war.bots.find((q) => q.team === 1 && q.cls === 'smg')!; alone(s, foe); const k = s.brain as Soldier, bothers = (k as unknown as { bothers(now: number, d: number): boolean }).bothers.bind(k); expect(bothers(war.time, 60)).toBe(false); expect(bothers(war.time, 25)).toBe(true); });
+});
+describe('realistic tanks', () => {
+  test('a tank waits for its infantry before a flag that the enemy holds, but not for ever', async () => {
+    const w = await warWorld(4, 3, true, { wits: ['real', 'real'] }), { war, step, hulls } = w, h = hulls.find((q) => q.v.def.side === 'su')!, run = (s: number, stop = () => false) => { let i = 0; for (; i < s * 60 && !stop(); i++) step(); return i / 60; }; while (war.lore!.learn(100)); step(); const b = war.bots.find((q) => q.team === 1 && !q.down)!; only(war, [b]); run(0.3); if (b.ride !== h) war.board(b, h); const crew = war.crews.get(h) as Panzer; expect(crew).toBeInstanceOf(Panzer); for (const p of war.battle.points) { p.owner = 0; p.hold = -1; }
+    const near = () => Math.min(...war.battle.points.map((p) => away(p, h.v.tank.body.translation()))); const t = run(150, () => /waits/.test(crew.doing)); expect(t).toBeLessThan(150); expect(near()).toBeLessThan(110); expect(near()).toBeGreaterThan(35); const at = { ...h.v.tank.body.translation() }; run(10); expect(away(at, h.v.tank.body.translation())).toBeLessThan(14); expect(run(120, () => !/waits/.test(crew.doing))).toBeLessThan(120);
+  }, 120000);
 });

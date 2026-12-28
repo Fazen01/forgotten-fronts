@@ -2,6 +2,7 @@ import { Blocks } from '../nav/Blocks';
 import { Ground, type View } from '../nav/Ground';
 import type { V3 } from '../core/math';
 import type { Lay } from '../nav/NavGrid';
+import type { CoverSpot } from '../nav/Cover';
 import type { Bot } from './Bot';
 import type { Soldier } from './Soldier';
 import { other, type Point, type Team } from './rules';
@@ -20,7 +21,10 @@ export interface Taste { /** How much he minds open ground, and places somebody 
 /** What the realistic soldiers of a battle know together: the lie of the land, where people fell, and which ways are already in use. Only things anybody there could know. */
 export class Lore {
   readonly ground: Ground; readonly blocks: Blocks; private graves: [Float32Array, Float32Array]; private trod: [Float32Array, Float32Array]; /** Where somebody has just had a look, while they search a place: from which time on it is worth another one. */ readonly looked = new Map<number, number>(); private val: Float32Array; private mark: Uint32Array; private run = 0; private wane = 0;
-  constructor(readonly w: War) { const g = (this.ground = new Ground(w.ph, w.nav, () => w.sense.leaves)), c = g.n * g.n; this.graves = [new Float32Array(c), new Float32Array(c)]; this.trod = [new Float32Array(c), new Float32Array(c)]; this.val = new Float32Array(c); this.mark = new Uint32Array(c); this.blocks = new Blocks(w.nav); w.nav.blocks = this.blocks; w.nav.watch.add((r) => { g.patch(r); this.blocks.patch(r); }); w.battle.events.on('taken', (e) => { for (const b of w.bots) if (b.team === e.team && !b.down && !b.out && !b.ride) (b.brain as Soldier).won?.(e.point); }); w.events.on('died', ({ who, by, blow }) => { if (who.ride) return; this.stamp(this.graves[who.team], who.pos, 4, 1.5, 9); for (const b of w.bots) if (b !== who && b.team === who.team && !b.down && !b.out && !b.ride && flat(b.pos, who.pos) < 22) (b.brain as Soldier).loss?.(who.pos, blow.from ?? by?.pos ?? null); }); }
+  constructor(readonly w: War) { const g = (this.ground = new Ground(w.ph, w.nav, () => w.sense.leaves)), c = g.n * g.n; this.graves = [new Float32Array(c), new Float32Array(c)]; this.trod = [new Float32Array(c), new Float32Array(c)]; this.mire = new Float32Array(c); this.val = new Float32Array(c); this.mark = new Uint32Array(c); this.blocks = new Blocks(w.nav); w.nav.blocks = this.blocks; w.nav.watch.add((r) => { g.patch(r); this.blocks.patch(r); }); w.battle.events.on('taken', (e) => { for (const b of w.bots) if (b.team === e.team && !b.down && !b.out && !b.ride) (b.brain as Soldier).won?.(e.point); }); w.events.on('fire', ({ bot }) => { (bot.brain as Soldier).shot?.(); }); w.events.on('died', ({ who, by, blow }) => { if (who.ride) return; this.stamp(this.graves[who.team], who.pos, 4, 1.5, 9); for (const b of w.bots) if (b !== who && b.team === who.team && !b.down && !b.out && !b.ride && flat(b.pos, who.pos) < 22) (b.brain as Soldier).loss?.(who.pos, blow.from ?? by?.pos ?? null); }); }
+  private mire: Float32Array; /** Places behind something that nobody gets to. */ readonly bad = new Set<CoverSpot>(); no(c: CoverSpot) { return !!c.gone || this.bad.has(c); }
+  /** Nobody hides there any more. */ shun(p: V3) { for (const c of this.w.cover.near(p, 1.3)) this.bad.add(c); for (const [o, r] of this.rings) this.rings.set(o, { t: r.t, list: r.list.filter((q) => flat(q.p, p) > 3) }); }
+  /** Somebody hung here: the next ones go round it. */ bog(p: V3) { this.stamp(this.mire, p, 1, 5, 10); }
   /** Not everything about the map is known yet. */ get learning() { return !this.ground.ready || !this.blocks.ready; }
   /** Learn for some milliseconds. False = done. */ learn(ms: number) { if (!this.ground.ready) this.ground.work(ms); else this.blocks.work(ms); return this.learning; }
   /** Those who are getting ready or have just gone in. */ parties: Party[] = []; private rings = new Map<Point, { t: number; list: Spot[] }>();
@@ -28,7 +32,7 @@ export class Lore {
   /** Places round a flag to get ready at: 20 to 48 m to walk from it. Looked for once in a while, houses may be gone by then. */
   private ring(o: Point) {
     const { w, ground: g } = this, nav = w.nav, old = this.rings.get(o); if (old && w.time - old.t < 150) return old.list; const k = nav.nearest({ x: o.x, y: o.y ?? w.ph.terrain?.height(o.x, o.z) ?? 0, z: o.z }, 12), v = this.watch(o), list: Spot[] = [];
-    if (k >= 0) for (const { c, d } of this.blocks.around(k, 48)) { const p = nav.point(c), e = flat(p, o); if (d < 20 || e < o.r + 4) continue; const i = g.index(p.x, p.z), inside = g.under(p), s = inside ? 0 : g.seen(v, i); list.push({ p, i, d, a: Math.atan2(p.z - o.z, p.x - o.x), bad: s * 1.1 + (inside ? 0.1 : (g.bare[i] / 255) * 1.6 + (g.open[i] / 255) * 0.6) + Math.abs(d - 30) * 0.018 }); }
+    if (k >= 0) for (const { c, d } of this.blocks.around(k, 48)) { const p = nav.point(c), e = flat(p, o); if (d < 20 || e < o.r + 4) continue; const i = g.index(p.x, p.z), inside = g.under(p), s = inside ? 0 : g.seen(v, i); list.push({ p, i, d, a: Math.atan2(p.z - o.z, p.x - o.x), bad: s * 1.1 + (inside ? 0.1 : (g.bare[i] / 255) * 1.6 + (g.open[i] / 255) * 0.6) + Math.abs(d - 30) * 0.018 + (nav.clear[c] < 2 ? 0.5 : 0) }); }
     this.rings.set(o, { t: w.time, list }); return list;
   }
   /** Come along with others who go for the same flag, or choose a side of one's own. Null = there is no good place, one simply goes. */
@@ -52,10 +56,10 @@ export class Lore {
   walked(team: Team, way: readonly { x: number; z: number }[]) { for (let i = 1; i < way.length; i++) { const a = way[i - 1], b = way[i], l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.round(l / 4.5)); for (let k = 0; k < n; k++) this.stamp(this.trod[team], { x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n }, 2, 0.55, 2.5); } }
   /** What the ground costs this soldier, square by square, looked up only where the search comes by. */
   lay(b: Bot, t: Taste, views: readonly View[]): Lay {
-    const { ground: g, val, mark } = this, gn = g.n, grave = this.graves[b.team], trod = this.trod[b.team], ox = b.id * 7 + b.deaths * 13, oz = b.id * 11 + b.deaths * 5, me = this; let run = 0;
+    const { ground: g, val, mark, mire } = this, gn = g.n, grave = this.graves[b.team], trod = this.trod[b.team], ox = b.id * 7 + b.deaths * 13, oz = b.id * 11 + b.deaths * 5, me = this; let run = 0;
     return { least: 0.5 * t.shy, begin() { run = ++me.run; }, cost(x, z, y) {
       const c = (z >> 1) * gn + (x >> 1); if (mark[c] === run) return val[c]; mark[c] = run; let v: number; if (g.roof[c] || y < g.floor[c] - 1.6) v = 0.12 * t.shy; else { const o = g.open[c] / 255; v = t.shy * o * (0.6 + 1.6 * o); for (const s of views) { const k = g.seen(s, c); if (k) v += t.dread * (k > 1 ? 1 : 0.7); } }
-      return (val[c] = v + grave[c] + trod[c] + t.own * WAVES[(((z >> 5) + oz) & (WAVE - 1)) * WAVE + (((x >> 5) + ox) & (WAVE - 1))]);
+      return (val[c] = v + grave[c] + trod[c] + mire[c] + t.own * WAVES[(((z >> 5) + oz) & (WAVE - 1)) * WAVE + (((x >> 5) + ox) & (WAVE - 1))]);
     } };
   }
 }
