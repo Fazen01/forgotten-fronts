@@ -63,7 +63,7 @@ export class NavGrid {
   /** Houses that are only an outside: nobody goes in, whatever breaks. */ private shut: Uint8Array | null = null;
   isShut(x: number, z: number) { return !!this.shut?.[this.index(x, z)]; }
   close(x: number, z: number) { (this.shut ??= new Uint8Array(this.n * this.n))[this.index(x, z)] = 1; }
-  private going(x: number, z: number) { const { t } = this, s = t.surface(x, z); for (const h of this.ablaze) if (Math.hypot(x - h.x, z - h.z) < h.r) return 0; if (t.snow && !s) return t.snow.cost(x, z); const w = t.water ? t.depth(x, z) : 0; return w > 1.4 ? (t.tropic ? 9 : 0) /* only where men can swim */ : SURFACE[s].cost + w * 3.2; }
+  private going(x: number, z: number) { const { t } = this, s = t.surface(x, z); for (const h of this.ablaze) if (Math.hypot(x - h.x, z - h.z) < h.r) return 0; if (t.snow && !s) return t.snow.cost(x, z); const w = t.water ? t.depth(x, z) : 0; return w > 1.4 ? (t.tropic || t.swim ? 9 : 0) /* only where men can swim */ : SURFACE[s].cost + w * 3.2; }
   /** Somebody trod here; this cell may have become easier to walk. */
   tread(px: number, pz: number) { const i = this.index(px, pz), t = this.t; if (!this.cost[i]) return; const x = this.x(i), z = this.z(i); if (Math.abs(this.floor[i] - t.height(x, z)) > 0.02) return; this.cost[i] = clamp(Math.round(this.going(x, z) * (1 + (1 - t.normal(x, z).y) * 7) * 16), 16, 255); }
   /** Work out floor height and walking cost of one cell. */

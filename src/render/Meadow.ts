@@ -13,7 +13,8 @@ export const splatUv = (hf: Heightfield) => `((p + (n2.rg - 0.5) * 1.5) / ${hf.s
 /** Two pictures of the ground types, one channel for each. */
 export function summerSplat(hf: Heightfield) {
   const n = hf.n, a = new Uint8Array(n * n * 4), b = new Uint8Array(n * n * 4), at: Record<number, [Uint8Array, number]> = { 1: [a, 0], 6: [a, 0], 7: [a, 1], 3: [a, 2], 4: [a, 3], 8: [b, 0], 9: [b, 1], 2: [b, 1], 10: [b, 2], 14: [b, 0], 15: [b, 0] }; if (hf.silt) at[18] = [a, 3]; if (hf.sandy) Object.assign(at, { 5: [a, 1], 18: [b, 0], 16: [b, 2], 8: [a, 1], 7: [a, 1], 12: [a, 0] });
-  if (hf.hedged) { at[17] = [a, 3]; at[13] = [a, 2]; at[14] = [a, 1]; } if (hf.polder) Object.assign(at, { 11: [a, 3], 16: [b, 2] }); /* brick paving instead of rock */
+  if (hf.hedged) { at[17] = [a, 3]; at[13] = [a, 2]; at[14] = [a, 1]; } if (hf.marble) Object.assign(at, { 14: [a, 1], 17: [b, 0] }); /* gravel instead of broken bricks */
+  if (hf.polder) Object.assign(at, { 11: [a, 3], 16: [b, 2] }); /* brick paving instead of rock */
   if (hf.top) Object.assign(at, { 2: [a, 3], 7: [a, 0], 8: [a, 0], 9: [a, 3], 11: [b, 1], 13: [b, 0] }); /* a town: cobbles instead of rye, hewn stones instead of a river bed */ const under = (i: number) => { for (let r = 1; r < 5; r++) for (const o of [1, -1, n, -n, n + 1, n - 1, 1 - n, -1 - n]) { const s = hf.surf[i + o * r]; if (s === 11 || s === 13) return s; } return 11; }; /* the street goes on below the edge of the pavement */
   for (let i = 0; i < n * n; i++) { const k = at[hf.surf[i] === 12 ? under(i) : hf.surf[i]]; if (k) k[0][i * 4 + k[1]] = 255; const w = hf.water?.[i] ?? DRY; if (w > DRY) b[i * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (w + 0.22 - hf.h[i]) / 0.22))); }
   return [a, b].map((d) => { const t = new THREE.DataTexture(d, n, n); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; });

@@ -43,6 +43,7 @@ LOOK = { # gain: takes the blue of the sky out of the photograph; road, water (s
     'holland': dict(gain=(1.0, 0.95, 0.84), exposure=4.6, sat=0.95, road=('#d9c39a', 0.35), water=('#7fa4ae', '#3f6a7c', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.62, 0.70, 0.80), thin=True, wade=True),
     'ratapiha': dict(gain=(1.0, 0.96, 0.88), exposure=4.4, sat=0.85, road=('#c9b48c', 0.35), water=('#7fa4ae', '#3f6a7c', 0.85), roof=('#6b3a2c', 0.0), line='#46382a', shade=(0.62, 0.68, 0.78), roads=(10,), wade=True),
     'bocage': dict(gain=(1.0, 0.95, 0.84), exposure=4.6, sat=0.95, road=('#cdb48a', 0.5), water=('#7fa4ae', '#3f6a7c', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.62, 0.70, 0.80), roads=(6, 17), wade=True),
+    'marmo': dict(gain=(1.0, 0.95, 0.84), exposure=4.4, sat=0.95, road=('#c9a878', 0.40), water=('#7fa4ae', '#3f6a7c', 0.85), roof=('#8a4a30', 0.0), line='#4a3a22', shade=(0.62, 0.70, 0.82), plain=5, mound=(-68, -80, 59, 69)),
     'guadalcanal': dict(gain=(1.0, 0.95, 0.85), exposure=6.5, sat=0.82, road=('#b08a60', 0.45), water=('#6fb0b4', '#2b6c86', 0.35), roof=('#6b3426', 0.0), line='#3a3a1c', shade=(0.60, 0.72, 0.78)),
 }
 LIKE = dict(range='front', village='front', meadow='ruiskoski', summer='ruiskoski', hamlet='ruiskoski', kortteli='viipuri', jungle='guadalcanal', laiva='guadalcanal', saari='guadalcanal')
