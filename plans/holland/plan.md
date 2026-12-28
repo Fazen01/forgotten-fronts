@@ -2,7 +2,7 @@
 
 **In one sentence:** the land lies lower than the water here. A canal runs along the top of a dike with windmills on it, fields of tulips lie below in stripes of red, yellow, white and violet, half of them drowned, and the battle goes for the little brick town where the sluice keeps the lake out.
 
-British (from the west) against Germans (from the east), 20 against 20. A map for men on foot. Everything is made up after the north of Holland, no building is a copy. In April 1945 the dike of a polder there really was blown up and the land flooded; a battle like this one was not fought in the bulb fields, and the text in the menu does not say so. The people have fled from the water: only soldiers are here.
+British (from the west) against Germans (from the east), 18 against 18. A map for men on foot. Everything is made up after the north of Holland, no building is a copy. In April 1945 the dike of a polder there really was blown up and the land flooded; a battle like this one was not fought in the bulb fields, and the text in the menu does not say so. The people have fled from the water: only soldiers are here.
 
 ## What only this map has
 
