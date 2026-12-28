@@ -175,6 +175,7 @@ class Set:
                             if D < 7 and TL.ray_cast(p, q / D, D - .16)[0] is None: la += c * 1.25 / (1 + (D / 1.5) ** 2)
                         near = bv.ray_cast(p, V(r['fn'][i]), .02) if r['kind'] in ('wall', 'roof', 'beam') and key[0] not in round_ else (None,) * 4; hid = near[2] is not None and near[2] < len(ow) and ow[near[2]] != r['id']
                         if hid or key[0] in torn: sh, sn = max(sh, .56 + .22 * max(0, nv.z) if key[0] in torn else .5), 0  # light it as it looks when the neighbour has been blown away
+                        if getattr(s, 'bare', None) and s.bare(pos[i], N): sh = max(sh, .8)  # the inside of a wall, where its other half has gone
                         if getattr(s, 'smoke', None) and r['mat'][key[0]].startswith(('palo', 'laiva')): la = s.smoke(p, nv)  # a burnt house has no lamps: here it says how sooty the wall is
                         hit = (sh, sn, min(1, la))
                     memo[key] = hit

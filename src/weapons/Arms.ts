@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { DEG } from '../core/math';
+import { clamp, DEG } from '../core/math';
 import { join } from '../render/join';
 import { SKIN } from '../render/Quick';
 interface Rig { names: string[]; parents: number[]; at: number[][]; thumbX: number[]; thumbZ: number[]; elbow: number[]; shoulder: number[] }
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), v = () => new THREE.Vector3(), m = () => new THREE.Matrix4(), q = () => new THREE.Quaternion();
+const smooth = (t: number) => { const k = clamp(t, 0, 1); return k * k * (3 - 2 * k); }, /** How far the left elbow swings out, radians. */ OUT = 0.75;
 /** One gloved arm: hand placed exactly on its hold, fingers bent into the solved pose, elbow found from the shoulder. */
 export class Arm {
   readonly group = new THREE.Group(); private bones: THREE.Bone[]; private R: Rig; private M: THREE.Matrix4[]; private at: THREE.Vector3[]; private tx: THREE.Vector3; private tz: THREE.Vector3; readonly shoulder = v(); private a = m(); private b = m(); private c = m(); private qa = q(); private qb = q(); private L1: number; private L2: number; private wrist: THREE.Vector3; private elb: THREE.Vector3;
@@ -28,6 +29,9 @@ export class Arm {
     for (let k = 0; k < 16; k++) { if (side === 'L') { const e = M[k].elements; e[1] = -e[1]; e[2] = -e[2]; e[4] = -e[4]; e[8] = -e[8]; e[12] = -e[12]; } bones[k].matrixWorld.multiplyMatrices(H, M[k]); }
     // elbow: two bones of fixed length between shoulder and wrist
     const W = this.wrist.clone().applyMatrix4(H), S = this.shoulder.clone(), d = W.clone().sub(S), far = (this.L1 + this.L2) * 0.985; if (d.length() > far) { S.copy(W).addScaledVector(d.normalize(), -far); d.copy(W).sub(S); } const D = Math.max(0.05, d.length()), u = d.divideScalar(D), pl = pole.clone().addScaledVector(u, -pole.dot(u)).normalize(), x = (this.L1 ** 2 - this.L2 ** 2 + D * D) / (2 * D), E = S.clone().addScaledVector(u, x).addScaledVector(pl, Math.sqrt(Math.max(0, this.L1 ** 2 - x * x)));
-    const hq = q().setFromRotationMatrix(H), back = new THREE.Vector3(0, 0, 1).applyQuaternion(hq), f = E.clone().sub(W).normalize(), qf = q().setFromUnitVectors(back, f).multiply(hq), up = S.sub(E).normalize(), qu = q().setFromUnitVectors(f, up).multiply(qf); const one = new THREE.Vector3(1, 1, 1); bones[16].matrixWorld.compose(W, qf, one).multiply(this.b.makeTranslation(-this.wrist.x, -this.wrist.y, -this.wrist.z)); bones[17].matrixWorld.compose(E, qu, one).multiply(this.b.makeTranslation(-this.elb.x, -this.elb.y, -this.elb.z));
+    const hq = q().setFromRotationMatrix(H), back = new THREE.Vector3(0, 0, 1).applyQuaternion(hq), f = E.clone().sub(W).normalize();
+    // a wrist hardly bends sideways: the left elbow swings out, as low as before, until the arm follows the hand, and the shoulder goes with it (the right arm stays where it is, or its sleeve would stand beside the eye)
+    if (side === 'L') { const flat = Math.hypot(back.x, back.z), a = Math.atan2(f.x, f.z), b = Math.atan2(back.x, back.z), t = Math.atan2(Math.sin(b - a), Math.cos(b - a)) * smooth((flat - 0.25) / 0.45); f.applyAxisAngle(Y, clamp(t * 0.85, -OUT, 0.25)); E.copy(W).addScaledVector(f, this.L2); }
+    const qf = q().setFromUnitVectors(back, f).multiply(hq), up = S.sub(E).normalize(), qu = q().setFromUnitVectors(f, up).multiply(qf); const one = new THREE.Vector3(1, 1, 1); bones[16].matrixWorld.compose(W, qf, one).multiply(this.b.makeTranslation(-this.wrist.x, -this.wrist.y, -this.wrist.z)); bones[17].matrixWorld.compose(E, qu, one).multiply(this.b.makeTranslation(-this.elb.x, -this.elb.y, -this.elb.z));
   }
 }

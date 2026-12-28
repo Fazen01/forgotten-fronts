@@ -51,26 +51,72 @@ def snowblock(b, x, y, z, w, d, h, q, r=.06):
     for zz, o in ((0, r * .5), (r, 0), (h - r, 0), (h, r)):
         hw, hd = w / 2 - o, d / 2 - o; c = r if o == 0 else r * .6; rings.append([(x + sx * (hw - (c if m == s_ else 0)) + k() * .6, y + sy * (hd - (0 if m == s_ else c)) + k() * .6, z + zz + k() * .5) for sx, sy, s_ in ((-1, -1, 1), (1, -1, 0), (1, 1, 1), (-1, 1, 0)) for m in (0, 1)])
     v = [p for R_ in rings for p in R_]; n = 8; F_ = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(3) for i in range(n)] + [tuple(range(3 * n, 4 * n))]; b.add(v, F_, [[(v[i][2], v[i][0] + v[i][1]) if len(f) == 4 else (v[i][1], v[i][0]) for i in f] for f in F_], 'lumi', True)
-def blocks(name, rows, seed, L=3.2, port=None):
-    """Snow cut into blocks with a spade and stacked, loose snow swept into the joints. port: a hole to shoot through."""
-    s = Set(name); q = random.Random(seed); h = .43; D = .8
+def bank(name, H, seed, L=3.2, port=None):
+    """A winter position: blocks cut with a spade and stacked, snow shovelled against them and over them, wetted and frozen into one thick rough bank. The blocks show only where the snow has come off. Glazed where water ran down, drifts against the foot. All one skin, worked out on a fine net. port: x of a hole to shoot through, under old boards."""
+    s = Set(name); s.bare = lambda p, n: abs(p[0]) < .24 and n[0] * p[0] < -.02 and abs(n[0]) > .35 or abs(p[0]) < .03; q = random.Random(seed); rows = max(2, round(H / .43)); sm = lambda a, e, t: (lambda c: c * c * (3 - 2 * c))(min(1, max(0, (t - a) / (e - a)))); PX = (port - .36, port + .36) if port else (9, 9); PZ = (.88, 1.26); low = -.14
+    n2 = lambda x, z, o: .6 * nz(x * 1.25 + o, z * 1.5 - o) + .4 * nz(x * 2.7 - o, z * 3.1 + o * 2)
+    lay = {}  # joints between the blocks, for either side and every row; how far each block stands out
+    for side in (-1, 1):
+        for r in range(rows + 2):
+            x = -L / 2 - q.uniform(.1, .6); c = [x]
+            while x < L / 2 + .3: x += q.uniform(.52, .86); c.append(x)
+            lay[side, r] = c, [q.uniform(-.015, .06) for _ in c]
+    end = lambda x: math.sqrt(max(0, 1 - max(0, (abs(x) - L / 2 + .42) / .42) ** 2))  # 1 along the bank, 0 where it runs out
+    def crest(x):
+        c, h = lay[1, rows + 1]; k = max(g for g in range(len(c)) if c[g] <= x); e = min(x - c[k], c[k + 1] - x); return (H + .045 * nz(x * 1.5 + seed, 1) + .03 * nz(x * 5, seed) + (3.2 * h[k] - .10) * sm(.0, .1, e)) * (.42 + .58 * end(x) ** .75)
+    def face(x, z, side):
+        """How far the skin lies from the middle, and how much it is plain snow there (0 = a block shows)."""
+        t = min(1, max(0, z / H)); w = .33 + (.42 * (1 - t) ** 1.7 if side < 0 else .09 * (1 - t)); zz = z + .03 * nz(x * 1.7 + side, seed); r = max(0, int(zz / .43)); c, h = lay[side, r]; k = max(g for g in range(len(c)) if c[g] <= x); e = min(x - c[k], c[k + 1] - x, zz - r * .43 if r else 1, (r + 1) * .43 - zz)
+        cover = sm(-.12, .16, n2(x, z, seed + side * 3.3) + (.22 * (1 - 1.6 * t) if side < 0 else -.24 + .35 * max(0, .3 - t))); blk = 1.25 * h[k] * sm(.0, .06, e) - .075 * (1 - sm(.0, .06, e)); snow = .06 + .06 * n2(x * 1.3, z * 1.3, seed + 7) + .028 * nz(x * 7, z * 7)
+        return w + blk * (1 - cover) + snow * cover + .012 * nz(x * 11, z * 9 + side), cover
+    def lines(a, e, step, fix=()):
+        out = [a]
+        for g in [v for v in fix if a < v < e] + [e]: n = max(1, round((g - out[-1]) / step)); out += [out[-1] + (g - out[-1]) * (k + 1) / n for k in range(n - 1)] + [g]
+        return out
+    top = [(-.9, .35), (-.62, .78), (-.2, 1), (.2, 1.02), (.62, .8), (.9, .33)]
     for part in range(2):
-        b = MB(); bx = []
-        for j in range(rows):
-            x = -L / 2 + (.0 if j % 2 else -.0); xs = [-L / 2]; k = 0
-            while xs[-1] < L / 2 - .3: xs.append(min(L / 2, xs[-1] + q.uniform(.68, .95) * (.55 if j % 2 and k == 0 else 1))); k += 1
-            if L / 2 - xs[-1] > 0: xs[-1] = L / 2
-            for a, e in zip(xs, xs[1:]):
-                c = (a + e) / 2
-                if (c > 0) != bool(part): continue
-                if port and abs(c - port[0]) < .35 and j == port[1]: continue
-                d = D * (1 - .07 * j) + q.uniform(-.05, .05); y = q.uniform(-.035, .035); hh = h + (q.uniform(-.1, .04) if j == rows - 1 else 0); n0 = len(b.f) if False else 0; snowblock(b, c, y, j * h - (.12 if j == 0 else 0), e - a - .012, d, hh + (.12 if j == 0 else 0), q)
-        sg = 1 if part else -1; H = rows * h; capline(b, [(-.02 if part else -L / 2 + .04, 0), (L / 2 - .04 if part else .02, 0)], .40 - .028 * rows, H - .03, .17, .06, seed + part, ends=(not part, bool(part))); s.put(b, f'p{part}', 'panel', 'snow', [box(sg * L / 4, 0, H / 2, L / 4, .36, H / 2 + .02)], hp=130)
-        b = MB(); r = random.Random(seed + part + 7); [rock(b, (sg * L / 4 + r.uniform(-.7, .7), r.uniform(-.5, .5), r.uniform(0, .16)), r.uniform(.12, .26), k, (1.2, 1, .8), 'lumi', 6, 4) for k in range(9)]; grid(b, sg * L / 4 - .95, sg * L / 4 + .95, -.75, .75, lambda X, Y, c=sg * L / 4: max(-.02, .3 * (1 - ((X - c) / .9) ** 2) * (1 - (Y / .7) ** 2)) + .03 * nz(X * 4, Y * 4), 'lumi', 7, 6); s.put(b, f'h{part}', 'rubble', 'snow', [box(sg * L / 4, 0, .08, .7, .5, .12)])
-    b = MB(); O = [(-L / 2 - .02 + .32 * i, -D / 2 + .1, 0, -1) for i in range(11)]; drift(b, O, .85, .62, seed); drift(b, [(-x, -y, 0, 1) for x, y, _, _ in O], .7, .4, seed + 5); s.put(b, 'snow', 'fixed', 'snow', [box(0, 0, .02, .1, .1, .02)], ghost=True); return s
-def lumimuuri(): return blocks('lumimuuri', 4, 11)
-def lumimuuri_c(): return blocks('lumimuuri_c', 4, 14, port=(.45, 2))
-def lumimuuri_b(): return blocks('lumimuuri_b', 2, 12)
+        a, e = (-L / 2, 0) if part == 0 else (0, L / 2); b = MB(); hole = bool(port) and a <= port < e; X = lines(a, e, .13, [*PX, -L / 2 + .02, -L / 2 + .08, L / 2 - .08, L / 2 - .02]); Z = lines(low, H - .1, .125, [0, *PZ] if port else [0]); nzl = len(Z); G = []
+        for x in X:
+            k = (crest(x) - .1 - low) / (H - .1 - low); wob = -.03 * math.sin(x * 1.9 + seed); th = end(x) ** .7; col = []
+            for side in (-1, 1):
+                l = [(x, side * face(x, low + (z - low) * k, side)[0] * th + wob, low + (z - low) * k) for z in Z]; col.append(l if side < 0 else l[::-1])
+            wt = (abs(col[0][-1][1] - wob), abs(col[1][0][1] - wob)); G.append(col[0] + [(x, f * wt[f > 0] + wob, crest(x) - .1 + .1 * u * (1 if th > .1 else 0)) for f, u in top] + col[1])
+        n = len(G[0]); inside = lambda i, g: hole and PX[0] - .01 < (X[i] + X[i + 1]) / 2 < PX[1] + .01 and any(PZ[0] - .01 < (Z[k] + Z[k + 1]) / 2 < PZ[1] + .01 for k in [g if g < nzl - 1 else n - 2 - g if g > n - nzl - 1 else -1] if k >= 0)
+        F_ = [(i * n + g, (i + 1) * n + g, (i + 1) * n + g + 1, i * n + g + 1) for i in range(len(X) - 1) for g in range(n - 1) if not inside(i, g)]; v = [p for c in G for p in c]; arc = []
+        for c in G:
+            l = [0.]
+            for g in range(1, n): l.append(l[-1] + math.dist(c[g - 1], c[g]))
+            arc += l
+        uv = lambda F_, v: [[(v[g][0], arc[g] if g < len(arc) else v[g][1] + v[g][2]) for g in f] for f in F_]
+        if hole:  # the walls of the hole
+            i0, i1 = X.index(PX[0]), X.index(PX[1]); g0, g1 = Z.index(PZ[0]), Z.index(PZ[1]); m = len(v); mid = lambda i, g: tuple((G[i][g][c] + G[i][n - 1 - g][c]) / 2 + (0, 0, -.015)[c] for c in range(3)); loop = [(i, g0) for i in range(i0, i1)] + [(i1, g) for g in range(g0, g1)] + [(i, g1) for i in range(i1, i0, -1)] + [(i0, g) for g in range(g1, g0, -1)]; v += [mid(*w) for w in loop]
+            for w, (i, g) in enumerate(loop): i_, g_ = loop[(w + 1) % len(loop)]; w_ = m + (w + 1) % len(loop); F_ += [(i * n + g, i_ * n + g_, w_, m + w), (m + w, w_, i_ * n + n - 1 - g_, i * n + n - 1 - g)]
+        b.add(v, F_, uv(F_, v), 'lumi', True)
+        i, o = (len(X) - 1, -1) if part == 0 else (0, 1); c = [(x, y, z) for x, y, z in G[i]]; m = sum(p[1] for p in c) / n  # what one sees when the other half has been shot away: an own skin, so that the seam is not shaded as an edge
+        v = c + [(o * (.16 + .04 * nz(g * .7, seed)), m + (y - m) * .55, H * .45 + (z - H * .45) * .8) for g, (_, y, z) in enumerate(c)] + [(o * .12, m, H * .5)]; F_ = [f for g in range(n) for h in [(g + 1) % n] for f in ((g, h, n + h, n + g), (n + g, n + h, 2 * n))]; F_ = [f[::o] for f in F_]; b.add(v, F_, [[(v[g][1], v[g][2]) for g in f] for f in F_], 'lumi', True)
+        for side in (-1, 1):  # ice: the same net, lying on the snow where water ran and under it elsewhere
+            if (part + (side > 0) + seed) % 2: continue
+            c, z0, w = q.uniform(a + .45, e - .45), q.uniform(.62, .8) * H, q.uniform(.34, .5); wet = lambda x, z: 1 - ((x - c) / w) ** 2 - (max(0, z - z0) / .22) ** 2 - (max(0, z0 - z) / (.75 * H * (.62 + .38 * math.sin(x * 9 + seed)))) ** 2 + .30 * nz(x * 5 + seed, z * 1.6)
+            K = {}; vi = []; fi = []
+            for i in range(len(X) - 1):
+                for g in (range(nzl - 1) if side < 0 else range(n - nzl, n - 1)):
+                    if inside(i, g): continue
+                    cs = [(i, g), (i + 1, g), (i + 1, g + 1), (i, g + 1)]; ws = [wet(G[a_][g_][0], G[a_][g_][2]) for a_, g_ in cs]
+                    if max(ws) <= 0: continue
+                    for k_, u in zip(cs, ws):
+                        if k_ not in K: P = G[k_[0]][k_[1]]; K[k_] = len(vi); vi.append((P[0], P[1] + side * max(-.02, min(.012, u * .05 - .002)), P[2]))
+                    fi.append(tuple(K[k_] for k_ in cs))
+            fi and b.add(vi, fi, [[(vi[g][0], vi[g][2]) for g in f] for f in fi], 'glaze', True)
+        if hole:
+            for k, (y, r) in enumerate(((-.33, 2.0), (-.15, -1.5), (.04, 1.0), (.22, -2.0))): b.box((port + .03 * (k % 2), y, PZ[1] + .012), (PX[1] - PX[0] + .34 + .09 * (k % 3), .175, .045), 'oldcut', (0, r * .5, r), ch=.006, grain=0)
+        sg = 1 if part else -1; s.put(b, f'p{part}', 'panel', 'snow', [box(sg * L / 4, 0, H / 2, L / 4, .36, H / 2 + .02)], hp=130)
+        b = MB(); r = random.Random(seed + part + 7); [rock(b, (sg * L / 4 + r.uniform(-.7, .7), y, (.66 if H > 1 else .46) * (1 - (y / .8) ** 2) * .9), r.uniform(.12, .24), k, (1.2, 1, .8), 'lumi', 6, 4) for k in range(8) for y in [r.uniform(-.72, .72)]]; grid(b, *((-.02, L / 2 + .15) if part else (-L / 2 - .15, .02)), -.82, .82, lambda X, Y: max(-.04, (.66 if H > 1 else .46) * (1 - ((abs(X) - .1) / 1.72) ** 4 if abs(X) > .1 else 1) * (1 - (Y / .8) ** 2) * (1 + .16 * nz(X * 2.3 + seed, Y * 2))) + .03 * nz(X * 6, Y * 6), 'lumi', 9, 8); s.put(b, f'h{part}', 'rubble', 'snow', [box(sg * L / 4, 0, .08, .7, .5, .12)])
+    b = MB(); hi = .6 if H > 1 else .42; n = 24; ring = []
+    for i in range(n): a = 2 * math.pi * i / n; c, d = math.cos(a), math.sin(a); k = lambda v, e: math.copysign(abs(v) ** e, v); g = (k(c, 1.35) / (L / 2), k(d, 1.35) / .5); l = math.hypot(*g) or 1; ring.append((k(c, .65) * (L / 2 - .2), k(d, .65) * (.30 if d > 0 else .46), g[0] / l, g[1] / l))
+    drift(b, ring + ring[:1], 1.0, hi, seed, .55); s.put(b, 'snow', 'fixed', 'snow', [box(0, 0, .02, .1, .1, .02)], ghost=True); return s
+def lumimuuri(): return bank('lumimuuri', 1.72, 11)
+def lumimuuri_c(): return bank('lumimuuri_c', 1.72, 14, port=.62)
+def lumimuuri_b(): return bank('lumimuuri_b', .86, 12)
 # ------------------------------------------------------------------ ice pushed up by the frost
 def ice(name, seed, parts):
     s = Set(name); q = random.Random(seed); b = MB(); B = []
@@ -85,9 +131,10 @@ def jaat_b(): return ice('jaat_b', 22, [(-.7, 0, -10, 12, 2.0, 1.75), (.9, .1, 1
 # ------------------------------------------------------------------ way marks and signs
 def viitta():
     """Pole with a wisp of straw: in a snowstorm these show where the road is."""
-    s = Set('viitta'); b = MB(); log(b, 'x', -.5, 2.15, (0, 0), .032, 5, mat='birch', seg=6, M=T(0, 0, 0, ry=-87)); q = random.Random(4); M = T(-.1, 0, 1.78)
-    for i in range(26): a = q.uniform(0, 6.28); r = q.uniform(.1, .2); l = q.uniform(.22, .34); w = .022; b.add([(math.cos(a) * .035 - math.sin(a) * w, math.sin(a) * .035 + math.cos(a) * w, 0), (math.cos(a) * .035 + math.sin(a) * w, math.sin(a) * .035 - math.cos(a) * w, 0), (math.cos(a) * r, math.sin(a) * r, l * (1 if i % 3 else -.8))], [(0, 1, 2), (2, 1, 0)], [[(0, 0), (.06, 0), (.03, .3)], [(.03, .3), (.06, 0), (0, 0)]], 'hay', False, M)
-    b.lathe([(.045, -.03), (.055, 0), (.045, .03)], 'burlap', 8, M=M); drift(b, [(.14 * math.cos(a), .14 * math.sin(a), math.cos(a), math.sin(a)) for a in np.linspace(0, 6.283, 9)], .35, .16, 2); s.put(b, 'p', 'panel', 'wood', [box(-.06, 0, 1.05, .035, .035, 1.05)], hp=18); return s
+    s = Set('viitta'); b = MB(); log(b, 'x', -.5, 2.15, (0, 0), .032, 5, mat='birch', seg=6, M=T(0, 0, 0, ry=-87)); q = random.Random(4); M = T(.093, 0, 1.78)
+    for i in range(34):  # straw tied to the pole itself, not beside it: a fan above the string and a shorter one below
+        a = i * 2.4 + q.uniform(-.3, .3); down = i % 3 == 0; r, l, w = q.uniform(.05, .17), q.uniform(.2, .34) * (-.75 if down else 1), .016; c, d = math.cos(a), math.sin(a); v = [(c * .035 - d * w, d * .035 + c * w, 0), (c * .035 + d * w, d * .035 - c * w, 0), (c * (r * .55 + .03) + d * w * .8, d * (r * .55 + .03) - c * w * .8, l * .6), (c * (r * .55 + .03) - d * w * .8, d * (r * .55 + .03) + c * w * .8, l * .6), (c * r * 1.15, d * r * 1.15, l * q.uniform(.8, 1))]; F_ = [(0, 1, 2, 3), (3, 2, 4), (3, 2, 1, 0), (4, 2, 3)]; b.add(v, F_, [[(v[g][2] * .4, g * .03) for g in f] for f in F_], 'hay', False, M)
+    b.lathe([(.045, -.03), (.055, 0), (.045, .03)], 'burlap', 8, M=M); drift(b, [(.14 * math.cos(a), .14 * math.sin(a), math.cos(a), math.sin(a)) for a in np.linspace(0, 6.283, 9)], .35, .16, 2); s.put(b, 'p', 'panel', 'wood', [box(.055, 0, 1.05, .035, .035, 1.05)], hp=18); return s
 def board(s, id, k, x, z, w, h, M=None, back='oldcut', y=-.075, hp=22): b = MB(); M = M or I4; b.box((x, y + .02, z), (w + .04, .03, h + .04), back, ch=.004, grain=0, M=M); hk(b, k, (x, y, z), w, h, M); frost(b, x - w / 2 - .02, x + w / 2 + .02, y, y + .04, z + h / 2 + .02, .06, M, z); s.put(b, id, 'panel', 'wood', [mbox(M, (x, y + .02, z), (w / 2, .03, h / 2))], hp=hp)
 def post(s, id, x, h=2.4, r=.055, y=0, lean=0): b = MB(); log(b, 'x', -.5, h, (0, 0), r, int(x * 10) + 3, mat='oldlog', seg=7, M=T(x, y, 0, ry=-90 + lean)); frost(b, x - r, x + r, y - r, y + r, h, .08, None, x); drift(b, [(x + .1 * math.cos(a), y + .1 * math.sin(a), math.cos(a), math.sin(a)) for a in np.linspace(0, 6.283, 9)], .45, .2, 1); s.put(b, id, 'panel', 'log', [box(x, y, h / 2, r, r, h / 2)], hp=80)
 def opaste_a(): s = Set('opaste_a'); [post(s, f'p{i}', x, 2.25) for i, x in enumerate((-.75, .75))]; board(s, 'b', 'cholm', 0, 1.8, 2.0, .625); return s

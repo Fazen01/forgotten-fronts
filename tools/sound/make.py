@@ -266,15 +266,6 @@ def howl(r, d=4.4):
     t = T(d); u = t / d; f0, f1 = r.u(1150, 1350), r.u(430, 520); f = f0 + (f1 - f0) * u ** 1.7; f = f * (1 + .006 * np.sin(2 * np.pi * r.u(7, 10) * t) + .012 * norm(band(r.noise(d), 0, 3), 1)); ph = 2 * np.pi * np.cumsum(f) / SR
     tone = np.sin(ph) + .35 * np.sin(2.01 * ph + 1) + .16 * np.sin(2.98 * ph); w = band(r.noise(d), 350, 2600, 1); w /= w.std(); low = band(r.noise(d), 90, 420, 1); low /= low.std(); trem = 1 + .25 * norm(band(r.noise(d), 4, 22), 1)
     o = (tone * .30 * (1 - .45 * u) + w * .16 * (.25 + u) + low * .20 * u ** 3) * trem * (.05 + .95 * u ** 2.2) * np.minimum(1, t / .5); return fade(norm(o, .8), .05, .10)
-def dustroar(r, d=11.0):
-    """A wall of dust far off: a broad, rolling growl, more felt than heard, with slow swells."""
-    L = d + 1.2; a = band(r.noise(L), 45, 170); b = band(r.noise(L), 150, 520, 1); c = band(r.noise(L), 480, 1500, 1); w = lambda f, k: np.clip(1 + k * norm(band(r.noise(L), 0, f), 1), .15, 2); o = a / a.std() * .26 * w(.8, .7) + b / b.std() * .17 * w(1.3, .8) + c / c.std() * .035 * w(2.2, .9); return norm(loopable(np.tanh(o * 1.5)[:n(L)], 1.2), .8)
-def duststorm(r, d=13.0):
-    """In the middle of it: the rush of the wind, and grains of sand that hiss over the ground, over cloth and against walls."""
-    L = d + 1.2; g = lambda f, k: np.clip(1 + k * norm(band(r.noise(L), 0, f), 1), .08, 2.2); a = band(r.noise(L), 110, 420, 1); b = band(r.noise(L), 380, 1250, 1); s = band(r.noise(L), 3200, 9500, 1); s2 = band(r.noise(L), 1800, 4200, 1); slow = g(.5, .9)
-    o = a / a.std() * .15 * g(.7, .6) + b / b.std() * .062 * slow + s / s.std() * .026 * slow ** 1.6 * g(9, .5) + s2 / s2.std() * .020 * g(1.6, 1.0) ** 2
-    for _ in range(420): o = put(o, burst(r, .012, [(2600, 11000, 1, .0011)]), r.u(0, d + 1.0), r.u(.01, .09) ** 1.2)
-    return norm(loopable(np.tanh(o[:n(L)] * 1.3), 1.2), .75)
 def whistle(r, d=1.5):
     """An officer's pea whistle: one long breath, with the pea rattling round in it."""
     t = T(d); f0 = r.u(2650, 2850); rate = r.u(38, 44); swell = np.minimum(1, t / .035) * np.minimum(1, np.maximum(0, (d - .12 - t) / .07)); rock = np.sin(2 * np.pi * np.cumsum(rate * (.8 + .2 * np.minimum(1, t / .2)) * (1 + .05 * norm(band(r.noise(d), 0, 5), 1))) / SR)
@@ -310,7 +301,7 @@ ONE = { # name: (how many versions, recipe)
     'shell_in': (2, lambda r: seq((0, S(r, .28, 500, 3200, .6, lambda t: .3 + t), .8), (.05, modes(r, 1350, 7, .07), .28), (.27, clack(r, 900, 1.6, .05, 170), 1))), 'breech_open': (2, lambda r: seq((0, clack(r, 1000, 1.4, .04, 200), .8), (.05, S(r, .13, 500, 3000, .5), .8), (.17, clack(r, 760, 1.8, .06, 150), 1), (.32, shell(r, 820, .12, [(0, 1), (.16, .5), (.29, .25)]), .5))), 'breech_close': (2, lambda r: seq((0, S(r, .05, 500, 3000), .5), (.04, clack(r, 700, 2.0, .06, 130), 1), (.045, knock(r, 95, .05), .9))),
     'hit_armor': (3, lambda r: clang(r, r.u(270, 360))), 'pen_armor': (2, lambda r: seq((0, clang(r, r.u(200, 250)), 1), (0, burst(r, .5, [(40, 200, 1.2, .1), (300, 1800, .5, .05)]), .8), (.03, burst(r, .7, [(1500, 7000, .3, .15)]), .5))), 'ricochet': (4, rico), 'hatch': (2, lambda r: seq((0, S(r, .18, 300, 1900, .9), .5), (.2, clang(r, 230), .5), (.2, clack(r, 700, 2, .08, 140), 1))),
 }
-LOOPS = {'dustroar': (dustroar, 1), 'duststorm': (duststorm, 1), 'engine': (engine, 1), 'tracks': (tracks, 1), 'turret': (crank, 1), 'fire': (flames, 1), 'river': (river, 1), 'insects': (insects, 1), 'lapping': (lapping, 1), 'dripping': (dripping, 1), 'rolling': (rolling, 1), 'truck': (lambda r: motor(r, 46, (1, .62, .9, .7, .97, .55), 92, 0, .07, ((390, .018), (610, .010)), 1.2, .009), 1), 'petrol': (lambda r: motor(r, 104, (1, .3, .75, .42, .9, .35, .8, .3, .95, .45, .7, .38), 88, .03, .12, ((520, .020), (830, .012)), 1.5, .0065), 1),
+LOOPS = {'engine': (engine, 1), 'tracks': (tracks, 1), 'turret': (crank, 1), 'fire': (flames, 1), 'river': (river, 1), 'insects': (insects, 1), 'lapping': (lapping, 1), 'dripping': (dripping, 1), 'rolling': (rolling, 1), 'truck': (lambda r: motor(r, 46, (1, .62, .9, .7, .97, .55), 92, 0, .07, ((390, .018), (610, .010)), 1.2, .009), 1), 'petrol': (lambda r: motor(r, 104, (1, .3, .75, .42, .9, .35, .8, .3, .95, .45, .7, .38), 88, .03, .12, ((520, .020), (830, .012)), 1.5, .0065), 1),
     'diesel': (lambda r: motor(r, 88, (1, .2, .6, .34, .95, .22, .7, .3, 1, .26, .55, .4), 72, .22, .12, ((270, .020),), 2.0, .009), 1)}
 def everything():
     J = {}
