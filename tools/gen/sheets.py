@@ -25,6 +25,7 @@ LOOK = { # gain: takes the blue of the sky out of the photograph; road, water (s
     'raate': dict(gain=(1.0, 0.985, 0.80), exposure=3.9, sat=0.9, road=('#8d7c6a', 0.55), water=('#a9bfca', '#7fa0b3', 0.85), roof=('#6b3426', 0.8), line='#5d6f86', shade=(0.60, 0.69, 0.85), even=3.2),
     'stalingrad': dict(gain=(1.0, 0.935, 0.86), exposure=5.2, sat=0.72, road=('#b79c7c', 0.30), water=('#86a3ab', '#476979', 0.85), roof=('#6b3426', 0.25), line='#4a3a22', shade=(0.60, 0.67, 0.80), plain=5),
     'ruiskoski': dict(gain=(1.0, 0.97, 0.86), exposure=5.6, sat=0.80, road=('#d9c39a', 0.55), water=('#7fa4ae', '#3f6a7c', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.62, 0.72, 0.80)),
+    'shanghai': dict(gain=(1.0, 1.17, 0.66), exposure=8.5, sat=0.95, road=('#a59a8b', 0.0), water=('#6f929c', '#2f5061', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.58, 0.66, 0.80), thin=True),
     'viipuri': dict(gain=(1.0, 0.97, 0.88), exposure=5.0, sat=0.85, road=('#a59a8b', 0.35), water=('#7d9fa8', '#3c6172', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.60, 0.68, 0.80)),
     'huertgen': dict(gain=(1.0, 0.95, 0.88), exposure=6.6, sat=0.92, road=('#a98a63', 0.55), water=('#7fa0a6', '#3f6470', 0.85), roof=('#6b3426', 0.55), line='#4a3a22', shade=(0.62, 0.70, 0.80), plain=5),
     'greatwall': dict(gain=(1.0, 0.95, 0.86), exposure=4.7, sat=0.90, road=('#c9a878', 0.45), water=('#7fa0a6', '#3f6470', 0.85), roof=('#54585c', 0.45), line='#4a3a22', shade=(0.60, 0.68, 0.80), plain=5, under=(-21.4, -12.6, 21.4, 12.6)),
@@ -37,6 +38,7 @@ def paint(name):
     air, top = f32('air', (H, W, 3)), f32('top', (H, W)); hg, wg = f32('h', (n, n)), f32('wet', (n, n)); surf = np.fromfile(f'{SRC}/{name}_surf.u8', np.uint8).reshape(n, n)
     zz, xx = np.mgrid[0:H, 0:W].astype(np.float32); u = (I['box'][0] + (xx + .5) / px + I['size'] / 2) / I['cell']; v = (I['box'][1] + (zz + .5) / px + I['size'] / 2) / I['cell']; at = lambda g, o=1: nd.map_coordinates(g.astype(np.float32), [v, u], order=o, mode='nearest')
     ground = at(G(hg, 0.7), 3); alpha = lambda k: np.asarray(Image.open(f'{SRC}/{name}_{k}.png').convert('RGBA'), np.float32) / 255; houses = alpha('houses')[..., 3]; ink = alpha('ink')
+    if L.get('thin'): top = nd.median_filter(top, 3)  # ropes and seams in the water, one pixel wide
     if 'plain' in L: near = step(0.75, 0.4, np.abs(G(top, 1.2) - ground)); top = top + (ground - top) * near  # heights that came as a grey picture have steps
     if 'mound' in L:  # a hill of clay with rooms in it: the ground under it has their shape, but one sees the hill
         X = I['box'][0] + xx / px; Z = I['box'][1] + zz / px; q = L['mound']; m = G(((X > q[0]) & (X < q[2]) & (Z > q[1]) & (Z < q[3])).astype(np.float32), 9)

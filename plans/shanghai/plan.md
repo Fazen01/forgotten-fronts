@@ -16,8 +16,8 @@ Chinese against Japanese, 16 against 16 (12 to 18). Nothing drives. Everything h
 
 The part one can walk on is about 140 by 105 metres, a tenth of the Raate Road.
 
-1. **The ways fold.** Stairs lie at opposite ends of the house, and no stair goes all the way up. From the loading hall to the roof it is 17 metres as a bird flies and about 150 on foot. Between flags the way on foot is at least 1.7 times the straight line.
-2. **Much more floor than ground.** The storeys, the cellar, the roofs of the lanes and the boats together have more floor than the ground of the map.
+1. **The ways fold.** Stairs lie at opposite ends of the house, and no stair goes all the way up. From the loading hall to the roof it is 17 metres as a bird flies and about 150 on foot. Between flags the way on foot is on average at least 1.6 times the straight line.
+2. **Floors above and below the ground.** Storeys, roof, terraces, cellar and boats give half as much floor again as the ground of the map.
 3. **One place opens after the other.** Every wide place is reached through a narrow one: gate, yard, kitchen, lane; cellar, hatch, hall; ladder, hatch, roof. Narrow and dark first, then wide and bright.
 4. **Never the whole map.** From no flag does one see more than a quarter of the places where one can stand; from most of them less than an eighth. Even on the roof the parapet, the water tank and the lift house stand in the way.
 5. **A wide land outside.** Across the creek five rows of houses, each paler than the one before, with signs, towers and a searchlight; in the north a burnt plain with a red glow on the horizon and a gas holder. One sees kilometres and can walk a hundred metres.
@@ -46,7 +46,7 @@ The Japanese come from the burnt plain in the north-west, the Chinese from the b
 - **The lanes:** three rows of houses. Lane, or yard and kitchen, or roof.
 - **The boats:** hidden, slow, wet.
 - **The cellar:** from the landing under the street into the warehouse, and out again into the yard of the bank.
-- **Inside the warehouse:** two stairs, the lift shaft with a ladder, a hole with a slope of sacks, the iron stairs outside at the east end, and a plank from the gallery of the bank to a hole in the wall of the first storey.
+- **Inside the warehouse:** two stairs, the lift shaft with a ladder, a hole with a slope of sacks, iron stairs outside at the east and the west end, and a gangway from the gallery of the bank to the first storey.
 
 ## What each class does here
 
