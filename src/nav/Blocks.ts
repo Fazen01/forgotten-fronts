@@ -36,7 +36,7 @@ export class Blocks {
   /** Is this square in the strip found last? */
   inside(c: number) { const k = this.node(c); return k >= 0 && this.strip[k] === this.band; }
   /** Look for a way between two squares. False: it cannot be done here. */
-  begin(s: number, e: number, lay: Lay, danger: number, surface: number) { const a = this.node(s), b = this.node(e); if (!this.ready || a < 0 || b < 0 || a === b) return false; this.goal = b; this.lay = lay; this.dw = danger; this.sw = surface; this.hw = 1 + (this.typical - 1) * surface + lay.least; this.expanded = 0; this.set(a); return true; }
+  begin(s: number, e: number, lay: Lay, danger: number, surface: number) { const a = this.node(s), b = this.node(e); if (!this.ready || a < 0 || b < 0 || a === b) return false; this.goal = b; this.lay = lay; this.dw = danger; this.sw = surface; this.hw = 1.1 * (1 + (this.typical - 1) * surface + lay.least); this.expanded = 0; this.set(a); return true; }
   private set(a: number) { this.busy = a; this.run++; this.heap.length = this.prio.length = 0; this.g[a] = 0; this.from[a] = -1; this.stamp[a] = this.run; this.push(a, 0); }
   /** 1 = found, and the strip is marked, -1 = there is none, 0 = not finished. */
   search(max: number): 1 | 0 | -1 {
