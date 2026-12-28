@@ -6,7 +6,7 @@ import { Y, bare, foot, type P3 } from './marmoplan';
 const { min, max, abs, hypot, floor, sqrt } = Math;
 
 // ------------------------------------------------------------------ ways that are cut into the rock or heaped up against it
-export interface Way { p: P3[]; half: number; /** Height where the vault begins; none = open to the sky. */ spring?: number; /** Rough rock instead of sawn stone. */ rough?: number; /** Built up: solid from here on. */ from?: number | ((x: number) => number) }
+export interface Way { p: P3[]; half: number; /** Height where the vault begins; none = open to the sky. */ spring?: number; /** Rough rock instead of sawn stone. */ rough?: number; /** A parapet along its free side, so high. */ wall?: number; /** Built up: solid from here on. */ from?: number | ((x: number) => number) }
 /** The straight slide on which blocks were let down on ropes, from the edge of the top quarry over both benches to the yard. */
 export const LIZZA: P3[] = [[-31, 25, -6.5], [-41.9, 17, 10], [-44.1, 17, 13.4], [-53.5, 10, 27.6], [-55.7, 10, 30.9], [-65, 3, 45.1]];
 export const CUTS: Way[] = [
@@ -26,9 +26,9 @@ export const TUNNELS: Way[] = [
 ];
 export const RAMPS: Way[] = [
   { p: LIZZA, half: 2.6, from: (x) => (x > -47.6 ? 15 : -9) }, /* the ramp for lorries, from the yard to the lower bench */ { p: [[-63.3, 3, -9], [-63.3, 10, -27.5], [-62.4, 10, -31], [-55, 10, -32]], half: 2.7 },
-  /* steps along the walls: lower bench to upper bench, upper bench to the top */ { p: [[-49.2, 10, -17], [-49.2, 17, -31.5], [-46.4, 17, -33]], half: 1.2 }, { p: [[-39.2, 17, -45], [-39.2, 25, -28.5], [-36.4, 25, -27]], half: 1.2 },
-  /* the stair in the light shaft: three flights round its walls to the balcony */ { p: [[-14.6, 25, -3.2], [-12.6, 25, -3.2], [-4, 20, -3.2], [-3.2, 20, -3.2]], half: 1.25, from: 17.3 }, { p: [[-3.2, 20, -3.2], [-3.2, 20, -4.2], [-3.2, 15, -12.2], [-3.2, 15, -12.8]], half: 1.25 }, { p: [[-3.2, 15, -12.8], [-4.4, 15, -12.8], [-13.6, 10, -12.8], [-17, 10, -12.8]], half: 1.25 },
-  /* and from the balcony to the floor of the hall */ { p: [[-17.4, 10, -9.8], [-18.4, 10, -9.8], [-32, 3, -9.8]], half: 1.25 },
+  /* steps along the walls: lower bench to upper bench, upper bench to the top */ { p: [[-49.6, 10, -17], [-49.6, 17, -31.5], [-46.4, 17, -33]], half: 1.6 }, { p: [[-39.6, 17, -45], [-39.6, 25, -28.5], [-36.4, 25, -27]], half: 1.6 },
+  /* the stair in the light shaft: three flights round its walls to the balcony */ { p: [[-14.8, 25, -3.4], [-12.8, 25, -3.4], [-4.6, 20, -3.4], [-3.4, 20, -3.4]], half: 1.4, from: 17.3, wall: 0.95 }, { p: [[-3.4, 20, -3.4], [-3.4, 20, -4.6], [-3.4, 15, -11.4], [-3.4, 15, -12.6]], half: 1.4, wall: 0.95 }, { p: [[-3.4, 15, -12.6], [-4.8, 15, -12.6], [-13.6, 10, -12.6], [-17, 10, -12.6]], half: 1.4, wall: 0.95 },
+  /* and from the balcony to the floor of the hall */ { p: [[-17.4, 10, -9.6], [-19.2, 10, -9.6], [-33, 3, -9.6]], half: 1.4 },
 ];
 /** The hall: walls, height of its ceiling in front and behind, its pillars (x, z, half sizes). */
 export const HALL = { x0: -46, x1: -2, z0: -14, z1: 22, front: 14.2, back: 17.3, step: -36 } as const, PILLARS = [[-37.5, 4, 2.6, 2.6], [-13, 9.5, 2.5, 2.5], [-27, 18.5, 2.4, 3.6]] as const;
@@ -47,6 +47,14 @@ const open = (w: Way, x: number, y: number, z: number, rag: number) => (along(w,
 const bore = (w: Way, x: number, y: number, z: number, rag: number) => (along(w, x, z) ? max(vault(out[0], y - out[1], w.half, w.spring!) - rag * (w.rough ?? 0) * 0.6, (out[1] - y) * 0.9) : FAR);
 const heap = (w: Way, x: number, y: number, z: number) => (along(w, x, z) ? max(out[0] - w.half, (y - out[1]) * 0.85, w.from === undefined ? -9 : (typeof w.from === 'number' ? w.from : w.from(x)) - y) : FAR);
 const box = (x: number, y: number, z: number, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => block(x - (x0 + x1) / 2, y - (y0 + y1) / 2, z - (z0 + z1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2);
+
+/** Parapets of marble: along the stair in the shaft, round the rim of the shaft (low, one can shoot down over it), along the balcony with a gap at the head of the steps, beside the upper half of the steps. Nobody falls by accident, and there is something to kneel behind. */
+const T = 0.45, STAIR = RAMPS.filter((w) => w.wall), walls = (x: number, y: number, z: number) => {
+  const W = WELL; if (x < HALL.x0 - 1 || x > W.x1 + 1.5 || z < HALL.z0 - 1 || z > W.z1 + 1.5 || y < Y.yard) return FAR; let c = FAR;
+  if (x > W.x0 - 0.2 && x < W.x1 && z > W.z0 && z < W.z1) { let on = FAR, side = FAR, floor_ = 0; for (const w of STAIR) if (along(w, x, z)) { on = min(on, out[0] - w.half); if (out[0] - w.half > 0 && out[0] - w.half < side) { side = out[0] - w.half; floor_ = out[1]; } } if (on > 0 && side < 2) c = max(side - T, -on, y - floor_ - 0.95, floor_ - 1.6 - y); }
+  c = min(c, max(block(x - (W.x0 + W.x1) / 2, y - (Y.top + 0.05), z - (W.z0 + W.z1) / 2, (W.x1 - W.x0) / 2 + T, 0.5, (W.z1 - W.z0) / 2 + T), -block(x - (W.x0 + W.x1) / 2, 0, z - (W.z0 + W.z1) / 2, (W.x1 - W.x0) / 2, 9, (W.z1 - W.z0) / 2), -(max(abs(z + 3.4) - 1.6, x - W.x0 - 0.3))));
+  c = min(c, box(x, y, z, HALL.x0 - 0.2, -20.4, Y.low - 0.3, Y.low + 0.95, -11 - T, -11)); if (x < -17 && x > -27) c = min(c, max(box(x, y, z, -27, -15.8, Y.yard, 99, -8.2, -8.2 + T), y - (min(Y.low, 3 + ((x + 33) * 7) / 13.8) + 0.95))); return c;
+};
 
 // ------------------------------------------------------------------ the natural rock
 const LO: P3 = [-66.5, 0.5, -78], HI: P3 = [57.5, 38, 67];
@@ -74,11 +82,11 @@ const rockCut = (x: number, y: number, z: number, rag: number) => { let c = FAR;
 const f = (x: number, y: number, z: number) => {
   if (!H) relief(); const t = look(H!, x, z), k = look(K, x, z), top = (y - t) * k; if (top > 3 && x > -60 && !(x < -30 && y < 27)) return min(top, FAR);
   const near = abs(top) < 1.4, rag = noise(x / 1.7 + y * 0.35, z / 1.7 - y * 0.3, 721) * 0.5 + noise(x / 0.7, z / 0.7 + y / 0.9, 722) * 0.2; let d = top; if (near) d += (0.28 * noise(y / 1.5 + 0.15 * x, (x + z) / 7, 723) + 0.35 * rag) * 0.8 * (1 - k * 0.5);
-  const s = min(sawn(x, y, z), cave(x, y, z)); d = max(d, -s, -rockCut(x, y, z, rag)); for (const w of RAMPS) d = min(d, heap(w, x, y, z)); return d;
+  const s = min(sawn(x, y, z), cave(x, y, z)); d = max(d, -s, -rockCut(x, y, z, rag)); for (const w of RAMPS) d = min(d, heap(w, x, y, z)); return min(d, walls(x, y, z));
 };
 /** Rough grey stone or sawn white marble. */
 const mat = (x: number, y: number, z: number, _nx: number, ny: number, _nz: number) => {
-  const a = abs(min(sawn(x, y, z), cave(x, y, z))), b = abs(rockCut(x, y, z, 0)); let r = FAR; for (const w of RAMPS) r = min(r, abs(heap(w, x, y, z)));
+  const a = abs(min(sawn(x, y, z), cave(x, y, z))), b = abs(rockCut(x, y, z, 0)); let r = FAR; for (const w of RAMPS) r = min(r, abs(heap(w, x, y, z))); r = min(r, abs(walls(x, y, z)));
   if (min(a, r) < 0.14) return ny > 0.6 ? 'marblefloor' : 'marblecut'; if (b < 0.5) return ny > 0.6 ? 'marblefloor' : 'marblerough'; return ny > 0.75 ? 'karsttop' : 'karst';
 };
 /** Lamps on the ceilings of the tunnels and at the back of the hall, where no daylight comes: x, y (the rock they hang on), z. */
