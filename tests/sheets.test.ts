@@ -21,3 +21,4 @@ test('the photograph of the winter map is up to date', async () => { const w = a
 test('the photograph of the summer map is up to date', async () => { fresh('ruiskoski', await greenWorld(false)); }, 90000);
 test('the photograph of the city is up to date', async () => { fresh('viipuri', await cityWorld()); }, 90000);
 test('the photograph of the jungle map is up to date', async () => { fresh('guadalcanal', await islandWorld(false)); }, 90000);
+test('the photograph of the forest road is up to date', async () => { const { roadWorld } = await import('./roadmap'); fresh('raate', await roadWorld()); }, 90000);
