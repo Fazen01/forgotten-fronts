@@ -15,7 +15,7 @@ export const BASES = { uk: { x: -150, z: 6, yaw: -H }, de: { x: 150, z: -6, yaw:
 export const FLAGS: Post[] = [
   { id: 'castle', name: 'The Old Castle', x: -46.4, z: -59.4, side: 'uk', r: 15 }, { id: 'farm', name: 'The Vineyard', x: -68, z: 58, side: 'uk', r: 15 },
   { id: 'arches', name: 'The Arches', x: -2.9, z: 6.4, side: 'none', high: 5.5, r: 15 },
-  { id: 'needles', name: 'The Needles', x: 4.6, z: -65.4, side: 'none', y: Y.mid, low: 5, high: 12, r: 14 }, { id: 'caves', name: 'The Rock Dwellings', x: -4.6, z: 62, side: 'none', y: Y.mid, low: 5, high: 12, r: 14 },
+  { id: 'needles', name: 'The Needles', x: 9, z: -65.6, side: 'none', y: Y.mid, low: 5, high: 12, r: 14 }, { id: 'caves', name: 'The Rock Dwellings', x: 9.6, z: 63.6, side: 'none', y: Y.mid, /* it hangs in a room inside the rock */ low: 5, high: 11, r: 12.5 },
   { id: 'works', name: 'The Ochre Works', x: 68, z: -58, side: 'de', r: 15 }, { id: 'mills', name: 'The Windmills', x: 55, z: 57, side: 'de', r: 15 },
 ];
 // ------------------------------------------------------------------ ways on the ground
@@ -35,21 +35,23 @@ export const PATHS: P2[][] = [
 export const dRoad = beside(ROADS.map((l) => curve(l)), 14), dPath = beside(PATHS.map((l) => curve(l)), 14);
 // ------------------------------------------------------------------ houses: name, x, z, where the front looks, radius of the level ground
 type House = [string, number, number, number, number, number];
-const LANE: Record<string, ['x' | 'z', number][]> = { casa_t: [['z', -2.31], ['x', 2.31]], casa_a: [['x', -4.21]] };
+const LANE: Record<string, ['x' | 'z', number][]> = { casa_t: [['z', -2.31], ['x', 2.31]], casa_a: [['x', -4.21]], pr_mylly: [['x', -2.64]], pr_uuni: [['x', 3.82]] };
 /** Houses with an upper floor stand square to the grid on which the bots think, and so that a row of its cells runs up the middle of the stairs. */
 const laned = (h: House): House => { let [n, x, z, a, b, k] = h; const q = Things.face(a, b), c = Math.cos(q), s = Math.sin(q), fit = (v: number, d: number) => v - (((((v + d + SIZE / 2) % 0.75) + 0.75) % 0.75) - 0.375); for (const [axis, u] of LANE[n] ?? []) { const dx = axis === 'x' ? u * c : u * s, dz = axis === 'x' ? -u * s : u * c; if (abs(dx) > 1) x = fit(x, dx); if (abs(dz) > 1) z = fit(z, dz); } return [n, x, z, a, b, k]; };
 export const HOUSES: House[] = ([
   /* the farm: dwelling house, press house, stable round a yard; a hut among the vines */ ['casa_a', -84, 66, 1, 0, 8], ['casa_b', -64, 74, 0, -1, 7], ['casa_b', -50, 64, -1, 0.1, 7], ['lato', -83, 43, 1, 0.1, 5], ['lato', -62, 101, 0, -1, 5], ['lato', -44, 26, -1, 0.2, 5],
-  /* the works: office, two sheds, a hut by the drying ground */ ['casa_a', 84, -68, -1, 0, 8], ['casa_b', 66, -76, 0, 1, 7], ['lato', 50, -62, 1, 0.1, 5], ['lato', 82, -42, -1, 0, 5], ['lato', 60, -100, 0, 1, 5], ['lato', 44, -27, 1, -0.2, 5],
-  /* the miller's house */ ['casa_b', 60, 76, 0, -1, 7], ['lato', 84, 52, -1, 0.1, 5], /* shepherd's house behind the castle */ ['casa_b', -82, -76, 1, 0.4, 7], ['lato', -88, -38, 1, 0.2, 5],
+  /* the works: office, two sheds, a hut by the drying ground */ ['casa_a', 84, -68, -1, 0, 8], ['casa_b', 66, -76, 0, 1, 7], ['lato', 50, -62, 1, 0.1, 5], ['lato', 82, -42, -1, 0, 5], ['lato', 121, -88, -1, 0.2, 5], ['lato', 60, -100, 0, 1, 5], ['lato', 46, -25.6, 1, -0.2, 5.6],
+  /* the kiln with the tall chimney: one walks through it below and climbs on it by a stair */ ['pr_uuni', 62, -64, 0, 1, 6],
+  /* two windmills, the miller's house */ ['pr_mylly', 45, 53, -1, 0, 6.5], ['pr_mylly', 66, 61, 0, -1, 6.5], ['casa_b', 60, 76, 0, -1, 7], ['lato', 84, 52, -1, 0.1, 5], /* shepherd's house behind the castle */ ['casa_b', -82, -76, 1, 0.4, 7], ['lato', -88, -38, 1, 0.2, 5],
 ] as House[]).map(laned);
 /** Things round the flags and in the camps: name, x, z, turn, height of the floor (none = ground). */
 export const BITS: [string, number, number, number, number?][] = [
   /* the farm */ ['fontana', -72, 60, 0.2], ['carrello', -58, 52, 0.5], ['heinakuorma', -76, 76, 0.5], ['stapel', -78, 56, 0.2], ['sandbags', -60, 47, 0.1], ['sandbags', -52, 55, 1.3], ['muro_a', -74, 42, 0.05], ['muro_a', -66, 41.6, 0], ['muro_a', -56, 42, 0.1], ['muro_a', -48, 43, 0.1], ['muro_a', -42, 56, H], ['muro_a', -42, 64, H], ['muro_a', -42.6, 74, H], ['muro_a', -52, 82, 0], ['muro_a', -72, 83, 0], ['muro_a', -80, 83.4, 0.1], ['muro_a', -94, 56, H], ['muro_a', -94.6, 64, H], ['pihapoyta', -70, 66, 0.4], ['tynnyri', -57, 68.6, 0], ['aura', -90, 48, 0.6],
-  /* the works */ ['sandbags', 60, -47, 0.1], ['sandbags', 52, -53, 1.3], ['stapel', 78, -54, 0.2], ['carrello', 58, -56, 1.2], ['lastre', 73, -49, 0.3], ['lastre', 76, -76, 1.2], ['muro_a', 94, -56, H], ['muro_a', 94.6, -66, H], ['muro_a', 72, -86, 0], ['muro_a', 80, -86.4, 0.1], ['tynnyri', 57, -69, 0], ['drums', 72, -66, 0.3], ['drums', 62, -52, 1.1],
-  /* the mills */ ['sandbags', 48, 44, 0.2], ['sandbags', 42, 60, 1.4], ['sandbags', 57, 66, 0.1], ['muro_a', 36, 50, H], ['muro_a', 36.4, 58, H], ['muro_a', 38, 68, H + 0.2], ['muro_a', 48, 39, 0.1], ['muro_a', 58, 38.4, 0], ['muro_a', 70, 44, 0.6], ['muro_a', 74, 52, H], ['muro_a', 73, 70, H], ['muro_a', 50, 80, 0.1], ['stapel', 70, 76, 0.4], ['heinakuorma', 78, 62, 0.8],
+  /* the works */ ['sandbags', 60, -47, 0.1], ['sandbags', 52, -53, 1.3], ['stapel', 78, -54, 0.2], ['carrello', 58, -56, 1.2], ['lastre', 73, -49, 0.3], ['lastre', 76, -76, 1.2], ['muro_a', 94, -56, H], ['muro_a', 94.6, -66, H], ['muro_a', 72, -86, 0], ['muro_a', 80, -86.4, 0.1], ['tynnyri', 55, -70, 0], ['drums', 74, -66, 0.3], ['drums', 62, -52, 1.1],
+  /* olive yard between the works and the German camp */ ['muro_a', 104, -84, H], ['muro_a', 104.4, -93, H], ['muro_a', 112, -76, 0.1], ['muro_a', 122, -76.6, 0], ['muro_a', 114, -100, 0], ['muro_a', 131, -84, H], ['stapel', 113, -89, 0.6], ['carrello', 126, -96, 0.4],
+  /* the mills */ ['sandbags', 48, 44, 0.2], ['sandbags', 41, 61, 1.4], ['sandbags', 55, 67, 0.1], ['sandbags', 57, 49, 0.4], ['stapel', 53, 45, 1.2], ['muro_a', 36, 50, H], ['muro_a', 36.4, 58, H], ['muro_a', 38, 68, H + 0.2], ['muro_a', 50, 36.6, 0.1], ['muro_a', 58, 38.4, 0], ['muro_a', 68, 45.4, 0.6], ['muro_a', 74, 52, H], ['muro_a', 73, 70, H], ['muro_a', 50, 80, 0.1], ['stapel', 70, 76, 0.4], ['heinakuorma', 78, 62, 0.8],
   /* on the northern table land */ ['muro_a', -30, -50, 0.8], ['muro_a', -24, -58, H], ['muro_a', -26, -68, H + 0.2], ['muro_a', -34, -28, 0.8], ['muro_a', -52, -28, 0.1], ['muro_a', -62, -27, 0], ['muro_a', -14, -42, 0.7], ['muro_a', -74, -34, -0.3], ['muro_b', -16, -56, 0.3], ['muro_a', -14, -70, H], ['muro_a', -30, -88, 0.6], ['muro_a', -58, -92, 0.1], ['muro_a', -68, -90, 0.2],
-  /* on the southern one */ ['muro_a', 30, 46, 0.8], ['muro_a', 26, 62, H], ['muro_a', 34, 26, 0.8], ['muro_a', 52, 27, 0.1], ['muro_a', 62, 27, 0], ['muro_a', 16, 40, 0.7], ['muro_a', 74, 33, -0.3], ['muro_b', 18, 62, 0.3], ['muro_a', 30, 88, 0.6], ['muro_a', 58, 92, 0.1], ['muro_a', 68, 90, 0.2], ['muro_a', 88, 74, 1.2],
+  /* on the southern one */ ['muro_a', 30, 46, 0.8], ['muro_a', 26, 62, H], ['muro_a', 34, 26, 0.8], ['muro_a', 52, 27, 0.1], ['muro_a', 62, 27, 0], ['muro_a', 13, 42.6, 0.7], ['muro_a', 74, 33, -0.3], ['muro_b', 24, 56, 1.1], ['muro_a', 30, 88, 0.6], ['muro_a', 58, 92, 0.1], ['muro_a', 68, 90, 0.2], ['muro_a', 88, 74, 1.2],
   /* the British camp */ ['tent_fi', -160, -10, H], ['tent_fi', -160, 24, H], ['jeep', -142, 18, 1.9], ['crate_supply', -152, 17, 0.4], ['drums', -157, 14, 0.2], ['radio', -153, -3, 0.4], ['sandbags', -132, -6, H], ['sandbags', -131, 14, 1.4], ['maptable', -156, 4, 0.2],
   /* the German camp */ ['tent_fi', 160, 10, -H], ['tent_fi', 160, -24, -H], ['fieldkitchen', 146, 9, 0.4], ['maptable', 155, -4, 0.3], ['radio', 154, 3, 0.3], ['crate_supply', 144, -18, 0.7], ['drums', 156, -15, 0.2], ['sandbags', 132, 6, H], ['sandbags', 131, -14, 1.7],
 ];
@@ -63,6 +65,7 @@ export function provence(): Provence {
   const road = (l: readonly P2[], half: number, grade: number, y: Record<number, number> = {}) => { const marks = land.road(l.map(([x, z], i) => [x, z, y[i] === undefined ? {} : { y: y[i] }]), { half, grade, soft: 3, clear: 1.6, surface: 6 }); tracks.push({ marks, half }); };
   for (const [, x, z, , , k] of HOUSES) land.pad(x, z, k, 0, 0.5);
   /* on the ledges in the rock nothing has to be dug */ road(ROADS[0].slice(0, 7), 1.9, 0.12); road(ROADS[1].slice(0, 7), 1.9, 0.12); road(ROADS[2], 1.9, 0.2); road(ROADS[3], 1.9, 0.2); road(ROADS[4], 1.9, 0.16); road(ROADS[5], 1.9, 0.16); road(ROADS[6], 1.9, 0.26); road(ROADS[7], 1.9, 0.26); road(PATHS[2], 0.9, 0.4); road(PATHS[3], 0.9, 0.4); road(PATHS[4], 0.9, 0.35); road(PATHS[5], 0.9, 0.35); road(PATHS[6], 0.9, 0.3); road(PATHS[7], 0.9, 0.3);
+  /* no road may push the ground up at the foot of a cliff it runs along the top of */ land.each((x, z, i) => { const c = cliff(x, z); if (c > 0) land.h[i] = lerp(land.h[i], Math.min(land.h[i], bare(x, z) + 0.05), c); });
   for (const [x0, z0] of BASINS) land.each((x, z, i) => { const d = Math.min(x - x0, x0 + 9 - x, z - z0, z0 + 6 - z); if (d > 0) land.h[i] -= 0.85 * smoothstep(0, 1.3, d); });
   // ---- what the ground is made of
   land.each((x, z, i) => {
@@ -88,13 +91,13 @@ export const WAYS: Way[] = [
   ...both([
     /* the arches: along the stream from both ends, down the four stairs from the middle road */ ['arches', 1.2, q3(-34, 3), q3(-16, 4)], ['arches', 1.1, q3(-9, -17.5, 7), q3(-24, -13.8, 0.6)], ['arches', 1.1, q3(9, -17.5, 7), q3(28, -10.8, 0.2)],
     /* the castle from the enemy's side: over the top, through the channel, up the notches, the cleft, the cart road, round by the camp's road */
-    ['castle', 1.1, q3(1.3, 20, 15), q3(1.3, -20, 15), [-34, -30]], ['castle', 1, q3(8, -18, 7), q3(23, -26, 14.5), [-20, -45]], ['castle', 1.1, [4, -70, 7], [-12.5, -74.4, 11.2], [-29, -79]], ['castle', 1.1, [22, -103], [-18, -103], [-46, -76]], ['castle', 0.9, q3(-8, -18, 7), q3(-12, -36, 14.7), [-52, -34]],
+    ['castle', 1.1, q3(1.3, 20, 15), q3(1.3, -20, 15), [-34, -30, 14.9]], ['castle', 1, q3(8, -18, 7), q3(23, -26, 14.5), [-20, -45, 14.9]], ['castle', 1.1, [4, -70, 7], [-12.5, -74.4, 11.2], [-29, -79]], ['castle', 1.1, [22, -103], [-18, -103], [-46, -76]], ['castle', 0.9, q3(-8, -18, 7), q3(-12, -36, 14.7), [-52, -34]],
     /* the vineyard: along the stream, down from the middle road, by the ledge and the goat path, the road round the southern cliff, through the dwellings */
     ['farm', 1.2, q3(-16, 4), q3(-34, 2), [-46, 48]], ['farm', 1.1, q3(-9, -17.5, 7), q3(-24, -13.8, 0.6), [-44, 30]], ['farm', 1, [-22, 103], [-52, 74]], ['farm', 1, [-12.6, 42, 0.4], [-24, 60], [-42, 69]], ['farm', 0.9, [-10, 97], [-24, 84], [-44, 76]],
     /* the terrace in the northern cliff: along the ledge, up the goat path, up from the needles, down the cleft, along from the cart road */
     ['needles', 1.1, q3(9, -18, 7), [3.4, -42, 7]], ['needles', 1.1, [20, -34], [12.6, -42, 0.4]], ['needles', 1, [36, -96], [10, -95, 0.4]], ['needles', 1.1, [-28, -78], [-14, -75, 12]], ['needles', 0.9, [6, -105], [3, -91, 7]],
   ], { castle: 'mills', farm: 'works', needles: 'caves' }),
-  /* the rooms in the rock: in at the bottom and up inside, or down from the table land */ ['caves', 1, [-15, 73.5, 0.4], [6, 76.4, 0.1], [15.6, 68, 3.5], [15.2, 58.4, 7], [8, 53.8, 7]], ['caves', 1, [33, 52], [20, 52, 10.4], [10, 52, 7]],
-  /* the way of the water: through the covered channel and the ditch behind it, into the cistern and up into the yard; or to the mills */ ['castle', 0.8, q3(-1.7, 20, 15), q3(-1.7, -22, 15), [-38, -42, 14], [-49, -55, 14], [-57, -62.8, 17.2]], ['mills', 0.8, q3(1.7, -20, 15), q3(1.7, 22, 15), [33, 31.4], [47, 44]],
+  /* the rooms in the rock: in at the bottom and up inside, or down from the table land */ ['caves', 1.6, [-14, 73.5, 0.4], [4, 76.4, 0.1], [15.6, 68, 3.5]], ['caves', 1.6, [-16, 54.4, 0.4], [-4.5, 57, 0.1], [2, 58.5, 3.4]], ['caves', 1.8, [19.2, 35], [19.2, 46, 11.2]], ['farm', 1, [19.2, 35], [19.2, 48, 10.2], [12, 55.2, 7], [2, 58.5, 3.4], [-4, 65, 0.1], [-15, 65, 0.4]],
+  /* the way of the water: through the covered channel and the ditch behind it, into the cistern and up into the yard; or to the mills */ ['castle', 1.2, q3(-1.7, 20, 15), q3(-1.7, -22, 15), [-38, -42, 14], [-49, -55, 14], [-57, -62.8, 17.2]], ['mills', 0.8, q3(1.7, -20, 15), q3(1.7, 22, 15), [33, 31.4, 14.4], [45, 42.4, 17.4]],
 ];
 export type { P3 }; void lerp; void Y; void acrossGorge;
