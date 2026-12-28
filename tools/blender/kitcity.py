@@ -268,13 +268,15 @@ def mock(s, id, M, L, z0, z1, wins, out, secs=1, rev=None, frame='white', style=
                     k = a + (e - a) * q.uniform(.45, .62); [bb.box((x + q.uniform(-.04, .04), -.045, (u + v) / 2), (w + q.uniform(.12, .22), .02, v - u - .015), m_, (0, q.uniform(-1.2, 1.2), 0), grain=2, M=M) for u, v, m_ in ((a - .02, k, 'oldcut'), (k, e + .04, 'greyv'))]; bb.box((x, -.075, (a + e) / 2), (math.hypot(w, e - a) * .92, .03, .15), 'planks', (0, math.degrees(math.atan2(e - a, w)) * q.choice([-1, 1]), 0), grain=0, M=M); z = e
                 while z < e - .1: hh = q.uniform(.16, .22); bb.box((x + q.uniform(-.03, .03), -.05, z + hh / 2), (w + q.uniform(.16, .36), .03, hh), q.choice(['planks', 'wood', 'planks']), (0, q.uniform(-1.8, 1.8), 0), grain=0, M=M); z += hh + (q.uniform(0, .025) if q.random() < .8 else q.uniform(.05, .14))
                 s.put(bb, f'{id}{i}b{round(x * 10)}', 'window', 'wood', [mbox(M, (x, -.02, (a + e) / 2), (W + .08, .06, (e - a) / 2))], hp=10); continue
-            m = 'dark' if o.get('dark') else 'rooms'; ROOMNO[0] += 1; k = ROOMNO[0]; u, v = k % 29 - 14, (k * 7) % 23 - 11; g = .004; quad(bo, [(x - W, back, a), (x + W, back, a), (x + W, back, e), (x - W, back, e)], m, M, [(u + g, v + g), (u + 1 - g, v + g), (u + 1 - g, v + 1 - g), (u + g, v + 1 - g)] if m == 'rooms' else None, 9)
+            m = 'dark' if o.get('dark') else 'rooms'; ROOMNO[0] += 1; k = ROOMNO[0]; u, v = k % 29 - 14, (k * 7) % 23 - 11; g = .004; lit = o.get('lit')  # lit: number of a picture on 'shpane', a room with the lamp on
+            if lit is not None: i4, j4 = lit % 4, lit // 4 % 4; quad(bo, [(x - W, back, a), (x + W, back, a), (x + W, back, e), (x - W, back, e)], 'shpane', M, [(i4 / 4 + g, 1 - (j4 + 1) / 4 + g), ((i4 + 1) / 4 - g, 1 - (j4 + 1) / 4 + g), ((i4 + 1) / 4 - g, 1 - j4 / 4 - g), (i4 / 4 + g, 1 - j4 / 4 - g)], 9)
+            else: quad(bo, [(x - W, back, a), (x + W, back, a), (x + W, back, e), (x - W, back, e)], m, M, [(u + g, v + g), (u + 1 - g, v + g), (u + 1 - g, v + 1 - g), (u + g, v + 1 - g)] if m == 'rooms' else None, 9)
             t = .06
             for sg in (-1, 1): ybox(bo, x + sg * W, x + sg * (W - t), Y - .03, Y + .03, a, e, fr, M)
             for z in (a + .045, e - t / 2): ybox(bo, x - W, x + W, Y - .029, Y + .03, z - t / 2, z + t / 2, fr, M)
             if o.get('panes'): [ybox(bo, x - W, x + W, Y - .025, Y + .025, a + (e - a) * j / o['panes'][1] - .016, a + (e - a) * j / o['panes'][1] + .016, fr, M) for j in range(1, o['panes'][1])]; [ybox(bo, x - W + w * j / o['panes'][0] - .016, x - W + w * j / o['panes'][0] + .016, Y - .025, Y + .025, a, e, fr, M) for j in range(1, o['panes'][0])]
             else: zt = a + (e - a) * .69; ybox(bo, x - W, x + W, Y - .04, Y + .03, zt - .032, zt + .032, fr, M); ybox(bo, x - .032, x + .032, Y - .034, Y + .03, a, zt, fr, M)
-            if not o.get('open'): cells.append((x - W + t, x + W - t, a + .08, e - t))
+            if not o.get('open') and lit is None: cells.append((x - W + t, x + W - t, a + .08, e - t))
         s.put(ok, f'{id}{i}', 'wall', mat, bx, 'ok' if scar else 'both', hp=hp); scar and s.put(hurt, f'{id}{i}', 'wall', mat, bx, 'hurt', hp=hp); s.put(bo, f'{id}{i}', 'wall', mat, bx, 'both', hp=hp)
         if cells: glasspanes(s, f'{id}g{i}', M, Y, cells)
 def fixedroof(s, id, W, D, z, pitch, ov=.35, cover='tinred', eave='trimstone', hip=True, x=0, y=0, hatch=()):

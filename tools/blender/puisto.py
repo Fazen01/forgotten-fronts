@@ -2,7 +2,13 @@
 Run: FF_SUMMER=1 tools/blender/build.sh puisto.py"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from palatsikit import *
-def small(name): s = Set(name); s.sky = .7; return s
+class Green(Set):
+    def bake(s, sky=None):
+        """The plain core of a hedge is all that is left of it from far away: it must not be black."""
+        super().bake(sky)
+        for r in s.recs:
+            leaf = np.isin(r['mi'], [k for k, m in enumerate(r['mat']) if m in ('yew', 'boxh')]); r['surf'][leaf, 0] = np.maximum(r['surf'][leaf, 0], .56)
+def small(name): s = Green(name); s.sky = .7; return s
 def bump(x, y, z, k=1.0): return k * (.5 * math.sin(x * 3.1 + 1.7 * math.sin(z * 2.3)) + .3 * math.sin(z * 5.2 + x * 1.9 + y * 4) + .2 * math.sin(x * 8.7 - z * 6.1))
 def hedge(b, x0, x1, W, H, mat, amp=.03, step=.42, M=None, top=None, ends=(1, 1), seed=0, z0=-.15):
     """A clipped hedge along x: straight as gardeners can, but not quite. top(x) = its height, where something has bitten into it."""
@@ -14,6 +20,7 @@ def hedge(b, x0, x1, W, H, mat, amp=.03, step=.42, M=None, top=None, ends=(1, 1)
     R_ = [ring(x0 + (x1 - x0) * i / n) for i in range(n + 1)]; m = len(R_[0]); u = [0]
     for p, q in zip(R_[0], R_[0][1:]): u.append(u[-1] + math.dist(p, q))
     v = [p for r in R_ for p in r]; f = [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(n) for j in range(m - 1)]; uv = [[(R_[i][0][0] / 1.6, u[j] / 1.6), (R_[i][0][0] / 1.6, u[j + 1] / 1.6), (R_[i + 1][0][0] / 1.6, u[j + 1] / 1.6), (R_[i + 1][0][0] / 1.6, u[j] / 1.6)] for i in range(n) for j in range(m - 1)]; b.add(v, f, uv, mat, True, M)
+    if not top and H > .4: g = min(.06, W * .12); [quad(b, q, mat, M, cell=.6) for q in ([(x0 + g, -W / 2 + g, H - g), (x1 - g, -W / 2 + g, H - g), (x1 - g, W / 2 - g, H - g), (x0 + g, W / 2 - g, H - g)], [(x0 + g, -W / 2 + g, 0), (x1 - g, -W / 2 + g, 0), (x1 - g, -W / 2 + g, H - g), (x0 + g, -W / 2 + g, H - g)], [(x1 - g, W / 2 - g, 0), (x0 + g, W / 2 - g, 0), (x0 + g, W / 2 - g, H - g), (x1 - g, W / 2 - g, H - g)])]  # a plain core: from far away only this is left of the hedge
     for on, r, sg in ((ends[0], R_[0], -1), (ends[1], R_[-1], 1)):
         if not on: continue
         for k in range(5): p = [r[k], r[m - 1 - k], r[m - 2 - k], r[k + 1]]; p = p if sg > 0 else p[::-1]; b.add(p, [(0, 1, 2, 3)], [[(q[1] / 1.6, q[2] / 1.6) for q in p]], mat, True, M)

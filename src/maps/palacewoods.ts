@@ -61,5 +61,5 @@ export function plants(hf: Heightfield): Plant[] {
   // ---- grass: short on the lawns, long and yellow in the meadows and orchards
   for (let k = 0; k < 26000; k++) { const x = r.range(-268, 268), z = r.range(-150, 150); if (onWay(x, z) < 1.7 || covered(x, z) || built(x, z, 0.8) || pond(x, z) < 0.9 || base(x, z, 9) || alley(x, z)) continue; const n = noise(x / 14, z / 14, 795), orch = box(ORCHARD, x, z) < 1, long = orch || x < -52 || z > 60 || z < -132; if (n < (orch ? -0.5 : long ? 0.0 : 0.22) || !free(x, z, 0.7)) continue; plant(long ? (r.next() < 0.8 ? 'grassD' : 'lawn') : 'lawn', x, z, r.range(0.75, 1.3)); }
   for (let k = 0; k < 700; k++) { const s = r.next() < 0.5 ? -1 : 1, x = s * r.range(24, 38), z = r.range(-20, 42); if (alley(x, z) || !free(x, z, 0.8)) continue; plant(r.next() < 0.6 ? 'lawn' : 'litterG', x, z, r.range(0.7, 1.1)); }
-  void PALACE; void HEAP; return out;
+  void PALACE; void HEAP; const guns = [[-53.5, -21.5], [-158.5, -52.5], [54.6, 18.5]] as const; return out.filter((p) => guns.every(([x, z]) => Math.hypot(p.x - x, p.z - z) > 3.2));
 }
