@@ -10,7 +10,7 @@ LV, RUN = (-2.6, -1.4, -.2, 1.0, Q), .8  # the steps in the walls ("altars"): th
 WEST, MID, EAST = -84.0, -20.0, 44.0
 DOCK = {1: (52, 8, 14), 2: (0, 12, 30), 3: (-52, 8, 14)}  # middle, half width of the floor, inner end
 STAIR = {1: ((1, -68, 1), (-1, 6, -1)), 2: ((1, 22, -1), (-1, -68, 1)), 3: ((1, -66, 1), (-1, 4, -1))}  # side (1 = north wall), x of the top, direction in which it goes down
-SW_, SL, SN, ST = 2.0, 13.4, 42, .28  # stairs: width, length of the bay with its landing, steps, tread
+SW_, SL, SN, ST = 2.0, 15.5, 42, .28  # stairs: width, length of the bay with a landing at the top and room at the foot, steps, tread
 HEAD, HT = 2.6, .3  # the wide stair at the inner end: half width, tread
 CULV = {'n': (-46, 12, 44), 's': (4, -27.4, -12)}; CW, CH = 1.3, 2.45  # culverts: x of the middle, from y to y; half width, height
 WELL = {'n': (-44.4, -42.2, 19.6, 33.0), 's': (.2, 2.4, -37.2, -23.8)}  # shafts with the stair of the two pump houses: x0, x1, y0, y1
@@ -62,18 +62,22 @@ def gaps(x0, x1, holes):
     c.append(x1); return [(p, q) for p, q in zip(c[::2], c[1::2]) if q - p > .02]
 def slide(o, x0, z0, x1, z1, y0, y1, th=.5):
     """Sloping box under a flight of stairs from (x0, z0) to (x1, z1)."""
+    if x1 < x0: x0, z0, x1, z1 = x1, z1, x0, z0
     L = math.hypot(x1 - x0, z1 - z0); M = T((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, ry=-math.degrees(math.atan2(z1 - z0, x1 - x0))); o.B.append(mbox(M, (0, 0, -th / 2), (L / 2, (y1 - y0) / 2, th / 2)))
 def stairbay(s, k, sg, xt, d, id):
     """Stair along the wall: from the quay at xt down to the floor in direction d, cut into the altars."""
-    o = B2(); c, a, _ = DOCK[k]; Y = lambda t: c + sg * t; top = a + RUN * 4; h = (Q - F) / SN; x0, x1 = sorted((xt, xt + d * SL)); land = SL - SN * ST; w = a + SW_
+    o = B2(); c, a, _ = DOCK[k]; Y = lambda t: c + sg * t; top = a + RUN * 4; h = (Q - F) / SN; x0, x1 = sorted((xt, xt + d * SL)); land = 1.5; w = a + SW_
     riser(o, x0, x1, Y(w), F, Q, sg); y0, y1 = sorted((Y(w), Y(top))); flatz(o, x0, x1, y0, y1, Q, EDGE, 1.4); block_(o, x0, x1, y0, y1, F - .4, Q)
     ya, yb = sorted((Y(a), Y(w))); la, lb = sorted((xt, xt + d * land)); flatz(o, la, lb, ya, yb, Q, EDGE, 1.4); riser(o, la, lb, Y(a), F, Q, sg); block_(o, la, lb, ya, yb, F - .4, Q); xs = xt + d * land
     for i in range(SN):
         z = Q - (i + 1) * h; p, q = xs + d * i * ST, xs + d * (i + 1) * ST; u, v = sorted((p, q)); face(o.b, [(p, ya, z), (p, yb, z), (p, yb, z + h), (p, ya, z + h)], TREAD, (d, 0, 0), 3)
         if i < SN - 1: flatz(o, u, v, ya, yb, z, TREAD, 3); face(o.b, [(u, Y(a), F), (v, Y(a), F), (v, Y(a), z), (u, Y(a), z)], WALL, (0, -sg, 0), 3)
-    slide(o, xs, Q, xs + d * SN * ST, F, ya, yb, .8); ts = [a] + sorted({a + RUN * i for i in range(1, 5)} | {w}); endcap(o, xt, -d, k, sg, lambda t: Q, ts); endcap(o, xt + d * SL, d, k, sg, lambda t: F if t < w else Q, ts); o.put(s, id)
+    slide(o, xs, Q, xs + d * SN * ST, F, ya, yb, .8); under(o, xs + d * SN * ST, F, xs, Q, ya, yb, F - .8); ts = [a] + sorted({a + RUN * i for i in range(1, 5)} | {w}); fa, fb = sorted((xs + d * SN * ST, xt + d * SL)); flatz(o, fa, fb, ya, yb, F, 'concrete', 2); block_(o, fa, fb, ya, yb, F - .6, F); q0, q1 = sorted((xs + d * .35, xt + d * SL)); wy = Y(w + .2); k_ = max(1, round((q1 - q0) / 1.7)); [o.b.box((q0 + (q1 - q0) * (i + .5) / k_, wy, Q + .4), ((q1 - q0) / k_ - .02, .34, .84), EDGE, ch=.02) for i in range(k_)]; block_(o, q0, q1, wy - .17, wy + .17, Q - .1, Q + .82); endcap(o, xt, -d, k, sg, lambda t: Q, ts); endcap(o, xt + d * SL, d, k, sg, lambda t: F if t < w else Q, ts); o.put(s, id)
     an = math.degrees(math.atan2(Q - F, SN * ST)); L = math.hypot(Q - F, SN * ST); y = Y(a + .1)
     with s.at(T(xs, y, Q, rz=0 if d > 0 else 180, ry=0) @ T(ry=an), id + 'r'): rail(s, '', [(.2, 0), (L * .5, 0)], .02, .95, hp=60); rail(s, 'b', [(L * .5, 0), (L * .93, 0)], .02, .95, hp=60)
+def under(o, a, za, e, ze, c0, c1, z0, along_x=True, n=9):
+    """Fills the space under a flight of stairs that rises evenly from (a, za) to (e, ze), so that nobody gets in below it."""
+    for i in range(n): p, q = a + (e - a) * i / n, a + (e - a) * (i + 1) / n; t = za + (ze - za) * i / n - .06; t > z0 + .05 and block_(o, *((*sorted((p, q)), c0, c1) if along_x else (c0, c1, *sorted((p, q)))), z0, t)
 def headwall(s, k, id):
     """The inner end of a dock: upright wall with a wide stair in its middle, cut back into the ground."""
     o = B2(); c, a, x = DOCK[k]; top = a + RUN * 4; ts = [HEAD] + [a + RUN * i for i in range(5)]
@@ -83,7 +87,7 @@ def headwall(s, k, id):
     for i in range(SN):
         z = F + (i + 1) * h; p = x + i * HT; face(o.b, [(p, y0, z - h), (p, y1, z - h), (p, y1, z), (p, y0, z)], TREAD, (-1, 0, 0), 3); flatz(o, p, p + HT, y0, y1, z, TREAD, 3)
         [face(o.b, [(p, y, z), (p + HT, y, z), (p + HT, y, Q), (p, y, Q)], WALL, (0, -g, 0), 3) for y, g in ((y0, -1), (y1, 1)) if Q - z > .01]
-    slide(o, x, F, x + L, Q, y0, y1, .8); o.put(s, id); an = math.degrees(math.atan2(Q - F, L)); D = math.hypot(Q - F, L)
+    slide(o, x, F, x + L, Q, y0, y1, .8); under(o, x, F, x + L, Q, y0, y1, F - .8); o.put(s, id); an = math.degrees(math.atan2(Q - F, L)); D = math.hypot(Q - F, L)
     for y, g in ((y0 - .12, 'a'), (y1 + .12, 'b')): rail(s, id + 'q' + g, [(x + .3, y), (x + L * .8, y)], Q, .95, hp=60)
 def floor_(s, k, x0, x1, id):
     o = B2(); c, a, x = DOCK[k]; x1 = min(x1, x)
@@ -133,7 +137,7 @@ def jamb(s, k, id):
     o.put(s, id) if o.B else (block_(o, WEST, -79, c - w, c + w, F - 1.6, F - .6), o.put(s, id))
 def tunnel(s, g):
     """Culvert lined with brick between two docks (or from a dock to the pump house), and the shaft with its stair."""
-    x, y0, y1 = CULV[g]; o = B2(); a0, a1, w0, w1 = WELL[g]; dr = (28.6, 31.6) if g == 'n' else (-28.2 + 1.2, -24.4)  # doorway between shaft and culvert
+    x, y0, y1 = CULV[g]; o = B2(); a0, a1, w0, w1 = WELL[g]; dr = (30.8, 32.95) if g == 'n' else (-26.0, -23.85)  # doorway between shaft and culvert
     side = 1 if a0 > x else -1; sp = F + 1.5; n = 7; arc = [(math.cos(math.pi * i / n) * CW, sp + math.sin(math.pi * i / n) * (CH - 1.5)) for i in range(n + 1)]; m = max(1, round((y1 - y0) / 3)); ys = sorted({y0 + (y1 - y0) * i / m for i in range(m + 1)} | set(dr))
     for p, q in zip(ys, ys[1:]):
         door_ = dr[0] - .01 <= p and q <= dr[1] + .01
@@ -148,7 +152,7 @@ def tunnel(s, g):
     for i in range(SN):
         z = Q - (i + 1) * h; p = ys0 + i * run; face(o.b, [(a0, p, z), (a1, p, z), (a1, p, z + h), (a0, p, z + h)], TREAD, (0, 1, 0), 3)
         if i < SN - 1: flatz(o, a0, a1, p, p + run, z, TREAD, 3)
-    flatz(o, a0, a1, w0, ys0, Q, TREAD, 2); block_(o, a0, a1, w0, ys0, F, Q); flatz(o, a0, a1, e - run, w1, F, 'concrete', 2); block_(o, a0, a1, e - run, w1, F - .5, F); L = math.hypot(e - ys0, Q - F); M = T((a0 + a1) / 2, (ys0 + e) / 2, (Q + F) / 2, rx=-math.degrees(math.atan2(Q - F, e - ys0))); o.B.append(mbox(M, (0, 0, -.35), ((a1 - a0) / 2, L / 2, .35)))
+    flatz(o, a0, a1, w0, ys0, Q, TREAD, 2); block_(o, a0, a1, w0, ys0, F, Q); flatz(o, a0, a1, e - run, w1, F, 'concrete', 2); block_(o, a0, a1, e - run, w1, F - .5, F); L = math.hypot(e - ys0, Q - F); M = T((a0 + a1) / 2, (ys0 + e) / 2, (Q + F) / 2, rx=-math.degrees(math.atan2(Q - F, e - ys0))); o.B.append(mbox(M, (0, 0, -.35), ((a1 - a0) / 2, L / 2, .35))); under(o, e, F, ys0, Q, a0, a1, F - .8, False)
     inner_, outer = (a0, a1) if side > 0 else (a1, a0); face(o.b, [(outer, w0, F), (outer, w1, F), (outer, w1, Q), (outer, w0, Q)], 'brick', (-side, 0, 0), 1.5)
     for p, q in ((w0, dr[0]), (dr[0], dr[1]), (dr[1], w1)):
         if q - p > .02: face(o.b, [(inner_, p, F + (2.2 if p == dr[0] else 0)), (inner_, q, F + (2.2 if p == dr[0] else 0)), (inner_, q, Q), (inner_, p, Q)], 'brick', (side, 0, 0), 1.5)
@@ -156,7 +160,7 @@ def tunnel(s, g):
     if i1 - i0 > .02: flatz(o, i0, i1, dr[0], dr[1], F, 'concrete', 2); face(o.b, [(i0, dr[0], F), (i1, dr[0], F), (i1, dr[0], F + 2.2), (i0, dr[0], F + 2.2)], 'brick', (0, 1, 0), 2); face(o.b, [(i0, dr[1], F), (i1, dr[1], F), (i1, dr[1], F + 2.2), (i0, dr[1], F + 2.2)], 'brick', (0, -1, 0), 2); face(o.b, [(i0, dr[0], F + 2.2), (i1, dr[0], F + 2.2), (i1, dr[1], F + 2.2), (i0, dr[1], F + 2.2)], 'brick', (0, 0, -1), 2); block_(o, i0, i1, *dr, F - .5, F)
     o.put(s, 'kulvertti', kind='fixed'); s.dark = True
 def cutsof(g):
-    x, y0, y1 = CULV[g]; a0, a1, w0, w1 = WELL[g]; dr = (28.6, 31.6) if g == 'n' else (-27.0, -24.4); side = 1 if a0 > x else -1; i0, i1 = sorted((x + side * CW, a0 if side > 0 else a1)); return [(x - CW, x + CW, y0, y1, F, F + CH), (i0, i1, *dr, F, F + 2.2), (a0, a1, w0, w1, F, Q)]
+    x, y0, y1 = CULV[g]; a0, a1, w0, w1 = WELL[g]; dr = (30.8, 32.95) if g == 'n' else (-26.0, -23.85); side = 1 if a0 > x else -1; i0, i1 = sorted((x + side * CW, a0 if side > 0 else a1)); return [(x - CW, x + CW, y0, y1, F, F + CH), (i0, i1, *dr, F, F + 2.2), (a0, a1, w0, w1, F, Q)]
 def half(name, k, west):
     """One model: a dock with the quays on both sides of it, its western or eastern half."""
     s = Set(name); s.ground = False; s.sky = .5; x0, x1 = (WEST, MID) if west else (MID, EAST); c, a, xe = DOCK[k]; top = a + RUN * 4; N, S = {1: (75, 28), 2: (28, -28), 3: (-28, -75)}[k]; ox, oy = (x0 + x1) / 2 + (0 if west else .4), (N + S) / 2
@@ -261,18 +265,26 @@ def bulwark(s, X0, X1, sg, z, gaps_, id, h=1.05):
 def upstairs(s, id, M, w, rise, n, run, sides=(-1, 1)):
     """Steel stairs that no blast takes away, on one sloping box."""
     steps(s, id, M, w, rise, n, run, sides); L = n * run
-def cradle(s, id, xs, w=2.6):
+def cradle(s, id, xs, e0, e1, ends=()):
     """Blocks of oak under the keel and shores against the bilge."""
     b = MB(); B = []; h = KEEL - F
     for X in xs: [b.box((X, 0, -h + (k + .5) * h / 3), (.9 if k % 2 else .5, 1.3 if k % 2 else 1.6, h / 3 - .02), 'oldcut', ch=.02) for k in range(3)]; B.append(box(X, 0, -h / 2, .45, .8, h / 2)); [(b.box((X, sg * 4.6, -h / 2 + .1), (.6, .9, h + .1), 'oldcut', ch=.02), B.append(box(X, sg * 4.6, -h / 2, .3, .45, h / 2 + .1))) for sg in (-1, 1)]
+    # a wall of baulks along the bilge on both sides and across the ends: nobody creeps in under the ship
+    half_ = lambda X: max(.5, beam(X, .25) - .12); n = max(2, round((e1 - e0) / 2.4)); P = [e0 + (e1 - e0) * i / n for i in range(n + 1)]
+    for p, q in zip(P, P[1:]):
+        for sg in (-1, 1): m = along((p, sg * half_(p), 0), (q, sg * half_(q), 0)); l = math.dist((p, half_(p)), (q, half_(q))); [b.box((l / 2, 0, -h + .24 + k * .44), (l - .02, .3, .4), 'oldcut', M=m, ch=.02) for k in range(3)]; B.append(mbox(m, (l / 2, 0, -h / 2 + .1), (l / 2 + .03, .16, h / 2 + .1)))
+    for X in ends: w_ = half_(X); [b.box((X, 0, -h + .24 + k * .44), (.3, 2 * w_, .4), 'oldcut', ch=.02) for k in range(3)]; B.append(box(X, 0, -h / 2 + .1, .16, w_, h / 2 + .1))
     s.put(b, id, 'fixed', 'wood', B)
-def trestle(s, id, X0, X1, sg):
-    """Steps of timber from the floor of the dock up to an opening in the side: a broad flight along the hull and a landing in front of the opening."""
-    b = MB(); B = []; h0 = F - KEEL; rise = TANK - h0; n = 13; run = .3; y0, y1 = sorted((sg * BM, sg * (BM + 2.3))); m = (X0 + X1) / 2; ybox(b, X0 - .2, X1 + .2, y0, y1, TANK - .08, TANK, 'planks'); B.append(box(m, (y0 + y1) / 2, TANK - .06, (X1 - X0) / 2 + .2, (y1 - y0) / 2, .06)); [ybox(b, x - .1, x + .1, y - .1, y + .1, h0, TANK - .08, 'oldcut') for x in (X0 - .05, m, X1 + .05) for y in (y0 + .25, y1 - .15)]
-    for i in range(n): z = TANK - (i + 1) * rise / n; y = sg * (BM + 2.3 + (i + .5) * run); (z > h0 + .02) and ybox(b, X0, X1, y - run / 2 - .02, y + run / 2 + .02, z - .06, z, 'planks')
-    L = n * run; an = math.degrees(math.atan2(rise, L)); M = T(m, sg * (BM + 2.3), TANK) @ T(rx=-an * sg); B.append(mbox(M, (0, sg * math.hypot(L, rise) / 2, -.06), ((X1 - X0) / 2, math.hypot(L, rise) / 2, .06)))
-    for x in (X0 + .05, X1 - .05): strut(b, (x, sg * (BM + 2.3), TANK - .12), (x, sg * (BM + 2.3 + L), h0 - .02), .08, .24, 'oldcut')
-    s.put(b, id, 'fixed', 'wood', B)
+def trestle(s, id, X0, X1, sg, d):
+    """Steps of timber from the floor of the dock up to an opening in the side: a landing in front of the opening and a flight along the hull in direction d, so that there is room to pass by. Closed with boards below: nobody crawls in under it."""
+    b = MB(); B = []; h0 = F - KEEL; rise = TANK - h0; n = 13; run = .3; ya, yb = BM, BM + 2.05; y0, y1 = sorted((sg * ya, sg * yb)); m = (X0 + X1) / 2; xs = X1 + .2 if d > 0 else X0 - .2; ybox(b, X0 - .2, X1 + .2, y0, y1, TANK - .08, TANK, 'planks'); B.append(box(m, (y0 + y1) / 2, (h0 + TANK) / 2, (X1 - X0) / 2 + .2, (y1 - y0) / 2, (TANK - h0) / 2))
+    face(b, [(X0 - .2, sg * yb, h0), (X1 + .2, sg * yb, h0), (X1 + .2, sg * yb, TANK - .08), (X0 - .2, sg * yb, TANK - .08)], 'oldcut', (0, sg, 0), 1.2); e = X0 - .2 if d > 0 else X1 + .2; face(b, [(e, y0, h0), (e, y1, h0), (e, y1, TANK - .08), (e, y0, TANK - .08)], 'oldcut', (-d, 0, 0), 1.2)
+    for i in range(n):
+        z = TANK - (i + 1) * rise / n; x = xs + d * (i + .5) * run; q = xs + d * i * run; face(b, [(q, y0, z), (q, y1, z), (q, y1, z + rise / n - .05), (q, y0, z + rise / n - .05)], 'oldcut', (d, 0, 0), 2)
+        if z > h0 + .02: ybox(b, x - run / 2 - .02, x + run / 2 + .02, y0, y1, z - .06, z, 'planks'); face(b, [(x - run / 2, sg * yb, h0), (x + run / 2, sg * yb, h0), (x + run / 2, sg * yb, z), (x - run / 2, sg * yb, z)], 'oldcut', (0, sg, 0), 2)
+    L = n * run; o = B2(); under(o, xs + d * L, h0, xs, TANK, y0, y1, h0 - .3, True, 7); B += o.B; an = math.degrees(math.atan2(rise, L)); M = T(xs, (y0 + y1) / 2, TANK) @ T(ry=an * d); B.append(mbox(M, (d * math.hypot(L, rise) / 2, 0, -.06), (math.hypot(L, rise) / 2, (y1 - y0) / 2, .06)))
+    strut(b, (xs, sg * (yb + .02), TANK - .12), (xs + d * L, sg * (yb + .02), h0 - .02), .06, .24, 'oldcut'); s.put(b, id, 'fixed', 'wood', B)
+    rail(s, id + 'r', [(X0 - .1, sg * (yb - .06)), (X1 + .1, sg * (yb - .06))], TANK, .95, hp=50)
 def lightship(p):
     x, y, z = p; return .55 if z < DK - .2 else .92
 def tk_laiva_f():
@@ -295,7 +307,7 @@ def tk_laiva_f():
         # hatch boards half in place, sacks and crates in the hold
         b = MB(); q = random.Random(4); [b.box((HATCH2[0] + .45 + k * .9, 0, DK + .84), (.86, 5.5, .07), 'oldcut', (0, 0, q.uniform(-.8, .8))) for k in range(3)]; s.put(b, 'boards', 'panel', 'wood', [box(HATCH2[0] + 1.35, 0, DK + .84, 1.35, 2.75, .05)], hp=80)
         for i, (x, y, w_, d, h) in enumerate(((12.2, 3.6, 1.7, 1.5, 1.5), (13.0, -1.0, 1.4, 1.4, 1.2), (20.6, 2.4, 2.4, 1.6, 2.0), (21.8, -1.6, 1.4, 2.0, 1.4), (6.2, -3.4, 1.5, 1.3, 1.3), (5.6, 4.6, 1.3, 1.6, 1.8))): b = MB(); crate_(b, x, y, TANK, w_, d, h, i); s.put(b, f'cr{i}', 'fixed', 'wood', [box(x, y, TANK + h / 2, w_ / 2, d / 2, h / 2)], inner=True)
-        cradle(s, 'cr', [7, 10.5, 14, 17.5, 21, 24.5, 28, 31.5, 35, 38.5]); [trestle(s, f'tre{sg}', *OPEN2[sg], sg) for sg in (1, -1)]
+        cradle(s, 'cr', [7, 10.5, 14, 17.5, 21, 24.5, 28, 31.5, 35, 38.5], 4.2, 40, (40,)); [trestle(s, f'tre{sg}', *OPEN2[sg], sg, 1) for sg in (1, -1)]
     return s
 def crate_(b, x, y, z, w, d, h, k=0):
     M = T(x, y, z, rz=[4, -7, 0, 9, -3, 6][k % 6]); ybox(b, -w / 2 + .03, w / 2 - .03, -d / 2 + .03, d / 2 - .03, 0, h - .02, 'planks', M)
@@ -336,7 +348,7 @@ def tk_laiva_a():
         b = MB(); B = []; ybox(b, -9.6, -4.6, .9, 2.7, TANK, TANK + 1.3, 'laivae', ch=.04); ybox(b, -9.4, -4.8, 1.1, 2.5, TANK + 1.3, TANK + 3.0, 'laivae', ch=.05); [ybox(b, -9.1 + i * 1.1, -8.4 + i * 1.1, 1.3, 2.3, TANK + 3.0, TANK + 3.5, 'iron', ch=.04) for i in range(4)]; b.tube([(-9.2, 2.6, TANK + 2.9), (-4.9, 2.6, TANK + 2.9)], .16, 'rust', 8); B.append(box(-7.1, 1.8, TANK + 1.7, 2.5, .9, 1.7)); b.tube([(-1.6, 3.6, TANK + 1.25), (2.6, 3.6, TANK + 1.25)], 1.2, 'rust', 16); B.append(box(.5, 3.6, TANK + 1.25, 2.1, 1.15, 1.25)); s.put(b, 'engine', 'fixed', 'steel', B, inner=True)
         for i, (x, y, w_, d, h) in enumerate(((-23, -4.6, 1.8, 1.6, 1.6), (-15.6, -2.6, 1.5, 1.5, 1.3), (-28.4, 1.2, 1.6, 2.2, 1.9), (-21.6, 3.0, 1.4, 1.4, 1.2))): b = MB(); crate_(b, x, y, TANK, w_, d, h, i); s.put(b, f'cr{i}', 'fixed', 'wood', [box(x, y, TANK + h / 2, w_ / 2, d / 2, h / 2)], inner=True)
         winch(s, 'wi', -28.6, 0, DK, 90); cowl(s, 'c1', -28.4, 3.4, DK, 1.8, 200); cowl(s, 'c2', -13.4, -4.6, DK, 1.8, -20); bitts(s, 'b1', -39.4, 3.2, DK + 2.2, 30); bitts(s, 'b2', -39.4, -3.2, DK + 2.2, -30); mast(s, 'mast', -29.0, 0 if False else -1.9, DK, DK + 12, .26, DK + 6.2, ((-28.6, -1.0, DK + 1.2, -18, 3.2, DK + 8.2),))
-        cradle(s, 'cr', [-37, -33.5, -30, -26.5, -23, -19.5, -16, -12.5, -9, -5.5, -2, 1.5]); [trestle(s, f'tre{sg}', *OPEN3[sg], sg) for sg in (1, -1)]
+        cradle(s, 'cr', [-37, -33.5, -30, -26.5, -23, -19.5, -16, -12.5, -9, -5.5, -2, 1.5], -38.6, 4.2, (-38.6,)); [trestle(s, f'tre{sg}', *OPEN3[sg], sg, -1) for sg in (1, -1)]
         b = MB(); ybox(b, -45.4, -43.4, -.12, .12, .3, 6.2, 'laivap'); [b.box((-42.6, math.cos(a) * 1.0, 2.4 + math.sin(a) * 1.0), (.1, .7, 1.7), 'brass', (math.degrees(a) - 90, 0, 24), ch=.03) for a in (.5, 2.0, 3.6, 5.2)]; b.tube([(-43.2, 0, 2.4), (-40, 0, 2.4)], .26, 'rust', 10); s.put(b, 'rudder', 'fixed', 'steel', [box(-44.2, 0, 3.2, 1.0, .1, 3)])
     return s
 def boat_(b, x, y, z):
@@ -390,9 +402,22 @@ def tk_ponttoni():
     for x in (-1.7, -.6, .6, 1.7): ybox(b, x - .09, x + .09, -7.3, 7.3, Z - .22, Z - .05, 'oldcut')
     n = 56; q = random.Random(5); [b.box((0, -7.3 + (i + .5) * 14.6 / n, Z - .025), (2 * W + q.uniform(-.08, .08), 14.6 / n - .02, .05), 'planks', grain=0) for i in range(n)]; B.append(box(0, 0, Z - .3, W, 7.35, .3)); s.put(b, 'raft', 'fixed', 'wood', B)
     for g in (-1, 1):
-        L = 4.4; dz = Q - Z + .03; D_ = math.hypot(L, dz); an = math.degrees(math.atan2(dz, L)); M = T(0, g * 7.1, Z + .01, rz=0 if g > 0 else 180) @ T(rx=an); b = MB(); [b.box((-.88 + k * .352, D_ / 2, 0), (.33, D_, .06), 'planks', M=M, grain=1) for k in range(6)]; [b.box((0, .25 + k * .5, .045), (2.0, .05, .035), 'oldcut', M=M) for k in range(9)]; s.put(b, f'ramp{g}', 'fixed', 'wood', [mbox(M, (0, D_ / 2, -.05), (1.05, D_ / 2 + .12, .08))])
+        L = 5.0; dz = Q - Z + .04; D_ = math.hypot(L, dz); an = math.degrees(math.atan2(dz, L)); M = T(0, g * 7.1, Z + .01, rz=0 if g > 0 else 180) @ T(rx=an); b = MB(); [b.box((-.88 + k * .352, D_ / 2, 0), (.33, D_, .06), 'planks', M=M, grain=1) for k in range(6)]; [b.box((0, .25 + k * .5, .045), (2.0, .05, .035), 'oldcut', M=M) for k in range(10)]; s.put(b, f'ramp{g}', 'fixed', 'wood', [mbox(M, (0, D_ / 2, -.05), (1.05, D_ / 2 + .12, .08))])
     for i, (x, y, w, d, h) in enumerate(((-1.4, -3.6, 1.2, 1.5, 1.0), (1.5, .4, 1.1, 1.6, 1.15), (-1.5, 4.0, 1.1, 1.2, .95))): b = MB(); crate_(b, x, y, Z, w, d, h, i); s.put(b, f'cr{i}', 'fixed', 'wood', [box(x, y, Z + h / 2, w / 2, d / 2, h / 2)])
     return s
+def tk_lotja():
+    """Iron lighter made fast beside a pontoon: flat deck, upright sides, an open hold with crates to climb out over. 14.6 m along y like the pontoon. Origin: sea level."""
+    s = Set('tk_lotja'); s.ground = False; b = MB(); B = []; W, L, Z = 2.2, 7.3, .62; hw, hl, zf = 1.35, 4.2, -.62
+    for x in (-W, W): face(b, [(x, -L, -1.0), (x, L, -1.0), (x, L, Z), (x, -L, Z)], 'rust', (x, 0, 0), 1.6); ybox(b, x - .07, x + .07, -L, L, Z - .16, Z + .04, 'laivam')
+    for y in (-L, L): face(b, [(-W, y, -1.0), (W, y, -1.0), (W, y, Z), (-W, y, Z)], 'rust', (0, y, 0), 1.6)
+    for r in ((-W, W, -L, -hl), (-W, W, hl, L), (-W, -hw, -hl, hl), (hw, W, -hl, hl)): flatz_(b, r, Z, 'kansi'); B.append(box((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, (Z - 1.0) / 2, (r[1] - r[0]) / 2, (r[3] - r[2]) / 2, (Z + 1.0) / 2))
+    flatz_(b, (-hw, hw, -hl, hl), zf, 'planks'); B.append(box(0, 0, zf - .2, hw, hl, .2)); [face(b, [(x, -hl, zf), (x, hl, zf), (x, hl, Z), (x, -hl, Z)], 'rust', (-x, 0, 0), 1.6) for x in (-hw, hw)]; [face(b, [(-hw, y, zf), (hw, y, zf), (hw, y, Z), (-hw, y, Z)], 'rust', (0, -y, 0), 1.6) for y in (-hl, hl)]
+    s.put(b, 'hull', 'fixed', 'steel', B); b = MB(); B = []  # coaming with gaps at both ends, where the steps are
+    for x in (-hw, hw): ybox(b, x - .05, x + .05, -hl + 1.5, hl - 1.5, Z, Z + .45, 'laivam'); B.append(box(x, 0, Z + .22, .06, hl - 1.5, .23))
+    for i, (g, h) in enumerate(((-1, .42), (-1, .84), (1, .42), (1, .84))): y0, y1 = sorted((g * (hl - (.65 if h > .5 else 1.35)), g * (hl - (0 if h > .5 else .65)))); ybox(b, -hw + .05, hw - .05, y0, y1, zf, zf + h, 'oldcut'); B.append(box(0, (y0 + y1) / 2, zf + h / 2, hw - .05, (y1 - y0) / 2, h / 2))
+    for x, y, w, d, h in ((-.6, .9, 1.2, 1.3, 1.5), (.7, -1.3, 1.1, 1.0, 1.1)): crate_(b, x, y, zf, w, d, h, 1); B.append(box(x, y, zf + h / 2, w / 2, d / 2, h / 2))
+    for g in (-1, 1): b.lathe([(.1, 0), (.1, .4), (.16, .42), (.16, .5), (0, .5)], 'iron', 10, M=T(-1.6, g * 6.3, Z)); B.append(box(-1.6, g * 6.3, Z + .25, .12, .12, .25))
+    s.put(b, 'hold', 'fixed', 'wood', B); return s
 def tk_pumppu():
     """Pump house of brick over a stair shaft: 14.6 m along y, the door in the southern end. Origin: level of the quay."""
     s = Set('tk_pumppu'); s.ground = False; s.sky = lambda p: .62; b = MB(); B = []; w, y0, y1, h = 1.42, -7.3, 7.3, 2.6; win = lambda *c: [(a - .35, a + .35, 1.2, 2.0) for a in c]
@@ -426,17 +451,15 @@ def tk_majakka():
     for a0, a1, c0, c1 in ((-W - .06, -W + .06, -W, W), (W - .06, W + .06, -W, W)): ybox(b, a0, a1, c0, c1, F1 - .1, F1 + .12, 'granite')
     for q in ((-W - .08, W + .08, -W - .08, -W + t + .08), (-W - .08, W + .08, W - t - .08, W + .08), (-W - .08, -W + t + .08, -W + t, W - t), (W - t - .08, W + .08, -W + t, W - t)): ybox(b, *q, F2 + .95, F2 + 1.07, 'granite')
     s.put(b, 'stone', 'fixed', 'stone', [])  if False else s.put(b, 'stone', 'fixed', 'stone', [box(W, W, 1, .06, .06, 1)])
-    # floors: the first has a hole along the western wall (stair up from below), the second one along the eastern wall
-    h1 = (-i_, -i_ + 1.42, -1.2, i_ - .02); h2 = (i_ - 1.42, i_, -i_ + .02, 1.2); b = MB(); B = []
+    # both flights lie on the lines on which the bots think (a yaw of a quarter turn, middle of the house on 0.75 m): 2.625 m from the middle; the floor above is open over them
+    n = 17; run = .26; L = n * run; xm, sw = 2.625, .73; h1 = (-i_, -xm + .8, -1.3, L / 2); h2 = (xm - .8, i_, -L / 2, 1.3); b = MB(); B = []
     for z, H_, m in ((F1, h1, 'planks'), (F2, h2, 'granite')):
         for r in sub((-i_, i_, -i_, i_), H_): flatz_(b, r, z, m); flatz_(b, r, z - .22, 'planks', -1); B.append(box((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, z - .11, (r[1] - r[0]) / 2, (r[3] - r[2]) / 2, .11))
-        x0, x1, y0, y1 = H_; [face(b, q, 'oldcut', n, 2) for q, n in (([(x1 if x0 < 0 else x0, y0, z - .22), (x1 if x0 < 0 else x0, y1, z - .22), (x1 if x0 < 0 else x0, y1, z), (x1 if x0 < 0 else x0, y0, z)], (-1 if x0 < 0 else 1, 0, 0)), ([(x0, y0, z - .22), (x1, y0, z - .22), (x1, y0, z), (x0, y0, z)], (0, 1, 0)), ([(x0, y1, z - .22), (x1, y1, z - .22), (x1, y1, z), (x0, y1, z)], (0, -1, 0)))]
+        x0, x1, y0, y1 = H_; xi = x1 if x0 < 0 else x0; face(b, [(xi, y0, z - .22), (xi, y1, z - .22), (xi, y1, z), (xi, y0, z)], 'oldcut', (-1 if x0 < 0 else 1, 0, 0), 2); face(b, [(x0, y0, z - .22), (x1, y0, z - .22), (x1, y0, z), (x0, y0, z)], 'oldcut', (0, 1, 0), 2); face(b, [(x0, y1, z - .22), (x1, y1, z - .22), (x1, y1, z), (x0, y1, z)], 'oldcut', (0, -1, 0), 2)
     flatz_(b, (-i_, i_, -i_, i_), .02, 'granite'); B.append(box(0, 0, -.1, i_, i_, .12)); s.put(b, 'floors', 'fixed', 'wood', B)
-    n = 17; run = .26; L = n * run; xm = i_ - .68  # both flights 1.3 m wide
-    for k, (x, y, z, d, rz) in enumerate(((-xm, i_ - L - .02 - .1, 0.02, F1 - .02, 90), (xm, -i_ + L + .12, F1, F2 - F1, -90))):
-        M = T(x, y, z, rz=rz); b = MB(); [b.box(((j + .5) * run, 0, (j + 1) * d / n - .03), (run + .02, 1.3, .06), 'planks', M=M, grain=1) for j in range(n)]; [strut(b, (0, sy * .62, -.05), (L, sy * .62, d - .05), .06, .24, 'oldcut', M) for sy in (-1, 1)]; an = math.degrees(math.atan2(d, L)); s.put(b, f'st{k}', 'fixed', 'wood', [mbox(M @ T(L / 2, 0, d / 2 + .02) @ T(ry=-an), (0, 0, -.06), (math.hypot(L, d) / 2 + .05, .65, .08))])
-        with s.at(M @ T(0, (-.62 if k == 0 else -.62), .05, ry=-an), f'sr{k}'): rail(s, '', [(.3, 0), (math.hypot(L, d) - .1, 0)], 0, .9, hp=60)
-    rail(s, 'r1', [(h1[1] + .04, h1[2]), (h1[1] + .04, h1[3] - 1.3)], F1, .95, hp=60) if False else None
+    for k, (x, y, z, d, rz) in enumerate(((-xm, -L / 2, .02, F1 - .02, 90), (xm, L / 2, F1, F2 - F1, -90))):
+        M = T(x, y, z, rz=rz); b = MB(); [b.box(((j + .5) * run, 0, (j + 1) * d / n - .03), (run + .02, 2 * sw, .06), 'planks', M=M, grain=1) for j in range(n)]; [strut(b, (0, sy * (sw - .04), -.05), (L, sy * (sw - .04), d - .05), .06, .24, 'oldcut', M) for sy in (-1, 1)]; an = math.degrees(math.atan2(d, L)); s.put(b, f'st{k}', 'fixed', 'wood', [mbox(M @ T(L / 2, 0, d / 2 + .02) @ T(ry=-an), (0, 0, -.06), (math.hypot(L, d) / 2 + .05, sw, .08))])
+    e = .06; rail(s, 'r1', [(h1[1] + e, h1[3] - .6), (h1[1] + e, h1[2] - e), (h1[0] + .1, h1[2] - e)], F1, .95, hp=90); rail(s, 'r2', [(h2[0] - e, h2[2] + .6), (h2[0] - e, h2[3] + e), (h2[1] - .1, h2[3] + e)], F2, .95, hp=90)
     # the round tower with the lamp
     b = MB(); z = F2; rr = lambda q: 1.55 - .035 * (q - z); zs = [z, z + 2.2, z + 4.4, z + 6.6, z + 8.2]
     for i, (a, e) in enumerate(zip(zs, zs[1:])): b.lathe([(rr(a), a), (rr(e), e)], 'punatiili' if i % 2 else 'w_lime', 20)
@@ -467,4 +490,35 @@ def tk_runko():
     for sg in (-1, 1):  # shores against the sides, and a walk of planks on trestles
         for x in (-6, -1.5 if sg < 0 else 2.2, 5.4): strut(b, (x, sg * (hw(x, 3) + .1), 2.9), (x, sg * (hw(x, 3) + 2.0), .02), .13, .13, 'oldcut')
     s.put(b, 'frame', 'fixed', 'wood', B); return s
-if __name__ == '__main__': main('telakka', [tk_1w, tk_1e, tk_2w, tk_2e, tk_3w, tk_3e, tk_laiva_a, tk_laiva_f, tk_silta, tk_sukellusvene, tk_ponttoni, tk_pumppu, tk_nosturi, tk_majakka, tk_runko])
+def tapuli(name, W, D, H, seed, open_=False):
+    """Stack of boards put up to dry, with air between them and a little roof: as high as a hut, one cannot see over it. Lies on sleepers on blocks of stone, so one may look under it when lying down. Boards along x."""
+    s = Set(name); b = MB(); q = random.Random(seed); [b.box((x, y, .12), (.42, .42, .3), 'granite', ch=.03) for x in (-W / 2 + .4, 0, W / 2 - .4) for y in (-D / 2 + .4, D / 2 - .4)]; [ybox(b, x - .1, x + .1, -D / 2, D / 2, .25, .43, 'oldcut') for x in (-W / 2 + .4, 0, W / 2 - .4)]; z = .43; k = 0
+    while z < H:
+        t = .19; j = q.uniform(-.05, .05); ybox(b, -W / 2 + q.uniform(0, .14), W / 2 - q.uniform(0, .14), -D / 2 + .02 + j, D / 2 - .02 + j, z, z + t - .035, 'oldcut' if k % 5 == 2 else 'planks', grain=0) if False else [ybox(b, -W / 2 + q.uniform(0, .16), W / 2 - q.uniform(0, .16), y0, y0 + D / 3 - .05, z, z + t - .035, 'oldcut' if (k + i) % 4 == 2 else 'planks') for i, y0 in enumerate((-D / 2, -D / 6, D / 6))]; [ybox(b, x - .05, x + .05, -D / 2 - .03, D / 2 + .03, z + t - .035, z + t, 'oldcut') for x in (-W / 2 + .4, W / 2 - .4)]; z += t; k += 1
+    e = .35; quad(b, [(-W / 2 - e, -D / 2 - e, z + .12), (W / 2 + e, -D / 2 - e, z + .12), (W / 2 + e, D / 2 + e, z + .5), (-W / 2 - e, D / 2 + e, z + .5)], 'planks', None, None, 1.4); quad(b, [(-W / 2 - e, D / 2 + e, z + .46), (W / 2 + e, D / 2 + e, z + .46), (W / 2 + e, -D / 2 - e, z + .08), (-W / 2 - e, -D / 2 - e, z + .08)], 'oldcut', None, None, 1.4); [ybox(b, x - .05, x + .05, D / 2 - .5, D / 2 - .4, z, z + .4, 'oldcut') for x in (-W / 2 + .3, W / 2 - .3)]; [face(b, [(-W / 2 - e, g * (D / 2 + e), z + (.08 if g < 0 else .46)), (W / 2 + e, g * (D / 2 + e), z + (.08 if g < 0 else .46)), (W / 2 + e, g * (D / 2 + e), z + (.13 if g < 0 else .51)), (-W / 2 - e, g * (D / 2 + e), z + (.13 if g < 0 else .51))], 'oldcut', (0, g, 0), 2) for g in (-1, 1)]
+    s.put(b, 'stack', 'fixed', 'wood', [box(0, 0, (z + .25) / 2, W / 2, D / 2, (z - .25) / 2)]); return s
+def tk_tapuli_a(): return tapuli('tk_tapuli_a', 5.6, 1.9, 3.3, 3)
+def tk_tapuli_b(): return tapuli('tk_tapuli_b', 4.6, 1.9, 2.5, 8)
+def tk_lohko():
+    """A slice of a ship's hull on blocks, waiting to be put in: frames and plates, open at both ends, 8 m along x. One walks through it as through a tunnel, and there is a hole for the pipes in one side."""
+    s = Set('tk_lohko'); b = MB(); B = []; L, W, R, Z = 4.0, 2.7, .9, .0; H = 4.1; P = [(-W, H), (-W, 1.3)] + [(-W + R - math.cos(t) * R, .28 + R - math.sin(t) * R) for t in (.35, .8, 1.25)] + [(-1.5, .28), (1.5, .28)] + [(W - R + math.sin(t) * R, .28 + R - math.cos(t) * R) for t in (.32, .77, 1.22)] + [(W, 1.3), (W, H)]; P = [(x, z) for x, z in P]
+    for (y0, z0), (y1, z1) in zip(P, P[1:]):
+        n = (z1 - z0 and 0, -(y1 - y0) if False else 0, 0); nx = V((0, z1 - z0, -(y1 - y0))); nx = nx if nx.dot(V((0, (y0 + y1) / 2, (z0 + z1) / 2 - 2))) > 0 else -nx; hole = z0 > 1.2 and z1 > 1.2 and y0 > 0 and y1 > 0
+        for x0, x1 in (((-L, -.2), (1.2, L)) if hole else ((-L, 0), (0, L))): face(b, [(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)], 'rust' if x0 > -1 and not hole else 'laivap', nx, 1.6); face(b, [(x0, y0 * .985, z0 + .02), (x1, y0 * .985, z0 + .02), (x1, y1 * .985, z1 + .02), (x0, y1 * .985, z1 + .02)], 'rust', -nx, 1.6)
+        if hole: [face(b, [(-.2, y0, a), (1.2, y0, a), (1.2, y0, e), (-.2, y0, e)], 'laivap', (g, 0, 0) if False else (0, g, 0), 2) for a, e in ((1.3, 1.5), (2.9, H)) for g in (-1, 1)]
+    for x in np.arange(-L + .1, L, .78):
+        for (y0, z0), (y1, z1) in zip(P, P[1:]): strut(b, (x, y0 * .95, max(.36, z0 + .03)), (x, y1 * .95, max(.36, z1 + .03)), .05, .2, 'laivam')
+    for x in np.arange(-L + .1, L, 1.56): strut(b, (x, -W * .95, H - .1), (x, W * .95, H - .1), .1, .22, 'laivam')
+    for g in (-1, 1): strut(b, (-L, g * W, H - .06), (L, g * W, H - .06), .12, .12, 'laivam'); [strut(b, (x, g * (W + .1), 2.6), (x, g * (W + 1.5), .02), .14, .14, 'oldcut') for x in (-2.8, 2.8)]
+    ybox(b, -L, L, -1.55, 1.55, .36, .42, 'planks'); [ybox(b, x - .2, x + .2, -1.6, 1.6, 0, .27, 'oldcut') for x in (-3, 0, 3)]
+    for g in (-1, 1): X = g * (L + .55); M = T(X, 0, .2, ry=g * 20.5); b.box((0, 0, 0), (1.25, 2.2, .06), 'planks', M=M); B.append(mbox(M, (0, 0, -.03), (.64, 1.1, .06)))
+    B += [box(0, 0, .3, L, 1.6, .12), box(0, -W, 2.55, L, .06, 1.55), box(-2.1, W, 2.55, 1.9, .06, 1.55), box(2.6, W, 2.55, 1.4, .06, 1.55), box(.5, W, 1.25, .7, .06, .25), box(.5, W, 3.5, .7, .06, .6)] + [mbox(T(0, g * 2.15, .75, rx=g * 42), (0, 0, 0), (L, .75, .07)) for g in (-1, 1)]
+    s.put(b, 'hull', 'fixed', 'steel', B); return s
+def tk_levyt():
+    """Rack with plates of steel standing on edge, 6.4 m along x: no bullet goes through it, but there is a gap to look through."""
+    s = Set('tk_levyt'); b = MB(); B = []; q = random.Random(4); [[strut(b, (x, y, 0), (x, y, 2.3), .12, .12, 'girder') for y in (-.8, 0, .8)] for x in (-3.0, -1.0, 1.0, 3.0)]; [ybox(b, -3.2, 3.2, y - .07, y + .07, .08, .24, 'oldcut') for y in (-.8, 0, .8)]; [strut(b, (x, -.85, 1.2), (x, .85, 1.2), .08, .08, 'girder') for x in (-3, -1, 1, 3)]
+    for x0, x1, y0, n, h in ((-3.2, -.3, -.72, 5, 2.5), (.35, 3.2, -.7, 6, 2.2), (-3.0, .2, .1, 4, 2.1), (.9, 3.1, .15, 5, 2.6)):
+        for i in range(n): M = T((x0 + x1) / 2 + q.uniform(-.12, .12), y0 + i * .1, .24, rx=q.uniform(-1.5, 1.5)); ybox(b, -(x1 - x0) / 2, (x1 - x0) / 2, -.014, .014, 0, h - q.uniform(0, .4), 'rust' if (i + n) % 2 else 'laivap', M)
+        B.append(box((x0 + x1) / 2, y0 + n * .05, .24 + (h - .2) / 2, (x1 - x0) / 2, n * .05, (h - .2) / 2))
+    s.put(b, 'rack', 'fixed', 'steel', B); return s
+if __name__ == '__main__': main('telakka', [tk_1w, tk_1e, tk_2w, tk_2e, tk_3w, tk_3e, tk_laiva_a, tk_laiva_f, tk_silta, tk_sukellusvene, tk_ponttoni, tk_pumppu, tk_nosturi, tk_majakka, tk_runko, tk_tapuli_a, tk_tapuli_b, tk_lohko, tk_levyt, tk_lotja])
