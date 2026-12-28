@@ -30,7 +30,7 @@ export function dress(land: Land, things: Things) {
   { const [x, z] = fromTunnel(-3.8, 3.5), yaw = Math.atan2(TUNNEL.dx, TUNNEL.dz); both('katos', x, z, yaw, YARD); }
   T('ting', 10.2, 7.6, 0, YARD); T('kiinapenkki', 10.2, 7.6, 0.4, YARD + 0.02); T('kiinapenkki', -9.4, -5.8, 0.2, YARD); T('pyhakko', 5.2, -11.0, 0, YARD); T('stele', -4.4, 10.9, -N, YARD); T('ruukut', 12.6, -11.4, 0.3, YARD); T('ruukut', -11.4, 11.5, 2.2, YARD); both('sandbags', -10.6, -1.2, 1.35, YARD); both('sandbags', -1.6, -9.0, 0.15, YARD); both('raunio_b', -12.4, 3.2, 0.4, YARD); T('laatikot_cn', -7.4, -9.2, 0.08, YARD); T('laatikot_cn', -98, -6, 0.6); /* Willow Village */ T('jp_laatikot', 5.4, 9.1, Math.PI + 0.1, YARD);
   // lions on both sides of each gate, and one leaf of the gate still in its hinges
-  both('leijona_a', -22.9, -8.2, -N); both('leijona_b', -22.9, -1.8, -N); both('porttiovi', -16.75, -7.0, 0.06, YARD);
+  both('leijona_a', -22.9, -8.2, -N); both('leijona_b', -22.9, -1.8, -N); both('portti', -16, -5, N, YARD);
   // ---- the breaches: pieces of the Wall lie where they rolled
   for (const q of [1, -1]) for (const [n, s, off, a] of [['lohkare', 30, 6.2, 0.5], ['lohkare', 40.5, -6.4, 2.2], ['raunio_a', 35, 5.8, 0.2], ['raunio_a', 33.5, -6.0, 1.9], ['raunio_b', 38.4, 8.4, 1.1], ['raunio_b', 29.6, -8.8, 0.4], ['tiilia', 36.6, 3.0, 0.8], ['tiilia', 32.4, -2.8, 2], ['tiilia', 34.6, 10.4, 0.4], ['tiilia', 36.4, -10.6, 1.4], ['lohkare', 37.5, 14.5, 1.2], ['lohkare', 31.5, -15.0, 0.2]] as const) { const m = beyond(BREACH.s + (s - 34.5), off); T(n, m.x * q, m.z * q, a + Math.atan2(-m.dz, m.dx) + (q < 0 ? H : 0)); }
   // ---- the towers: a ladder up to each roof; on one stands the beacon, on the other a pavilion, so that one always knows which is which
