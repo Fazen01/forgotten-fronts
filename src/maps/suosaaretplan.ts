@@ -18,10 +18,17 @@ export const ROAD: readonly (readonly [number, number, number?])[] = [[-240, 2, 
 /** The narrow tramway for timber on its low bank. */
 export const TRAM: readonly (readonly [number, number, number?])[] = [[-240, 20, 2.4], [-206, 18, 2.4], [-186, 20, 2.4], [-166, 28, 1.7], [-146, 42, 1.4], [-120, 60, 1.0], [-96, 70, 1.1], [-60, 76.5, 1.3], [-28, 76, 1.0], [2, 73, 1.0], [28, 77, 1.1], [62, 81, 1.8], [96, 73, 1.1], [120, 60, 1.0], [146, 42, 1.4], [166, 28, 1.7], [186, 20, 2.4], [206, 18, 2.4], [240, 20, 2.4]];
 /** The brook that log drivers deepened: it winds along the middle and touches every island. */
-export const BROOK: readonly XZ[] = [[-300, 40], [-250, 34], [-206, 42], [-176, 40], [-154, 18], [-132, 0], [-106, -14], [-82, -4], [-66, 14], [-44, 22], [-22, 10], [-6, -4], [14, -2], [28, 12], [46, 22], [66, 16], [80, 2], [94, 10], [118, 14], [136, 2], [154, 16], [176, 38], [206, 42], [250, 34], [300, 40]];
-export const LEVEL = -0.5, /** The pools between the ridges of moss. */ POOLS = -0.02;
+export const BROOK: readonly XZ[] = [[-159, 14], [-150, 12], [-132, 0], [-106, -14], [-82, -4], [-66, 14], [-44, 22], [-22, 10], [-6, -4], [14, -2], [28, 12], [46, 22], [66, 16], [80, 2], [94, 10], [118, 14], [136, 2], [150, 12], [159, 14]];
+/** Buildings: model, x, z, turn (0 = front to the south), radius of the level ground. */ export const HOUSES: readonly (readonly [string, number, number, number, number])[] = [
+  /* croft */ ['pirtti', -119, -57, 0.75, 9], ['aitta', -93, -66, -0.5, 6], ['lato', -84.5, -50, -1.45, 5], ['savusauna', -127, -42.5, 0.35, 5.4], ['woodshed', -106, -69, 0.1, 3.4], ['huussi', -132.4, -55, 1.2, 2.4],
+  /* barn meadow: nine grey barns, no two in line */ ['lato', -90, 53, 1.3, 4.6], ['lato', -77.5, 41, 0.5, 4.6], ['lato', -76, 63.5, 2.7, 4.6], ['lato', -61.5, 38.4, -0.3, 4.6], ['lato', -48, 47, -1.2, 4.6], ['lato', -58.5, 67, 3.0, 4.6], ['lato', -44, 63, -2.2, 4.6], ['lato', -33, 53, 1.7, 4.6], ['lato', -73, 52, 1.9, 4.6],
+  /* tar pit: the hut of the men who burned it */ ['sauna', -20.5, -31, 0.5, 4.2],
+  /* sand ridge: dugouts behind the crest */ ['korsu', 125.5, -73, 1.5, 6.4], ['korsu', 124, -52, 1.6, 6.4], ['korsu', 119, -13.5, 1.4, 6.2], ['su_torni', 112.6, -88.4, 0.4, 3],
+  /* small islands */ ['tsasouna', -42, -104, 2.7, 7.4], ['savusauna', 3.4, 103, 0.2, 5.4], ['woodshed', -7.4, 99, 1.2, 3.4],
+];
+export const LEVEL = -0.75, /** The pools between the ridges of moss. */ POOLS = -0.02;
 /** Old ditches: so deep that a man who stoops is hidden. */
-export const DITCHES: readonly { pts: XZ[]; deep: number }[] = [{ pts: [[-92, -28], [-88, -10], [-92, 14], [-84, 34]], deep: 1.05 }, { pts: [[-14, -18], [-24, 4], [-20, 22], [-30, 42]], deep: 1.05 }, { pts: [[16, -18], [22, 6], [34, 26], [40, 42]], deep: 1.05 }, { pts: [[98, -22], [90, 0], [94, 22], [84, 38]], deep: 1.05 }, { pts: [[-150, -8], [-128, 14], [-116, 34], [-96, 44]], deep: 0.95 }, { pts: [[150, -8], [130, 16], [118, 36], [98, 46]], deep: 0.95 }];
+export const DITCHES: readonly { pts: XZ[]; deep: number }[] = [{ pts: [[-92, -28], [-88, -10], [-92, 14], [-84, 34]], deep: 1.2 }, { pts: [[-14, -18], [-24, 4], [-20, 22], [-30, 42]], deep: 1.2 }, { pts: [[16, -18], [22, 6], [34, 26], [40, 42]], deep: 1.2 }, { pts: [[98, -22], [90, 0], [94, 22], [84, 38]], deep: 1.2 }, { pts: [[-150, -8], [-128, 14], [-116, 34], [-96, 44]], deep: 1.15 }, { pts: [[150, -8], [130, 16], [118, 36], [98, 46]], deep: 1.15 }];
 /** Two boards side by side, only just above the water. */
 export const BOARDS: readonly XZ[][] = [[[-88, -68], [-72, -84], [-54, -98]], [[-30, -105], [-8, -100], [14, -108], [40, -103]], [[64, -98], [82, -86], [96, -78]], [[-26, 64], [-14, 86], [-8, 94]], [[14, 95], [26, 86], [36, 72]], [[0, -22], [-1, -10], [-1, 12], [0, 40], [2, 68]], [[-104, -30], [-104, -4], [-98, 24], [-84, 40]], [[106, -4], [108, 22], [98, 44], [90, 50]], [[-160, 34], [-152, 48]], [[160, 34], [152, 50]]];
 /** Bridges of logs over the brook, on the board walks. x, z, along. */
@@ -30,6 +37,7 @@ export interface Flag { id: string; name: string; x: number; z: number; side: 'f
 export const FLAGS: Flag[] = [
   { id: 'croft', name: 'The Croft', x: -106, z: -50, side: 'fi' }, { id: 'barns', name: 'The Barn Meadow', x: -60, z: 54, side: 'none' }, { id: 'tar', name: 'The Tar Pit', x: 0, z: -45.4, side: 'none' }, { id: 'rocks', name: "The Devil's Field", x: 62, z: 56, side: 'none' }, { id: 'ridge', name: 'The Sand Ridge', x: 111, z: -61, side: 'su' },
 ];
+/** A tank that left the log road and sank. */ export const HULKS = [{ k: 't34' as const, x: 52, z: -101, yaw: 0.7, top: 0.5, sunk: 0.5, lean: 0.1 }];
 /** Ways that a squad can take to a flag, and how often it wants to: road, brook, ditch, over the ridges of moss, round the outside. */
 export const WAYS: readonly (readonly [string, number, ...(readonly [number, number, number?])[]])[] = [
   /* tar pit: log road; the brook and the drain; over the bog in the north; the ditch; the chapel or the tank */

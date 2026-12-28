@@ -117,4 +117,5 @@ import { creek } from './suzhou';
 import { polder } from './holland';
 import { hedgeland } from './bocage';
 import { turntable } from './ratapiha';
-export const AREAS = { front, ruiskoski: ruiska, viipuri: city, range, village, summer, meadow, hamlet, kortteli, jungle, laiva: wreckPlace, saari: island, guadalcanal: guadal, kholm: stormTown, huertgen: gorge, greatwall: wall, wadi: sands, bigwall: bigWall, bigwood: bigGorge, bigkholm: bigTown, bigwadi: bigSands, raate: winterRoad, stalingrad: steelWorks, suzhou: creek, holland: polder, bocage: hedgeland, ratapiha: turntable } as const; export type AreaName = keyof typeof AREAS;
+import { bogIslands } from './suosaaret';
+export const AREAS = { front, ruiskoski: ruiska, viipuri: city, range, village, summer, meadow, hamlet, kortteli, jungle, laiva: wreckPlace, saari: island, guadalcanal: guadal, kholm: stormTown, huertgen: gorge, greatwall: wall, wadi: sands, bigwall: bigWall, bigwood: bigGorge, bigkholm: bigTown, bigwadi: bigSands, raate: winterRoad, stalingrad: steelWorks, suzhou: creek, holland: polder, bocage: hedgeland, ratapiha: turntable, suosaaret: bogIslands } as const; export type AreaName = keyof typeof AREAS;
