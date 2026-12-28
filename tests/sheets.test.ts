@@ -23,3 +23,5 @@ test('the photograph of the summer map is up to date', async () => { fresh('ruis
 test('the photograph of the city is up to date', async () => { fresh('viipuri', await cityWorld()); }, 90000);
 test('the photograph of the jungle map is up to date', async () => { fresh('guadalcanal', await islandWorld(false)); }, 90000);
 test('the photograph of El Alamein is up to date', async () => { fresh('alamein', await newWorld('alamein')); }, 90000);
+test('the photograph of Rhodes is up to date', async () => { fresh('rodos', await newWorld('rodos')); }, 90000);
+test('the photograph of the golden hill is up to date', async () => { fresh('burma', await newWorld('burma')); }, 90000);
