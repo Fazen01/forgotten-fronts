@@ -10,7 +10,7 @@ Finns come from the west, Soviets from the east, 24 against 24. Everything here 
 - **Ski tracks.** Deep snow makes a man slow; a trodden track does not. A net of narrow tracks through the wood is therefore the fast road for people who know it. One sees them as blue lines in the snow.
 - **The fire tower.** One climbs it. From the top one looks over the whole wood, down to the lake and the smoke of the column.
 - **The frozen falls.** A gorge of dark rock with a waterfall turned to ice, and a way behind the ice.
-- **The ice harvest.** Blocks of blue ice, sawn out of the lake and stacked as high as a man: cover that shines.
+- **The ice harvest.** Blocks sawn out of the lake, pale and frosted, piled up by tired men and half snowed in: low cover on open ice.
 - **Trees like white candles.** On the hill the snow has covered the spruces completely.
 
 It must not feel like Honkajärvi (a village with a bridge in the middle, armies north and south) nor like Kholm (a town in a storm). There is no village and no river across the middle here. The middle is the column, and the fronts go round it.
@@ -25,7 +25,7 @@ It must not feel like Honkajärvi (a village with a bridge in the middle, armies
 | The Barricade | on the road, west of the middle | nobody | dark green: felled spruces across the road between two sandy slopes, first tanks behind them | up and down: who has the slopes shoots into the road, who has the road is behind steel |
 | The Fire Tower | hill in the north | nobody | white: covered trees, grey boulders, one brown tower against the sky | height: three ways up, few people hold it, everybody sees it |
 | The Motti | middle | nobody | olive and brown: tents, field kitchens, guns, trampled snow, camp fires | all sides: a ring of vehicles with gaps, attacked from anywhere |
-| The Ice Harvest | lake in the south | nobody | clear blue: walls of ice blocks, red fishing huts, black new ice | open, with islands of cover: one must plan each run |
+| The Ice Harvest | lake in the south | nobody | pale and open: piles of sawn ice, red fishing huts, black new ice | open, with islands of cover: one must plan each run |
 | The Frozen Falls | gorge in the north-east | nobody | black rock and blue-green ice, a timber bridge above | two floors: the bridge and the rim above, the stream bed below |
 | The Border Post | east | Soviets | Falun red and white, striped barrier and posts, a yard with a fence | house to house: windows and doors, a watch tower, a yard |
 
@@ -52,7 +52,7 @@ Every flag has at least three, and one of them is hidden.
 
 ## Light and colour
 
-Shortly after sunrise on a clear, very cold morning. The sun stands barely over the trees in the south-east, so that every shadow is long and blue and every top is pink and gold. Smoke rises straight up. No storm, no fog that comes and goes, only a little frost that glitters in the air. Nobody has the sun in the face all the time: the fronts run west to east, the light comes across.
+A clear, very cold day in the first week of January, when the sun barely climbs over the spruces even at noon. It stands low in the south, so that every shadow is long and blue and every top is pale gold. Smoke rises straight up. No storm, no fog that comes and goes, only a little frost that glitters in the air. Nobody has the sun in the face all the time: the fronts run west to east, the light comes across.
 
 ## Vehicles
 
