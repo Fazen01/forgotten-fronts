@@ -10,6 +10,7 @@ FAST = 'fast' in sys.argv or 'shape' in sys.argv  # shapes only, no textures
 PAINT = {
     'blued': dict(k='metal', c=(.056, .056, .060), bare=(.40, .39, .37), r=.39, w=.75), 'blued_old': dict(k='metal', c=(.075, .074, .078), bare=(.42, .40, .37), r=.42, w=1.1), 'steel': dict(k='metal', c=(.36, .355, .345), bare=(.62, .61, .59), r=.33, w=.5), 'bright': dict(k='metal', c=(.55, .545, .53), bare=(.7, .69, .67), r=.24, w=.3), 'iron': dict(k='metal', c=(.10, .095, .09), bare=(.33, .31, .29), r=.55, w=.8),
     'brass': dict(k='metal', c=(.60, .40, .16), bare=(.75, .56, .27), r=.30, w=.4), 'copper': dict(k='metal', c=(.52, .25, .13), bare=(.66, .36, .2), r=.30, w=.4), 'lead': dict(k='metal', c=(.18, .18, .19), bare=(.3, .3, .3), r=.5, w=.2),
+    'pan': dict(k='metal', c=(.064, .064, .068), bare=(.42, .41, .39), r=.40, w=1.0), 'wood_dp': dict(k='wood', c=(.215, .078, .028), d=(.088, .028, .011), r=.40, w=1.0),
     'wood_fi': dict(k='wood', c=(.265, .118, .042), d=(.105, .038, .013), r=.40, w=.55), 'wood_su': dict(k='wood', c=(.235, .072, .022), d=(.092, .024, .009), r=.36, w=.65), 'wood_dark': dict(k='wood', c=(.125, .055, .024), d=(.05, .02, .01), r=.45, w=.6), 'wood_raw': dict(k='wood', c=(.46, .30, .16), d=(.30, .17, .08), r=.7, w=.2),
     'bakelite': dict(k='flat', c=(.028, .018, .014), r=.32, w=.3), 'rubber': dict(k='flat', c=(.016, .016, .017), r=.8, w=.1), 'black': dict(k='flat', c=(.004, .004, .005), r=.9, w=0), 'leather': dict(k='leather', c=(.115, .052, .024), r=.52, w=.6), 'leather_dk': dict(k='leather', c=(.04, .022, .014), r=.5, w=.7),
     'web': dict(k='cloth', c=(.205, .165, .095), r=.95, s=900, w=.3), 'rag': dict(k='cloth', c=(.46, .44, .39), r=.97, s=520, w=0), 'cork': dict(k='flat', c=(.28, .17, .09), r=.9, w=.2), 'paper': dict(k='flat', c=(.52, .47, .36), r=.85, w=.25),
@@ -20,6 +21,11 @@ PAINT = {
     'tgear': dict(k='tank', c=(.050, .060, .034), r=.66, w=.9, ww=.12, snow=0, low=.55), 'track': dict(k='tank', c=(.085, .078, .070), r=.58, w=1.0, ww=0, snow=0, low=.42, steel=1), 'canvas': dict(k='cloth', c=(.15, .135, .085), r=.95, s=260, w=.2),
     'pgreen': dict(k='paint', c=(.052, .066, .034), r=.55, w=.7), 'pgrey': dict(k='paint', c=(.115, .125, .115), r=.5, w=.7), 'pgreen2': dict(k='paint', c=(.085, .10, .05), r=.5, w=.7), 'pwhite': dict(k='paint', c=(.62, .63, .62), r=.6, w=.8), 'pred': dict(k='paint', c=(.35, .03, .02), r=.5, w=.5), 'cast': dict(k='paint', c=(.05, .062, .036), r=.7, w=.5, cast=1), 'white': dict(k='flat', c=(.75, .74, .7), r=.6, w=0),
 }
+RELIEF = [None]  # a gun's own fine shapes: f(b, P) -> height in millimetres, dirt from 0 to 1
+def pressed(b, nrm, col):
+    """Lay the fine shapes of this gun under its paint."""
+    if not RELIEF[0]: return nrm, col
+    h, low = RELIEF[0](b, b.n('NewGeometry').outputs['Position']); return b.n('Bump', None, Strength=1.0, Distance=.001, Height=h, Normal=nrm), b.mix(low, col, (.012, .011, .010))
 class NB:
     """Small node builder."""
     def __init__(s, m): m.use_nodes = True; s.t = m.node_tree; s.t.nodes.clear()
@@ -66,7 +72,7 @@ def paint(m, name, scale=1.0, local=False):
     elif k == 'leather':
         vo = b.n('TexVoronoi', {'feature': 'DISTANCE_TO_EDGE'}, Vector=mp, Scale=520).outputs[0]; cr = b.step(vo, .0, .12); col = b.mix(b.m('MULTIPLY', n3, .7), d['c'], tuple(x * .5 for x in d['c'])); col = b.mix(b.m('MULTIPLY', wear, .8), col, tuple(x * 2.4 + .02 for x in d['c'])); col = b.mix(b.m('MULTIPLY', dirt, .5), col, (.015, .01, .008)); H = b.m('ADD', b.m('MULTIPLY', cr, .5), b.m('MULTIPLY', n1, .5)); rough = b.m('ADD', d['r'], b.m('MULTIPLY', b.m('SUBTRACT', n1, .5), .35)); bump = .4
     else: col = b.mix(b.m('MULTIPLY', n1, .5), d['c'], tuple(x * .6 for x in d['c'])); col = b.mix(b.m('MULTIPLY', wear, .5), col, tuple(min(1, x * 2.2 + .03) for x in d['c'])); rough = b.m('ADD', d['r'], b.m('MULTIPLY', b.m('SUBTRACT', n1, .5), .2))
-    col = b.mix(1.0, col, b.n('CombineColor', None, i0=(q := b.m('ADD', .55, b.m('MULTIPLY', occ, .45))), i1=q, i2=q), 'MULTIPLY'); nrm = b.n('Bump', None, Strength=bump, Distance=.0006 * scale, Height=H, Normal=bev); em = b.n('Emission'); b.n('OutputMaterial', None, Surface=em); orm = b.n('CombineColor', None, i0=occ, i1=b.m('MAXIMUM', b.m('MINIMUM', rough, 1.0), .12), i2=metal); lk = b.t.links
+    col = b.mix(1.0, col, b.n('CombineColor', None, i0=(q := b.m('ADD', .55, b.m('MULTIPLY', occ, .45))), i1=q, i2=q), 'MULTIPLY'); bev, col = pressed(b, bev, col); nrm = b.n('Bump', None, Strength=bump, Distance=.0006 * scale, Height=H, Normal=bev); em = b.n('Emission'); b.n('OutputMaterial', None, Surface=em); orm = b.n('CombineColor', None, i0=occ, i1=b.m('MAXIMUM', b.m('MINIMUM', rough, 1.0), .12), i2=metal); lk = b.t.links
     def use(what):
         if what == 'normal': p = b.t.nodes.get('pp') or b.n('BsdfPrincipled', {'name': 'pp'}); lk.new(nrm.outputs[0], p.inputs['Normal']); lk.new(p.outputs[0], b.t.nodes['Material Output'].inputs[0])
         elif what == 'preview': p = b.t.nodes.get('pp') or b.n('BsdfPrincipled', {'name': 'pp'}); lk.new(nrm.outputs[0], p.inputs['Normal']); b.set(p, 'Base Color', col); b.set(p, 'Roughness', rough); b.set(p, 'Metallic', metal); lk.new(p.outputs[0], b.t.nodes['Material Output'].inputs[0])
