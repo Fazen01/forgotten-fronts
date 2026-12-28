@@ -35,7 +35,14 @@ export class Soldier extends Mind {
   /** A flag has changed hands, and he was there. */
   won(o: Point) { const { b, w } = this; if (flat(b.pos, o) > o.r + 6) return; this.rested = { o, until: w.time + w.rng.range(4, 10) * CARE[b.temper.id] }; if (this.phase !== 'perch') this.phase = 'hold'; this.settle(o); }
   /** Whoever is badly hurt looks after himself also when he was hit a while ago. */
-  protected override nurse(now: number, near: boolean, d: number) { const { b } = this; if (!this.sick && b.hp <= Math.max(30, b.temper.hurt) && now > this.healed + 8 && now - b.hurtAt > 3 && !(near && d < 40)) { this.sick = now; this.hunt = this.round = this.nook = null; this.mode = 'hide'; this.until = now; this.off(); this.shelter(); return true; } return super.nurse(now, near, d); }
+  protected override nurse(now: number, near: boolean, d: number) { const { b } = this; if (!this.sick && b.hp <= Math.max(30, b.temper.hurt) && now > this.healed + 8 && now - b.hurtAt > 3 && !(near && d < 40)) { this.sick = now; this.hunt = this.round = this.nook = null; this.mode = 'hide'; this.until = now; this.off(); this.shelter(); return true; }
+    if (this.sick && this.mode === 'hide' && b.a.arrived && !b.a.waiting && !this.lodged && now > this.sick + 1.2 && now > this.better && b.scare < 0.7 && !(near && d < 24)) { /* the first shock is over: is there nothing better close by to sit in for a while? */ this.better = now + 3.5; const q = this.recess(15); if (q) { const m = flat(q, b.pos), low = m < 7 && (this.c?.visible || now - b.hurtAt < 2.5); this.leave(); this.go(q, !low); this.crawl = low; } } return super.nurse(now, near, d); }
+  private better = 0;
+  /** The most hidden place round here, if it is much better than this one: out of sight of those he knows of, and of everybody else as far as possible. */
+  private recess(m: number): V3 | null {
+    const { b, w, lore } = this, g = lore.ground, eyes = this.eyes(), r = w.rng, worth = (i: number) => { let s = (g.bare[i] / 255) * 5; for (const v of eyes) s += g.seen(v, i) > 1 ? 1.5 : g.seen(v, i) * 0.3; return s; }, a0 = r.range(0, 6.283); let best: V3 | null = null, bs = worth(g.index(b.pos.x, b.pos.z)) - 0.8; if (bs < 0) return null;
+    for (let k = 0; k < 30; k++) { const a = a0 + k * 2.4, e = 2 + ((m - 2) * (k + 0.5)) / 30, n = w.nav.nearest({ x: b.pos.x + Math.cos(a) * e, y: b.pos.y, z: b.pos.z + Math.sin(a) * e }, 1); if (n < 0 || lore.blocks.cut(n)) continue; const p = w.nav.point(n), i = g.index(p.x, p.z); if (g.beyond[i] || Math.abs(p.y - b.pos.y) > 2.5) continue; const s = worth(i) + flat(p, b.pos) * 0.07 + (w.near(b.team, p, 1.6, b) ? 2 : 0); if (s < bs) { bs = s; best = p; } } return best;
+  }
   override makeRoom() { super.makeRoom(); this.off(); this.dest = null; if (this.phase !== 'ready') this.phase = 'go'; }
   /** He forgets the way he was on. */ private off() { if (this.job) this.job.cancelled = true; this.job = null; this.way = []; this.to = null; this.rush = null; this.s = 0; }
   // ---- what he knows about the enemy
