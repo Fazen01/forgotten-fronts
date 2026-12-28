@@ -21,7 +21,7 @@ if not o.show:
     MINE = f'node_modules/.bots/run{os.getpid()}.js'; shutil.copy(f'{ROOT}/{JS}', f'{ROOT}/{MINE}'); JS = MINE  # so that one can build again while these battles go on
     jobs = [(m, s, k, n, w) for s in o.s.split(',') for m in o.m.split(',') for n in o.n.split(',') for k in o.k.split(',') for w in ([False, True] if o.swap else [False])]
     with ThreadPoolExecutor(o.j) as p: list(p.map(run, jobs))
-    os.remove(f'{ROOT}/{MINE}')
+    if os.path.exists(f'{ROOT}/{MINE}'): os.remove(f'{ROOT}/{MINE}')
 ds = [json.load(open(f)) for f in sorted(glob.glob(o.dir + '/*.json'))]
 maps, seeds, sizes = o.m.split(','), o.s.split(','), [int(n) for n in o.n.split(',')]; ds = [d for d in ds if d['map'] in maps and str(d['seed']) in seeds and d['size'] in sizes]
 R = lambda a, b, k=1: k * a / b if b else float('nan')
@@ -29,7 +29,7 @@ ROWS = [('in open ground %', lambda s, d: R(s['open'], s['secs'], 100)), ('  and
     ('moving %', lambda s, d: R(s['moving'], s['secs'], 100)), ('sprinting %', lambda s, d: R(s['sprint'], s['secs'], 100)), ('crouching %', lambda s, d: R(s['crouch'], s['secs'], 100)), ('lying %', lambda s, d: R(s['prone'], s['secs'], 100)), ('nearest comrade, metres', lambda s, d: R(s['mate'], s['mateN'])), ('closer than 2 m %', lambda s, d: R(s['bunch'], s['secs'], 100)),
     ('deaths per minute', lambda s, d: s['deaths'] / d['mins']), ('  fell running %', lambda s, d: R(s['dRun'], s['deaths'], 100)), ('  fell in the open %', lambda s, d: R(s['dOpen'], s['deaths'], 100)), ('  fell upright %', lambda s, d: R(s['dStand'], s['deaths'], 100)), ('  from behind %', lambda s, d: R(s['dBehind'], s['deaths'], 100)), ('  never knew who %', lambda s, d: R(s['dUnseen'], s['deaths'], 100)), ('  shot from, metres', lambda s, d: R(s['dDist'], s['deaths'])),
     ('ways used (squares)', lambda s, d: s['ways']), ('sides a flag is reached from', lambda s, d: R(s['rings'], s['ringN'])), ('attacks from two sides %', lambda s, d: R(s['sides2'], s['attack'], 100)), ('flags taken per 10 min', lambda s, d: s['flags'] / d['mins'] * 10), ('seconds to the fighting', lambda s, d: R(s['first'], s['firstN'])),
-    ('shots per minute', lambda s, d: s['shots'] / d['mins']), ('  at nobody %', lambda s, d: R(s['aimless'], s['shots'], 100)), ('  standing %', lambda s, d: R(s['sStand'], s['shots'], 100)), ('  from no cover, not lying %', lambda s, d: R(s['sBare'], s['shots'], 100)), ('  on the move %', lambda s, d: R(s['sMove'], s['shots'], 100)), ('reloads in sight %', lambda s, d: R(s['lBare'], s['loads'], 100)), ('grenades per minute', lambda s, d: s['lob'] / d['mins']), ('shouts per minute', lambda s, d: s['say'] / d['mins']), ('stuck %', lambda s, d: R(s['lost'], s['secs'], 100))]
+    ('shots per minute', lambda s, d: s['shots'] / d['mins']), ('  at nobody %', lambda s, d: R(s['aimless'], s['shots'], 100)), ('  standing %', lambda s, d: R(s['sStand'], s['shots'], 100)), ('  from no cover, not lying %', lambda s, d: R(s['sBare'], s['shots'], 100)), ('  on the move %', lambda s, d: R(s['sMove'], s['shots'], 100)), ('reloads in sight %', lambda s, d: R(s['lBare'], s['loads'], 100)), ('grenades per minute', lambda s, d: s['lob'] / d['mins']), ('shouts per minute', lambda s, d: s['say'] / d['mins']), ('tanks near a flag without infantry %', lambda s, d: R(s.get('tAlone', 0), s.get('tNear', 0), 100)), ('tanks lost per 10 min', lambda s, d: 10 * s.get('tLost', 0) / d['mins']), ('stuck %', lambda s, d: R(s['lost'], s['secs'], 100))]
 def table(ds, title):
     g = {}
     for d in ds:
