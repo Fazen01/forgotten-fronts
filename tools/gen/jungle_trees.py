@@ -117,7 +117,7 @@ class Plant:
             S = [place(x, y, g, gw) for x, y in H1]
             for q in pts:
                 best = None
-                for i in range(1, len(H1) - 1): b = np.linalg.solve(np.array([H1[i] - H1[0], H1[i + 1] - H1[0]]).T, q - H1[0]); b = np.array([1 - b.sum(), *b]); e = -min(0, b.min()); b = np.clip(b, 0, 1); b /= b.sum(); best = (e, i, b) if best is None or e < best[0] else best
+                for i in [i for i in range(1, len(H1) - 1) if abs(np.linalg.det(np.array([H1[i] - H1[0], H1[i + 1] - H1[0]]))) > 1e-9]: b = np.linalg.solve(np.array([H1[i] - H1[0], H1[i + 1] - H1[0]]).T, q - H1[0]); b = np.array([1 - b.sum(), *b]); e = -min(0, b.min()); b = np.clip(b, 0, 1); b /= b.sum(); best = (e, i, b) if best is None or e < best[0] else best
                 _, i, b = best; to.append(S[0] * b[0] + S[i] * b[1] + S[i + 1] * b[2])
         m = len(H); s.add('leaf', p, no, t, c, [(i, (i + 1) % m, m) for i in range(m)] if solid else [(0, i, i + 1) for i in range(1, m - 1)], base, None if LV else to if g else np.tile(base, (len(p), 1)))
     def ball(s, c, r, cell, at, col, rings=4, seg=6, squash=1.):

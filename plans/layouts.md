@@ -1,5 +1,7 @@
 # Why some maps are fun and some are not
 
+> The three maps measured here are not a model to copy. Their owner is not sure they are the best ones. The numbers are a rough guide to walking times and sight lines; every new map is judged by whether it plays well itself.
+
 Measured with `tools/map/measure.test.ts` (it walks every map with the bots' own path finder, counts really different ways and looks round from 700 places). Everything on foot; 4.6 metres a second, a mix of walking and running.
 
 ## The three favourites in numbers

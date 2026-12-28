@@ -95,6 +95,7 @@ const front: Area = {
   build(g) { const m = honkajarvi(); for (const t of m.things.items) { const s = g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); if (s && t.hurt) g.broken.wreck(s, { x: 0, z: 5 }); } for (const b of m.banks) g.bank(b); g.scatter.add(m.things.stones); for (const p of m.poles) g.poles(p); for (const f of FLAGS) g.flag(f.x, f.z, f.side, f.name); g.flag(BASES.fi.x - 11, BASES.fi.z - 5, 'fi', 'Finnish camp'); g.flag(BASES.su.x + 13, BASES.su.z + 16, 'su', 'Soviet camp'); },
 };
 import { meadow, summer } from './summer';
+import { marble } from './marmo';
 import { hamlet } from './hamlet';
 import { kortteli } from './kortteli';
 import { jungle } from './jungle';
@@ -115,4 +116,4 @@ import { winterRoad } from './raate';
 import { steelWorks } from './stalingrad';
 import { creek } from './suzhou';
 import { polder } from './holland';
-export const AREAS = { front, ruiskoski: ruiska, viipuri: city, range, village, summer, meadow, hamlet, kortteli, jungle, laiva: wreckPlace, saari: island, guadalcanal: guadal, kholm: stormTown, huertgen: gorge, greatwall: wall, wadi: sands, bigwall: bigWall, bigwood: bigGorge, bigkholm: bigTown, bigwadi: bigSands, raate: winterRoad, stalingrad: steelWorks, suzhou: creek, holland: polder } as const; export type AreaName = keyof typeof AREAS;
+export const AREAS = { front, ruiskoski: ruiska, viipuri: city, range, village, summer, meadow, hamlet, kortteli, jungle, laiva: wreckPlace, saari: island, guadalcanal: guadal, kholm: stormTown, huertgen: gorge, greatwall: wall, wadi: sands, bigwall: bigWall, bigwood: bigGorge, bigkholm: bigTown, bigwadi: bigSands, raate: winterRoad, stalingrad: steelWorks, suzhou: creek, holland: polder, marmo: marble } as const; export type AreaName = keyof typeof AREAS;
