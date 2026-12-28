@@ -18,6 +18,8 @@ KIT = {
     'cn': dict(tone='east', c=(.150, .180, .208), weave=1000, twill=0, stiff=80, long=1.25, twist=12, cuff=dict(at=.036, wide=.0350, thick=.0014, button=(.040, .046, .055)), seed=10),  # China 1937: blue-grey cotton
     # Tunisia 1943: British shirt rolled up above the elbow, so the whole forearm is bare; Italian desert jacket
     'uk': dict(bare=True, tone='sun', c=(.330, .250, .130), weave=900, twill=1, stiff=120, long=1.16, twist=6, cuff=dict(at=.050, back=.330, wide=.0560, thick=.0048), seed=11),
+    # the far north, 1944: a long sleeve of thick brown wool with a wide cuff
+    'ukn': dict(tone='light', c=(.128, .100, .055), weave=620, twill=1, stiff=190, long=1.18, twist=8, cuff=dict(at=.046, wide=.0368, thick=.0021, button=(.060, .045, .028)), seed=14),
     'it': dict(tone='sun', c=(.262, .228, .132), weave=900, twill=1, stiff=130, long=1.21, twist=-11, cuff=dict(at=.044, wide=.0362, thick=.0017, button=(.11, .085, .05)), seed=12),
     'uk45': dict(tone='light', c=(.158, .121, .067), weave=620, twill=1, stiff=190, long=1.18, twist=8, cuff=dict(at=.040, wide=.0364, thick=.0022, button=(.085, .062, .034)), seed=13),  # Holland 1945: rough brown wool
     # Egypt 1942: olive cotton bleached by the sun

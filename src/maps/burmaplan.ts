@@ -10,7 +10,7 @@ export const outward = (x: number, z: number) => Math.hypot(Math.max(Math.abs(x 
 export const FLIGHT = { run: 6, rise: 3, up: 4, down: 3, start: 29, land: 4 } as const;
 /** Height of a stairway, metres from the middle of the hill along its axis. */
 export const stairAt = (s: number) => { const a = FLIGHT.start, b = a + FLIGHT.up * 6, c = b + FLIGHT.land, d = c + FLIGHT.down * 6; return s < a ? HILL.top : s < b ? HILL.top - (s - a) / 2 : s < c ? HILL.ring : s < d ? HILL.ring - (s - c) / 2 : HILL.foot; };
-export const BASES = { uk: { x: -240, z: 14, yaw: -Math.PI / 2 }, jp: { x: 246, z: -12, yaw: Math.PI / 2 } } as const;
+export const BASES = { uk: { x: -232, z: 14, yaw: -Math.PI / 2 }, jp: { x: 246, z: -12, yaw: Math.PI / 2 } } as const;
 export const MONASTERY = { x: -145, z: -35 }, VILLAGE = { x: -24, z: 104 }, TEMPLES = { x: 28, z: -114 }, MILL = { x: 150, z: 38 };
 /** The walled yard of the monastery, and the ground every other place stands on. */
 export const YARD = { x0: -179, x1: -115, z0: -66, z1: -14, y: 4.4 } as const;
