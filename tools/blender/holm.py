@@ -218,7 +218,7 @@ def kirkko():
     ra, ta = 3.55, .6; A_ = [(math.cos(rad(36 * k)) * ra, N / 2 - .1 + math.sin(rad(36 * k)) * ra) for k in range(6)]
     for k, (p, e) in enumerate(zip(A_, A_[1:])):
         Lk = math.dist(p, e); M = T(p[0], p[1], 0, rz=math.degrees(math.atan2(e[1] - p[1], e[0] - p[0]))) @ T(0, ta / 2)
-        if k == 3: edge(s, 'apr', M @ T(0, -ta / 2), Lk, F, lambda x: .2 + 4.4 * G_(x, 0, .55) + .5 * G_(x, Lk, .5), out, 'palow', ta, 2, 71, 200); continue
+        if k == 3: edge(s, 'apr', M @ T(0, -ta / 2), Lk, F, lambda x: .05 + 4.4 * G_(x, 0, .36) + .10 * G_(x, Lk, .5), out, 'palow', ta, 4, 71, 200); continue
         w_ = [(Lk / 2, .85, F + 1.3, F + 3.3)] if k in (1, 4) else []; wall(s, f'ap{k}', M, Lk, F, 5.2, w_, (), out, ['palod2', 'palow'], th=ta, step=2.5, zs=[F, F + 1.6, 5.2], corner=(0, 0), trim=None, frames=False, make=partial(mpanel, reveal='palow'), mat='brick', core='brick', seed=80 + k)
         for w in w_: grille(s, f'apg{k}', M, w[0], w[1], w[2], w[3], ta, .4, k); archtop(s, f'apa{k}', M, w[0], w[1] - .02, w[3], .4, ta, out, 'palow', 'whitel')
     b = MB(); top = (0, N / 2 + .0, 7.3)
