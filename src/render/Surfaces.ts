@@ -68,7 +68,7 @@ let order = Object.keys(SURF), ids = new Map(order.map((n, i) => [n, i]));
 /** The pictures of a map, in the order in which they lie in the stack. */
 export const picturesOf = (green = false, city = false, sea = false, more: string[] = []) => [...texOf(green, city, sea), ...more, ...(green ? [] : GREEN_TEX)];
 /** Maps that bring one of these pictures lie far from Finland: there sacks, boxes, wagons and posters come without their Finnish words (tools/gen/wordless.py). */
-const ABROAD = new Set(['e_cut', 'gr_pave', 'bu_gold', 'pa_gilt', 'sh_neon', 'nf_rock', 'hl_brick']), WORDS = new Set(['signs', 'signs2', 'signs3', 'kaluste', 'koti']);
+const ABROAD = new Set(['e_cut', 'gr_pave', 'bu_gold', 'pa_gilt', 'sh_neon', 'nf_rock', 'hl_brick']), WORDS = new Set(['signs', 'signs2', 'signs3', 'kaluste', 'koti', 'saarikyltit']);
 /** Surfaces that no model of the neon city uses: they go to the end of its list, because a map can only have 256. */
 const NOT_IN_CITY = new Set('snowcap pale palev wagon fieldstone villar villab villaw paperj palo palot palor palog kansi jgreen maalattia bambuv aalto aaltog fungus harmaalauta kangasv kangass palob palow palod paloc palod2 palov lumi jaa tar2 tunnelstone limew limeb limefloor bluewood orangef opusred tentsand tentit uksand itsand dksand flimsy flimsyr bottleg itkasa tinsand dgelb dgruen uslack'.split(' '));
 /** On the island in the far north walls are of grey stone, and the works by the water is painted in real ochre. */

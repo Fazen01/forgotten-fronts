@@ -72,3 +72,4 @@ The worst view is from the court over everything. The court wall is chest high, 
 - **Both sides:** eight battles, British and Japanese 4 to 4.
 - **The lake** mirrors the village and the pagoda. The far shore goes softly into the water.
 - **Far mountains** wear cover that is drawn for every pixel (`src/render/FarGrain.ts`): crowns of trees. No extra triangles.
+- Camps: ammunition boxes of each army without writing (`tools/blender/cases.py`).

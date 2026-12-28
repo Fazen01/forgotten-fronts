@@ -60,3 +60,4 @@ Cabins stand close and hide each other; the spur of the mountain cuts the map in
 - **Deep sea** is drawn with coarse blocks: 50,000 cells instead of 176,000.
 - **The oil works** are white inside, so one can see who stands there.
 - **Far mountains** wear cover that is drawn for every pixel (`src/render/FarGrain.ts`): rock with ledges and snow on them. No extra triangles.
+- Church: the gallery leads through a door into the room of the tower, a lookout over the village.

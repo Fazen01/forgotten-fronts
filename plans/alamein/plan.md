@@ -66,3 +66,4 @@ Sun 24° high in the south-east, warm; shadows long and blue. Sky clear, deep bl
 - **Kidney Ridge** shows what is left of the night at the outpost: six-pounder guns, one whole and one knocked out, and a burnt carrier. **At the halt** stand sleepers in stacks, a luggage trolley and a water cart.
 - **Between the flags** lie more burnt out tanks to hide behind, and the sand changes its colour: red stony ground on Kidney Ridge, trodden ground in the yard.
 - **Work for the graphics card:** 20 views, also the worst ones: 71 to 379 draw calls and 0.28 to 1.33 million triangles; Ruiskoski: 222 to 429 calls and 1.55 to 1.99 million.
+- Signs: the sheets with Finnish words (sacks, boxes, wagons, posters) come as wordless copies on all seven new maps (`tools/gen/wordless.py`, `ABROAD` in `src/render/Surfaces.ts`).
