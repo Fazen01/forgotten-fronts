@@ -70,19 +70,19 @@ def palotorni():
     b = MB(); b.box((1.55, 1.93, z + 1.35), (.34, .12, .46), 'darkwood', ch=.02); b.lathe([(.05, 0), (.05, .06), (.0, .07)], 'brass', 10, M=T(1.47, 1.86, z + 1.46, rx=90)); b.tube([(1.62, 1.84, z + 1.5), (1.62, 1.8, z + 1.3)], .02, 'dark', 6); b.box((1.55, 1.98, z + 1.25), (.1, .08, .6), 'oldcut', grain=2); s.put(b, 'phone', 'window', 'wood', [box(1.55, 1.93, z + 1.35, .17, .06, .23)], ghost=True, hp=8); return s
 def vartiotorni(): return tower('vartiotorni', 5.0, (5.0,), 1.75, 1.3, .3, True, 2)
 # ------------------------------------------------------------------ the loggers' bunkhouse
-def bunk(s, id, x, y, z, rz=0, L=1.95, seed=0):
-    """Two beds over each other, built of raw boards, straw and blankets on them."""
+def bunk(s, id, x, y, z, rz=0, L=1.95, seed=0, low=False):
+    """Two beds over each other, built of raw boards, straw and blankets on them. low: only the lower one, for under a window."""
     b = MB(); M = T(x, y, z, rz=rz); q = random.Random(seed)
     for sx in (-1, 1):
-        for sy in (-1, 1): b.box((sx * (L / 2 - .04), sy * .4, .85), (.07, .07, 1.7), 'lumber', M=M, grain=2)
-    for k, h in enumerate((.38, 1.24)):
+        for sy in (-1, 1): b.box((sx * (L / 2 - .04), sy * .4, .31 if low else .85), (.07, .07, .62 if low else 1.7), 'lumber', M=M, grain=2)
+    for k, h in enumerate((.38,) if low else (.38, 1.24)):
         for sy in (-1, 1): b.box((0, sy * .43, h), (L, .03, .2), 'lumber', M=M)
         grid(b, -L / 2 + .03, L / 2 - .03, -.41, .41, lambda X, Y, h=h: h + .05 + .03 * nz(X * 5 + seed, Y * 6), 'hay', 9, 4, M=M); a = q.uniform(-.5, -.1); grid(b, a, L / 2 - .06, -.445, .43, lambda X, Y, h=h: h + .11 + .035 * nz(X * 4 + seed * 2, Y * 5) - .07 * max(0, abs(Y) - .36) * 6, 'blanket' if (k + seed) % 2 else 'tent_su', 9, 6, M=M); b.box((-L / 2 + .22, 0, h + .12), (.3, .56, .1), 'burlap', ch=.04, M=M)
-    [b.box((L / 2 - .3 - .0, -.43, .55 + j * .3), (.3, .035, .05), 'lumber', M=M) for j in range(3)]; s.put(b, id, 'panel', 'wood', [mbox(M, (0, 0, .28), (L / 2, .43, .28)), mbox(M, (0, 0, 1.24), (L / 2, .43, .1))], inner=True, hp=34)
+    [b.box((L / 2 - .3 - .0, -.43, .55 + j * .3), (.3, .035, .05), 'lumber', M=M) for j in range(0 if low else 3)]; s.put(b, id, 'panel', 'wood', [mbox(M, (0, 0, .28), (L / 2, .43, .28))] + ([] if low else [mbox(M, (0, 0, 1.24), (L / 2, .43, .1))]), inner=True, hp=34)
 def kamppa():
     """Bunkhouse of a logging camp: one long room for thirty men and a kitchen, logs black with tar, a thick bed of snow on a low roof."""
     s = Set('kamppa'); W, D, F, Z, n = 15.0, 7.0, .27, .3, 12; S, E, N, O = sides(W, D); TOP = Z + n * .2 + .1; k = dict(mat='tarlog', trim='lumber', sill=True, winkw={'panes': (3, 2)}); w = lambda c: (c, 1.05, .85, 1.7)
-    logwall(s, 's', S, W, Z, n, wins=[w(1.7), w(3.9), w(8.3), w(13.3)], doors=[(6.1, 1.08, 1.95), (11.2, 1.04, 1.95)], seed=1, **k); logwall(s, 'e', E, D, Z, n, wins=[w(2.4), w(5.0)], lift=.1, seed=2, **k); logwall(s, 'n', N, W, Z, n, wins=[w(2.4), w(9.6), w(11.8), w(13.9)], doors=[(6.6, 1.04, 1.95)], seed=3, **k); logwall(s, 'w', O, D, Z, n, wins=[w(2.2), w(4.8)], lift=.1, seed=4, **k)
+    logwall(s, 's', S, W, Z, n, wins=[w(1.7), w(3.9), w(8.3), w(13.3)], doors=[(6.1, 1.08, 1.95), (11.2, 1.04, 1.95)], seed=1, **k); logwall(s, 'e', E, D, Z, n, wins=[w(2.4), w(5.0)], lift=.1, seed=2, **k); logwall(s, 'n', N, W, Z, n, wins=[w(2.4), w(9.6), w(11.8), w(13.9)], doors=[(6.6, 1.04, 1.95)], seed=3, **k); logwall(s, 'w', O, D, Z, n, wins=[w(1.96), w(5.04)], lift=.1, seed=4, **k)
     door(s, 'd1', S, 6.1, 1.04, 1.93, .29, 'planks', 118, -1, Z, 'lumber', .08); door(s, 'd2', S, 11.2, 1.0, 1.93, .29, 'planks', 100, 1, Z, 'lumber', .08); door(s, 'd3', N, 6.6, 1.0, 1.93, .29, 'planks', 96, 1, Z, 'lumber', .08)
     logwall(s, 'p', T(2.6, -D / 2, 0, rz=90), D, Z, n, doors=[(2.1, 1.04, 1.95)], lift=.1, seed=5, mat='log', trim='lumber', first=0, last=0, cross=0, sill=True); P = 25; loggable(s, 'ge', E, D, TOP + .02, P, seed=1, mat='tarlog'); loggable(s, 'gw', O, D, TOP + .02, P, seed=2, mat='tarlog'); gable_roof(s, W, D, TOP, P, .75, .7, 6, 2, snow=.36, eave='wood')
     for i, x in enumerate((-5.4, -2.6, .4, 4.9)): b = MB(); log(b, 'y', -D / 2 - .3, D / 2 + .3, (x, TOP + .02), .11, 911 + i); s.put(b, f'tie{i}', 'beam', 'log', [box(x, 0, TOP + .02, .1, D / 2, .1)])
@@ -95,8 +95,8 @@ def kamppa():
     for x, y in ((-1.4, -1), (3.7, -1), (.9, 1)): b.box((x, y * (D / 2 + .42), .04), (1.3, .5, .22), 'wood', ch=.02); B.append(box(x, y * (D / 2 + .42), -.15, .65, .25, .3))
     s.put(b, 'base', 'fixed', 'wood', B)
     # the big room: bunks along both walls, an iron stove, one long table
-    for i, x in enumerate((-6.35, -4.25)): bunk(s, f'bu{i}', x, -2.88, F, 0, seed=i); bunk(s, f'bv{i}', x + .1, 2.88, F, 180, seed=i + 3)
-    bunk(s, 'bw', -7.0, .1, F, 90, seed=8)
+    for i, x in enumerate((-6.35, -4.25)): bunk(s, f'bu{i}', x, -2.88, F, 0, seed=i, low=True); bunk(s, f'bv{i}', x + .1, 2.88, F, 180, seed=i + 3, low=True)
+    bunk(s, 'bw', -7.0, 0, F, 90, seed=8)
     b = MB(); M = T(-.6, 1.0, F); b.box((0, 0, .04), (1.2, 1.2, .08), 'brick'); b.lathe([(.3, .1), (.36, .14), (.38, .5), (.34, .9), (.2, 1.02), (.09, 1.06)], 'iron', 16, M=M); [b.tube([(math.cos(a) * .3, math.sin(a) * .3, .0), (math.cos(a) * .3, math.sin(a) * .3, .16)], .03, 'iron', 5, M=M) for a in (.8, 2.4, 3.9, 5.5)]; b.box((0, -.37, .42), (.26, .04, .24), 'iron', ch=.01, M=M); b.box((0, -.394, .4), (.18, .008, .1), 'ember', M=M); b.tube([(-.6, 1.0, F + 1.05), (-.6, 1.0, TOP + 1.9)], .085, 'iron', 10, caps=False); b.lathe([(.16, 0), (.0, .14)], 'iron', 10, M=T(-.6, 1.0, TOP + 1.98)); s.put(b, 'kamina', 'chimney', 'steel', [box(-.6, 1.0, F + .5, .38, .38, .5)], hp=300); s.mark('smoke', -.6, 1.0, TOP + 2.2); s.mark('lamp', -.6, .5, F + .5)
     table(s, 'tab', -3.6, -.55, F, 2.9, .85, 0, extra=pots, mat='lumber'); bench(s, 'b1', -3.6, -1.25, F, 2.7, mat='lumber'); bench(s, 'b2', -3.6, .2, F, 2.7, mat='lumber'); lamp(s, -3.6, -.5, F + 1.75); lamp(s, .8, -.6, F + 1.8, 'lamp2')
     # the kitchen

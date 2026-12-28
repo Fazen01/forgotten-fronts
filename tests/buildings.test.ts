@@ -1,4 +1,4 @@
-import { stormTown } from '../src/testrange/kholm';
+import { stormTown } from '../src/testrange/kholm'; import { winterRoad } from '../src/testrange/raate';
 import { describe, expect, test } from 'vitest';
 import { greenModels, models } from './models';
 import { Destruction, Structure, type Piece } from '../src/physics/Destruction';
@@ -74,5 +74,5 @@ test.each(DOORS)('%s: nothing lies in the doorway, not even something you can on
   const m = models.get(name)!, bad = new Set<string>(); for (const part of m.parts) { const a = part.geo.getAttribute('position').array; for (const [key, [s, n]] of part.range) { const [id, st] = key.split(':'), k = m.def.pieces.find((p) => p.id === id)!.kind; if (st === 'hurt' || k === 'door' || k === 'rubble') continue; for (let i = s; i < s + n; i += 3) { const v = [0, 1, 2].map((q) => part.index[i + q] * 3), pts = [...v.map((q) => [a[q], a[q + 1], a[q + 2]]), [0, 1, 2].map((q) => (a[v[0] + q] + a[v[1] + q] + a[v[2] + q]) / 3)]; if (pts.some(([x, y, z]) => Math.abs(x - mid) < half && z > z0 && z < z1 && y > floor + 0.07 && y < floor + 1.7)) bad.add(`${id} ${Math.max(...pts.map((q) => q[1])).toFixed(2)}`); } } } expect([...bad]).toEqual([]);
 });
 test('everything that stands on the winter map also exists without snow', () => {
-  /* Kholm is only ever fought over in the storm */ const storm = new Set(stormTown.packs), only = [...models.keys()].filter((k) => !greenModels.has(k) && !storm.has(k)); expect(only).toEqual([]); for (const m of greenModels.values()) for (const p of m.parts) for (const k of p.range.keys()) expect(k.startsWith('snow:')).toBe(false);
+  /* Kholm is only ever fought over in the storm, the forest road, with its signposts, only in the frost */ const storm = new Set([...stormTown.packs, ...winterRoad.packs]), only = [...models.keys()].filter((k) => !greenModels.has(k) && !storm.has(k) && !/^opaste_/.test(k)); expect(only).toEqual([]); for (const m of greenModels.values()) for (const p of m.parts) for (const k of p.range.keys()) expect(k.startsWith('snow:')).toBe(false);
 });
