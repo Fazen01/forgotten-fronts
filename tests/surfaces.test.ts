@@ -27,3 +27,7 @@ test.each(Object.keys(PLACES))('%s: a picture for every surface that is to be se
   for (const p of a.packs) { let b: Uint8Array; try { b = readFileSync(`public/assets/models/${green ? p + '_s' : p}.ffm`) as Uint8Array; } catch { continue; } for (const [k, m] of StructureModel.read(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, green)) if (on.has(k)) for (const q of m.parts) if (q.set !== 'glass') { const S = q.geo.getAttribute('surf').array; for (let i = 0; i < S.length; i += 4) if (S[i] >= n) bare.add(`${k}: ${surfaceName(S[i])}`); } }
   expect([...bare]).toEqual([]);
 }, 60000);
+
+test('the surfaces of a map fit into what every graphics chip has room for', () => {
+  const src = readFileSync('src/render/Surfaces.ts', 'utf8') as string; expect(Object.keys(SURF).length, 'there are more than fit, so this matters').toBeGreaterThan(256); expect(src).toMatch(/\bN = 256 /); expect(src).toContain('order.slice(0, N)');
+});

@@ -1,4 +1,4 @@
-import { stormTown } from '../src/testrange/kholm';
+import { stormTown } from '../src/testrange/kholm'; import { winterRoad } from '../src/testrange/raate';
 import { describe, expect, test } from 'vitest';
 import { greenModels, models } from './models';
 import { Destruction, Structure, type Piece } from '../src/physics/Destruction';
@@ -75,5 +75,5 @@ test.each(DOORS)('%s: nothing lies in the doorway, not even something you can on
 });
 /** The houses of the market and the mill, all in one file. */ const TORG = ['ryady', 'ryady_b', 'kalancha', 'dom_a', 'dom_b', 'laryok', 'prilavok', 'prilavok_b', 'lnozavod', 'kipy', 'kotelnaya', 'truba', 'sushilka', 'doski', 'vetryak'];
 test('everything that stands on the winter map also exists without snow', () => {
-  /* Kholm is only ever fought over in the storm */ const storm = new Set<string>([...stormTown.packs, ...TORG]), only = [...models.keys()].filter((k) => !greenModels.has(k) && !storm.has(k)); expect(only).toEqual([]); for (const m of greenModels.values()) for (const p of m.parts) for (const k of p.range.keys()) expect(k.startsWith('snow:')).toBe(false);
+  /* Kholm is only ever fought over in the storm, the forest road, with its signposts, only in the frost */ const storm = new Set<string>([...stormTown.packs, ...TORG, ...winterRoad.packs]), only = [...models.keys()].filter((k) => !greenModels.has(k) && !storm.has(k) && !/^opaste_/.test(k)); expect(only).toEqual([]); for (const m of greenModels.values()) for (const p of m.parts) for (const k of p.range.keys()) expect(k.startsWith('snow:')).toBe(false);
 });

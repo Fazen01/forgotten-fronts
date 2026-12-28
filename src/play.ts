@@ -6,6 +6,7 @@ import { NameTags } from './ui/NameTags';
 import { BattleHud } from './ui/BattleHud';
 import { button, el, svg } from './ui/el';
 import { onSetting, sizesOf, store } from './ui/settings';
+import { watchLag } from './ui/LagLog';
 import { LEVELS } from './battle/War';
 import { FLAG, type Front } from './ui/fronts';
 import type { Menu } from './ui/menu';
@@ -33,11 +34,13 @@ export async function play(front: Front, menu: Menu) {
     sound: () => game.audio.setVolume(store.get('sound', 50) / 100), wind: () => game.audio.setWind(store.get('wind', 50) / 100), voices: () => { game.voices = !!store.get('voices', 1); }, newsounds: () => void sounds(),
     mouse: () => { game.input.sensitivity = store.get('mouse', 100) / 100; }, invert: () => { game.input.invertY = flag('invert'); }, deadly: () => { game.deadly = !!store.get('deadly', 1); },
     level: () => { if (game.war) game.war.level = LEVELS[(['easy', 'normal', 'hard'] as const)[store.get('level', 1)] ?? 'normal']; }, bots: () => { game.wits = store.get('bots', 0) === 2 ? 'real' : 'classic'; game.war?.useWits(game.wits); },
+    fps: () => { body.toggle('fps', flag('fps')); },
     quality: () => { if (loaded) game.setQuality(quality()); }, oldlook: () => { if (loaded) game.stage.setLook(!flag('oldlook')); }, oldhands: () => hands(), oldjungle: () => jungle(),
   };
   let telling = false; onSetting((k) => { if (!telling) apply[k]?.(); }); const flip = (k: string, then: (tell: boolean) => void) => () => { telling = true; store.set(k, flag(k) ? 0 : 1); telling = false; then(true); };
   game.onHands = flip('oldhands', hands); game.onLook = flip('oldlook', () => { apply.oldlook(); says('Look', !flag('oldlook')); }); game.onSounds = flip('newsounds', (t) => void sounds(t)); const flipJungle = flip('oldjungle', jungle); game.onJungle = () => { if (twoWoods()) flipJungle(); };
-  for (const k of ['sound', 'wind', 'voices', 'mouse', 'invert', 'deadly', 'bots', 'oldhands']) apply[k](); game.quality = (['low', 'medium', 'high'] as const)[store.get('quality', 2)] ?? 'high'; void game.audio.findNew().then((yes) => { haveNew = yes; return sounds(); }); void game.audio.addVoices();
+  game.onNumbers = () => { if (body.contains('debug')) { body.remove('debug'); store.set('fps', 0); } else if (flag('fps')) body.add('debug'); else store.set('fps', 1); };
+  for (const k of ['fps', 'sound', 'wind', 'voices', 'mouse', 'invert', 'deadly', 'bots', 'oldhands']) apply[k](); game.quality = (['low', 'medium', 'high'] as const)[store.get('quality', 2)] ?? 'high'; void game.audio.findNew().then((yes) => { haveNew = yes; return sounds(); }); void game.audio.addVoices();
   /* what plays best on each map, until somebody picks another number there */ const men = store.get('size.' + front.id, front.crowd); game.size = sizesOf(front).includes(men) ? men : front.crowd; game.once = !!store.get('mode', 0);
 
   // ---------------------------------------------------------------- which side and which soldier
@@ -46,7 +49,7 @@ export async function play(front: Front, menu: Menu) {
 
   let far = 0; await game.load((f, what) => { const g = pace(f); if (g < far) return; /* a late texture */ far = g; menu.progress(g, what); }); loaded = true;
   const map = new MapView(game, $('map'), front.id); await map.prepare(() => menu.progress(0.98, 'Drawing the map')); menu.progress(1, 'Ready');
-  document.body.classList.add('ready'); game.loop.start(); for (const k of ['level', 'bots', 'oldlook', 'quality']) apply[k](); if (flag('oldhands') === game.newHands) hands(); jungle(); usePick();
+  const rate = watchLag(game, front, () => body.contains('playing') && !game.loop.paused && !document.hidden); document.body.classList.add('ready'); game.loop.start(); for (const k of ['level', 'bots', 'oldlook', 'quality']) apply[k](); if (flag('oldhands') === game.newHands) hands(); jungle(); usePick();
 
   // ---------------------------------------------------------------- the screens
   type Screen = 'menu' | 'play' | 'pick' | 'over'; const war = !!game.war, resting = () => war && (game.state === 'wait' || game.state === 'pick' || game.state === 'over');
@@ -75,6 +78,6 @@ export async function play(front: Front, menu: Menu) {
     $('stamina').style.width = `${tank ? tank.hp : game.player.body.stamina * 100}%`; $('rest').textContent = tank ? trouble(tank) : g?.reloading ? 'Reloading' : game.resting ? 'Resting the gun' : c.kind === 'throw' && c.w.item.lay ? 'Left mouse: lay it on the ground' : '';
     $('slots').replaceChildren(...(tank ? (tank.def.room ? [] : tankSlots(tank)) : k.items.map((q, i) => slot(i + 1, q.kind === 'gun' ? q.w.def.name : `${THROWS[q.id as keyof typeof THROWS].name} ${q.w.count}`, i === k.i)))); $('note').textContent = game.note.t > 0 ? game.note.text : '';
     $('hint').textContent = near ? (near.crew ? (near.v.def.room ? `F  Ride along on the ${near.v.def.name}, ${near.crew.name} drives` : `F  Take over the ${near.v.def.name} from ${near.crew.name}`) : `F  Drive the ${near.v.def.name}`) : tank && Date.now() - sat < 9000 ? (tank.def.room ? 'F  Get out    B  View from the seat    Space  Brake' : 'F  Get out    Right mouse  Gun sight    B  View from the hatch    Space  Brake') : game.player.body.climbing ? 'W  Up    S  Down    Space  Let go' : game.mineNear ? 'F  Pick up the mine' : game.store && !game.storeWait ? 'F  Take ammunition' : game.pouches ? 'F  Search the fallen soldier for ammunition' : game.store ? `More ammunition in ${game.storeWait} s` : '';
-    $('hits').textContent = game.hits.join('\n'); body.toggle('aiming', !tank && (!g || g.aim > 0.5)); body.toggle('tanking', !!tank); if (body.contains('debug')) $('debug').textContent = game.debugText();
+    $('hits').textContent = game.hits.join('\n'); body.toggle('aiming', !tank && (!g || g.aim > 0.5)); body.toggle('tanking', !!tank); if (body.contains('debug')) $('debug').textContent = game.debugText(); else if (body.contains('fps')) $('fps').textContent = rate();
   }, 100);
 }

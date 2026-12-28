@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 import { warWorld } from './warworld';
 import { away, field, only, still } from './minds';
-import { Mind } from '../src/battle/Mind';
 import { Panzer } from '../src/battle/Panzer';
 import { Soldier } from '../src/battle/Soldier';
 import { Tanker } from '../src/battle/Tanker';
