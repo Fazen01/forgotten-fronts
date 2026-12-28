@@ -27,7 +27,7 @@ const approaches = (): Approach[] => {
 };
 /** Lofoten. What stands where is decided in maps/lofoten.ts and its helpers; here it is put into the world. */
 export const north: Area = {
-  season: 'summer', woods: true, hills: true, swim: true, cold: true, sands: GROUND, year: 1944, sides: ['uk', 'de'], packs: ['salko', 'forts', 'village', 'army', 'war', 'nororbu', 'nomaa', 'nolaiva', 'notyo', 'eifel4', 'regelbau', 'satama', 'lcvp', 'ruins'], stuff: ['nf_rock', 'nf_road', 'nf_grass', 'moosbeton', 'eifelkyltit', 'kaluste', 'koti', 'laiva', 'schiefer', 'signs3', 'gr_wood', 'lime', 'saarikyltit'],
+  season: 'summer', woods: true, hills: true, swim: true, cold: true, sands: GROUND, year: 1944, sides: ['uk', 'de'], packs: ['salko', 'forts', 'village', 'army', 'war', 'nororbu', 'nomaa', 'nolaiva', 'notyo', 'eifel4', 'nobunkkeri', 'satama', 'lcvp', 'ruins'], stuff: ['nf_rock', 'nf_road', 'nf_grass', 'moosbeton', 'eifelkyltit', 'kaluste', 'koti', 'laiva', 'schiefer', 'signs3', 'gr_wood', 'lime', 'saarikyltit'],
   start: { x: uk.x, z: uk.z, yaw: uk.yaw }, camps: { uk: { ...uk }, de: { ...de } }, air: NORTH_MORNING, edge: EDGE, words: [...WORDS, ['Vestfjord', 150, 108]],
   ranges: { high: 420, reach: 3400, seed: 68, isle: beyond, snowy: true, grain: 'crag' },
   field: () => lofoten().land.field(), water: (x, z) => { const { land } = lofoten(); return land.tide?.[land.index(x, z)] ?? DRY; }, surf: (x, z) => z > 86 && x < -150, flow: () => [0.015, 0.01], trees: () => [], plants, flora: 'summer', clay: ['tunnel'], decks, buried: (x, y, z) => within([tunnel], x, y, z), rings: (x, y, z) => (tunnel.f(x, y, z) > 0 && x > 118 && x < 166 && Math.abs(z + 7) < 11 && tunnel.f(x, y + 5, z) < 0 ? 0.6 : 0),
