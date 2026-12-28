@@ -21,6 +21,13 @@ def road():
 def clay():
     """River clay: grey-brown, smooth and wet, footprints of birds, pebbles, rotten leaves; also the bed of canals and ditches."""
     n1, n2 = norm01(fnoise(N, 2.2, 8041)), norm01(fnoise(N, 1.3, 8042, lo=14)); d, _ = worley(N, 90, 8043); crack = smooth(3.4, .8, GF(d[..., 1] - d[..., 0], 1.) + 3 * (n2 - .5)) * smooth(.42, .66, n1); h = norm01(n1 * .55 + n2 * .22 - crack * .25); c = bed(8044, mix(C(66, 58, 46), C(138, 124, 100), np.clip(h * .8 + n2 * .22 - .04, 0, 1)) * (1 - .4 * crack)[..., None], h); stones(c, 240, (4, 15), ('river stone', 'river stone'), (.65, 1.1), .35); crumbs(c, 320, (5, 16), ('hay', 'polder leaf', 'dead'), (.45, .95)); tufts(c, 80, (12, 28), (2.0, 3.4), ('polder', 'polder pale'), tuft=4); cover(c, 'hl_clay', h, .8, 6, 1.0)
+def grit():
+    """Yard of the brickworks: orange brick dust trodden hard, chips and broken bricks, coal slag, puddle clay."""
+    n1, n2, n3 = norm01(fnoise(N, 2.2, 8051)), norm01(fnoise(N, 1.4, 8052, lo=12)), norm01(fnoise(N, .8, 8053, lo=60)); h = norm01(.55 * n1 + .3 * n2 + .1 * n3); col = mix(C(120, 70, 46), C(190, 118, 78), np.clip(.2 + .8 * n2, 0, 1)); col = mix(col, C(74, 62, 54), smooth(.56, .80, n1) * .62); c = bed(8054, col * (.88 + .2 * n3)[..., None], h); stones(c, 1100, (4, 13), ('brick chip', 'brick chip', 'brick chip', 'slag'), (.7, 1.2), .45); stones(c, 130, (14, 26), ('brick chip', 'brick pale'), (.8, 1.2), .4); crumbs(c, 90, (6, 16), ('hay', 'dead'), (.6, 1.0)); cover(c, 'hl_grit', h, .8, 8, 1.02)
+def field():
+    """Garden and arable land: dark crumbly river earth, stubble, straw, small weeds."""
+    n1, n2, n3 = norm01(fnoise(N, 2.0, 8061)), norm01(fnoise(N, 1.2, 8062, lo=16)), norm01(fnoise(N, .7, 8063, lo=70)); h = norm01(.35 * n1 + .45 * n2 + .25 * n3); c = bed(8064, mix(C(54, 42, 31), C(112, 90, 66), np.clip(h * .9 + .05, 0, 1)), h); stones(c, 420, (5, 17), ('clod', 'clod', 'river stone'), (.65, 1.15), .5); crumbs(c, 420, (8, 24), ('hay', 'hay', 'dead'), (.65, 1.15)); tufts(c, 420, (12, 26), (1.9, 3.2), ('polder', 'polder pale', 'hay'), None, (.6, 1.05), (.2, .8), .5, 4); cover(c, 'hl_field', h, .85, 7, 1.0)
+PAL.update({'brick chip': (C3(.230, .075, .035), C3(.620, .260, .130), C3(.5, .3, .2)), 'brick pale': (C3(.380, .220, .130), C3(.720, .500, .330), C3(.6, .45, .3)), 'slag': (C3(.035, .032, .032), C3(.150, .140, .135), C3(.1, .1, .1)), 'clod': (C3(.060, .040, .024), C3(.210, .150, .095), C3(.2, .15, .1))})
 if __name__ == '__main__':
-    G = {'grass': grass, 'road': road, 'clay': clay}
+    G = {'grass': grass, 'road': road, 'clay': clay, 'grit': grit, 'field': field}
     for k in sys.argv[1:] or G: G[k]()
