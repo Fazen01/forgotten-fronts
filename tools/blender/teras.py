@@ -13,15 +13,15 @@ def along(p, q):
     if math.hypot(q.x - p.x, q.y - p.y) > 1e-4: return kit44.along(p, q)
     s = 1 if q.z > p.z else -1; return Matrix(((0, 1, 0, p.x), (0, 0, s, p.y), (s, 0, 0, p.z), (0, 0, 0, 1)))
 def strut(b, p, q, w=.1, h=.1, mat='wood', M=None): b.box((math.dist(p, q) / 2, 0, 0), (math.dist(p, q), w, h), mat, grain=0, M=(M or I4) @ along(p, q))
-def ibeam(b, p, q, h=.4, w=.2, t=.03, mat='rust', M=None):
+def ibeam(b, p, q, h=.4, w=.2, t=.03, mat='girder', M=None):
     """Rolled girder from p to q: web and two flanges."""
     A = (M or I4) @ along(p, q); L = math.dist(p, q); b.box((L / 2, 0, 0), (L, t, h - t), mat, grain=0, M=A); [b.box((L / 2, 0, s * (h / 2 - t / 2)), (L, w, t), mat, grain=0, M=A) for s in (-1, 1)]
-def lattice(b, p, q, w, d, n, mat='rust', M=None, bar=.07):
+def lattice(b, p, q, w, d, n, mat='girder', M=None, bar=.07):
     """Built-up post: two channels, laced crosswise on both sides. w = how far apart, d = depth of the channels."""
     A = (M or I4) @ along(p, q); L = math.dist(p, q); [b.box((L / 2, 0, s * (w / 2 - .05)), (L, d, .1), mat, grain=0, M=A) for s in (-1, 1)]
     for i in range(n):
         a, e = L * i / n, L * (i + 1) / n; s = 1 if i % 2 else -1; [strut(b, (a, y, -s * (w / 2 - .08)), (e, y, s * (w / 2 - .08)), .02, bar, mat, A) for y in (-d / 2 - .012, d / 2 + .012)]
-def rivets(b, pts, mat='rust'): [b.box(p, (.05, .05, .05), mat, ch=.015) for p in pts]
+def rivets(b, pts, mat='girder'): [b.box(p, (.05, .05, .05), mat, ch=.015) for p in pts]
 # ------------------------------------------------------------------ frames
 def post_(s, id, sy):
     b = MB(); y = sy * (HW - .55); lattice(b, (0, y, 0), (0, y, RAIL - .75), .9, .42, 9); b.box((0, y, .12), (.9, 1.25, .24), 'concrete', ch=.03); b.box((0, y - sy * .55, RAIL - .62), (.36, 1.5, .28), 'rust'); strut(b, (0, y - sy * .1, RAIL - 1.7), (0, y - sy * 1.2, RAIL - .8), .3, .12, 'rust')
@@ -41,16 +41,18 @@ def kehys_b():
     for a, e in zip(X, X[1:]):
         strut(b, (a, 0, bend(a)), (e, 0, bend(e)), .22, .14, 'rust', M); ha, he = 2.6 * (1 - a / L) + .3, 2.6 * (1 - e / L) + .3; strut(b, (a, 0, bend(a) + ha), (e, 0, bend(e) + he), .22, .16, 'rust', M); strut(b, (a, 0, bend(a)), (e, 0, bend(e) + he), .08, .1, 'rust', M); strut(b, (a, 0, bend(a)), (a, 0, bend(a) + ha), .1, .1, 'rust', M)
     s.put(b, 'f', 'fixed', 'steel', [mbox(M, (L / 2, 0, .1), (L / 2, .16, .55))]); return s
-def rata(broken=False):
-    """Ten metres of crane rail on both sides, with a walkway of iron plates behind it."""
-    s = Set('teras_rata_b' if broken else 'teras_rata'); H = BAY / 2
+def rata(broken=False, name=None, gaps=((), ())):
+    """Ten metres of crane rail on both sides, with a walkway of iron plates behind it. gaps = where the railing is open, front and back: for stairs and for the crane."""
+    s = Set(name or ('teras_rata_b' if broken else 'teras_rata')); H = BAY / 2
     for i, sy in enumerate((-1, 1)):
         gone = broken and sy < 0; b = MB(); y = sy * (HW - 1.95); x1 = -1.2 if gone else H; ibeam(b, (-H, y, RAIL - .42), (x1, y, RAIL - .42), .84, .34, .035); b.box(((x1 - H) / 2, y, RAIL + .06), (x1 + H, .08, .12), 'steel', grain=0); s.put(b, f'b{i}', 'fixed', 'steel', [box((x1 - H) / 2, y, RAIL - .36, (x1 + H) / 2, .17, .46)])
         if gone: b = MB(); ibeam(b, (-1.0, y, RAIL - .7), (3.6, y + 1.2, .9), .84, .34, .035); s.put(b, 'fall', 'fixed', 'steel', [mbox(along((-1.0, y, RAIL - .7), (3.6, y + 1.2, .9)), (4.6, 0, 0), (4.6, .17, .42))])
         b = MB(); x1 = -1.6 if gone else H; n = max(1, round((x1 + H) / 1.25)); w = (x1 + H) / n; y0 = sy * (HW - 1.72); y1 = sy * (HW - .42); q = random.Random(i + 5)
         for k in range(n): b.box((-H + (k + .5) * w, (y0 + y1) / 2, RAIL - .02), (w - .02, abs(y1 - y0), .04), q.choice(('rust', 'iron', 'rust')), (0, q.uniform(-.5, .5), 0), grain=0)
         [strut(b, (-H, y, RAIL - .1), (x1, y, RAIL - .1), .06, .12, 'rust') for y in (y0 + sy * .06, y1 - sy * .06)]; s.put(b, f'w{i}', 'fixed', 'steel', [box((x1 - H) / 2, (y0 + y1) / 2, RAIL - .05, (x1 + H) / 2, abs(y1 - y0) / 2, .05)])
-        b = MB(); yr = sy * (HW - 1.72); m = max(2, round((x1 + H) / 2)); [b.tube([(-H + (x1 + H) * k / m, yr, RAIL), (-H + (x1 + H) * k / m, yr, RAIL + 1.0)], .022, 'rust', 5, caps=False) for k in range(m + 1) if (k + i) % 5 != 3]; [b.tube([(-H, yr, RAIL + z), ((x1 - H) / 2, yr, RAIL + z - .03), (x1, yr, RAIL + z)], .02, 'rust', 5, caps=False) for z in (.52, 1.0)]; s.put(b, f'r{i}', 'window', 'steel', [box((x1 - H) / 2, yr, RAIL + 1.0, (x1 + H) / 2, .025, .03), box((x1 - H) / 2, yr, RAIL + .52, (x1 + H) / 2, .025, .03)], hp=60)
+        yr = sy * (HW - 1.72); cuts = [-H] + [c for g in gaps[i] for c in g] + [x1]
+        for r in range(0, len(cuts), 2):
+            a, e = cuts[r], cuts[r + 1]; m = max(1, round((e - a) / 2)); b = MB(); [b.tube([(a + (e - a) * k / m, yr, RAIL), (a + (e - a) * k / m, yr, RAIL + 1.0)], .022, 'rust', 5, caps=False) for k in range(m + 1) if (k + i) % 5 != 3 or len(cuts) > 2]; [b.tube([(a, yr, RAIL + z), ((a + e) / 2, yr, RAIL + z - .03), (e, yr, RAIL + z)], .02, 'rust', 5, caps=False) for z in (.52, 1.0)]; s.put(b, f'r{i}{r or ""}', 'window', 'steel', [box((a + e) / 2, yr, RAIL + 1.0, (e - a) / 2, .025, .03), box((a + e) / 2, yr, RAIL + .52, (e - a) / 2, .025, .03)], hp=60)
     return s
 # ------------------------------------------------------------------ roof
 def katto(name, gone, seed):
@@ -76,7 +78,7 @@ def pane(b, x0, x1, z0, z1, nx, nz, q, whole, M=None, y=0):
     for i in range(nx):
         for j in range(nz):
             if q.random() < whole: a, e, c, d = x0 + i * w, x0 + (i + 1) * w, z0 + j * h, z0 + (j + 1) * h; [quad(b, p, 'sootglass', M) for p in ([(a, y, c), (e, y, c), (e, y, d), (a, y, d)], [(e, y + .004, c), (a, y + .004, c), (a, y + .004, d), (e, y + .004, d)])] if q.random() < .72 else [b.add([(a, y, c), (e, y, c), (a, y, d)], [(0, 1, 2)], [[(0, 0), (1, 0), (0, 1)]], 'sootglass', M=M), b.add([(a, y + .004, d), (e, y + .004, c), (a, y + .004, c)], [(0, 1, 2)], [[(0, 0), (1, 0), (0, 1)]], 'sootglass', M=M)]
-def masonry(b, M, polys, th, out='palob', inn='brick'):
+def masonry(b, M, polys, th, out='palob', inn='kalkki'):
     """Brick wall of any outline: polys = lists of (x, z), counted against the clock seen from outside."""
     for p in polys:
         n = len(p); h = th / 2; f = [(x, -h, z) for x, z in p]; k = [(x, h, z) for x, z in p]; b.add(f, [tuple(range(n))], [[(x / 1.0, z / 1.0) for x, z in p]], out, M=M); b.add(k, [tuple(range(n))[::-1]], [[(-x, z) for x, z in p][::-1]], inn, M=M)
@@ -153,8 +155,8 @@ def ramppi():
 def uuni():
     """Open-hearth furnace on the charging floor: brick held together by iron, three doors toward the back wall and a spout over the casting side."""
     s = Set('teras_uuni'); b = MB(); X, Y0, Y1, Z = 4.1, 3.1, 7.3, DECK + 3.0; prof = [(Y0, DECK), (Y1, DECK), (Y1, DECK + 2.1), (Y1 - .6, DECK + 2.7), ((Y0 + Y1) / 2, Z + .25), (Y0 + .6, DECK + 2.7), (Y0, DECK + 2.1)]
-    n = len(prof); v = [(sx * X, y, z) for sx in (-1, 1) for y, z in prof]; b.add(v, [tuple(range(n))[::-1]], [[(p[0], p[1]) for p in prof][::-1]], 'palob'); b.add(v, [tuple(range(n, 2 * n))], [[(p[0], p[1]) for p in prof]], 'palob'); l = 0
-    for i in range(1, n): j = (i + 1) % n; e = math.dist(prof[i], prof[j]); b.add(v, [(i, j, n + j, n + i)][::1], [[(-X, l), (-X, l + e), (X, l + e), (X, l)]], 'palob' if i in (1, 6) else 'brick'); l += e
+    n = len(prof); v = [(sx * X, y, z) for sx in (-1, 1) for y, z in prof]; b.add(v, [tuple(range(n))[::-1]], [[(p[0], p[1]) for p in prof][::-1]], 'firebrick'); b.add(v, [tuple(range(n, 2 * n))], [[(p[0], p[1]) for p in prof]], 'firebrick'); l = 0
+    for i in range(1, n): j = (i + 1) % n; e = math.dist(prof[i], prof[j]); b.add(v, [(i, j, n + j, n + i)][::1], [[(-X, l), (-X, l + e), (X, l + e), (X, l)]], 'firebrick' if i in (1, 6) else 'firebrick'); l += e
     for x in (-4.0, -2.75, -1.35, 1.35, 2.75, 4.0): [ibeam(b, (x, y, DECK), (x, y, Z + .15), .24, .16, .025) for y in (Y0 - .12, Y1 + .12)]; strut(b, (x, Y0 - .1, Z + .1), (x, Y1 + .1, Z + .1), .05, .05, 'rust')
     for k, x in enumerate((-2.05, 0, 2.05)):
         b.box((x, Y1 + .06, DECK + 1.15), (1.16, .16, 1.2), 'iron', ch=.03); b.box((x, Y1 + .1, DECK + 1.1), (.84, .14, .86), 'char', ch=.01); lift = (.55, 0, .82)[k]; b.box((x, Y1 + .2, DECK + 1.12 + lift), (1.0, .1, .98), 'rust', ch=.03); [strut(b, (x + sx * .3, Y1 + .2, DECK + 1.6 + lift), (x + sx * .3, Y1 + .2, Z + .5), .03, .03, 'iron') for sx in (-1, 1)]
@@ -183,6 +185,6 @@ def porras():
     for i in range(n): b.box((x0 + (i + .5) * run, y, DECK + (i + 1) * h - .02), (run + .02, w, .035), 'rust', grain=1); B.append(box(x0 + (i + .5) * run, y, DECK + (i + 1) * h - .07, run / 2 + .01, w / 2, .07))
     [strut(b, (x0, y + sy * w / 2, DECK - .05), (0, y + sy * w / 2, RAIL - .05), .05, .26, 'rust') for sy in (-1, 1)]; b.box((.65, (y + HW - .45) / 2, RAIL - .03), (1.3, HW - .45 - y + w, .05), 'rust'); B.append(box(.65, (y + HW - .45) / 2, RAIL - .05, .65, (HW - .45 - y + w) / 2, .05)); [ibeam(b, (x, y - w / 2 + .1, DECK), (x, y - w / 2 + .1, RAIL - .1), .16, .12, .02) for x in (.1, 1.2)]; s.put(b, 's', 'fixed', 'steel', B)
     b = MB(); yr = y - w / 2; [b.tube([(x0 + (0 - x0) * k / 6, yr, DECK + rise * k / 6), (x0 + (0 - x0) * k / 6, yr, DECK + rise * k / 6 + 1.0)], .02, 'rust', 5, caps=False) for k in range(7)]; [b.tube([(x0, yr, DECK + z), (0, yr, RAIL + z), (1.3, yr, RAIL + z)], .02, 'rust', 5, caps=False) for z in (.5, 1.0)]; s.put(b, 'r', 'window', 'steel', [mbox(along((x0, yr, DECK + z), (0, yr, RAIL + z)), (math.hypot(9.1, rise) / 2, 0, 0), (math.hypot(9.1, rise) / 2, .025, .03)) for z in (.5, 1.0)], hp=60); return s
-def terashalli(): return [kehys(), kehys_b(), rata(), rata(True), katto('teras_katto_a', .22, 3), katto('teras_katto_b', .5, 8), katto('teras_katto_c', .95, 12), seina('teras_seina', 'plain', 1), seina('teras_seina_ovi', 'gate', 2), seina('teras_seina_auk', 'hole', 3), seina('teras_seina_rik', 'down', 4), paaty('teras_paaty', False, 5), paaty('teras_paaty_b', True, 6), lava('teras_lava', 'arch'), lava('teras_lava_b', 'hole'), lava('teras_lava_c', 'closed'), reuna(), ramppi(), uuni(), nosturi(), porras()]
+def terashalli(): return [kehys(), kehys_b(), rata(), rata(True), rata(False, 'teras_rata_p', ((), ((1.3, 2.8),))), rata(False, 'teras_rata_n', (((-2.95, -1.05),), ((-2.95, -1.05),))), katto('teras_katto_a', .22, 3), katto('teras_katto_b', .5, 8), katto('teras_katto_c', .95, 12), seina('teras_seina', 'plain', 1), seina('teras_seina_ovi', 'gate', 2), seina('teras_seina_auk', 'hole', 3), seina('teras_seina_rik', 'down', 4), paaty('teras_paaty', False, 5), paaty('teras_paaty_b', True, 6), lava('teras_lava', 'arch'), lava('teras_lava_b', 'hole'), lava('teras_lava_c', 'closed'), reuna(), ramppi(), uuni(), nosturi(), porras()]
 TERAS = [terashalli]
 if __name__ == '__main__': main('teras', TERAS)

@@ -38,8 +38,8 @@ def kanava(name, L, gate=None, seed=0, start=None, hole=None):
 def kanava_aukko():
     """Ten metres of flue with a hole blown through the cover: fallen slabs lie as a ramp, so one can climb out here."""
     s = kanava('kanava_aukko', 10, seed=31, hole=(-3.4, 3.0)); b = MB(); B = []; q = random.Random(4)
-    for (x, y, z), (w, d, h), r in (((-1.15, -.1, -1.52), (4.1, 1.9, .24), (0, 33, 3)), ((1.9, .25, -2.3), (1.7, 1.5, .24), (6, -24, 12)), ((-2.6, .5, -.95), (1.2, 1.3, .24), (4, 28, -14))): b.box((x, y, z), (w, d, h), 'concrete', r, ch=.02); B.append(mbox(T(x, y, z, *r), (0, 0, 0), (w / 2, d / 2, h / 2)))
-    [rock(b, (q.uniform(-2.8, 2.4), q.uniform(-1.1, 1.1), KF + q.uniform(.0, .12)), q.uniform(.12, .26), k, mat='concrete', seg=6, rings=4) for k in range(14)]; s.put(b, 'f', 'fixed', 'concrete', B); return s
+    for (x, y, z), (w, d, h), r in (((-1.15, -.62, -1.52), (4.1, 1.3, .24), (0, 33, 0)), ((1.9, -.72, -2.36), (1.5, .95, .24), (6, -20, 5)), ((-2.75, -.68, -.62), (1.0, 1.1, .24), (4, 28, -6))): b.box((x, y, z), (w, d, h), 'concrete', r, ch=.02); B.append(mbox(T(x, y, z, *r), (0, 0, 0), (w / 2, d / 2, h / 2)))
+    [rock(b, (q.uniform(-2.8, 2.4), q.uniform(-1.15, .1), KF + q.uniform(.0, .12)), q.uniform(.12, .26), k, mat='concrete', seg=6, rings=4) for k in range(14)]; s.put(b, 'f', 'fixed', 'concrete', B); return s
 def kanava_ramppi(name, L=9.0, seed=0):
     """Way down into a flue: the ground falls toward +x between two brick walls. The arch at the end is where the flue begins."""
     s = Set(name, ground=False); H = L / 2; b = MB(); B = []; low = lambda x: KF * min(1, max(0, (x + H) / (L - 1)))

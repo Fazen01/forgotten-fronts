@@ -1,4 +1,4 @@
-"""Ground of a steel works that has been fought over for weeks: trodden cinders, slag, crushed stone between the rails, broken bricks. python tools/gen/works_ground.py [ash slag ballast brick]"""
+"""Ground of a steel works that has been fought over for weeks: trodden cinders, slag, crushed stone between the rails, broken bricks. python tools/gen/works_ground.py [ash slag ballast brick limewash]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hill_ground import *
 def lumps(r, col, H, layers, colour, sides=6, ao=.6, rough=.10, wild=.35):
@@ -42,6 +42,12 @@ def brick():
             L = S * (1 if r.random() < .4 else r.uniform(.35, .85)); W = S * (.48 if r.random() < .6 else .27); a = r.uniform(0, math.pi); cx, cy = r.integers(0, N, 2); m = int(math.hypot(S, W) / 2) + 6; g = np.arange(-m, m + 1); X, Y = np.meshgrid(g, g); ix = np.ix_((cy + g) % N, (cx + g) % N); u, v = X * math.cos(a) + Y * math.sin(a), -X * math.sin(a) + Y * math.cos(a); w = (mid[ix] - .5) * 7; d = np.minimum(np.minimum(u + S / 2, W / 2 - np.abs(v)), L - S / 2 - u + (w * 1.6 if L < S else 0)) + w * .25; on = smooth(-.6, .9, d); tx, ty = r.normal(0, .5, 2); top = .30 + .22 * lv + r.uniform(0, .18) + (u / S * tx + v / W * ty) * .26; hh = top + .08 * smooth(0, 4, d); s = smooth(-7, 0, d) * (1 - on); col[ix] = col[ix] * (1 - .55 * s)[..., None]
             t = r.random(); base = flat(C(120, 70, 56), C(164, 106, 84), t, X.shape); base = flat(C(150, 130, 108), C(176, 158, 134), t, X.shape) if r.random() < .07 else base; base = base * (.80 + .32 * fine[ix] - (u / S * tx + v / W * ty) * .20)[..., None]; base = mix(base, C(204, 196, 180), smooth(.58, .80, mid[ix]) * (.7 if r.random() < .4 else .15)); col[ix] = col[ix] * (1 - on)[..., None] + base * on[..., None]; H[ix] = H[ix] * (1 - on) + hh * on
     finish('w_brick', col, H, 7., 1.3)
+def limewash():
+    """Whitewash inside the halls: thin lime paint on brick, yellowed and sooty, flaked off in patches down to the brick. Laid over the brick the houses are made of."""
+    from PIL import Image
+    P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'assets', 'textures', ''); im = lambda n: np.asarray(Image.open(P + n).convert('RGB').resize((N, N), Image.LANCZOS), np.float32) / 255; b, nr = im('brick.webp'), im('brick_n.webp'); red = b[..., 0] - b[..., 2]; joint = 1 - smooth(.35, .75, red / GF(red, 40)); lum = b[..., 0] / GF(b[..., 0], 40); rel = np.clip(lum, .75, 1.25) * (1 - joint) + .72 * joint
+    big = norm01(fnoise(N, 2.0, 611, lo=2)); mid = norm01(GF(fnoise(N, 1.7, 612, lo=10), 1.2)); fine = norm01(fnoise(N, .8, 613, lo=60)); x = np.arange(N); run = norm01(GF(np.random.default_rng(614).random((N, N)), (120, 2.2))); q = .70 * GF(big, 2) + .27 * mid + .03 * fine; lo, hi = np.quantile(q, (.10, .15)); on = smooth(lo, hi, q) * (1 - .12 * smooth(.72, .9, fine)); edge = smooth(lo - .02, lo + .01, q) * (1 - smooth(hi, hi + .05, q))
+    lime = mix(C(196, 188, 170), C(214, 208, 194), mid); lime = mix(lime, C(150, 138, 116), .55 * smooth(.45, .85, .5 * run + .5 * big)); lime = mix(lime, C(104, 96, 86), .5 * smooth(.62, .95, .6 * run + .4 * mid)); lime = lime * (.55 + .45 * rel)[..., None]; col = b * .86 * (1 - on)[..., None] + lime * on[..., None]; col = col * (1 - .22 * edge)[..., None]; save('w_lime', np.clip(col, 0, 1)); save('w_lime_n', nr); print('w_lime')
 if __name__ == '__main__':
-    F = dict(ash=ash, slag=slag, ballast=ballast, brick=brick)
+    F = dict(ash=ash, slag=slag, ballast=ballast, brick=brick, limewash=limewash)
     for q in sys.argv[1:] or F: F[q]()

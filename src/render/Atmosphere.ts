@@ -39,6 +39,9 @@ export const DESERT_AFTERNOON: AtmosphereDef = { ...SUMMER_AFTERNOON, dust: true
   fresh: { ...SUMMER_AFTERNOON.fresh!, picture: 'sky_gabes.avif', turn: 0, sun: '#ffe6c2', sunPower: 8.8, zenith: '#1f5aa6', horizon: '#dbd5cc', glow: '#ffe4b8', fogDensity: 0.0019, ambient: 1.0, exposure: 1.04, lit: 1.7, sky: '#b9cbe4', skyLit: 0.62, climb: 2.9, veil: 8, bounce: [0.60, 0.51, 0.43], open: 1.05, leaf: 1.4, glowing: 0.5, grade: [0.46, 1.06, 0.26, 0.5] } };
 export const sunDirection = (a: AtmosphereDef) => { const e = THREE.MathUtils.degToRad(a.sunElevation), z = THREE.MathUtils.degToRad(a.sunAzimuth); return new THREE.Vector3(Math.sin(z) * Math.cos(e), Math.sin(e), -Math.cos(z) * Math.cos(e)); };
 const v3 = (c: THREE.Color | THREE.Vector3) => { const [x, y, z] = c.toArray(); return `vec3(${x.toFixed(5)},${y.toFixed(5)},${z.toFixed(5)})`; };
+/** Late October on the lower Volga, an hour before sunset: a low copper sun from the south-west, smoke and brick dust in the air, so that the sky over the horizon is brown and rose. */
+export const WORKS_EVENING: AtmosphereDef = { ...TOWN_EVENING, sunElevation: 19, sunAzimuth: 208, sun: '#ffbf86', sunPower: 6.8, zenith: '#5a7396', horizon: '#d3bfae', glow: '#ffb070', ground: '#6a6056', fogDensity: 0.0030, clouds: 0.6, ambient: 0.82, exposure: 1.32,
+  fresh: { ...TOWN_EVENING.fresh!, turn: (252 - 208) / 360, sun: '#ffc592', sunPower: 7.8, zenith: '#4d6a92', horizon: '#d8c4b2', glow: '#ffb478', fogDensity: 0.0026, ambient: 1.02, exposure: 1.36, sky: '#b6bccb', skyLit: 0.62, bounce: [0.47, 0.42, 0.36], open: 1.16, grade: [0.44, 0.96, 0.28, 0.5] } };
 /** Colour of the air in a direction. Shared by sky and fog so distant hills melt into the horizon. */
 export const skyGlsl = (a: AtmosphereDef) => `
 const vec3 SUN_DIR = ${v3(sunDirection(a))};
