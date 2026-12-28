@@ -248,7 +248,11 @@ def sa_bottich():
     s = Set('sa_bottich'); b = MB(); R, H, n = 2.5, 2.5, 18
     for k in range(n): a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n; p = lambda a, r, z: (r * math.cos(a), r * math.sin(a), z); flat(b, [p(a0, R + .12, -.4), p(a1, R + .12, -.4), p(a1, R + .12, .35), p(a0, R + .12, .35)], 'bruchstone', None, 2); flat(b, [p(a0, R, .35), p(a1, R, .35), p(a1, R * .94, H), p(a0, R * .94, H)], 'barnv', None, 2.6); b.add([p(a0, R + .12, .35), p(a1, R + .12, .35), p(a1, R, .35), p(a0, R, .35)], [(0, 1, 2, 3)], [[(0, 0), (.8, 0), (.8, .1), (0, .1)]], 'bruchstone'); b.add([p(a0, R * .94, H), p(a1, R * .94, H), (0, 0, H + .12)], [(0, 1, 2)], [[p(a0, R, 0)[:2], p(a1, R, 0)[:2], (0, 0)]], DECK); [flat(b, [p(a0, r, z), p(a1, r, z), p(a1, r, z + .1), p(a0, r, z + .1)], 'rust', None, 2) for r, z in ((R * 1.0 - .02, .8), (R * .975 - .0, 1.5), (R * .955, 2.15))]
     b.box((0, 0, H + .16), (.5, 4.5, .1), DARK, grain=1); b.tube([(0, -R + .1, .7), (0, -R - .35, .66)], .07, 'rust', 6); s.put(b, 'a', 'fixed', 'wood', [mbox(T(rz=a), (0, 0, H / 2), (R * .97, R * .4, H / 2)) for a in (0, 45, 90, 135)]); return s
-ALL = [sa_bottich, sa_wand, sa_wand_b, sa_tor, sa_bruch, sa_haufen, sa_gel, sa_gel_k, sa_stiege, sa_ende, sa_stiege_e, sa_rohr, sa_siede, sa_windturm, sa_pumphaus, sa_magazin, sa_halle, sa_pavillon, sa_stapel, sa_stapel_b, sa_stapel_n, sa_hecke]
+def sa_brunnen():
+    """The fountain of the round garden, dry since the war: a wide basin with a thick rim, a column with two bowls."""
+    s = Set('sa_brunnen'); b = MB(); b.lathe([(3.3, -.4), (3.3, .72), (2.85, .8), (2.8, .15), (0, .12)][::-1], 'granite', 20); b.lathe([(.7, .1), (.55, .5), (.32, .8), (.3, 1.7), (1.35, 2.1), (1.4, 2.22), (.25, 2.1), (.2, 2.9), (.62, 3.15), (.66, 3.24), (.12, 3.2), (.1, 3.7), (0, 3.85)][::-1], 'granite', 12)
+    s.put(b, 'a', 'fixed', 'stone', [mbox(T(rz=a), (0, 0, .18), (3.3 * .97, 3.3 * .42, .58)) for a in (0, 45, 90, 135)] + [box(0, 0, 1.9, .45, .45, 1.9)]); return s
+ALL = [sa_brunnen, sa_bottich, sa_wand, sa_wand_b, sa_tor, sa_bruch, sa_haufen, sa_gel, sa_gel_k, sa_stiege, sa_ende, sa_stiege_e, sa_rohr, sa_siede, sa_windturm, sa_pumphaus, sa_magazin, sa_halle, sa_pavillon, sa_stapel, sa_stapel_b, sa_stapel_n, sa_hecke]
 def whole(f):
     """Parts nobody can bump into still need a place in the list of solid parts."""
     def g():
