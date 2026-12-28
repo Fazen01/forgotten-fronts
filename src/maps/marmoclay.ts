@@ -70,7 +70,7 @@ export const rockTop = (x: number, z: number) => { if (!H) relief(); return look
 const sawn = (x: number, y: number, z: number) => {
   let c = FAR; const B = HALL;
   /* in front of the mountain everything is gone */ c = min(c, x + 60.9);
-  if (x < -37) { /* lower bench on both sides of the mouth, and the forecourt between them */ c = min(c, box(x, y, z, -70, -48, Y.low, 90, -54, -4.5), box(x, y, z, -70, -48, Y.low, 90, 13, 46.5), box(x, y, z, -70, -48, Y.yard, 90, -4.6, 13.1), box(x, y, z, -70, -38, Y.high, 90, -50, 40)); }
+  if (x < -37) { /* lower bench on both sides of the mouth, and the forecourt between them */ c = min(c, box(x, y, z, -70, -48, Y.low, 90, -54, -4.5), box(x, y, z, -70, -48, Y.low, 90, 13, 46.5), box(x, y, z, -70, -48, Y.yard, 90, -4.6, 13.1), box(x, y, z, -70, -38, Y.high, 90, -50, 40), box(x, y, z, -70, -44.4, Y.high, 90, -54.6, -49)); }
   c = min(c, box(x, y, z, CROWN.x0 - 0.2, CROWN.x1, Y.top, 90, CROWN.z0, CROWN.z1)); for (const i of [0]) c = min(c, open(CUTS[i], x, y, z, 0)); return max(c, -9 * 0 - 9, B.x0 - 999);
 };
 /** The hall and the shaft. */
