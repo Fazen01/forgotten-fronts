@@ -97,6 +97,7 @@ const front: Area = {
 import { meadow, summer } from './summer';
 import { marble } from './marmo';
 import { dockyard } from './telakka';
+import { bankLine } from './penger';
 import { hamlet } from './hamlet';
 import { kortteli } from './kortteli';
 import { jungle } from './jungle';
@@ -117,4 +118,4 @@ import { winterRoad } from './raate';
 import { steelWorks } from './stalingrad';
 import { creek } from './suzhou';
 import { polder } from './holland';
-export const AREAS = { front, ruiskoski: ruiska, viipuri: city, range, village, summer, meadow, hamlet, kortteli, jungle, laiva: wreckPlace, saari: island, guadalcanal: guadal, kholm: stormTown, huertgen: gorge, greatwall: wall, wadi: sands, bigwall: bigWall, bigwood: bigGorge, bigkholm: bigTown, bigwadi: bigSands, raate: winterRoad, stalingrad: steelWorks, suzhou: creek, holland: polder, marmo: marble, telakka: dockyard } as const; export type AreaName = keyof typeof AREAS;
+export const AREAS = { front, ruiskoski: ruiska, viipuri: city, range, village, summer, meadow, hamlet, kortteli, jungle, laiva: wreckPlace, saari: island, guadalcanal: guadal, kholm: stormTown, huertgen: gorge, greatwall: wall, wadi: sands, bigwall: bigWall, bigwood: bigGorge, bigkholm: bigTown, bigwadi: bigSands, raate: winterRoad, stalingrad: steelWorks, suzhou: creek, holland: polder, marmo: marble, telakka: dockyard, penger: bankLine } as const; export type AreaName = keyof typeof AREAS;
