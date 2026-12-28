@@ -6,6 +6,7 @@ import { noise } from './Land';
 import marks from './rodosmarks.json';
 import { corner, kindOf, plotAt, tilled } from './rodosfields';
 import { BASES, FLAGS, GROVE, LIE, VALLEY, special, fromBay, gapAt, groveAt, level, onWay, rodos, slopeAt, toBay } from './rodos';
+import { ENDS, RISERS } from './rodosplan';
 import { INNER, OUTER, ROCK, SHAFTS, along, rim, type Path } from './rodosclay';
 import { OUTCROPS } from './rodosprops';
 import { TEMPLE, WALLS, YARD } from './rodossites';
@@ -26,7 +27,10 @@ export function plants(hf: Heightfield): Plant[] {
   // ---- the town: bougainvillea beside the stairs, lemon trees in the corners, the plane tree, tamarisks along the quay
   { const B = (k: string, R: number, a: number, y: number, s: number, rot = r.range(0, 6.283)) => { const [x, z] = fromBay(R, a); tree(k, x, z, s, rot, y); };
     B('planeA', 85.4, 30.4, level(2), 0.84); for (const [R, a, k] of [[69.0, -57.4, 1], [69.2, 12.8, 1], [81.8, -26.8, 2], [81.9, 5.6, 2], [94.6, -9.6, 3], [94.7, 47.6, 3], [107.6, 9.6, 4], [107.4, 33.2, 4], [81.6, 49, 2], [69.1, 52.6, 1]] as const) B('bougW', R, a, level(k), r.range(0.95, 1.2), (-a * Math.PI) / 180);
-    for (const a of [-54.6, -18.6, 26, 43.4, -72.4]) B('tamarisk', 51.2, a, level(0), r.range(0.62, 0.8)); for (const [R, a, k] of [[110.5, -8, 4], [111, 6, 4], [110.6, 27, 4], [111, 39, 4]] as const) B(k === 4 && a > 20 ? 'cypB' : 'lemon', R, a, level(k), r.range(0.9, 1.1)); B('cypB', 88.6, 50.6, level(2), 0.95); }
+    for (const a of [-54.6, -18.6, 26, 43.4, -72.4]) B('tamarisk', 51.2, a, level(0), r.range(0.62, 0.8)); B('tamarisk', 61.8, 71.6, level(0), 0.95); B('tamarisk', 54.2, 65.4, level(0), 0.8);
+    // the banks at the ends of the terrace walls
+    for (const [k, a, out] of ENDS) for (const [d, dr, q, s] of [[2.6, 0.9, 'lentB', 1.0], [4.4, -2.6, 'oleander', 0.95], [0.9, -1.6, 'agave', 0.8], [6.2, -0.6, 'lentA', 1.0]] as const) { const R = RISERS[k].r + dr, [x, z] = fromBay(R, a + (out * d * 57.3) / R); if (!near(x, z, 1.0) && !crowd(x, z, 1.6)) tree(q, x, z, s, r.range(0, 6.283)); }
+    for (const [R, a, k] of [[110.5, -8, 4], [111, 6, 4], [110.6, 27, 4], [111, 39, 4]] as const) B(k === 4 && a > 20 ? 'cypB' : 'lemon', R, a, level(k), r.range(0.9, 1.1)); B('cypB', 88.6, 50.6, level(2), 0.95); }
   // ---- olive trees: on every terrace one row that follows it
   { const s = GROVE.step; for (let k = 2; k < 14; k++) for (const f of [0.40]) { let last: [number, number] | null = null, need = 5.4; for (let z = GROVE.z0 - 4; z < GROVE.z1 + 8; z += 0.6) { let at = 0; for (let x = GROVE.x1 + 6; x > GROVE.x0 - 8; x -= 0.6) { const a = slopeAt(land, x, z), b = slopeAt(land, x - 0.6, z); if (a < (k + f) * s && b >= (k + f) * s) { at = x; break; } } if (!at) continue; const x = at + r.range(-0.7, 0.7); if (last && Math.hypot(last[0] - x, last[1] - z) < need) continue; if (groveAt(x, z) < 0.6 || onWay(x, z) < 3.2 || near(x, z, 2.0) || base(x, z, 16) || flag(x, z, 9) || gapAt(k + 1, z) > 0.4 || crowd(x, z, 4.6)) continue; last = [x, z]; need = r.range(5.8, 9.4); tree(r.next() < 0.55 ? 'oliveA' : 'oliveB', x, z, r.range(0.82, 1.12), r.range(0, 6.283)); } } }
   // ---- single olives in the fields and above the town

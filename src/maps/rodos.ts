@@ -6,7 +6,7 @@ import { beside, curve, seg, type P2 } from './shapes';
 import { INNER, OUTER, along, castleRock, covered } from './rodosclay';
 import { dress } from './rodosdress';
 import { kindOf, plotAt, tilled, walls, type Lie } from './rodosfields';
-import { ABBEY, BAY, QUAY, RISERS, SEA, SIZE, level, toBay } from './rodosplan';
+import { ABBEY, BAY, QUAY, RISERS, SEA, SIZE, beyondWall, level, toBay } from './rodosplan';
 /** The island of Rhodes, September 1943. A white town climbs up round its bay like the seats of an old theatre; a castle rock above it, a ridge with windmills in the west, a monastery in the east, the sea on two sides. The plan behind it is in plans/rodos. */
 export * from './rodosplan';
 // ------------------------------------------------------------------ the shape of the land
@@ -35,7 +35,7 @@ function shape(land: Land) {
     h = smin(h, 0.35 + d * g + (g > 0.6 ? 2.2 * smoothstep(0, 4, d) : 0), 1.6);
     if (d < 0) h = Math.min(h, -0.28 - 1.35 * smoothstep(0, -14, d) - 5 * smoothstep(-22, -90, d) + 0.25 * noise(x / 7, z / 7, 831));
     // the steps of the town; under the lanes, which are made of stone, the earth lies a little deeper
-    const w = stepped(r, a); if (w > 0 && r > 40) { let k = 0; for (const s of RISERS) if (r > s.r + 1.45 && a > s.from - 9 && a < s.to + 9) k++; h = lerp(h, level(k) - DECK, w); }
+    const w = stepped(r, a); if (w > 0 && r > 40) { let k = 0; RISERS.forEach((s, j) => { if (a > s.from - 9 && a < s.to + 9) k += lerp(r > s.r + 1.45 ? 1 : 0, smoothstep(s.r - 4.4, s.r + 2, r), smoothstep(0.1, 1.6, beyondWall(j, r, a))); /* beyond the end of a wall the step is a bank of earth */ }); h = lerp(h, level(k) - DECK, w); }
     { const u = Math.abs(x - BAY.x), q = z > BAY.z - 4 && z < 116 ? smoothstep(60, 57, u) * smoothstep(117, 113.5, z) * smoothstep(BAY.z - 4, BAY.z, z) : 0; if (q > 0 && u > 40) h = lerp(h, QUAY - DECK, q); }
     // the bay: level sand one can wade through, deeper in the middle, open to the south
     if (r < BAY.r + 1.45 || (Math.abs(x - BAY.x) < BAY.r + 1.45 && z > BAY.z && z < 150)) { const mouth = z > BAY.z ? smoothstep(118, 150, z) : 0; h = Math.min(h, -0.95 - 0.9 * smoothstep(34, 8, r) - 2.4 * mouth + 0.10 * noise(x / 5, z / 5, 832)); }
@@ -82,7 +82,7 @@ function paint(land: Land) {
     if (s === 0 && tilled(LIE, x + 1.4 * n + fx, z + fz) > 0.5) { const q = kindOf(...plotAt(x + 0.5 * n + fx, z + fz)); s = q === 'stubble' ? S_.earth : q === 'fallow' ? S_.reg : S_.soil; }
     if (s === 0 && n + 0.4 * noise(x / 31, z / 31, 842) + 0.11 * fx > 0.62) s = S_.rock; /* the hill of the windmills: old threshing ground, red earth and bare stone in turn */ if (s === 0 && x < -168) { const q = noise(x / 13, z / 13, 843) + 0.5 * noise(x / 3.6, z / 3.6, 844); s = q > 0.34 ? S_.earth : q < -0.42 ? S_.soil : s; }
     if (w < 1.7 + 0.3 * n) s = S_.track;
-    if (stepped(r, a) > 0.55 && r > BAY.r + 1 && r < 109) s = S_.pave;
+    if (stepped(r, a) > 0.55 && r > BAY.r + 1 && r < 109) { s = S_.pave; RISERS.forEach((q, j) => { const o = beyondWall(j, r, a); if (o > 0.25 + 0.15 * fx && r > q.r - 4.6 + 0.3 * fz && r < q.r + 2.6 + 0.3 * fx && o < 12) s = fx + fz > 1.4 ? S_.reg : S_.earth; }); }
     surf[i] = k(s);
   });
 }
