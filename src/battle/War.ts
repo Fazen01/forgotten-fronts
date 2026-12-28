@@ -103,7 +103,7 @@ export class War {
   }
   kill(v: Fighter, k: Fighter | null, blow: Blow) {
     if (v.down || v.out) return; v.hp = 0; v.deaths++; v.down = this.rng.range(WAIT[0], WAIT[1]); v.hit.active = false; this.battle.died(v.team); const u = this.sense.units.get(v.id); if (u) u.alive = false; this.nav.addDanger(v.pos, 7, 2.5); if (k && k !== v) { if (k.team === v.team) { this.award(k, -20, `${v.name} was one of yours`); } else { k.kills++; this.award(k, blow.head ? 12 : 10, `${blow.head ? 'Head shot, ' : ''}${v.name}`); } }
-    if (v instanceof Bot) { v.a.out(); this.unseat(v); this.leaveHull(v); v.brain!.fresh(); v.a.body.setSolid(false); } this.events.emit('died', { who: v, by: k, blow });
+    if (v instanceof Bot) { v.a.out(); this.unseat(v); this.leaveHull(v); v.brain!.fresh(); v.a.body.setSolid(false); } this.events.emit('died', { who: v, by: k, blow }); if (v.you && this.once) this.battle.forfeit(v.team);
   }
   // ---- tanks
   /** Someone of ours is on the way to this tank. */
@@ -202,6 +202,7 @@ export class War {
   /** How many had to be helped, for the tests. */ freed = 0;
   private put(b: Bot, p: V3) { this.sense.remove(b.id); /* nobody remembers him from his last life */ b.down = 0; b.hp = 100; b.hurtAt = -99; b.loud = 0; b.supply(); b.hit.active = true; const a = b.a; a.out(); a.body.setSolid(true); a.body.teleport(p); a.body.stamina = 1; const o = this.orderOf(b); a.yaw = o ? Math.atan2(-(o.x - p.x), -(o.z - p.z)) : b.team ? 0 : Math.PI; a.pitch = 0; b.brain!.fresh(); this.events.emit('born', { bot: b }); }
   /** A new round on the same ground. */
+  /** The way this battle is played: with one life the player never comes back, and the battle ends when he falls. */ once = false;
   restart() { this.assault?.restart(); const b = this.battle as unknown as { tickets: [number, number]; time: number; over: unknown }; b.tickets[0] = b.tickets[1] = this.battle.rules.tickets; b.time = 0; b.over = null; this.plan.flags.forEach((f, i) => { const p = this.battle.points[i]; p.owner = homeOf(f.side); p.hold = p.owner < 0 ? 0 : p.owner ? 1 : -1; p.men = [0, 0]; p.contested = false; p.push = -1; }); for (const h of this.hulls) { if (h.crew) this.leaveHull(h.crew); h.v.reset(); h.idle = 0; h.by = 0; h.yours = h.stuck = false; h.not = null; h.riders = []; h.shut = h.rest = 0; } this.boards.clear(); this.lifts.clear(); for (const b of this.bots) { b.ride = null; b.seat = 0; } for (const s of this.squads) s.order = s.via = null; this.pals.forget(); for (const f of this.fighters) f.kills = f.deaths = f.flags = f.points = 0; for (const m of this.bots) if (!m.out) this.put(m, this.campSpot(m.team)); this.think = 0; this.events.emit('again', {}); }
   // ---- one step
   step(dt: number) {

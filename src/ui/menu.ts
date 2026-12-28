@@ -3,7 +3,7 @@ import logo from './logo.svg?raw';
 import { button, el, svg } from './el';
 import { ALL, FLAG, FRONTS, LANDS, TESTS, type Front } from './fronts';
 import SHEETS from './sheets.json';
-import { BOTS, LEVEL, SETTINGS, SIZES, onSetting, store, type Choice, type Slider } from './settings';
+import { BOTS, LEVEL, MODE, SETTINGS, SIZES, onSetting, store, type Choice, type Slider } from './settings';
 const pic = (f: Front, small = false) => `assets/menu/${f.id}${small ? '_s' : ''}.avif`;
 /** Where the names on the little map go, so that none covers another or a flag: right or left of its mark, a little higher or lower if need be. Places in dots of a map 560 wide. */
 export function labels(marks: [string, number, number][], wide = 560): { left: boolean; down: number }[] {
@@ -70,7 +70,7 @@ export class Menu {
     const side = (f: Front) => { const box = el('div', 'choose sides'), show = () => [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === (store.get('nation', 0) ? 1 : 0)))); f.sides.forEach((n, i) => box.append(button('', () => { knock(); store.set('nation', i); show(); }, svg(FLAG[n]), LANDS[n].name))); show(); return el('div', 'row', el('div', 'what', el('span', '', 'Your side')), box); };
     const pick = (f: Front) => {
       this.picked[p] = f; name.textContent = f.name; when.textContent = f.when; about.textContent = f.about; const fact = (a: string, b: string) => el('div', '', el('dt', '', a), el('dd', '', b)); facts.replaceChildren(...(f.flags ? [fact('Flags', String(f.flags))] : []), fact('Vehicles', f.ways));
-      set.replaceChildren(side(f), ...(f.flags ? [choice(LEVEL), choice({ key: 'size.' + f.id, label: 'Soldiers on each side', d: f.crowd, options: SIZES.map((n) => [n, String(n)] as const) }), choice({ ...BOTS, about: undefined })] : [el('p', 'calm', 'No battle here. Look around as long as you like.')]), play); cards.forEach((b) => { const on = b.dataset.id === f.id; b.setAttribute('aria-pressed', String(on)); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); if (this.at === p) this.picture(f);
+      set.replaceChildren(side(f), ...(f.flags ? [choice({ ...MODE, about: undefined }), el('p', 'note', MODE.about!), choice(LEVEL), choice({ key: 'size.' + f.id, label: 'Soldiers', about: 'per side', d: f.crowd, options: SIZES.map((n) => [n, String(n)] as const) }), choice({ ...BOTS, about: undefined })] : [el('p', 'calm', 'No battle here. Look around as long as you like.')]), play); cards.forEach((b) => { const on = b.dataset.id === f.id; b.setAttribute('aria-pressed', String(on)); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); if (this.at === p) this.picture(f);
     };
     this.step1[p] = (d) => pick(all[(all.indexOf(this.picked[p]) + d + all.length) % all.length]); play.dataset.first = ''; strip.style.setProperty('--n', String(all.length)); strip.append(...cards); const s = el('section', 'maps', this.head(p === 'maps' ? 'Choose a map' : 'Test places', () => 'home'), el('div', 'words', name, when, about, facts), set, strip); pick(this.picked[p]); return s;
   }

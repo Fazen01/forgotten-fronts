@@ -19,7 +19,8 @@ export interface Presence { id: number; team: Team; x: number; z: number; y?: nu
 export const RULES = { tickets: 120, limit: 25 * 60, radius: 15, take: 13, bleed: 12 };
 /** More men on the field fall faster. With 18 on each side there are more behind them, so a round lasts about as long as with 12. */
 export const reserves = (tickets: number, size: number) => (size > 16 ? Math.round(tickets * 0.13) * 10 : tickets);
-export type Result = { winner: Holder; why: 'tickets' | 'time' };
+/** fell: the player had one life and lost it. */
+export type Result = { winner: Holder; why: 'tickets' | 'time' | 'fell' };
 /** Conquest: hold more flags than the others and they lose men faster than they can bring them up. Nothing here knows about graphics or bots. */
 export class Battle {
   readonly tickets: [number, number]; readonly points: Point[]; time = 0; over: Result | null = null;
@@ -41,6 +42,8 @@ export class Battle {
     const lead = this.held(1) - this.held(0); if (lead) { const t = lead > 0 ? 0 : 1; this.tickets[t] = Math.max(0, this.tickets[t] - (Math.abs(lead) * dt) / this.rules.bleed); }
     const [a, b] = this.tickets; if (a <= 0 || b <= 0) this.finish({ winner: a > b ? 0 : b > a ? 1 : -1, why: 'tickets' }); else if (this.time >= this.rules.limit) this.finish({ winner: Math.ceil(a) > Math.ceil(b) ? 0 : Math.ceil(b) > Math.ceil(a) ? 1 : -1, why: 'time' });
   }
+  /** One life: the player of this side fell, and with that the battle is lost at once. */
+  forfeit(t: Team) { if (!this.over) this.finish({ winner: other(t), why: 'fell' }); }
   private finish(r: Result) { this.over = r; this.events.emit('end', r); }
   get left() { return clamp(this.rules.limit - this.time, 0, this.rules.limit); }
 }
