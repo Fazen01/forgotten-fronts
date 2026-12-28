@@ -78,8 +78,8 @@ def lo_pari2(): return house('lo_pari2', twin=True, seed=6, gate=1, red=True)
 def lo_portti():
     s = town('lo_portti'); W, D, A, Z1, Z2 = 9.0, 5.0, 3.6, 4.4, 7.7; X, Y = W / 2, D / 2; th = .4
     for g in (-1, 1):  # two legs with a room for the keeper
-        for d, M, L in (('s', T(-X if g < 0 else A / 2, -Y), X - A / 2), ('n', T(-A / 2 if g < 0 else X, Y, rz=180), X - A / 2)): mock(s, f'j{d}{g + 1}', M, L, 0, Z1, [(L / 2, 1.0, 1.1, 2.7, {'lit': 5 + g} if d == 's' else {'dark': True})], 'shgreyb', style='key', seed=g + 5, depth=.4)
-        for k, M in ((0, T(g * A / 2, Y if g > 0 else -Y, rz=-90 if g > 0 else 90)), (1, T(g * X, -Y if g > 0 else Y, rz=90 if g > 0 else -90))): mock(s, f'j{"io"[k]}{g + 1}', M, D, 0, Z1, [], 'shgreyb', seed=g + 9 + k, depth=.4)
+        for d, M, L in (('s', T(-X if g < 0 else A / 2, -Y), X - A / 2), ('n', T(-A / 2 if g < 0 else X, Y, rz=180), X - A / 2)): mock(s, f'j{d}{g + 1}', M, L, 0, Z1, [(L / 2, 1.0, 1.1, 2.7, {'lit': 5 + g} if d == 's' else {'dark': True})], 'shgreyb', style='key', seed=g + 5, depth=.6)
+        for k, M in ((0, T(g * A / 2, Y if g > 0 else -Y, rz=-90 if g > 0 else 90)), (1, T(g * X, -Y if g > 0 else Y, rz=90 if g > 0 else -90))): mock(s, f'j{"io"[k]}{g + 1}', M, D, 0, Z1, [], 'shgreyb', seed=g + 9 + k, depth=.6)
     b = MB(); n = 14; R_ = A / 2; za = Z1 - 1.9; P = [(R_ * math.cos(math.pi * k / n), za + 1.35 * math.sin(math.pi * k / n)) for k in range(n + 1)]
     for sg, y in ((-1, -Y), (1, Y)):
         for k in range(n):

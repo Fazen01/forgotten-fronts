@@ -28,7 +28,7 @@ export const wild = (x: number, z: number) => {
   const wall = foot(x), up = wall - z; if (up > 0) { const c = crest(x, z, 931); h += up * (0.78 + 0.85 * c) + 5 * smoothstep(0, 5, up) * (0.4 + c) + 3 * noise(x / 7, z / 7, 932) * smoothstep(2, 14, up); }
   { const [r, y] = spur(x, z), side = 13 + 0.32 * Math.max(0, y - 8), rough = 2.4 * noise(x / 10, z / 10, 933) + 1.1 * noise(x / 3.6, z / 3.6, 934), k = smoothstep(side + 6, side * 0.34, r + rough * 0.9); if (k > 0) h = Math.max(h, lerp(h, y + rough * 0.55, k)); }
   const g = steep(x, z); h = smin(h, 0.32 + Math.max(d, -1) * g + 1.1 * Math.max(0, d - 48) + (g > 0.8 ? 1.6 * smoothstep(0, 3, d) : 0), 1.1);
-  if (d < 1) { const bay = smoothstep(-118, -96, x) * smoothstep(122, 106, x) * smoothstep(78, 66, z), bed = -0.30 - 0.92 * smoothstep(0, -9, d) - lerp(1, 0, bay) * (0.035 * Math.max(0, -d - 6) + 3.2 * smoothstep(-14, -60, d)) + 0.16 * noise(x / 6, z / 6, 935); h = lerp(bed, h, smoothstep(-1, 1, d)); }
+  if (d < 1) { const w = 13 * noise(x / 31, z / 31, 936), bay = smoothstep(-152, -92, x + w) * smoothstep(138, 100, x + w) * smoothstep(112, 60, z + w), bed = -0.30 - 0.92 * smoothstep(0, -9, d) - lerp(1, 0, bay) * (0.035 * Math.max(0, -d - 6) + 3.2 * smoothstep(-14, -60, d)) + 0.16 * noise(x / 6, z / 6, 935); h = lerp(bed, h, smoothstep(-1, 1, d)); }
   const q = islet(x, z); if (q > -9) { const top = DECK - 0.07 + 2.9 * Math.exp(-(((x + 17) / 7) ** 2 + ((z - 57) / 7) ** 2)) + 2.0 * Math.exp(-(((x - 33) / 6) ** 2 + ((z - 60) / 6) ** 2)) + 0.05 * n; h = Math.max(h, q > 0 ? Math.min(top, 0.25 + q * 0.62) : -0.3 + 0.16 * q); }
   return h;
 };

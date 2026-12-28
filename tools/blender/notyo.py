@@ -6,7 +6,7 @@ from houses44 import guard
 from burmakyla import longhull
 def no_tran():
     """Cod-oil works: a hall with boilers and belts, a net loft above with a hoist door over the quay, a boiler house of brick with a tall chimney. Gates to the quay and to the road, a stair inside and one outside."""
-    s = town('no_tran'); W, D, F, U, Z2, P, th = 24.0, 12.6, .16, 3.75, 6.3, 30, .18; S_, E_, N_, O_ = sides(W, D); X = lambda x: x + W / 2; zs = [F, F + 1.6, U, Z2]; k = dict(th=th, step=2.0, zs=zs, out='pale', inn='planks', trim='white', mat='wood', winkw={'panes': (3, 3)}); w1 = lambda x, w=1.35: (x, w, F + 1.05, F + 2.5); w2 = lambda x, w=1.1: (x, w, U + .7, U + 1.75)
+    s = town('no_tran'); W, D, F, U, Z2, P, th = 24.0, 12.6, .16, 3.75, 6.3, 30, .18; S_, E_, N_, O_ = sides(W, D); X = lambda x: x + W / 2; zs = [F, F + 1.6, U, Z2]; k = dict(th=th, step=2.7, zs=zs, out='pale', inn='planks', trim='white', mat='wood', winkw={'panes': (3, 3)}); w1 = lambda x, w=1.35: (x, w, F + 1.05, F + 2.5); w2 = lambda x, w=1.1: (x, w, U + .7, U + 1.75)
     wall(s, 's', S_, W, F, Z2, [w1(X(x)) for x in (-10.0, -7.2, 1.6, 4.4, 9.8)] + [w2(X(x)) for x in (-9.6, -6.0, 5.6, 9.6)], [(X(-3.2), 3.0, 2.75), (X(7.1), 1.1, 2.1)], seed=1, frames=True, cuts=(), **k)
     wall(s, 'n', N_, W, F, Z2, [w1(W / 2 - x) for x in (-9.6, -6.4, .6, 9.4)] + [w2(W / 2 - x) for x in (-9.6, -2.4, 5.6)], [(W / 2 - 4.6, 3.0, 2.75)], seed=2, **k)
     wall(s, 'e', E_, D, F, Z2, [w1(2.2), w2(D / 2)], [(9.4, 1.4, 2.2)], seed=3, **k); wall(s, 'o', O_, D, F, Z2, [w1(3.0), w1(9.4), w2(3.2)], (), seed=4, **k)
@@ -52,7 +52,7 @@ def no_tran():
 def rubbles_(s, L, F): [rubble(s, f'rb{i}', x, y, w, d, .5, ('palev', 'planks', 'wood'), F, 14, i) for i, (x, y, w, d) in enumerate(L)]
 def fish(b, x, y, z, L, rz, k):
     """One dried cod, few faces."""
-    M = T(x, y, z, rz=rz); P = [(0, .012), (-.16, .045), (-.66, .078), (-1, .012)]; V_ = [q for h, r in P for q in ((-r, 0, h * L), (0, -r * .45, h * L), (r, 0, h * L), (0, r * .45, h * L))]; F_ = [(i * 4 + q, i * 4 + 4 + q, i * 4 + 4 + (q + 1) % 4, i * 4 + (q + 1) % 4) for i in range(3) for q in range(4)]; b.add(V_, F_, [[(V_[i][0] * 2 + k * .13, V_[i][2]) for i in f] for f in F_], 'cod' if k % 5 < 3 else 'codd', True, M)
+    M = T(x, y, z, rz=rz); P = [(0, .02), (-.70, .068), (-1, .03)]; V_ = [q for h, r in P for q in ((-r, 0, h * L), (0, -r * .45, h * L), (r, 0, h * L), (0, r * .45, h * L))]; F_ = [(i * 4 + q, i * 4 + 4 + q, i * 4 + 4 + (q + 1) % 4, i * 4 + (q + 1) % 4) for i in range(2) for q in range(4)]; b.add(V_, F_, [[(V_[i][0] * 2 + k * .13, V_[i][2]) for i in f] for f in F_], 'cod' if k % 5 < 3 else 'codd', True, M)
 def rack(name, full=1.0, seed=0, L=8.0):
     """Frames shaped like the letter A, poles across them, cod hung over the poles in pairs. One walks through underneath."""
     s = town(name); s.ground = False; q = random.Random(seed); H = 4.3; xs = [-L / 2, 0, L / 2]

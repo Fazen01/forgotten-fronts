@@ -66,3 +66,7 @@ The worst view is from the court over everything. The court wall is chest high, 
 
 ## Steps
 1. Land, roads, water, flags; walk it. 2. Pictures for ground and walls. 3. Models: pagoda and stairways, monastery, village, temples, mill, small things. 4. Plants. 5. Dressing every place. 6. Ways for the soldiers, battles, both sides equal. 7. Map sheet, menu picture, tests.
+
+## As built
+- **Work for the graphics card:** below Ruiskoski in every view that was measured, also from the court over the lake.
+- **Both sides:** eight battles, British and Japanese 4 to 4.

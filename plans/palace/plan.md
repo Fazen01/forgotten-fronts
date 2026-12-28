@@ -59,3 +59,7 @@ Sun 24 degrees high in the south-west, clear and a little cool; the trees themse
 
 ## Frame rate
 Worst views: from the upper windows over the garden, and over the lawns. Rows of limes and hedges cut them. Halls are only drawn when one can see into the palace. Rule: no view may cost more than Ruiskoski.
+
+## As built
+- **Work for the graphics card:** below Ruiskoski in every view that was measured, also from the upper windows over the garden.
+- **Both sides:** eleven battles, Soviets and Germans 6 to 5.

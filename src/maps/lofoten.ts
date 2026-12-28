@@ -30,7 +30,7 @@ function paint(land: Land) {
     if (n2 + 0.5 * n > 0.12) s = S_.heath; else if (n2 * 0.6 - 0.7 * n > 0.22) s = S_.dry; if (meadow(x, z) > 0.45) s = n2 - 0.6 * n > 0.42 ? S_.dry : S_.grass; if (Math.hypot(x - CHURCH.x, z - CHURCH.z) < 26) s = S_.grass;
     if (ny < 0.80 + 0.05 * n || (wall > 3 && ny < 0.9)) s = S_.rock; if (wall < 3 && n + 0.5 * noise(x / 31, z / 31, 953) > 0.62 && meadow(x, z) < 0.3) s = S_.rock;
     if (d < 5 + 2.4 * n && q < 0) s = x < -168 || (x > -112 && x < 118 && d < -2) || n2 > 0.1 ? S_.sand : S_.rock; if (d < -0.5 && q < 0.5) s = S_.sand; if (q > 0.5) s = q < 3 + n ? S_.rock : S_.road; if (h < 0.35 && q > -4) s = S_.sand; if (x < -150 && d < 17 + 4 * n && z > 40) s = S_.sand;
-    if (snowy(x, h, z, ny) > 0.5) s = S_.snow; if (w < 1.9 + 0.3 * n) s = S_.road; if (Math.max(Math.abs(x - 96) - 19, Math.abs(z - 20) - 10.5) < 0) s = S_.road; if (Math.hypot(x - FARM.x, z - FARM.z) < 9 + 2 * n) s = S_.road; surf[i] = s as SurfaceId;
+    if (d < -3 && q < -1 && h < -0.7 && n + 0.7 * noise(x / 4, z / 4, 954) > 0.42) s = S_.rock; if (snowy(x, h, z, ny) > 0.5) s = S_.snow; if (w < 1.9 + 0.3 * n) s = S_.road; if (Math.max(Math.abs(x - 96) - 19, Math.abs(z - 20) - 10.5) < 0) s = S_.road; if (Math.hypot(x - FARM.x, z - FARM.z) < 9 + 2 * n) s = S_.road; surf[i] = s as SurfaceId;
   });
 }
 export interface Lofoten { land: Land; things: Things }
