@@ -93,7 +93,11 @@ def carbonaia():
     for i in range(26): a = q.uniform(0, 6.28); b.tube([(math.cos(a) * (R_ + .12), math.sin(a) * (R_ + .12), -.1), (math.cos(a) * (R_ - .15), math.sin(a) * (R_ - .15), q.uniform(.45, .8))], .055, 'oldlog', 6)
     A = T(0, -R_ - .25, 0) @ T(rx=-38 + 0); [b.tube([(sx * .22, 0, 0), (sx * .22, 0, 3.0)], .04, 'oldlog', 6, M=A) for sx in (-1, 1)]; [b.tube([(-.24, 0, .3 + i * .36), (.24, 0, .3 + i * .36)], .025, 'oldlog', 5, M=A) for i in range(8)]
     s.put(b, 'k', 'fixed', 'dirt', [box(0, 0, .45, 2.55, 1.5, .6), box(0, 0, .45, 1.5, 2.55, .6), box(0, 0, .45, 2.15, 2.15, .6), box(0, 0, 1.4, 1.75, 1.75, .4), box(0, 0, 2.0, 1.05, 1.05, .42)]); s.mark('smoke', 0, 0, H + .1); return s
-def apuane(): return [f() for f in (blocco_a, blocco_b, blocco_c, lastre, lizza, binario, carrello, derrick, muro_a, muro_b, fontana, edicola, carbonaia)]
+def lampada():
+    """Miner's lamp in an iron cage. It hangs on the ceiling of a tunnel at height 0."""
+    b = MB(); b.lathe([(0, .06), (.10, .06), (.10, -.05), (.06, -.09), (0, -.09)][::-1], 'iron', 10); b.lathe([(0, -.27), (.055, -.23), (.06, -.15), (.035, -.09), (0, -.09)], 'flame', 9); [b.tube([(math.cos(a) * .055, math.sin(a) * .055, -.08), (math.cos(a) * .10, math.sin(a) * .10, -.19), (0, 0, -.32)], .006, 'iron', 4) for a in (0, 1.57, 3.14, 4.71)]
+    s = Set('lampada', ground=False); s.put(b, 'a', 'window', 'glass', [box(0, 0, -.16, .09, .09, .16)], ghost=True, hp=3); s.mark('lamp', 0, 0, -.18); return s
+def apuane(): return [f() for f in (lampada, blocco_a, blocco_b, blocco_c, lastre, lizza, binario, carrello, derrick, muro_a, muro_b, fontana, edicola, carbonaia)]
 # ------------------------------------------------------------------ the viaduct of the marble railway
 def viadotto():
     """Five arches of quarry stone, 56 metres long, the rails on top at height 0. Walls to hide behind, with gaps where shells have hit."""

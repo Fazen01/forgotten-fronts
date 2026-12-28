@@ -35,4 +35,11 @@ def rough():
     cx = warp(d[..., 0], u, w); px = ndi.gaussian_filter(np.cos(a[c]) * k[c], 1.2, mode='wrap'); f = norm01(fnoise(N, 1.7, 1266, lo=8)); h = .45 * z[c] - .004 * cx * k[c] + .28 * f + .06 * g; h = ndi.gaussian_filter(h, 1.1, mode='wrap'); lit = .80 + .20 * z[c] + .10 * px + .05 * soft(1271, 5); b = b * ndi.gaussian_filter(lit, 1.2, mode='wrap')[..., None]
     crack = smooth(6, 0, e) * smooth(.35, .7, norm01(soft(1267, 40))); b = mix(b, C(138, 122, 100), crack * .55); b = b * (1 - .22 * smooth(4, 0, e))[..., None]; stain = smooth(.55, .85, norm01(soft(1268, 50) + .3 * soft(1272, 9))); b = mix(b, C(190, 176, 152), stain * .45); h -= crack * .2
     save('marmorough', b); nrm('marmorough', h, 5.5); print('marmorough', b.mean((0, 1)).round(3))
-if __name__ == '__main__': [dict(cut=cut, floor=ground, rough=rough)[n]() for n in sys.argv[1:] or ('cut', 'floor', 'rough')]
+def gravel():
+    """The yard in front of the quarry: chips of white marble, trodden into pale dust."""
+    b = np.zeros((N, N, 3)) + C(188, 184, 172); f = norm01(fnoise(N, 1.4, 1291, lo=10)); b = b * (.90 + .16 * f)[..., None]; h = .20 + .06 * f; tread = smooth(.40, .66, norm01(soft(1292, 60) + .5 * soft(1293, 18)))
+    for n, seed, some, top in ((5600, 1294, .52, .26), (1500, 1297, .30, .46), (420, 1300, .12, .62)):
+        d, cell = worley(N, n, seed); u, w = 2.2 * soft(seed + 1, 5), 2.2 * soft(seed + 2, 5); c = warp(cell[..., 0], u, w); e = warp(d[..., 1] - d[..., 0], u, w); R = np.random.default_rng(seed); q, s, a, k = R.random(n + 1), R.random(n + 1), R.uniform(0, 6.28, n + 1), R.random(n + 1); size = np.sqrt(N * N / n); on = (q[c] < some * (1.25 - .75 * tread)); m = ndi.gaussian_filter(on * smooth(size * .10, size * .22, e), .7, mode='wrap'); cx = warp(d[..., 0], u, w) / size
+        rim = ndi.gaussian_filter(m, size * .16, mode='wrap') * (1 - m); b = b * (1 - .50 * rim)[..., None]; col = mix(C(233, 232, 227), C(170, 174, 178), (s[c] ** 2.2)[..., None] if False else s[c] ** 2.2); col = col * (.88 + .16 * np.cos(a[c]) * k[c] * (cx - .3) + .08 * f)[..., None]; b = mix(b, col, m); h = np.maximum(h, m * (top * (.75 + .25 * k[c]) + .10 * (1 - cx)))
+    save('marmoghi', b); nrm('marmoghi', h, 5.); print('marmoghi', b.mean((0, 1)).round(3))
+if __name__ == '__main__': [dict(cut=cut, floor=ground, rough=rough, gravel=gravel)[n]() for n in sys.argv[1:] or ('cut', 'floor', 'rough', 'gravel')]

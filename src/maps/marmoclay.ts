@@ -81,9 +81,15 @@ const mat = (x: number, y: number, z: number, _nx: number, ny: number, _nz: numb
   const a = abs(min(sawn(x, y, z), cave(x, y, z))), b = abs(rockCut(x, y, z, 0)); let r = FAR; for (const w of RAMPS) r = min(r, abs(heap(w, x, y, z)));
   if (min(a, r) < 0.14) return ny > 0.6 ? 'marblefloor' : 'marblecut'; if (b < 0.5) return ny > 0.6 ? 'marblefloor' : 'marblerough'; return ny > 0.75 ? 'karsttop' : 'karst';
 };
-export const mountain: Clay = { key: 'marmo', lo: LO, hi: HI, step: 0.25, tris: 90000, dark: [0.62, 0.3], lazy: true, f, mat };
+/** Lamps on the ceilings of the tunnels and at the back of the hall, where no daylight comes: x, y (the rock they hang on), z. */
+export const LAMPS: readonly P3[] = [
+  /* the railway */ [-6.4, 7.95, 23], [-1.6, 9.3, 36], [2.2, 11.1, 50], /* the drift and its chamber */ [1.4, 6.15, 13.7], [16.6, 9.1, 7], [22.4, 9.0, 10.6], [31, 9.35, 10.4], [43, 10.8, 11.2], /* the side gallery */ [-39.2, 8.0, 28.6], [-40.4, 12.15, 39.4],
+];
+export const mountain: Clay = { key: 'marmo', lo: LO, hi: HI, step: 0.25, tris: 90000, dark: [0.52, 0.4], lazy: true, lamps: LAMPS.map(([x, y, z]) => [x, y - 0.35, z] as const), f, mat };
 export const CLAYS: Clay[] = [mountain];
 /** So deep the ground lies under the mountain; h = as high as it lay before. */
 export const under = (x: number, z: number, h: number) => { const e = min(foot(x, z), x + 61.4); return e < 0.7 ? h : min(h, lerp(h, 0.9, smoothstep(0.7, 2.6, e))); };
+/** How much steps and shots ring here: most in the hall, a little less in the tunnels, not at all under the sky. */
+export const ringing = (x: number, y: number, z: number) => { const B = HALL, W = WELL; if (x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1 && y < B.back) return x > W.x0 && z < W.z1 && y > 12 ? 0.5 : 0.9; if (x > CELL.x0 && x < CELL.x1 && z > CELL.z0 && z < CELL.z1 && y > CELL.y - 1 && y < CELL.y + CELL.high) return 0.8; if (rockTop(x, z) < y + 2.5) return 0; for (const t of TUNNELS) if (along(t, x, z) && out[0] < t.half + 0.4 && y > out[1] - 1 && y < out[1] + t.spring! + t.half + 0.5) return 0.8; return 0; };
 const kept = new Map<string, number[]>(); void floor;
 export const marmoFloors = (x: number, z: number): readonly number[] => { if (x < LO[0] || x > HI[0] || z < LO[2] || z > HI[2] || foot(x, z) < -0.8) return []; const k = `${x},${z}`; let l = kept.get(k); if (!l) kept.set(k, (l = floors(mountain, x, z))); return l; };
