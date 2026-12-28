@@ -1,11 +1,18 @@
-import { WINTER_AFTERNOON } from '../render/Atmosphere';
+import { BASES, EDGE, FLAGS, TRAILS, decks, raate } from '../maps/raate';
+import { WINTER_NOON } from '../render/Atmosphere';
 import type { Area } from './areas';
-import { smoothstep } from '../core/math';
-const SHOW: [string, number, number, number, number?][] = [['palotorni', 0, 0, 0], ['vartiotorni', 14, 0, 0], ['kamppa', 34, 0, 0], ['rajatupa', 60, 0, 0], ['rajapylvas_fi', 70, 5, 0], ['rajapylvas_su', 73, 5, 0], ['rajapuomi', 72, 9, 0], ['laavu', 82, 0, 0],
-  ['jaapino_a', 0, 40, 0], ['jaapino_b', 8, 40, 0], ['jaapino_c', 15, 40, 0], ['jaakasa', 21, 40, 0], ['jaareki', 28, 40, 0], ['avanto', 42, 44, 0], ['jaaluiska', 33.4, 44, 0], ['kalamaja', 36, 34, 0], ['kallio_a', -30, 0, 0], ['kallio_b', -40, 0, 0], ['kallio_c', -50, 0, 0], ['jaaputous', -50, 42, 0, -9], ['pukkisilta', -50, 70, 0, 0],
-  ['ba10', 0, -40, 0], ['komsomolets', 8, -40, 0], ['tykki45', 15, -40, 0], ['tykki76', 22, -40, 0], ['esikuntabussi', 30, -40, 0], ['pajaauto', 38, -40, 0]];
-const gorge = (x: number, z: number) => -9 * smoothstep(11, 4.5, Math.abs(x + 50)) * smoothstep(38, 43, z);
+const { fi, su } = BASES;
+/** The road to Raate, a big winter map. What stands where is decided in maps/raate.ts; here it is put into the world. */
 export const winterRoad: Area = {
-  year: 1940, sides: ['fi', 'su'], packs: [...new Set(SHOW.map((s) => s[0]))], stuff: ['jaapinta', 'jaaputous', 'graniitti'], start: { x: 0, z: 26, yaw: 0 }, tanks: [], air: { ...WINTER_AFTERNOON, sunAzimuth: 150, sunElevation: 16 },
-  ground: gorge, surface: () => 0, trees: (hf) => { const K = ['tykkyA', 'tykkyB', 'tykkyC', 'spruceA', 'tykkyA', 'spruceB', 'tykkyB'] as const, o = []; for (let i = 0; i < 260; i++) { const x = -110 + (i % 13) * 4.1 + Math.sin(i * 7) * 1.4, z = 30 + Math.floor(i / 13) * 6 + Math.cos(i * 5) * 2 - 60; if (Math.abs(x + 50) < 16) continue; o.push({ x, y: hf.height(x, z), z, kind: K[(i * 5) % 7], scale: 0.85 + 0.35 * Math.abs(Math.sin(i * 3)), rot: i }); } return o; }, build(g) { for (const [n, x, z, yaw, y] of SHOW) g.place(n, x, z, yaw, y); },
+  year: 1940, sides: ['fi', 'su'], packs: ['kamppa', 'paja', 'lato', 'savusauna', 'sauna', 'woodshed', 'huussi', 'laavu', 'palotorni', 'torppa', 'kalamaja', 'rajatupa', 'vartiotorni', 'navetta', 'aitta', 'cabin', 'pukkisilta', 'jaaputous', 'avanto', 'jaaluiska', 'jaapino_a', 'jaapino_b', 'jaapino_c', 'jaakasa', 'jaareki', 'kallio_a', 'kallio_b', 'kallio_c', 'rajapylvas_fi', 'rajapylvas_su', 'rajapuomi', 'ba10', 'komsomolets', 'tykki45', 'tykki76', 'esikuntabussi', 'pajaauto', 'forts', 'village', 'army', 'wrecks'],
+  stuff: ['jaapinta', 'jaaputous', 'graniitti'], start: { x: fi.x, z: fi.z, yaw: fi.yaw }, camps: { fi: { ...fi }, su: { ...su } }, air: WINTER_NOON, edge: EDGE, trails: TRAILS, decks: (x, z) => decks(x, z) as number[],
+  get hulks() { return raate().hulks; },
+  tanks: [['vickers', -205, -47, -1.9], ['sisu', -238, -62, -1.75], ['sisu', -230, -58.6, -1.75], ['t26', 200, 60, 1.4], ['zis5', 232, 66, 1.35], ['zis5', 224, 64.4, 1.35]],
+  words: [['To Suomussalmi', -222, -36], ['To Raate and Russia', 214, 40], ['Lake', -30, 170], ['Bridge', 76, -36], ['Gorge', 50, 40], ['Border', 188, -90]],
+  field: () => raate().land.field(), trees: () => raate().trees, ruts: () => { const m = raate(); return m.land.ruts(Object.entries(m.roads).map(([k, marks]) => ({ marks, half: k === 'main' ? 2.9 : 2.3 }))); },
+  war: { flags: FLAGS, rules: { tickets: 160, limit: 30 * 60 }, roads: () => { const r = raate().roads; return [r.ice, r.hill, r.main.filter((m) => m.x < -205), r.main.filter((m) => m.x > 190)]; } },
+  build(g) {
+    const m = raate(); for (const t of m.things.items) { const s = g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); if (s && t.hurt) g.broken.wreck(s, { x: 0, z: 5 }); } for (const b of m.banks) g.bank(b); g.scatter.add(m.things.stones); for (const p of m.poles) g.poles(p);
+    for (const f of FLAGS) g.flag(f.x, f.z, f.side, f.name); g.flag(fi.x + 9, fi.z + 6, 'fi', 'Finnish camp'); g.flag(su.x - 9, su.z - 4, 'su', 'Soviet camp');
+  },
 };

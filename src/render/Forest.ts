@@ -7,7 +7,7 @@ import type { Quality } from './Pipeline';
 import type { V3 } from '../core/math';
 import { firstSplit, shadowInSight, type Sight } from './Shadows';
 export type Species = 'spruceA' | 'spruceB' | 'spruceC' | 'pineA' | 'birchA' | /** Only on green maps: */ 'pineB' | 'birchB' | 'alderA' | /** Clipped lime tree of the town. */ 'limeA' | /** Spruces bent under snow, only where a map asks for them. */ 'tykkyA' | 'tykkyB' | 'tykkyC';
-export interface Tree { x: number; y: number; z: number; kind: Species; scale: number; rot: number }
+export interface Tree { x: number; y: number; z: number; kind: Species; scale: number; rot: number; /** Felled before the battle. */ lies?: import('../physics/Timber').Lies }
 /** Trees with a file of their own, which is fetched only where they grow: model, far picture and how many trees are in it. */
 const HEAVY = { model: 'nature_t', far: 'impostors_t', cols: 3 };
 const INFO: Record<Species, { h: number; cell: number; trunk: number; own?: typeof HEAVY }> = { spruceA: { h: 14.5, cell: 0, trunk: 0.2 }, spruceB: { h: 9.5, cell: 1, trunk: 0.15 }, spruceC: { h: 3.1, cell: 1, trunk: 0 }, pineA: { h: 15.5, cell: 2, trunk: 0.2 }, birchA: { h: 11.5, cell: 3, trunk: 0.14 }, pineB: { h: 19.5, cell: 4, trunk: 0.23 }, birchB: { h: 6.8, cell: 5, trunk: 0.09 }, alderA: { h: 5.6, cell: 6, trunk: 0.08 }, limeA: { h: 9.4, cell: 7, trunk: 0.17 }, tykkyA: { h: 13.5, cell: 0, trunk: 0.16, own: HEAVY }, tykkyB: { h: 8.4, cell: 1, trunk: 0.12, own: HEAVY }, tykkyC: { h: 3.5, cell: 2, trunk: 0, own: HEAVY } };

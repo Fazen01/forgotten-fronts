@@ -2,6 +2,8 @@ import type { V3 } from '../core/math';
 import table from './leaves.json';
 interface Kind { /** Rows = height, columns = distance from the trunk: how much of the view a metre takes away. */ m: number[][]; r: number; h: number; dense: boolean }
 export interface Plant { /** Name of the model. */ n: string; x: number; y: number; z: number; s: number; /** The tree it belongs to, if it can fall. */ i?: number }
+/** The crown of a tree that lies on the ground, as a row of small bushy ones. h = height of the tree. */
+export const lyingCrown = (t: { x: number; y: number; z: number; scale: number; lies?: { x: number; z: number; cut: number; angle: number } }, h: number): Plant[] => { const l = t.lies, o: Plant[] = []; if (l) for (let s = h * 0.24; s < h * 0.9; s += 1.1) { const k = Math.sin(l.angle) * s; o.push({ n: 'spruceC', x: t.x + l.x * k, y: t.y + l.cut + Math.cos(l.angle) * s - 0.9, z: t.z + l.z * k, s: 0.9 * (1.15 - s / h) }); } return o; };
 const CELL = 6, { dr, hz } = table, KINDS = { winter: read(table.winter), summer: read({ ...table.summer, ...table.tropic }), woods: read(table.woods), grove: read({ ...table.summer, ...table.grove }), oasis: read(table.oasis), hills: read(table.hills) };
 function read(t: Record<string, number[][]>): Record<string, Kind> { const o: Record<string, Kind> = {}; for (const [n, m] of Object.entries(t)) o[n] = { m, r: m[0].length * dr, h: m.length * hz, dense: 2 * dr * (m[2] ?? []).reduce((a, b) => a + b, 0) > 2 }; return o; }
 /** Branches and bushes. Bullets go through them and nobody bumps into them, but one cannot see through them: not the player, and not the bots either. leaves.json comes from the real models (tools/leaves.py). */

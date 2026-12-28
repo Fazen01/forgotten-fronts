@@ -8,7 +8,7 @@ import { twin } from '../render/Quick';
 import type { InSight } from '../render/Shadows';
 import { VEHICLES, type Vehicle } from './Vehicle';
 /** A tank that was knocked out before the battle: scenery and cover. top: how far the turret is turned, or 'off' when it lies upside down beside the tank. */
-export interface HulkAt { k: 't34' | 'stug'; x: number; z: number; yaw: number; top?: number | 'off'; /** Tracks that have come off. */ l?: boolean; r?: boolean; /** How deep it has sunk into the ground, and how much it leans to its side. */ sunk?: number; lean?: number }
+export interface HulkAt { k: 't34' | 'stug' | 't26' | 'vickers'; x: number; z: number; yaw: number; top?: number | 'off'; /** Tracks that have come off. */ l?: boolean; r?: boolean; /** How deep it has sunk into the ground, and how much it leans to its side. */ sunk?: number; lean?: number }
 const Y = new THREE.Vector3(0, 1, 0), PITCH = new THREE.MeshStandardMaterial({ color: '#060505', roughness: 1 }), RUST = new WeakMap<THREE.Material, THREE.Material>();
 /** Draws and holds the wrecks. They use the same models as the driving tanks, painted in rust and soot, and nothing about them moves: they cost next to nothing. */
 export class Hulks {
