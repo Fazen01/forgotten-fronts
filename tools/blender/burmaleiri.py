@@ -2,6 +2,7 @@
 Run: FF_SUMMER=1 tools/blender/build.sh burmaleiri.py"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from burmamylly import *
+from cases import boxes_uk, boxes_jp
 ST = 'olkih'
 def b_olki():
     """Stack of rice straw round a pole."""
@@ -104,5 +105,7 @@ def b_tikkaat():
     """Ladder of one long bamboo that leans on a toddy palm, and the pots of the man who climbs it for the juice. The palm stands at 0, 0."""
     s = Set('b_tikkaat'); b = MB(); H = 9.2; [b.tube([(-.95 + sg * .02, sg * .24, -.2), (-.62, sg * .20, H * .5), (-.30, sg * .15, H)], [.045, .04, .03], BP, 6) for sg in (-1, 1)]; at = lambda z: -.95 + .65 * z / H; [b.tube([(at(z), -.27, z), (at(z), .27, z)], .022, BP, 5) for z in [.35 + .42 * i for i in range(21)]]; s.put(b, 'a', 'wall', 'wood', [mbox(T(-.62, 0, H / 2, ry=math.degrees(math.atan2(.65, H))), (0, 0, 0), (.04, .25, H / 2))], hp=60)
     b = MB(); [b.lathe([(0, 0), (.13, .02), (.19, .14), (.17, .26), (.09, .32), (.11, .36), (.09, .36), (.07, .32)], 'black_b', 10, T(x, y, z)) for x, y, z in ((-1.2, .7, 0), (-.9, .95, 0), (-1.4, 1.05, 0), (-1.05, 1.3, 0))]; b.tube([(-1.6, .6, .5), (-.6, 1.5, .52)], .03, BP, 5); s.put(b, 'k', 'panel', 'wood', [box(-1.15, 1.0, .18, .36, .4, .18)], hp=12); return s
-ALL = [b_olki, b_lyhteet, b_koju, b_aidake_a, b_aidake_b, b_raunio_a, b_raunio_b, b_raunio_c, b_raunio_d, b_varjokatos_a, b_varjokatos_b, b_varjomaa, b_pudotus, b_katos, b_porras_p, b_tikkaat]
+def b_laatikot_uk(): return boxes_uk('b_laatikot_uk')
+def b_laatikot_jp(): return boxes_jp('b_laatikot_jp')
+ALL = [b_laatikot_uk, b_laatikot_jp, b_olki, b_lyhteet, b_koju, b_aidake_a, b_aidake_b, b_raunio_a, b_raunio_b, b_raunio_c, b_raunio_d, b_varjokatos_a, b_varjokatos_b, b_varjomaa, b_pudotus, b_katos, b_porras_p, b_tikkaat]
 if __name__ == '__main__': main('burmaleiri', ALL)

@@ -4,6 +4,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from palatsikit import *
 from puisto import Green, hedge
 from yard44 import cartwheel
+from cases import boxes_de
 class Out(Green):
     """Stands in the open: nothing of it belongs to the inside of a house."""
     def put(s, *a, **k): k.pop('inner', None); return super().put(*a, **k)
@@ -84,4 +85,5 @@ def tl_aarteet():
     """Things that still stand on the stones and wait to be loaded: crates, trunks, a golden chair, pictures against a box, something tall under a sheet."""
     s = small('tl_aarteet'); crate(s, 'k0', 0, 0, 0, 1.3, .9, .85, 4); crate(s, 'k1', 1.25, .25, 0, 1.0, .8, .7, -12, straw=True, open_=True); crate(s, 'k2', .05, .02, .85, .9, .65, .55, 16); dusted(s, 'pressu', -1.45, .2, 0, 1.0, .8, 1.75, 8, 3, .3); goldchair(s, 'tuoli', 1.0, -1.0, 0, 205); goldchair(s, 'tuoli2', -.6, -1.15, 0, 30, 'silkgreen', 80)
     b = MB(); portrait(b, T(.1, -.62, 0, rx=-14), 1.1, .95, 2); s.put(b, 'taulu', 'panel', 'wood', [mbox(T(.1, -.62, 0, rx=-14), (0, 0, .48), (.55, .05, .48))], hp=10); return s
-if __name__ == '__main__': main('keittio', [pu_kaali, pu_kurpitsa, pu_papu, pu_komposti, tl_lantala, tl_kuorma, tl_aarteet])
+def tl_laatikot_de(): return boxes_de('tl_laatikot_de')
+if __name__ == '__main__': main('keittio', [tl_laatikot_de, pu_kaali, pu_kurpitsa, pu_papu, pu_komposti, tl_lantala, tl_kuorma, tl_aarteet])

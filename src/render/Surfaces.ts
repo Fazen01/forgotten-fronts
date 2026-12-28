@@ -67,6 +67,8 @@ const SHIP = (rust: number) => ` if (vC.y < -1.5) { float flat_ = step(0.7, abs(
 let order = Object.keys(SURF), ids = new Map(order.map((n, i) => [n, i]));
 /** The pictures of a map, in the order in which they lie in the stack. */
 export const picturesOf = (green = false, city = false, sea = false, more: string[] = []) => [...texOf(green, city, sea), ...more, ...(green ? [] : GREEN_TEX)];
+/** Maps that bring one of these pictures lie far from Finland: there sacks, boxes, wagons and posters come without their Finnish words (tools/gen/wordless.py). */
+const ABROAD = new Set(['e_cut', 'gr_pave', 'bu_gold', 'pa_gilt', 'sh_neon', 'nf_rock', 'hl_brick']), WORDS = new Set(['signs', 'signs2', 'signs3', 'kaluste', 'koti']);
 /** Surfaces that no model of the neon city uses: they go to the end of its list, because a map can only have 256. */
 const NOT_IN_CITY = new Set('snowcap pale palev wagon fieldstone villar villab villaw paperj palo palot palor palog kansi jgreen maalattia bambuv aalto aaltog fungus harmaalauta kangasv kangass palob palow palod paloc palod2 palov lumi jaa tar2 tunnelstone limew limeb limefloor bluewood orangef opusred tentsand tentit uksand itsand dksand flimsy flimsyr bottleg itkasa tinsand dgelb dgruen uslack'.split(' '));
 /** On the island in the far north walls are of grey stone, and the works by the water is painted in real ochre. */
@@ -78,7 +80,7 @@ export const surfaceId = (n: string) => { const i = ids.get(n); if (i === undefi
  *  Never use 'flat' varyings here: Windows browsers draw through DirectX, which then takes a detour for every triangle (three times slower). */
 export class Surfaces {
   readonly mat: THREE.MeshStandardMaterial; readonly glass: THREE.MeshStandardMaterial; /** The pictures of all surfaces in one stack, for other materials: their names in order, colours, relief. */ readonly layers: string[]; readonly color: THREE.Texture; readonly relief: THREE.Texture; readonly noise: THREE.Texture;
-  static async create(gl: THREE.WebGLRenderer, a: Assets, size = 1024, green = false, city = false, sea = false, more: string[] = []) { const T = [...texOf(green, city, sea), ...more], [al, nr] = await Promise.all([Surfaces.stack(gl, T, true, size, a), Surfaces.stack(gl, T.map(slopesOf), false, size, a)]); return new Surfaces(al, nr, a.texture('noise', false), green, city, sea, more); }
+  static async create(gl: THREE.WebGLRenderer, a: Assets, size = 1024, green = false, city = false, sea = false, more: string[] = []) { const T = [...texOf(green, city, sea), ...more], [al, nr] = await Promise.all([Surfaces.stack(gl, more.some((n) => ABROAD.has(n)) ? T.map((n) => (WORDS.has(n) ? n + '_w' : n)) : T, true, size, a), Surfaces.stack(gl, T.map(slopesOf), false, size, a)]); return new Surfaces(al, nr, a.texture('noise', false), green, city, sea, more); }
   /** Send pictures straight from the image decoder to the graphics card. */
   private static async stack(r: THREE.WebGLRenderer, names: string[], color: boolean, size: number, a: Assets) {
     const maps = await Promise.all(names.map(async (n) => { const q = await fetch(a.url(n)); if (!q.ok) throw new Error('missing texture ' + n); return createImageBitmap(await q.blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: size, resizeHeight: size, resizeQuality: 'high' }); }));
