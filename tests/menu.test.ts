@@ -7,7 +7,7 @@ import { AREAS, type Area, type AreaName } from '../src/testrange/areas';
 import { NATIONS } from '../src/weapons/defs';
 test('the menu offers every place of the game exactly once, and says what is true about it', () => {
   expect(ALL.map((f) => f.id).sort()).toEqual(Object.keys(AREAS).sort());
-  for (const f of ALL) { const a = AREAS[f.id as AreaName] as Area; expect(f.sides, f.id).toEqual(a.sides ?? ['fi', 'su']); expect(f.flags, f.id).toBe(a.war?.flags.length ?? 0); expect(f.ways === 'None', f.id + ': vehicles').toBe(!a.tanks.length); expect(!!f.test, f.id).toBe(TESTS.includes(f)); expect(sizesOf(f)).toContain(f.crowd); expect(sizesOf(f).length, f.id).toBe(/^big/.test(f.id) ? 5 : 4); expect(f.tone).toMatch(/^#[0-9a-f]{6}$/); expect(frontOf(f.id)).toBe(f); }
+  for (const f of ALL) { const a = AREAS[f.id as AreaName] as Area; expect(f.sides, f.id).toEqual(a.sides ?? ['fi', 'su']); expect(f.flags, f.id).toBe(a.war?.flags.length ?? 0); expect(f.ways === 'None', f.id + ': vehicles').toBe(!a.tanks.length); expect(!!f.test, f.id).toBe(TESTS.includes(f)); expect(sizesOf(f)).toContain(f.crowd); expect(sizesOf(f).length, f.id).toBe(f.crowd > 18 ? 5 : 4); expect(f.tone).toMatch(/^#[0-9a-f]{6}$/); expect(frontOf(f.id)).toBe(f); }
   expect(frontOf('nowhere')).toBeNull(); for (const f of FRONTS) expect(f.flags, f.id).toBeGreaterThanOrEqual(/^big/.test(f.id) ? 6 : 5); expect(FRONTS.map((f) => f.year)).toEqual(FRONTS.map((f) => f.year).sort());
   for (const [n, l] of Object.entries(LANDS)) { expect(l.name).toBe(NATIONS[n as keyof typeof NATIONS].name); expect(FLAG[n as keyof typeof FLAG]).toContain('<svg'); }
 });
