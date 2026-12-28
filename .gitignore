@@ -1,6 +1,8 @@
 node_modules
 dist
 *.log
+# what the game wrote down about slow moments (src/ui/LagLog.ts)
+/lag
 .vite
 __pycache__
 # the raw New sounds: the game only needs public/assets/sounds/new.pack

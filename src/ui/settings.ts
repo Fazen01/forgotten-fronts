@@ -23,6 +23,7 @@ export const sizesOf = (f: { crowd: number }): readonly number[] => (f.crowd > 1
 export const SETTINGS: { title: string; rows: (Choice | Slider)[] }[] = [
   { title: 'Picture', rows: [
     { key: 'quality', label: 'Graphics', about: 'Low runs best, High looks best.', d: 2, options: [[0, 'Low'], [1, 'Medium'], [2, 'High']] },
+    { key: 'fps', label: 'Frame rate in the corner', about: 'F3 switches while you play; once more shows everything.', d: 0, options: [[0, 'Off'], [1, 'On']] },
     { key: 'oldlook', label: 'Sky and light', about: 'L switches while you play.', d: 0, options: [[0, 'New'], [1, 'Old']] },
     { key: 'oldjungle', label: 'Jungle and summer forest', about: 'J switches while you play.', d: 0, options: [[0, 'New'], [1, 'Old']] },
     { key: 'oldhands', label: 'Hands and guns', about: 'Y switches while you play.', d: 0, options: [[0, 'New'], [1, 'Old']] },
