@@ -1,5 +1,5 @@
 import type { Palace } from './palace';
-import { BASES, BREACH, GARDEN, GLASS, HEAP, HIGH, ISLAND, LOW, MAZE, PALACE, PLATEAU, POND, ROUND } from './palaceplan';
+import { BASES, BREACH, GLASS, HALL, HEAP, HIGH, ISLAND, LOW, MAZE, PALACE, PLATEAU, POND, RING, ROUND, STABLES } from './palaceplan';
 /** Which way the front of a thing looks. */
 export const S = 0, N = Math.PI, E = Math.PI / 2, W = -Math.PI / 2;
 /** The palace itself: middle part, two long parts, arcades and pavilions round the court, fence and gate, and the terrace with its stairs. */
@@ -38,11 +38,20 @@ export function garden({ things: t, land }: Palace) {
   { const m = MAZE.y; for (const [i, j, h, k] of hedges) t.add(k === 2 ? 'pu_aitaR' : 'pu_aita', MX + (i + (h ? 0.5 : 0)) * CELL, MZ + (j + (h ? 0 : 0.5)) * CELL, h ? S : E, { y: m }); const ends = new Set<string>(); for (const [i, j, h] of hedges) { ends.add(i + ',' + j); ends.add(h ? i + 1 + ',' + j : i + ',' + (j + 1)); } for (const e of ends) { const [i, j] = e.split(',').map(Number); t.add('pu_solmu', MX + i * CELL, MZ + j * CELL, S, { y: m }); } t.add('pu_huvimaja', MAZE.x, MAZE.z, S, { y: m }); }
   // the tunnel of hornbeam from the terrace to the glasshouse, in two halves
   for (const [a, n] of [[56, 9], [104, 9]] as const) for (let i = 0; i < n; i++) { const x = a + 4 * i; t.add(i === 0 || i === n - 1 ? 'pu_tunneliE' : i === (a < 80 ? 6 : 2) ? 'pu_tunneliR' : 'pu_tunneli', x, -36, S, { y: land.height(x, -36) - 0.03 }); }
-  void GARDEN; void GLASS;
 }
 /** The English park: bridges to the island, benches, what stands about. */
 export function park({ things: t, land }: Palace) {
   t.add('pu_silta', -112, 13.4, E, { y: POND + 0.62 }); t.add('pu_silta', ISLAND.x + 0.6, 40.4, E, { y: POND + 0.62 });
   for (const [x, z, a] of [[-84, 14, 2.8], [-150, 62, 0.4], [-60, 58, 1.1], [-138, -26, 0.3]] as const) t.add('pp_penkki', x, z, a, { y: land.height(x, z) });
   void BASES;
+}
+/** The round stable yard in the west: eight houses in a ring, their fronts to the middle, walls between them. */
+export function yard({ things: t }: Palace) {
+  const { x, z, r } = RING, y = STABLES.y, at = (n: string, k: number, d: number) => { const a = (k * Math.PI) / 4; t.add(n, x + d * Math.sin(a), z - d * Math.cos(a), -a, { y }); };
+  ['tl_vaunut', 'tl_talli', 'tl_portti', 'tl_talli', 'tl_talli', 'tl_palanut', 'tl_portti', 'tl_talli'].forEach((n, k) => at(n, k, r)); ['gate', 'full', 'hole', 'gate', 'hole', 'hole', 'full', 'gate'].forEach((n, k) => at({ gate: 'tl_muuriportti', hole: 'tl_muurirei', full: 'tl_muuri' }[n]!, k + 0.5, 22.25)); t.add('tl_kaivo', x - 6.5, z + 1.5, S, { y });
+}
+/** The glasshouse in the east with everything that belongs to it. */
+export function glass({ things: t, land }: Palace) {
+  const { x, z } = HALL, y = GLASS.y; t.add('lt_keski', x, z, W, { y }); t.add('lt_siipi', x, z - 19.08, W, { y }); t.add('lt_siipi', x, z + 19.08, E, { y }); t.add('lt_kattila', x + 12, z, W, { y }); t.add('lt_puutarhuri', 173, -62.4, S, { y });
+  for (const [a, k] of [[-50, 0], [-43.6, 1], [-16.4, 0], [-10, 1], [-3.6, 0]] as const) t.add('pu_lava', 186.6 - k * 0.2, a, W, { y }); for (const [n, a, b, c] of [['pu_karry', 181.5, -53.6, 0.7], ['pu_omenat', 178.5, -56.6, 0.2], ['pu_omenat', 166.6, -57, 1.2], ['pu_tikas', 116, -92, 0.6], ['pu_karry', 104, -88, 2.1], ['pu_omenat', 99.6, -96.4, 0.4], ['pu_lehtikasa', 30, 49, 0], ['pu_lehtikasa', -14, 51, 1], ['pu_karry', -16.4, 50.2, 1.3], ['pu_lehtikasa', 62, -23, 2]] as const) t.add(n, a, b, c, { y: land.height(a, b) });
 }

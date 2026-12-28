@@ -1,4 +1,4 @@
-"""Ground of the palace park in October: clipped lawn with fallen leaves, pale gravel, a deep carpet of maple and lime leaves, mud, a mown meadow, garden soil, the bed of the pond, long dry grass. python tools/gen/palace_ground.py [grass road floor mud field bed dry]"""
+"""Ground of the palace park in October: clipped lawn with fallen leaves, pale gravel, a deep carpet of maple and lime leaves, mud, bricks and plaster, the bed of the pond, long dry grass. python tools/gen/palace_ground.py [grass road floor mud rubble bed dry]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jungle_ground as J
 from jungle_ground import *
@@ -36,9 +36,9 @@ def mud():
     for _ in range(34):
         x, y, a = R0.uniform(0, N), R0.uniform(0, N), R0.uniform(0, 6.28); dx, dy = (xx - x + N / 2) % N - N / 2, (yy - y + N / 2) % N - N / 2; u, v = dx * np.cos(a) + dy * np.sin(a), -dx * np.sin(a) + dy * np.cos(a); d = np.hypot(u / 21, v / 18); shoe = np.exp(-((d - 1) / .22) ** 2) * (u > -14); h = h - .20 * shoe - .07 * (d < 1); h = h + .08 * np.exp(-((d - 1.5) / .25) ** 2)
     h = norm01(h); b = mix(C(56, 43, 31), C(124, 99, 73), np.clip(h * .8 + n2 * .2, 0, 1)); c = bed(2134, b, h); crumbs(c, 420, (5, 14), ('dead', 'oakleaf', 'straw3'), (.6, 1.)); pebbles(c, 200, (5, 14), tint=(.7, 1.1), h=.3); blades(c, 60, (14, 30), (2.2, 3.6), ('lawn', 'lawn dry'), tuft=4); fallen(c, 22, (24, 42), ('oakleaf', 'limeleaf', 'mapleleaf'), (.6, .95), .6); cover(c, 'pa_mud', h, .8, 6, 1.0)
-def field():
-    """Beds of the kitchen garden: dark dug soil in lumps, a little straw, weeds."""
-    b, h = earth(2141, C(54, 39, 26), C(118, 88, 60), 1.4); c = bed(2142, b, h); crumbs(c, 500, (5, 14), ('dead', 'straw3', 'oakleaf'), (.6, 1.)); blades(c, 160, (12, 28), (2.4, 4.), ('lawn', 'lawn'), None, (.7, 1.1), (.4, .8)); sprouts(c, 26, (14, 26)); fallen(c, 26, (22, 40), h=.8); cover(c, 'pa_field', h, .85, 6, 1.0)
+def rubble():
+    """What came down from the palace: red bricks, yellow plaster and lime dust."""
+    import hill_ground; hill_ground.rubble('pa_rubble', ((128, 104, 84), (196, 172, 146)), ((134, 62, 44), (178, 96, 70), (222, 172, 84), 1., 2), (222, 212, 194))
 def bedl():
     """Shore and bed of the pond: grey silt, black leaves, weed."""
     n1, n2 = norm01(fnoise(N, 2.2, 2151)), norm01(fnoise(N, 1.2, 2152, lo=18)); h = norm01(n1 * .6 + n2 * .3); b = mix(C(70, 62, 46), C(132, 118, 90), np.clip(h * .7 + n2 * .3, 0, 1)); c = bed(2153, b, h); pebbles(c, 420, (5, 14), ('stone', 'pale'), (.7, 1.1)); fallen(c, 230, (26, 48), ('oakleaf', 'oakleaf', 'limeleaf'), (.40, .75), .35); twigs(c, 14, (60, 200), (1.5, 3.4), ('wood', 'grey'), h=.4); blades(c, 300, (18, 46), (2.2, 3.8), ('waterweed', 'moss'), None, (.6, 1.1), (.2, .5), .5); fallen(c, 36, (26, 46), h=.7); cover(c, 'pa_bed', h, .8, 5, 1.0)
@@ -46,5 +46,5 @@ def dry():
     """Meadow that was not mown: long pale grass, fallen over, green at the bottom."""
     b, h = earth(2161, C(62, 52, 30), C(120, 100, 62), .8); c = bed(2162, b, h); blades(c, 2000, (20, 50), (2.4, 4.0), ('lawn', 'lawn dry', 'lawn'), None, (.45, .9), (.15, .5), .6); blades(c, 2600, (26, 70), (2.2, 3.8), ('straw3', 'straw3', 'lawn dry'), None, (.65, 1.12), (.45, .9), .8, 4); fallen(c, 34, (22, 42), h=.95); cover(c, 'pa_dry', h, .88, 4, 1.05)
 if __name__ == '__main__':
-    G = {'grass': grass, 'road': road, 'floor': floor, 'mud': mud, 'field': field, 'bed': bedl, 'dry': dry}
+    G = {'grass': grass, 'road': road, 'floor': floor, 'mud': mud, 'rubble': rubble, 'bed': bedl, 'dry': dry}
     for k in sys.argv[1:] or G: G[k]()

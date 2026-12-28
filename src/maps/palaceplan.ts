@@ -17,5 +17,7 @@ export const MAZE = { x: 98, z: 76, y: 4.6, x0: 75, x1: 121, z0: 55, z1: 97 } as
 export const BASES = { su: { x: -246, z: 6, yaw: -Math.PI / 2 }, de: { x: 246, z: 4, yaw: Math.PI / 2 } } as const;
 /** The pond: middle line with half widths, and its island. */
 export const WATER: readonly (readonly [number, number, number])[] = [[-172, 50, 7], [-150, 40, 14], [-126, 30, 18], [-104, 27, 20], [-82, 32, 17], [-64, 44, 11]], ISLAND = { x: -106, z: 26, r: 8.5, y: 2.9 } as const;
-export const FLAGS: Post[] = [{ id: 'stables', name: 'The Stables', x: STABLES.x, z: STABLES.z, side: 'su' }, { id: 'ruin', name: 'The Ruin', x: RUIN.x, z: RUIN.z, side: 'none' }, { id: 'palace', name: 'The Palace', x: 0, z: PALACE.z + 3, side: 'none', y: HIGH + 0.6 }, { id: 'maze', name: 'The Maze', x: MAZE.x, z: MAZE.z, side: 'none' }, { id: 'glass', name: 'The Glasshouse', x: GLASS.x, z: GLASS.z, side: 'de' }];
+/** Middle of the palm hall, and of the ring of stables. */
+export const HALL = { x: 198, z: -30 } as const, RING = { x: STABLES.x, z: STABLES.z, r: 18.1 } as const;
+export const FLAGS: Post[] = [{ id: 'stables', name: 'The Stables', x: STABLES.x, z: STABLES.z, side: 'su' }, { id: 'ruin', name: 'The Ruin', x: RUIN.x, z: RUIN.z, side: 'none' }, { id: 'palace', name: 'The Palace', x: 0, z: PALACE.z + 3, side: 'none', y: HIGH + 0.6 }, { id: 'maze', name: 'The Maze', x: MAZE.x, z: MAZE.z, side: 'none', y: MAZE.y + 0.48 }, { id: 'glass', name: 'The Glasshouse', x: HALL.x - 4.8, z: HALL.z, side: 'de', y: GLASS.y + 0.06 }];
 export type { P2 };
