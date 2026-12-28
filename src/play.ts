@@ -5,7 +5,7 @@ import { MapView } from './ui/MapView';
 import { NameTags } from './ui/NameTags';
 import { BattleHud } from './ui/BattleHud';
 import { button, el, svg } from './ui/el';
-import { SIZES, onSetting, store } from './ui/settings';
+import { onSetting, sizesOf, store } from './ui/settings';
 import { LEVELS } from './battle/War';
 import { FLAG, type Front } from './ui/fronts';
 import type { Menu } from './ui/menu';
@@ -38,7 +38,7 @@ export async function play(front: Front, menu: Menu) {
   let telling = false; onSetting((k) => { if (!telling) apply[k]?.(); }); const flip = (k: string, then: (tell: boolean) => void) => () => { telling = true; store.set(k, flag(k) ? 0 : 1); telling = false; then(true); };
   game.onHands = flip('oldhands', hands); game.onLook = flip('oldlook', () => { apply.oldlook(); says('Look', !flag('oldlook')); }); game.onSounds = flip('newsounds', (t) => void sounds(t)); const flipJungle = flip('oldjungle', jungle); game.onJungle = () => { if (twoWoods()) flipJungle(); };
   for (const k of ['sound', 'wind', 'voices', 'mouse', 'invert', 'deadly', 'bots', 'oldhands']) apply[k](); game.quality = (['low', 'medium', 'high'] as const)[store.get('quality', 2)] ?? 'high'; void game.audio.findNew().then((yes) => { haveNew = yes; return sounds(); }); void game.audio.addVoices();
-  /* what plays best on each map, until somebody picks another number there */ const men = store.get('size.' + front.id, front.crowd); game.size = (SIZES as readonly number[]).includes(men) ? men : front.crowd; game.once = !!store.get('mode', 0);
+  /* what plays best on each map, until somebody picks another number there */ const men = store.get('size.' + front.id, front.crowd); game.size = sizesOf(front).includes(men) ? men : front.crowd; game.once = !!store.get('mode', 0);
 
   // ---------------------------------------------------------------- which side and which soldier
   const pick = { n: SIDES[store.get('nation', 0) ? 1 : 0] as Nation, c: store.get('class', 0) }, kitOf = () => NATIONS[pick.n].classes[pick.c] ?? NATIONS[pick.n].classes[0]; if (!NATIONS[pick.n].classes[pick.c]) pick.c = 1; /* the class that is missing in the city */

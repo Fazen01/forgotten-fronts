@@ -4,6 +4,7 @@ export type Sdf = (x: number, y: number, z: number) => number;
 export interface Clay {
   key: string; /** The box that is looked at. Where the shape runs out of it, it is left open: that must be under the ground. */ lo: readonly [number, number, number]; hi: readonly [number, number, number]; /** Size of the raster in metres: details smaller than this get lost. */ step: number; /** About how many triangles it may have. */ tris: number; f: Sdf;
   /** What it is made of here. */ /** Eyes get used to the dark: how much lighter a hall under the ground is shown than it is (1 = as it is), and the least light anywhere. */ dark?: readonly [number, number]; /** How far it is to where it is painted or plastered, metres; less than 0 = painted. */ paint?(x: number, y: number, z: number): number; mat(x: number, y: number, z: number, nx: number, ny: number, nz: number): string;
+  /** Lamps that hang in it: their light is worked out once, on everything that has no paint. */ lamps?: readonly (readonly [number, number, number])[];
   /** Is there a hollow above or below this spot of the ground, less than about a metre away? Then the ground itself must lie deeper. */ hollow?(x: number, z: number): boolean;
 }
 /** Union and cut with a rounded seam k metres wide. */

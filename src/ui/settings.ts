@@ -17,6 +17,8 @@ export const BOTS: Choice = { key: 'bots', label: 'Bots', about: 'Mixed: everyon
 /** How a battle is played. Chosen before it, on the page with the maps. */
 export const MODE: Choice = { key: 'mode', label: 'Mode', about: 'One life: if you fall, the battle is lost.', d: 0, options: [[0, 'Battle'], [1, 'One life']] };
 export const SIZES = [8, 12, 16, 18] as const;
+/** The big maps have room for more. */
+export const sizesOf = (f: { crowd: number }): readonly number[] => (f.crowd > 18 ? [...SIZES, f.crowd] : SIZES);
 /** Everything on the settings page, in its groups. */
 export const SETTINGS: { title: string; rows: (Choice | Slider)[] }[] = [
   { title: 'Picture', rows: [

@@ -16,8 +16,8 @@ interface Chunk extends Tile { /** Its own copy with squares left out, and wheth
 /** The meadows and woods of Finland; fresh = with the mossy floor under the trees. */ const MEADOW = (fresh: boolean) => ['s_grass', 's_dirt', fresh ? 's_floor' : 's_forest', 's_mud', 'rock', 's_field', 's_bed', 's_dry'];
 const TROPIC = (fresh: boolean) => { const o = fresh ? '' : '_old'; return ['j_green' + o, 'j_path' + o, 'j_floor' + o, 's_mud', 'rock', 's_dirt' /* no crops here: worn ground instead */, 'j_sand' + o, 'j_green' + o]; };
 /** Ground of a wood in autumn: pale grass, muddy track, needles, earth, rock, beech leaves, stones of a stream, moss. */
-/** Mountains of northern China: grass, trodden loess, the floor under pines, bare loess, cliff, broken bricks of the Wall, stones, dry grass. */
-const HILLS = ['h_grass', 'h_path', 'h_litter', 'h_earth', 'h_cliff', 'h_rubble', 'f_bed', 'h_dry'];
+/** Mountains of northern China: grass, trodden loess, the floor under pines, bare loess, cliff, broken bricks of the Wall, coal and spoil, dry grass. */
+const HILLS = ['h_grass', 'h_path', 'h_litter', 'h_earth', 'h_cliff', 'h_rubble', 'h_coal', 'h_dry'];
 const WOODS = ['f_grass', 'f_mud', 'f_needles', 's_mud', 'rock', 'f_leaves', 'f_bed', 'f_moss'];
 /** Draws the heightfield in chunks that lose detail with distance, blending snow, packed snow, ice, mud and rock. All chunks share one flat square: the graphics card looks up heights and slopes in a picture, so every detail level is a single draw call however many chunks there are. */
 export class Terrain {

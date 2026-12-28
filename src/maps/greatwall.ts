@@ -23,7 +23,7 @@ export const BREACH = { s: 34.5, half: 5 } as const, TOWER = { s: 88.5, half: 5.
 const WAY: P2[] = [[0, 16], [10, 16], [16, 18.6], [27, 19.2], [41, 20.7], [49, 21.2], [60.5, 27.2], [72, 27.8], [79.5, 31.4], [97, 31.5], [104, 34], [130, 41], [175, 52], [240, 66], [340, 74]];
 const table = (t: P2[], s: number) => { if (s <= t[0][0]) return t[0][1]; for (let i = 0; i + 1 < t.length; i++) if (s <= t[i + 1][0]) return lerp(t[i][1], t[i + 1][1], (s - t[i][0]) / (t[i + 1][0] - t[i][0])); return t[t.length - 1][1]; };
 export const way = (s: number) => table(WAY, s);
-/** Height of the ground the Wall stands on. */ const crest = (s: number) => way(s) - 6;
+/** Height of the ground the Wall stands on. */ export const crest = (s: number) => way(s) - 6;
 /** Point beside the line: s along it, off to its left (west, in the northern half) positive. */
 export const beyond = (s: number, off: number): { x: number; z: number; dx: number; dz: number } => { let i = NORTH.findIndex((m) => m.s >= s); if (i < 0) i = NORTH.length - 1; const b = NORTH[i], a = NORTH[Math.max(0, i - 1)], t = b.s === a.s ? 0 : clamp01((s - a.s) / (b.s - a.s)), dx = lerp(a.dx, b.dx, t), dz = lerp(a.dz, b.dz, t), l = Math.hypot(dx, dz); return { x: lerp(a.x, b.x, t) + (dz / l) * off, z: lerp(a.z, b.z, t) - (dx / l) * off, dx: dx / l, dz: dz / l }; };
 /** The tower's middle and heading. */
@@ -71,7 +71,8 @@ const near = () => {
   for (const q of [1, -1]) for (let i = 0; i < NORTH.length; i += 2) { const m = NORTH[i]; pts.push({ x: m.x * q, z: m.z * q, g: crest(m.s) }); } /* through the fortress */ for (let t = -1; t <= 1; t += 0.1) pts.push({ x: 9 * t, z: 17 * t, g: crest(0) });
   for (const p of pts) { const x0 = Math.max(-R, Math.ceil(p.x - REACH)), x1 = Math.min(R, Math.floor(p.x + REACH)), z0 = Math.max(-R, Math.ceil(p.z - REACH)), z1 = Math.min(R, Math.floor(p.z + REACH)); for (let j = z0; j <= z1; j++) for (let i = x0, o = (j + R) * N + x0 + R; i <= x1; i++, o++) { const e2 = (i - p.x) ** 2 + (j - p.z) ** 2; if (e2 > REACH * REACH) continue; const e = Math.sqrt(e2); if (e < d[o]) d[o] = e; const t = clamp01((e + (e > 20 ? bend[o] : e > 8 ? (bend[o] * (e - 8)) / 12 : 0) - 4) / (wide[o] - 4)), y = p.g * (1 - t * t * (3 - 2 * t)); if (y > up[o]) up[o] = y; } } return (near_ = { d, up });
 };
-/** Distance to the middle of the Wall. */ export const dWall = (x: number, z: number) => near().d[(Math.round(z) + R) * N + Math.round(x) + R];
+/** The mountain under the Wall alone, without anything else. */ export const lift = (x: number, z: number) => { const c = (v: number) => Math.max(-R, Math.min(R, Math.round(v))); return near().up[(c(z) + R) * N + c(x) + R]; };
+/** Distance to the middle of the Wall. */ export const dWall = (x: number, z: number) => near().d[(Math.max(-R, Math.min(R, Math.round(z))) + R) * N + Math.max(-R, Math.min(R, Math.round(x))) + R];
 /** Terraces: level strips with a step between them, on the slopes away from the villages. */
 const steps = (y: number, h: number) => { const k = Math.floor(y / h), t = y / h - k; return (k + smoothstep(0.72, 1, t)) * h; };
 const bare = (x: number, z: number) => {
@@ -95,7 +96,7 @@ export const shine = (l: readonly [number, number, number], x: number, y: number
 /** Where the pines and oaks stand: on the slopes, in patches, never close to the Wall or on the terraces. 0 to 1. */
 export const grove = grid((x, z) => { const d = dWall(x, z), t = 0.5 + 1.15 * even(x, z, 31, 61) + 0.5 * even(x, z, 13, 62); return clamp01(t) * smoothstep(11, 19, d) * smoothstep(0.6, 3.5, height0(x, z)); });
 /** Where the grass is burnt by the sun: on the spurs and near the ridge. */
-const dry = (x: number, z: number, y: number) => 0.30 + 0.55 * even(x, z, 21, 63) + 0.45 * even(x, z, 7, 64) + 0.28 * smoothstep(10, 26, y);
+export const dry = (x: number, z: number, y: number) => 0.30 + 0.55 * even(x, z, 21, 63) + 0.45 * even(x, z, 7, 64) + 0.28 * smoothstep(10, 26, y);
 /** Trodden courtyards of the western village: x0, z0, x1, z1. The eastern ones are these turned half round. */
 const YARDS = [[-115, -17, -105, -3], [-92, -13, -83, -4], [-110, 2, -88, 9]] as const;
 export interface Pass { land: Land; things: Things; banks: Bank[]; tracks: { marks: Mark[]; half: number }[] }
