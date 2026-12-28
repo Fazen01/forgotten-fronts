@@ -4,7 +4,7 @@ import type { P2 } from './shapes';
 /** The white town: four rows of houses in half circles round the bay, each one storey above the other. A house has its front door on the lane below and its back door on the lane above. */
 const FRONT = 8.6, RAD = Math.PI / 180;
 /** How wide every house is; s = stairs between two houses, f = a narrow filler. */
-const WIDE: Record<string, number> = { r_talo_a: 8.4, r_talo_b: 7.4, r_talo_c: 9, talo_ga: 8.4, talo_gb: 7.4, holvit: 17.4, kahvio: 8.4 };
+export const WIDE: Record<string, number> = { r_talo_a: 8.4, r_talo_b: 7.4, r_talo_c: 9, talo_ga: 8.4, talo_gb: 7.4, holvit: 17.4, kahvio: 8.4 };
 type Step = 's' | 'f' | string;
 /** The rows from west to east: where each begins (degrees from north, + = east) and what follows. */
 export const ROWS: readonly { ring: number; from: number; list: readonly Step[] }[] = [

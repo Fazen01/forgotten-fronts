@@ -6,9 +6,9 @@ from PIL import Image, ImageDraw
 H = Q.H
 Q.TONE.update({
     #            light parts        dark parts        how much of the pattern's contrast stays
-    'gr_reg': (H(41, .30, .80), H(34, .27, .50), 1.05),      # dry grass, grey stones, pale earth
-    'gr_track': (H(38, .17, .87), H(31, .22, .70), 1.0),
-    'gr_soil': (H(19, .43, .66), H(14, .50, .42), 1.0),       # the red earth of the olive groves
+    'gr_reg': (H(45, .19, .77), H(52, .25, .45), 1.05),      # dry grass, grey stones, pale earth
+    'gr_track': (H(40, .12, .85), H(33, .17, .69), 1.0),
+    'gr_soil': (H(23, .30, .62), H(18, .36, .42), 1.0),       # the red earth of the olive groves
     'gr_earth': (H(44, .42, .84), H(30, .42, .52), 1.0),      # stubble
     'gr_rock': (H(42, .07, .82), H(34, .13, .50), 1.05),      # grey limestone
     'gr_sand': (H(40, .20, .93), H(34, .26, .78), .9),

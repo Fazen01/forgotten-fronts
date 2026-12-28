@@ -207,9 +207,9 @@ def dry(name, L, H, seed, low=-.35, th=.62, lean=.06, tops=None, ghost=False):
         if q.random() < .75: rock(b, ((a + e) / 2, q.uniform(-.08, .08), (za + ze) / 2 - .02), q.uniform(.13, .20), i + seed, (1.35, 1.1, .62), 'greyrock', 6, 4)
     for x, sg, z in ((X[0], -1, Z[0]), (X[-1], 1, Z[-1])): l = h - lean * (z - low); g = [(x, -h, low), (x, h, low), (x, l, z), (x, -l, z)]; quad(b, g if sg > 0 else g[::-1], WA, cell=1.2)
     k = max(1, round(L / 1.3)); s.put(b, 'a', 'wall', 'rock', [box(-L / 2 + L * (i + .5) / k, 0, (low + f(-L / 2 + L * (i + .5) / k)) / 2, L / k / 2, h * .92, (f(-L / 2 + L * (i + .5) / k) - low) / 2) for i in range(k)], hp=420); return s
-def kiviaita_a(): return dry('kiviaita_a', 2.6, .95, 3)
-def kiviaita_b(): return dry('kiviaita_b', 2.6, .95, 8)
-def kiviaita_c(): return dry('kiviaita_c', 2.6, .95, 5, tops=lambda x: .95 - .72 * smooth((x + .7) / .9))
+def aita_ra(): return dry('aita_ra', 2.6, .95, 3)
+def aita_rb(): return dry('aita_rb', 2.6, .95, 8)
+def aita_rc(): return dry('aita_rc', 2.6, .95, 5, tops=lambda x: .95 - .72 * smooth((x + .7) / .9))
 def penger(name, seed, tops=0):
     """Wall that holds a terrace: seen from below, its top lies level with the soil behind it. The origin is its upper front edge."""
     s = Set(name, ground=False); s.sky = .7; q = random.Random(seed); b = MB(); L = 2.6; n = 6; low = -2.5; X = [-L / 2 + L * i / n for i in range(n + 1)]; Z = [.10 + (q.uniform(-.05, .08) if 0 < i < n else 0) for i in range(n + 1)]; ln = .11
@@ -233,5 +233,11 @@ def aloni():
 def olkikasa():
     """Heap of threshed straw with a wooden fork."""
     s = Set('olkikasa'); b = MB(); q = random.Random(9); grid(b, -1.9, 1.9, -1.6, 1.6, lambda x, y: 1.25 * max(0, 1 - (x / 1.8) ** 2 - (y / 1.5) ** 2) ** .8 + .05 * nz(x * 3, y * 3) - .06, 'hay', 12, 10); s.put(b, 'a', 'fixed', 'canvas', [box(0, 0, .35, 1.25, 1.0, .38), box(0, 0, .85, .75, .6, .25)]); b = MB(); b.tube([(1.2, -.9, .1), (.9, -.55, 1.55)], .02, 'oldcut', 6); s.put(b, 'h', 'panel', 'wood', [box(1.05, -.72, .8, .1, .15, .75)], hp=8, ghost=True); return s
-LINNA = [kiviaita_a, kiviaita_b, kiviaita_c, penger_a, penger_b, aloni, olkikasa, l_muuri, l_aukko, l_murtunut, l_takaportti, l_portaat, l_torni, l_paatorni, l_portti, l_temppeli, l_pylvaat, l_pylvas, l_tynka, l_rummut, l_kaivo, l_kaide, m_muuri, m_pilari, m_aukko, m_ovi, portti_r, sellit, kappeli_r]
+# ------------------------------------------------------------------ the camps: tents and stores of both armies under their own names, so that their big packs need not be loaded
+def lent(f, n):
+    def g(): s = f(); s.name = n; return s
+    g.__name__ = n; return g
+import alamein as AL, wadileiri as WL
+CAMP = [lent(WL.teltta_it, 'teltta_ri'), lent(WL.varasto_it, 'varasto_ri'), lent(AL.teltta_de, 'teltta_rd'), lent(AL.varasto_de, 'varasto_rd'), lent(AL.kanisterit, 'kanisterit_r')]
+LINNA = [*CAMP, aita_ra, aita_rb, aita_rc, penger_a, penger_b, aloni, olkikasa, l_muuri, l_aukko, l_murtunut, l_takaportti, l_portaat, l_torni, l_paatorni, l_portti, l_temppeli, l_pylvaat, l_pylvas, l_tynka, l_rummut, l_kaivo, l_kaide, m_muuri, m_pilari, m_aukko, m_ovi, portti_r, sellit, kappeli_r]
 if __name__ == '__main__': main('rodoslinna', LINNA)

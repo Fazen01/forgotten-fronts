@@ -17,7 +17,7 @@ export class Pipeline {
   /** Effects the game can drive: 0..1 each. */
   readonly fx = { hurt: 0, suppress: 0, fade: 0, aim: 0, exposure: 1 }; private time = 0;
   private ao = mat(`varying vec2 vUv; uniform sampler2D tDepth; uniform mat4 invProj; uniform mat4 proj; uniform vec2 px; float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
-    vec3 vp(vec2 uv){ float z = textureLod(tDepth, uv, 0.0).x; vec4 p = invProj * vec4(vec3(uv, z) * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
+    vec3 vp(vec2 uv){ uv = (floor(uv / px + 0.01) + 0.5) * px; /* the middle of a dot: between two of them rounding chose, and pale walls got stripes */ float z = textureLod(tDepth, uv, 0.0).x; vec4 p = invProj * vec4(vec3(uv, z) * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
     void main(){ float raw = textureLod(tDepth, vUv, 0.0).x; vec3 p = vp(vUv); if (raw > 0.99999 || raw < 0.02 || -p.z > 90.0) { gl_FragColor = vec4(1.0, clamp(-p.z / 100.0, 0.0, 1.0), 0.0, 1.0); return; }
       vec3 r = vp(vUv + vec2(px.x, 0.0)) - p, l = p - vp(vUv - vec2(px.x, 0.0)), u = vp(vUv + vec2(0.0, px.y)) - p, d = p - vp(vUv - vec2(0.0, px.y)); vec3 n = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(d.z) ? u : d));
       float rad = 0.85, sr = min(rad * proj[1][1] * 0.5 / -p.z, 0.16), a = ign(gl_FragCoord.xy) * 6.2831, o = 0.0, free = 0.0; for (int i = 0; i < 10; i++) { float t = (float(i) + 0.5) / 10.0, an = a + float(i) * 2.39996; vec2 q = vUv + vec2(cos(an) * px.x / px.y * 1.0, sin(an)) * vec2(1.0, 1.0) * sr * sqrt(t); vec3 v = vp(q) - p; float L = length(v); free += step(v.z, -rad * 1.6); o += max(0.0, dot(n, v) / (L + 1e-4) - 0.12) * smoothstep(rad * 1.6, rad * 0.4, L); }

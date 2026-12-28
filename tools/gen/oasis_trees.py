@@ -41,7 +41,7 @@ def olive(seed, l, h=5.2, r0=.26, wide=.36):
         for i in range(3): a = i * 2.1 + R.uniform(0, 6); e = t + polar(a, .75) * h * R.uniform(.24, .34) + nz(V(t[0], 0, t[2])) * .35; Q = K.limb(s, t - UP * .08, e, r0 * .48, .035, 0, OLI, UP * R.uniform(-.15, .2), 5); ends += [Q[-1], Q[3]]
         ends.append(t + UP * h * .32); K.limb(s, t, ends[-1], r0 * .4, .03, 0, OLI)
     c = np.mean(tops, 0) + UP * h * .22
-    for e in ends: K.bunch(s, e, .72 * h / 5.2, 7, ('oliveA', 'oliveB'), c, 1.15 * h / 5.2, 0, sway=.4)
+    for e in ends: K.bunch(s, e, .80 * h / 5.2, 9, ('oliveA', 'oliveB'), c, 1.25 * h / 5.2, 0, sway=.4)
     s.whole(); return s
 def cactus(seed, l, h=2.0, wide=1.1, arms=7, low=False):
     """Prickly pear: pads that grow out of pads. A hedge of them stops a man, but not what he shoots."""
@@ -89,7 +89,7 @@ def plane(seed, l, h=12.5, r0=.42):
         a = i * 1.0472 + R.uniform(-.2, .2); e = t + polar(a, R.uniform(.42, .72)) * h * R.uniform(.36, .44); Q = K.limb(s, t - UP * .15, e, r0 * .52, .08, 0, 'f_beech', UP * R.uniform(.1, .5), 6); ends += [Q[-1], Q[4]]
         for j in range(3): b = Q[3 + j % 3]; f = b + polar(a + (j - 1) * .9, R.uniform(.3, 1.)) * h * R.uniform(.14, .20); K.limb(s, b, f, .09, .03, 0, 'f_beech'); ends.append(f)
     ends.append(t + UP * h * .52); K.limb(s, t, ends[-1], r0 * .5, .06, 0, 'f_beech'); c = t + UP * h * .26
-    for e in ends: K.bunch(s, e, h * .10, 7, ('garden', 'boughD', 'garden'), c, h * .15, 0, sway=.4)
+    for e in ends: K.bunch(s, e, h * .13, 12, ('garden', 'boughD', 'garden'), c, h * .175, 0, sway=.4)
     s.whole(); return s
 def vinebush(seed, l, h=1.05):
     """A vine of a vineyard without wires: a knotty foot and long shoots that fall over."""
@@ -118,7 +118,7 @@ K.KINDS = {  # name: (builder, height, trunk radius, far, gone, how much it bend
     'crop': (lambda l: tuft(636, l, 'crop', .62, 3, 1.1), .6, 0, 9, 46, .12), 'green': (lambda l: tuft(637, l, 'green', .5), .5, 0, 9, 42, .1), 'flowers': (lambda l: tuft(638, l, 'flowerA', .55), .55, 0, 9, 42, .12), 'fronds': (lambda l: litter(639, l, 'dateB', 4, (1.3, 2.4), .10), .2, 0, 10, 48, 0),
     # the Greek island
     'cypA': (lambda l: cypress(641, l), 11., .20, 24, 0, .10), 'cypB': (lambda l: cypress(642, l, 7.6, .62, .13), 7.6, .16, 21, 0, .08), 'lemon': (lambda l: fruittree(643, l), 3.2, .12, 17, 0, .1), 'planeA': (lambda l: plane(644, l), 12.5, .46, 30, 0, .15),
-    'vineB': (lambda l: vinebush(645, l), 1.0, 0, 12, 90, .05), 'vineP': (lambda l: vineroof(646, l), .4, 0, 14, 0, 0), 'ger': (lambda l: pots(647, l), .5, 0, 9, 45, .05),
+    'vineB': (lambda l: vinebush(645, l), 1.0, 0, 12, 90, .05), 'vineP': (lambda l: vineroof(646, l), .4, 0, 14, 110, 0), 'ger': (lambda l: pots(647, l), .5, 0, 9, 45, .05),
 }
 K.SPLIT = {'dateA': 7.4, 'dateB': 5.2, 'dateD': 9.6, 'dateE': 4.6}; K.DIRECT = set(); K.NEAR = {}; K.LATE = {'halfa': 26, 'crop': 24}
 if __name__ == '__main__': K.write()

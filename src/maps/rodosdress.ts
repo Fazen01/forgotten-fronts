@@ -1,5 +1,6 @@
 import type { Land, Things } from './Land';
 import { GROVE, gapAt, groveAt, slopeAt, type Rodos } from './rodos';
+import { props } from './rodosprops';
 import { abbey, castle, mills } from './rodossites';
 import { town } from './rodostown';
 import type { P2 } from './shapes';
@@ -13,4 +14,4 @@ export function pengers(things: Things, land: Land) {
   }
 }
 /** What stands on Rhodes. */
-export function dress(m: Rodos) { const { things, land } = m; town(things); castle(things); abbey(things, land); mills(things); pengers(things, land); }
+export function dress(m: Rodos) { const { things, land } = m; town(things); castle(things); abbey(things, land); mills(things); pengers(things, land); props(things, land); }
