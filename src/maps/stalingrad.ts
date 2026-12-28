@@ -174,8 +174,8 @@ function hall(T: Add) {
 }
 /** The flues: pieces of ten metres, ways down of nine. */
 function flue(T: Add) {
-  const o = { y: Y.works }, { z, branch, drain } = FLUE; for (const [n, x] of [['kanava_l', -2.5], ['kanava_b', 7.5], ['kanava_l', 27.5], ['kanava_aukko', 37.5], ['kanava_l', 47.5], ['kanava', 57.5]] as const) T(n, x, z, 0, o); T('kanava_t', branch, z, Math.PI, o); T('kanava_ramppi', -12, z, 0, o); T('kanava_ramppi', 67, z, Math.PI, o);
-  T('kanava_haara', branch, z + 5, -N, o); T('kanava_l', branch, z + 15, -N, o); T('kanava_ramppi', branch, -28, N, o); T('kanava_ramppi', drain, 40.5, -N, o); for (let k = 0; k < 4; k++) T(k % 2 ? 'kanava_b' : 'kanava_l', drain, 50 + k * 10, -N, o);
+  const o = { y: Y.works }, { z, branch, drain } = FLUE; for (const [n, x] of [['kanava_l', -2.5], ['kanava_l', 7.5], ['kanava_l', 27.5], ['kanava_aukko', 37.5], ['kanava_l', 47.5], ['kanava_l', 57.5]] as const) T(n, x, z, 0, o); T('kanava_t', branch, z, Math.PI, o); T('kanava_ramppi', -12, z, 0, o); T('kanava_ramppi', 67, z, Math.PI, o);
+  T('kanava_haara', branch, z + 5, -N, o); T('kanava_l', branch, z + 15, -N, o); T('kanava_ramppi', branch, -28, N, o); T('kanava_ramppi', drain, 40.5, -N, o); for (let k = 0; k < 4; k++) T('kanava_l', drain, 50 + k * 10, -N, o);
 }
 /** Five tracks with wagons, and the footbridge over them. */
 function yard(T: Add, put: Put) {

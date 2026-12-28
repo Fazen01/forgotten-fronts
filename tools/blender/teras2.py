@@ -39,7 +39,7 @@ def kanava(name, L, gate=None, seed=0, start=None, hole=None, light=False):
         h0, h1 = hole; [(lid(b, h0, h1, seed + sy, *sorted((sy * KW, sy * KO))), B.append(box((h0 + h1) / 2, sy * (KW + KO) / 2, -.2, (h1 - h0) / 2, (KO - KW) / 2, .23))) for sy in (-1, 1)]; q = random.Random(seed + 9); [b.tube([(x, y, -.1), (x + d * .25, y, -.16), (x + d * .5, y + q.uniform(-.2, .2), -.5)], .012, 'rust', 5) for x, d in ((h0, 1), (h1, -1)) for y in np.linspace(-1.1, 1.1, 6)]
         for x, d in ((h0, -1), (h1, 1)): P = [(-KW * math.cos(math.pi * i / 10), -1.15 + .72 * math.sin(math.pi * i / 10)) for i in range(11)]; o = [(x, y, z) for y, z in P] + [(x, KW, -.33), (x, -KW, -.33)]; o = o if d > 0 else o[::-1]; b.add(o, [tuple(range(13))], [[(p[1], p[2]) for p in o]], 'brick')
     s.put(b, 'c', 'fixed', 'concrete', B)
-    if light: lamp(s, 2.6, .66, -1.02); lamp(s, -2.4, -.66, -1.02, 'lampb')
+    if light: lamp(s, 3.7, .66, -1.02); lamp(s, 1.2, -.66, -1.02, 'lampb'); lamp(s, -1.3, .66, -1.02, 'lampc'); lamp(s, -3.8, -.66, -1.02, 'lampd')
     return s
 def kanava_aukko():
     """Ten metres of flue with a hole blown through the cover: fallen slabs lie as a ramp, so one can climb out here."""
