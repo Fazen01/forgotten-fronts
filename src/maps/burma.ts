@@ -18,7 +18,7 @@ export const inland = (x: number, z: number) => { for (let i = 0; i + 1 < SHORE.
 export const EVEN = (x: number, z: number) => 0.85 + 0.0262 * Math.max(0, 101 - z) + 0.9 * noise(x / 62, z / 62, 921) + 0.25 * noise(x / 24, z / 24, 922);
 export const MILLYARD = { x0: 118, x1: 186, z0: 12, z1: 62, y: 2.6 } as const;
 /** Hills of rice husks behind the mill: middle, how wide, how high. */
-export const HUSKS = [[157, 22.5, 5.6, 2.9], [148.5, 19.5, 5.0, 2.2], [166.5, 17.5, 4.6, 1.7], [139.5, 24, 3.6, 1.3]] as const;
+export const HUSKS = [[157, 20.4, 6.8, 3.6], [147.4, 18.2, 5.6, 2.7], [166.8, 17.6, 4.6, 1.9], [138.6, 21.4, 4.2, 1.7]] as const;
 const box = (b: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1));
 /** 1 = rice fields. */
 export const rice = (x: number, z: number) => smoothstep(88, 96, x + 4 * noise(z / 20, 3.1, 923)) * smoothstep(-72, -60, z + 7 * noise(x / 26, 5.2, 924)) * smoothstep(5, 12, inland(x, z)) * smoothstep(5, 9, box(MILLYARD, x, z)) * smoothstep(312, 300, x) * smoothstep(56, 62, outward(x, z)) * smoothstep(13, 19, Math.hypot(x - 250, z + 12));
@@ -85,8 +85,8 @@ export const elephant = (x: number, z: number) => smoothstep(84, 104, x) * smoot
 function paint(land: Land, tide: Float32Array) {
   const { surf, h } = land; land.each((x, z, i) => {
     const d = inland(x, z), e = outward(x, z), w = onWay(x, z), n = noise(x / 9, z / 9, 961), n2 = noise(x / 23, z / 23, 962); let s: number = S_.grass;
-    if (n2 + 0.4 * n > 0.18) s = S_.dry; if (wood(x, z) > 0.42 + 0.15 * n) s = S_.floor; if (elephant(x, z) > 0.4) s = S_.dry; if (e < 58 && e > 1 && s !== S_.floor && n > -0.1) s = S_.floor;
-    if (e > 1 && e < HILL.in - 1 && n + 0.6 * n2 > 0.22) s = S_.rock; if (d < 5 + 2 * n) s = S_.bed;
+    if (n2 + 0.4 * n > 0.18) s = S_.dry; if (wood(x, z) > 0.42 + 0.15 * n) s = S_.floor; if (elephant(x, z) > 0.4) s = S_.dry; if (e < 58 && e > 1) s = n > 0.32 ? S_.floor : n + 0.8 * n2 > -0.12 ? S_.dry : S_.grass;
+    if (e > 1 && e < HILL.in - 1 && n + 0.6 * n2 > 0.42) s = S_.rock; if (d < 5 + 2 * n) s = S_.bed;
     const r = rice(x, z); if (r > 0.6) { const [k, c, q] = plotAt(x, z), crop = cropOf(k, c); s = q < 1.1 + 0.2 * n ? S_.grass : crop === 'ripe' ? S_.field : crop === 'stubble' ? S_.dry : S_.mud; }
     if (box(MILLYARD, x, z) < 2 + 2 * n) s = S_.road; if (box(YARD, x, z) < 0.2 && w > 1.9 + 0.4 * n) s = n2 + 0.6 * n > 0.12 ? S_.grass : S_.road; if (box({ x0: TEMPLES.x - 22, x1: TEMPLES.x + 22, z0: TEMPLES.z - 18, z1: TEMPLES.z + 18 }, x, z) < 2 && n > -0.2) s = S_.grass;
     if (e > HILL.in + 0.3 && e < HILL.out - 0.3) s = S_.road; if (w < 1.75 + 0.35 * n && d > 0) s = S_.road; if (d < 0) s = S_.bed; if (e < 1) s = S_.rock; for (const [a, b, q] of HUSKS) if (Math.hypot(x - a, z - b) < q * 0.8 + 0.4 * n) s = S_.dry; surf[i] = s as SurfaceId; void tide; void h;

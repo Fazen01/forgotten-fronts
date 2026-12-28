@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { look, type Nation } from '../weapons/defs';
+import { dye, look, type Nation } from '../weapons/defs';
 /** Joints of a soldier, in the order the models use. Extra slot 18 carries up to four blood stains. */
 export const J = { hips: 0, spine: 1, chest: 2, head: 3, uarmR: 4, farmR: 5, handR: 6, uarmL: 7, farmL: 8, handL: 9, thighR: 10, shinR: 11, footR: 12, thighL: 13, shinL: 14, footL: 15, gun: 16 } as const;
 export const JOINTS = 17, STAIN = 17, SLOTS = 18, LODS = 3;
@@ -15,10 +15,10 @@ export class MenKit {
   constructor(private base = 'assets/', private aniso = 8) {}
   private async tex(n: string, color: boolean) { const t = await this.tl.loadAsync(`${this.base}men/${n}.webp`); t.flipY = false; if (color) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = this.aniso; return t; }
   private set(nation: Nation) {
-    const n = look(nation);
-    let p = this.sets.get(n); if (!p) { p = Promise.all([this.gl.loadAsync(`${this.base}men/${n}.glb`), this.tex(n + '_color', true), this.tex(n + '_normal', false), this.tex(n + '_orm', false)]).then(([g, map, normalMap, orm]) => {
+    const n = look(nation), c = dye(nation);
+    let p = this.sets.get(c); if (!p) { p = Promise.all([this.gl.loadAsync(`${this.base}men/${n}.glb`), this.tex(c + '_color', true), this.tex(n + '_normal', false), this.tex(n + '_orm', false)]).then(([g, map, normalMap, orm]) => {
       const parts = new Map<string, THREE.BufferGeometry>(); let rig = ''; g.scene.traverse((o) => { if (o.userData.rig) rig = o.userData.rig as string; const m = o as THREE.Mesh; if (m.isMesh) parts.set(m.name, m.geometry); }); const R = JSON.parse(rig) as Rig; this.rest = R.at.map((a) => new THREE.Vector3(a[0], a[1], a[2])); return { rig: R, parts, mat: MenKit.material(map, normalMap, orm) };
-    }); this.sets.set(n, p); } return p;
+    }); this.sets.set(c, p); } return p;
   }
   /** One paint for cloth, skin, gear and weapon. Weapons bring their own colours; blood soaks in where the man was hit. */
   private static material(map: THREE.Texture, normalMap: THREE.Texture, orm: THREE.Texture) {
@@ -36,7 +36,7 @@ export class MenKit {
   }
   /** Model of one class with its weapon. */
   model(nation: Nation, cls: string, gun: string): Promise<BodyModel> {
-    const key = `${look(nation)}/${cls}/${gun}`; let p = this.models.get(key); if (p) return p; this.grips ??= fetch(`${this.base}guns/grips.json`).then((r) => r.json());
+    const key = `${dye(nation)}/${cls}/${gun}`; let p = this.models.get(key); if (p) return p; this.grips ??= fetch(`${this.base}guns/grips.json`).then((r) => r.json());
     p = Promise.all([this.set(nation), this.gl.loadAsync(`${this.base}guns/${gun}_far.glb`), this.grips!]).then(([s, g, grips]) => {
       let far!: THREE.BufferGeometry; g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) far = (o as THREE.Mesh).geometry; }); far.computeBoundingBox(); const b = far.boundingBox!, H = grips[gun], M = (n: string) => new THREE.Matrix4().compose(new THREE.Vector3(...(H[n].p as [number, number, number])), new THREE.Quaternion(...(H[n].q as [number, number, number, number])), new THREE.Vector3(1, 1, 1)), hold: GunHold = { id: gun, butt: gun === 'faust' ? 0.13 : b.max.z, muzzle: -b.min.z, top: b.max.y, pistol: b.max.z - b.min.z < 0.4, R: M('hold'), L: H.fore ? M('fore') : null, at: Object.fromEntries(Object.entries(H).map(([n, g]) => [n, { p: new THREE.Vector3(...(g.p as [number, number, number])), q: new THREE.Quaternion(...(g.q as [number, number, number, number])) }])) };
       const names = (s.rig.wear[cls] ?? s.rig.wear.rifle); return { nation, cls, gun: hold, lods: Array.from({ length: LODS }, (_, l) => MenKit.join(names.map((n) => s.parts.get(`${n}_${l}`)!).filter(Boolean), far)), mat: s.mat };
