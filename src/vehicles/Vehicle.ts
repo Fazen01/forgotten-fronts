@@ -5,7 +5,8 @@ import type { Physics } from '../physics/Physics';
 import { STUG, T26, T3485, VICKERS, Tank, type TankDef } from '../physics/Tank';
 import { SISU, Truck, ZIS5 } from '../physics/Truck';
 import type { Nation } from '../weapons/defs';
-export type Shell = 'ap' | 'he'; export type Choice = Shell | 'mg'; export type TankKind = 't26' | 'vickers' | 't34' | 'stug' | 'zis5' | 'sisu';
+import { TRUCKS42, VEHICLES42 } from './desert';
+export type Shell = 'ap' | 'he'; export type Choice = Shell | 'mg'; export type TankKind = 't26' | 'vickers' | 't34' | 'stug' | 'zis5' | 'sisu' | 'crusader' | 'valentine' | 'sherman' | 'panzer3' | 'panzer4' | 'cmp' | 'blitz';
 export interface VehicleDef { id: TankKind; name: string; side: Nation; tank: TankDef; ap: Ammo; he: Ammo; mg: Ammo; /** Seconds to load. */ load: number; shells: Record<Shell, number>; belt: number; spare: number; sound: string; /** Sound of the engine. */ motor?: string; kick: number; /** Enlargement of the gun sight. */ sight: number; calibre: string; /** Takes this many times as much as the small tanks of 1940. */ tough?: number; /** A truck: no gun, but room for this many besides the driver. */ room?: number }
 const CART = { ap: AMMO.gun45, he: AMMO.gun45he, mg: AMMO.coax, load: 9, shells: { ap: 1, he: 0 }, belt: 0, spare: 0, motor: 'truck', sound: 'gun45', kick: 0, sight: 1, calibre: '', room: 9 };
 export const VEHICLES: Record<TankKind, VehicleDef> = {
@@ -13,7 +14,7 @@ export const VEHICLES: Record<TankKind, VehicleDef> = {
   vickers: { id: 'vickers', name: 'Vickers 6-ton', side: 'fi', tank: VICKERS, ap: AMMO.gun37, he: AMMO.gun37he, mg: AMMO.mg_fi, load: 3, shells: { ap: 36, he: 20 }, belt: 75, spare: 1200, sound: 'gun37', kick: 3600, sight: 2.5, calibre: '37 mm' },
   t34: { id: 't34', name: 'T-34-85', side: 'su', tank: T3485, ap: AMMO.gun85, he: AMMO.gun85he, mg: AMMO.coax, load: 6, shells: { ap: 24, he: 31 }, belt: 63, spare: 1890, motor: 'diesel', sound: 'gun85', kick: 12000, sight: 4, calibre: '85 mm', tough: 1.5 },
   stug: { id: 'stug', name: 'Sturmi', side: 'fi', tank: STUG, ap: AMMO.gun75, he: AMMO.gun75he, mg: AMMO.coax, load: 4.8, shells: { ap: 30, he: 24 }, belt: 63, spare: 1260, motor: 'petrol', sound: 'gun75', kick: 8500, sight: 5, calibre: '75 mm', tough: 2.4 },
-  zis5: { id: 'zis5', name: 'ZIS-5 truck', side: 'su', tank: ZIS5, ...CART }, sisu: { id: 'sisu', name: 'Sisu truck', side: 'fi', tank: SISU, ...CART },
+  zis5: { id: 'zis5', name: 'ZIS-5 truck', side: 'su', tank: ZIS5, ...CART }, sisu: { id: 'sisu', name: 'Sisu truck', side: 'fi', tank: SISU, ...CART }, ...VEHICLES42, ...TRUCKS42,
 };
 export type VEv = { type: 'shot'; ammo: Ammo; mg: boolean } | { type: 'sound'; name: string } | { type: 'empty' } | { type: 'say'; text: string } | { type: 'dead'; blown: boolean };
 export interface Orders { fire: boolean; pick: Choice | null; reload: boolean }
