@@ -60,9 +60,10 @@ Four battles of twelve minutes for each round, 24 on each side, two of them with
 | e | 310 Finns' kills to 325 Germans' in the two battles as the map is played. | Nothing more in the layout at first. A picture of where men walk and die then showed that the floors of the two outer docks were nearly empty: two thirds of the comb were only looked at. |
 | f | A flag down in each of the outer docks. Both changed hands three to six times in every battle, and the fight now fills all three docks. But men who fell off the narrow ramps of the rafts hung in the corners beside them, and some walked about on the bottom of the flooded dock. | The ramps are as wide as the rafts, every raft has a landing that slopes into the water, more cover on the floor of the submarine's dock. |
 | g | Now everybody swims in the flooded dock, but some looked for their way on its bottom and stayed beside the ramps. | Soldiers know that they swim over what lies below them. The hollow under the holds of the ship is filled. |
-| h | 333 Finns' kills to 350 Germans' as the map is played, 324 to 335 swapped: the most even round of all. Nobody hangs anywhere any more, all eight flags are fought for. | Nothing more. |
+| h | 333 Finns' kills to 350 Germans' as the map is played, 324 to 335 swapped: the most even round of all. Nobody hangs anywhere any more. But in one battle fifteen men fell in the Finnish camp, shot from the slope of the Old Tower, and hardly anybody ever attacked the Fishing Village (it changed hands 0.9 times in a battle). | Humps of granite shelter both camps: from 35 to 95 metres away an enemy used to see 46 of 100 parts of them, now 9 to 16. The flag of the submarine stands in the southern lane of her dock, so that it is not only the north's. The village and the boatyard pull more attackers. |
+| i, j | One man in four battles fell in a camp. The village changes hands 2.5 times in a battle, the submarine 4.2 times, the ship 5. 599 Finns' kills to 692 Germans'. | A boulder that made a narrow place beside the tower is gone. |
 
-What is still weak: the Germans are a little stronger on the long views because of their machine guns, and the two home flags change hands less often than the others.
+What is still weak: the Germans win about 53 of 100 duels, wherever they start, because of their machine guns.
 
 ## What the design needed from the game
 

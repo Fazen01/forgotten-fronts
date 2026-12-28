@@ -7,7 +7,7 @@ import { floorsOf, type Floors } from './floors';
 import floors from './marmo_floors.json';
 import { LAMPS, under } from './marmoclay';
 import { EDGE, RAIL, SIZE, STREAM, Y, bare, dStream, foot, waterAt, type P3 } from './marmoplan';
-import { beside, curve, type P2 } from './shapes';
+import { banks, beside, curve, rings, type P2 } from './shapes';
 /** The Marble Mountain, Apuan Alps, April 1945: the land round the mountain and everything that stands on it. The mountain itself is in marmoclay.ts, the numbers both share in marmoplan.ts, the thoughts behind it in plans/marmo/plan.md. */
 export { EDGE, SIZE };
 const { abs, hypot, max } = Math;
@@ -28,6 +28,8 @@ export const PATHS: P2[][] = [
   [[92, -19], [84, -21.8], [74, -21.4], [64, -22], [54, -22]], [[90, 3], [75, 5], [63, 9], [53, 10]], [[52, 12], [54, 32], [48, 52], [28, 66], [5, 67]], [[5, 67], [-18, 65], [-46, 62], [-66, 54], [-76, 40]], [[54, -24], [54, -42], [44, -62], [22, -76], [-14, -78]], [[-18, -78], [-44, -78], [-68, -62], [-76, -44]], [[5, 67], [-2, 76], [4, 82]], [[27, -67], [25, -74], [18, -82], [6, -92]],
 ];
 export const dRoad = beside(ROADS.map((l) => curve(l)), 14), dPath = beside(PATHS.map((l) => curve(l)), 14);
+/** Banks of earth in front of both camps, so that nobody can be shot at from far away while he is still getting up. */
+const SHELTER = banks([...rings(BASES.us, BASES.de, [[24, -90, -4], [24, 22, 104], [34, -10, 34]]), ...rings(BASES.de, BASES.us, [[25, -84, -10], [25, 12, 98], [36, 8, 34], [36, -34, -8]])], 3, 5.5, dRoad, dPath);
 // ------------------------------------------------------------------ houses: name, x, z, where the front looks, radius of the level ground
 type House = [string, number, number, number, number, number];
 /** Where the stairs run in a house: across which axis, how far from the middle. */
@@ -45,7 +47,7 @@ export const HOUSES: House[] = ([
 /** Things round the flags and in the camps: name, x, z, turn, height of the floor (none = ground). */
 const H = Math.PI / 2;
 export const BITS: [string, number, number, number, number?][] = [
-  /* the square */ ['fontana', 92, -6, 0.2], ['carrello', 108.5, 3, 0.5], ['sandbags', 88.5, 2.5, -1.2], ['sandbags', 104.5, -13, 0.3], ['sandbags', 110, 13.5, 0.8], ['penkki2', 99.4, 18.6, Math.PI], ['heinakuorma', 143, 27, 0.5], ['stapel', 111, -29, 0.2], ['well', 99, 34.4, 0.3], ['muro_a', 128, -14, 0.1], ['muro_a', 128, 0.4, 0.2], ['muro_a', 111, 18.4, H], ['muro_b', 111, 32, H + 0.1], ['muro_a', 97.6, 41, 0.3], ['muro_a', 71, -3.4, H + 0.1], ['muro_a', 72, -24, H - 0.1], ['muro_a', 87, -44, H + 0.2], ['muro_a', 129, -44, H], ['muro_a', 142, -14, 0.1], ['muro_b', 144, 20, H], ['muro_a', 127.6, 17, H], ['muro_b', 92, 9.4, 0.15], ['muro_b', 109, -4.4, H], ['aura', 124, -7, 0.6], ['tynnyri', 113.4, 13.6, 0], ['pihapoyta', 84.4, -21, 0.5],
+  /* the square */ ['fontana', 92, -6, 0.2], ['carrello', 108.5, 3, 0.5], ['sandbags', 88.5, 2.5, -1.2], ['sandbags', 104.5, -13, 0.3], ['sandbags', 110, 13.5, 0.8], ['penkki2', 99.4, 18.6, Math.PI], ['heinakuorma', 143, 27, 0.5], ['stapel', 111, -29, 0.2], ['well', 99, 34.4, 0.3], ['muro_a', 128, -14, 0.1], ['muro_a', 128, 0.4, 0.2], ['muro_a', 111, 18.4, H], ['muro_b', 111, 32, H + 0.1], ['muro_a', 97.6, 41, 0.3], ['muro_a', 71, -3.4, H + 0.1], ['muro_a', 72, -24, H - 0.1], ['muro_a', 87, -44, H + 0.2], ['muro_a', 129, -44, H], ['muro_b', 144, 20, H], ['muro_a', 127.6, 17, H], ['muro_b', 92, 9.4, 0.15], ['muro_b', 109, -4.4, H], ['aura', 124, -7, 0.6], ['tynnyri', 113.4, 13.6, 0], ['pihapoyta', 84.4, -21, 0.5],
   /* the mill: slabs waiting for the wagon, blocks waiting for the saw */ ['lastre', -98.5, 14, 0.2], ['lastre', -97.6, 27, 1.4], ['lastre', -101.4, 4.6, 1.2], ['blocco_a', -102, 34.6, 0.3], ['blocco_b', -99.6, 20.4, 1.1], ['blocco_a', -125.6, 41.8, 0.6], ['lastre', -128, 13, 0.2], ['blocco_b', -127.4, 27, 0.1], ['blocco_a', -110, 5, 1.2], ['stapel', -126, 4.6, 1.3], ['sandbags', -104.2, 45.6, 1.4],
   /* the sheepfold on the north-western meadow, walls of the pastures round it */ ['muro_a', -112, -77.6, 0], ['muro_a', -117.4, -72.6, H], ['muro_a', -106.6, -72.6, H], ['muro_b', -109.4, -67.4, 0], ['muro_a', -115, -67.4, 0], ['stapel', -114.6, -75.4, 0.1], ['muro_a', -98.4, -64.4, 0.7], ['muro_a', -128, -61, -0.4], ['muro_b', -122.6, -54, 0.5], ['muro_a', -104.6, -51, 1.2], ['muro_a', -133, -73, 1.3], ['heinakuorma', -125, -80.6, 0.8], ['muro_a', -104, -90, 0.2],
   /* the pass */ ['carbonaia', 13.5, -110.5, 0.6], ['carbonaia', -9.5, -98.6, 2.2], ['muro_a', -2, -111.4, 0.1], ['muro_a', 9.4, -98.6, 0.25], ['muro_b', 0.8, -97.7, -0.1], ['muro_a', -14.4, -107.4, 1.9], ['muro_a', 20.6, -104.4, 1.2], ['logpile', -20.4, -112.8, 0.4], ['logpile', 27.6, -108.4, 1.2], ['logpile', 13, -121, 0.2], ['stapel', 2.4, -103.4, 0.9],
@@ -74,7 +76,7 @@ export interface Marmo { land: Land; things: Things; tracks: { marks: Mark[]; ha
 let made: Marmo | null = null;
 export function marmo(): Marmo {
   if (made) return made; const land = new Land(SIZE, true), r = new Rng(1911), things = new Things(land, r), F = Things.face, T = things.add.bind(things), tracks: Marmo['tracks'] = [];
-  land.each((x, z, i) => { land.h[i] = bare(x, z); });
+  land.each((x, z, i) => { land.h[i] = bare(x, z) + SHELTER(x, z); });
   /* olive terraces: steps of a good metre, shallow enough at their edge to climb */ land.each((x, z, i) => { const k = smoothstep(51, 56, x) * smoothstep(96, 84, x) * smoothstep(-60, -50, z) * smoothstep(48, 40, z); if (k <= 0) return; const s = 1.25, y = land.h[i] / s, q = Math.floor(y); land.h[i] = lerp(land.h[i], s * (q + smoothstep(0.72, 1, y - q)), k); });
   land.flat(-92, -48, -58, 48, Y.yard, 9); land.brook(STREAM.filter((_, i) => i % 3 === 0).map(([x, z]) => [x, z, { w: 3.1, b: 3 }]), waterAt, (x, z) => 0.34 + 0.12 * noise(x / 7, z / 7, 731));
   const road = (l: readonly P2[], half: number, grade: number, y: Record<number, number> = {}) => { const marks = land.road(l.map(([x, z], i) => [x, z, y[i] === undefined ? {} : { y: y[i] }]), { half, grade, soft: 3, clear: 1.6, surface: 6 }); tracks.push({ marks, half }); };

@@ -7,7 +7,7 @@ import { floorsOf, type Floors } from './floors';
 import floors from './provence_floors.json';
 import { LAMPS, under } from './provenceclay';
 import { EDGE, SIZE, STREAM, Y, acrossGorge, alongGorge, at, bare, cliff, dStream, eHigh, eLow, waterAt, type P3 } from './provenceplan';
-import { beside, curve, type P2 } from './shapes';
+import { banks, beside, curve, rings, type P2 } from './shapes';
 /** The Red Gorge, Provence, August 1944: the land and everything that stands on it. Rock, castle and aqueduct are in provenceclay.ts, the numbers all of them share in provenceplan.ts, the thoughts behind it in plans/provence/plan.md. */
 export { EDGE, SIZE };
 const { abs, hypot, max } = Math, H = Math.PI / 2;
@@ -33,6 +33,8 @@ export const PATHS: P2[][] = [
   [[-84, 53], [-96, 72], [-90, 96], [-66, 104], [-42, 94], [-38, 78], [-24, 58], [-16, 44]], turn([[-84, 52], [-96, 72], [-90, 96], [-66, 104], [-42, 94], [-38, 78], [-24, 60], [-16, 44]]), g(-20, 4.5) && [g(-20, 4.5), g(-8, 6.4), g(6, 6.4), g(20, -4.5)],
 ];
 export const dRoad = beside(ROADS.map((l) => curve(l)), 14), dPath = beside(PATHS.map((l) => curve(l)), 14);
+/** Banks of earth in front of both camps, so that nobody can be shot at from far away while he is still getting up. */
+const SHELTER = banks([...rings(BASES.uk, BASES.de, [[24, -100, -18], [24, 10, 90], [35, -12, 12], [36, 26, 50], [36, -52, -28]]), ...rings(BASES.de, BASES.uk, [[24, -100, -18], [24, 10, 90], [35, -12, 12], [36, 26, 50], [36, -52, -28]])], 3.4, 6, dRoad, dPath);
 // ------------------------------------------------------------------ houses: name, x, z, where the front looks, radius of the level ground
 type House = [string, number, number, number, number, number];
 const LANE: Record<string, ['x' | 'z', number][]> = { casa_t: [['z', -2.31], ['x', 2.31]], casa_a: [['x', -4.21]], pr_mylly: [['x', -2.64]], pr_uuni: [['x', 3.82]] };
@@ -48,7 +50,7 @@ export const HOUSES: House[] = ([
 export const BITS: [string, number, number, number, number?][] = [
   /* the farm */ ['fontana', -72, 60, 0.2], ['carrello', -58, 52, 0.5], ['heinakuorma', -76, 76, 0.5], ['stapel', -78, 56, 0.2], ['sandbags', -60, 47, 0.1], ['sandbags', -52, 55, 1.3], ['muro_a', -74, 42, 0.05], ['muro_a', -66, 41.6, 0], ['muro_a', -56, 42, 0.1], ['muro_a', -48, 43, 0.1], ['muro_a', -42, 56, H], ['muro_a', -42, 64, H], ['muro_a', -42.6, 74, H], ['muro_a', -52, 82, 0], ['muro_a', -72, 83, 0], ['muro_a', -80, 83.4, 0.1], ['muro_a', -94, 56, H], ['muro_a', -94.6, 64, H], ['pihapoyta', -70, 66, 0.4], ['tynnyri', -57, 68.6, 0], ['aura', -90, 48, 0.6],
   /* the works */ ['sandbags', 60, -47, 0.1], ['sandbags', 52, -53, 1.3], ['stapel', 78, -54, 0.2], ['carrello', 58, -56, 1.2], ['lastre', 73, -49, 0.3], ['lastre', 76, -76, 1.2], ['muro_a', 94, -56, H], ['muro_a', 94.6, -66, H], ['muro_a', 72, -86, 0], ['muro_a', 80, -86.4, 0.1], ['tynnyri', 55, -70, 0], ['drums', 74, -66, 0.3], ['drums', 62, -52, 1.1],
-  /* walls between the fields on the slopes in front of the camps */ ['muro_a', -125, -51, H], ['muro_a', -117, -40, 0.2], ['muro_a', -125, -29, 0.1], ['muro_a', -110, -25, H], ['muro_a', -104, 14, 0.15], ['muro_a', -112, 14, 0.1], ['stapel', -120, -34, 0.4], ['muro_a', 126, -56, H], ['muro_a', 76, -22, 0.1], ['heinakuorma', 121, 24, 0.4], ['muro_a', 122, 44, 0.1], ['muro_a', 121, 60, H], ['muro_a', 112, 71, 0.6], ['stapel', 126, 52, 0.7], ['muro_a', 126, 72, 0.1], ['carrello', -84, 26, 0.1], ['stapel', -67, 27, 0.2], ['muro_a', -96, 28, H],
+  /* walls between the fields on the slopes in front of the camps */ ['muro_a', -125, -51, H], ['muro_a', -117, -40, 0.2], ['muro_a', -125, -29, 0.1], ['muro_a', -110, -25, H], ['muro_a', -104, 14, 0.15], ['stapel', -120, -34, 0.4], ['muro_a', 126, -56, H], ['muro_a', 76, -22, 0.1], ['heinakuorma', 121, 24, 0.4], ['muro_a', 122, 44, 0.1], ['muro_a', 121, 60, H], ['muro_a', 112, 71, 0.6], ['stapel', 126, 52, 0.7], ['muro_a', 126, 72, 0.1], ['carrello', -84, 26, 0.1], ['stapel', -67, 27, 0.2], ['muro_a', -96, 28, H],
   /* olive yard between the works and the German camp */ ['muro_a', 104, -84, H], ['muro_a', 104.4, -93, H], ['muro_a', 112, -76, 0.1], ['muro_a', 122, -76.6, 0], ['muro_a', 114, -100, 0], ['muro_a', 131, -84, H], ['stapel', 113, -89, 0.6], ['carrello', 126, -96, 0.4],
   /* the mills */ ['sandbags', 48, 44, 0.2], ['sandbags', 41, 61, 1.4], ['sandbags', 55, 67, 0.1], ['sandbags', 57, 49, 0.4], ['stapel', 53, 45, 1.2], ['muro_a', 36, 50, H], ['muro_a', 36.4, 58, H], ['muro_a', 38, 68, H + 0.2], ['muro_a', 50, 36.6, 0.1], ['muro_a', 58, 38.4, 0], ['muro_a', 68, 45.4, 0.6], ['muro_a', 74, 52, H], ['muro_a', 73, 70, H], ['muro_a', 50, 80, 0.1], ['stapel', 70, 76, 0.4], ['heinakuorma', 78, 62, 0.8],
   /* on the northern table land */ ['muro_a', -30, -50, 0.8], ['muro_a', -24, -58, H], ['muro_a', -26, -68, H + 0.2], ['muro_a', -34, -28, 0.8], ['muro_a', -52, -28, 0.1], ['muro_a', -62, -27, 0], ['muro_a', -14, -42, 0.7], ['muro_a', -74, -34, -0.3], ['muro_b', -16, -56, 0.3], ['muro_a', -14, -70, H], ['muro_a', -30, -88, 0.6], ['muro_a', -58, -92, 0.1], ['muro_a', -68, -90, 0.2],
@@ -62,7 +64,7 @@ export interface Provence { land: Land; things: Things; tracks: { marks: Mark[];
 let made: Provence | null = null;
 export function provence(): Provence {
   if (made) return made; const land = new Land(SIZE, true), r = new Rng(1944), things = new Things(land, r), F = Things.face, T = things.add.bind(things), tracks: Provence['tracks'] = [];
-  land.each((x, z, i) => { land.h[i] = bare(x, z); }); land.brook(STREAM.filter((_, i) => i % 3 === 0).map(([x, z]) => [x, z, { w: 1.9, b: 2.6 }]), waterAt, (x, z) => 0.26 + 0.12 * noise(x / 7, z / 7, 871));
+  land.each((x, z, i) => { land.h[i] = bare(x, z) + SHELTER(x, z); }); land.brook(STREAM.filter((_, i) => i % 3 === 0).map(([x, z]) => [x, z, { w: 1.9, b: 2.6 }]), waterAt, (x, z) => 0.26 + 0.12 * noise(x / 7, z / 7, 871));
   const road = (l: readonly P2[], half: number, grade: number, y: Record<number, number> = {}) => { const marks = land.road(l.map(([x, z], i) => [x, z, y[i] === undefined ? {} : { y: y[i] }]), { half, grade, soft: 3, clear: 1.6, surface: 6 }); tracks.push({ marks, half }); };
   for (const [, x, z, , , k] of HOUSES) land.pad(x, z, k, 0, 0.5);
   /* on the ledges in the rock nothing has to be dug */ road(ROADS[0].slice(0, 7), 1.9, 0.12); road(ROADS[1].slice(0, 7), 1.9, 0.12); road(ROADS[2], 1.9, 0.2); road(ROADS[3], 1.9, 0.2); road(ROADS[4], 1.9, 0.16); road(ROADS[5], 1.9, 0.16); road(ROADS[6], 1.9, 0.26); road(ROADS[7], 1.9, 0.26); road(PATHS[2], 0.9, 0.4); road(PATHS[3], 0.9, 0.4); road(PATHS[4], 0.9, 0.35); road(PATHS[5], 0.9, 0.35); road(PATHS[6], 0.9, 0.3); road(PATHS[7], 0.9, 0.3);

@@ -49,6 +49,7 @@ Four battles of twelve minutes for each round, 24 on each side, two of them with
 - A round after that, all four battles together: 395 kills of the side that begins in the west, 399 of the side that begins in the east.
 - Then a strict walk through the map on foot: the floors of the two middle flags were bare, with 15 to 20 metres to run without cover. Now every way into the hall and up to the crown has a wall of sawn waste marble that covers whoever arrives and another one from which it is watched; some have a notch one can kneel behind and shoot through. Racks of slabs, the block sledge and a ring of sandbags stand between them.
 - Last round, twelve minutes each: the Marble Hall changed hands 5 to 8 times in every battle (3 to 6 in eight minutes before), the Crown Quarry 1 to 8 times. 658 kills of the side that begins in the west, 651 of the side that begins in the east. The Americans have 53 of 100 kills because of their quicker rifles.
+- The camps lay open: from 35 to 95 metres away an enemy saw 57 of 100 parts of them. Now a broken ring of earth banks stands in front of each, open where the roads leave, and he sees 5 to 18 of 100. Battles after that: 662 to 647.
 
 ## Check list: what good shooter maps do, and how this one does it
 

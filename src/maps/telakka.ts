@@ -6,17 +6,17 @@ import { Land, Things, noise, type Mark } from './Land';
 import { floorsOf, type Floors } from './floors';
 import floors from './telakka_floors.json';
 import { DOCKS, EDGE, SIZE, WEST, Y, abs, bare, dock, hollow, hypot, inland, max, min } from './telakkaplan';
-import { beside, curve, type P2 } from './shapes';
+import { banks, beside, curve, rings, type P2 } from './shapes';
 /** Dockyard Island, Gulf of Finland, September 1944: the land and everything that stands on it. Shape of the island and measures of the docks are in telakkaplan.ts, the thoughts behind it in plans/telakka/plan.md. */
 export { EDGE, SIZE };
 const H = Math.PI / 2;
 export const BASES = { fi: { x: 10, z: -170, yaw: Math.PI }, de: { x: -10, z: 178, yaw: 0 } } as const;
 /** Three rows of two flags, and between the rows one flag down in each of the two outer docks. */
 export const FLAGS: Post[] = [
-  { id: 'harbour', name: 'The Fishing Village', x: -70, z: -112, side: 'fi' }, { id: 'tower', name: 'The Old Tower', x: 97, z: -106, side: 'none' },
+  { id: 'harbour', name: 'The Fishing Village', x: -70, z: -112, side: 'fi', pull: 0.35 }, { id: 'tower', name: 'The Old Tower', x: 97, z: -106, side: 'none' },
   { id: 'ship', name: 'The Ship', x: -8, z: 0, side: 'none', y: 4.4, low: -4, high: 14, r: 17 }, { id: 'works', name: 'The Engine Works', x: 74, z: 2, side: 'none', high: 8, r: 15 },
-  { id: 'sub', name: 'The Submarine', x: -22.4, z: -56.2, side: 'none', y: Y.floor, low: -7.5, high: 1.7, r: 15 }, { id: 'barge', name: 'The Barges', x: -29.4, z: 56.6, side: 'none', y: 0.6, low: -1.4, high: 1.9, r: 14 },
-  { id: 'light', name: 'The Lighthouse', x: -84, z: 112, side: 'none' }, { id: 'yard', name: 'The Boatyard', x: 76, z: 110, side: 'de' },
+  { id: 'sub', name: 'The Submarine', x: -20.4, z: -47.4, side: 'none', y: Y.floor, low: -7.5, high: 1.7, r: 15 }, { id: 'barge', name: 'The Barges', x: -29.4, z: 56.6, side: 'none', y: 0.6, low: -1.4, high: 1.9, r: 14 },
+  { id: 'light', name: 'The Lighthouse', x: -84, z: 112, side: 'none' }, { id: 'yard', name: 'The Boatyard', x: 76, z: 110, side: 'de', pull: 0.2 },
 ];
 // ------------------------------------------------------------------ ways on the ground
 export const ROADS: P2[][] = [
@@ -30,6 +30,8 @@ export const PATHS: P2[][] = [
   /* through the woods */ [[-38, -132], [-26, -108], [-20, -92], [-18, -80]], [[50, -122], [54, -138], [40, -150], [14, -150]], [[-26, 132], [-20, 108], [-14, 94], [-14, 80]], [[-52, 122], [-56, 140], [-40, 160], [-10, 174]], [[86, 98], [72, 82], [52, 76]], [[82, -107], [72, -88], [60, -76], [50, -70]],
 ];
 export const dRoad = beside(ROADS.map((l) => curve(l)), 14), dPath = beside(PATHS.map((l) => curve(l)), 14);
+/** Banks of earth in front of both camps, so that nobody can be shot at from far away while he is still getting up. */
+const SHELTER = banks([...rings(BASES.fi, BASES.de, [[24, -66, -6], [24, 30, 100], [34, -4, 46], [38, -60, -13]]), ...rings(BASES.de, BASES.fi, [[29, -84, -50], [24, -40, -4], [24, 30, 78], [33, -14, 40]])], 3, 5.5, dRoad, dPath);
 // ------------------------------------------------------------------ houses: name, x, z, where the front looks, radius of the level ground
 type House = [string, number, number, number, number, number];
 export const HOUSES: House[] = [
@@ -56,8 +58,8 @@ export const BITS: [string, number, number, number, number?][] = [
   /* the boatyard */ ['lumberstack', 66, 114, 0.2], ['lumberstack', 88, 104, 1.2], ['lumberstack', 72, 120, 0.8], ['logpile', 52, 112, 0.6], ['kalavene', 96, 112, 1.6, 0.1], ['vene', 100, 104, 0.4, 0.05], ['sandbags', 64, 90, 0.2], ['sandbags', 84, 92, -0.3], ['stonewall', 70, 128, 0.1], ['stonewall', 50, 124, 1.4], ['woodpile', 66, 134, 0.4], ['tiilikasa', 75, 105, 0.3],
   /* pastures between the camps and the docks: walls of stones picked from the field, a hay barn, clearing cairns */ ['stonewall', 22, -134, 0.3], ['stonewall', 26, -133, 0.1], ['stonewall', 14, -124, 1.2], ['stonewall', 13, -120, 1.4], ['stonewall', 25, -112, 0.2], ['stonewall', 29, -111, 0.1], ['stonewall', 5, -112, 1.3], ['stonewall', 4, -108, 1.5], ['stonewall', 14, -103, 0.1], ['stonewall', 18, -102.6, 0.1], ['kiviroykkio', 8, -100, 0.3], ['kiviroykkio', 20, -120, 1.1], ['kiviroykkio', 36, -108, 0.7], ['woodpile', 29, -124, 0.5], ['stonewall', 44, -88, 1.5], ['romu', 42, -78, 0.5],
   ['stonewall', -18, 134, 0.3], ['stonewall', -22, 133, 0.1], ['stonewall', -8, 122, 1.2], ['stonewall', 2, 112, 1.3], ['stonewall', -28, 112, 0.2], ['stonewall', -32, 111, 0.1], ['stonewall', 24, 106, 0.1], ['kiviroykkio', -10, 104, 0.3], ['kiviroykkio', 8, 128, 1.1], ['kiviroykkio', -38, 98, 0.7], ['stonewall', 41, 88, 1.5], ['lumberstack', 40, 78, 0.5],
-  /* the camps */ ['tent_fi', 26, -180, -H], ['tent_fi', -8, -181, H], ['tent_fi', 30, -166, -H], ['radio', 0, -176, 0.3], ['crate_supply', 5, -181, 0.4], ['drums', 22, -170, 0.2], ['sandbags', 4, -158, 0.1], ['sandbags', 22, -157, 0.2], ['lasti1', -6, -160, 0.4],
-  ['tent_fi', -26, 180, H], ['tent_fi', 8, 181, -H], ['tent_fi', -30, 166, H], ['radio', 0, 176, 0.3], ['crate_supply', -5, 181, 0.4], ['drums', -22, 170, 0.2], ['sandbags', -4, 158, 0.1], ['sandbags', -22, 157, 0.2], ['lasti1', 6, 160, 0.4],
+  /* the camps */ ['tent_fi', 26, -180, -H], ['tent_fi', -8, -181, H], ['tent_fi', 30, -166, -H], ['radio', 0, -176, 0.3], ['crate_supply', 5, -181, 0.4], ['drums', 22, -170, 0.2], ['sandbags', 4, -158, 0.1], ['sandbags', 22, -157, 0.2], ['lasti1', -5, -172, 1.4],
+  ['tent_fi', -26, 180, H], ['tent_fi', 8, 181, -H], ['tent_fi', -30, 166, H], ['radio', 0, 176, 0.3], ['crate_supply', -5, 181, 0.4], ['drums', -22, 170, 0.2], ['sandbags', -4, 158, 0.1], ['sandbags', -22, 157, 0.2], ['lasti1', 5, 171, 1.4],
 ];
 /** The timber yard north of the works: boards put up to dry in rows, so high that one cannot see over them, with an open place in the middle. The plate yard south of them: racks of steel and pieces of a ship one can walk through. Name, x, z, turn. */
 export const YARDS: [string, number, number, number][] = [
@@ -70,7 +72,7 @@ export interface Telakka { land: Land; things: Things; tracks: { marks: Mark[]; 
 let made: Telakka | null = null;
 export function telakka(): Telakka {
   if (made) return made; const land = new Land(SIZE, true), r = new Rng(1944), things = new Things(land, r), F = Things.face, T = things.add.bind(things), tracks: Telakka['tracks'] = [];
-  land.each((x, z, i) => { land.h[i] = bare(x, z); });
+  land.each((x, z, i) => { land.h[i] = bare(x, z) + SHELTER(x, z); });
   /* level ground round the docks and the works, a cut into the ridge behind them */ land.flat(-83, -78, 52, 78, Y.quay - 0.04, 9); land.flat(50, -20, 98, 25, Y.quay, 7); land.flat(50, -34, 92, 36, Y.quay, 6); land.flat(56, -77, 95, -41, 2.9, 8); land.flat(54, 42, 97, 77, 2.9, 8);
   for (const [, x, z, , , k] of HOUSES) land.pad(x, z, k, 0, 0.5);
   const road = (l: readonly P2[], half: number, grade: number, y: Record<number, number> = {}) => { const marks = land.road(l.map(([x, z], i) => [x, z, y[i] === undefined ? {} : { y: y[i] }]), { half, grade, soft: 3, clear: 1.6, surface: 6 }); tracks.push({ marks, half }); };
@@ -96,6 +98,7 @@ export function telakka(): Telakka {
   for (const [n, x, z, a, b] of HOUSES) T(n, x, z, F(a, b)); for (const [n, x, z, yaw, y] of BITS) T(n, x, z, yaw, y === undefined ? {} : { y }); for (const [n, x, z, yaw] of YARDS) T(n, x, z, yaw);
   /* boulders: along the shore, on the ridge, at the edge of the woods */ { const solid = (x: number, z: number, d: number) => things.items.some((t) => hypot(t.x - x, t.z - z) < d + (t.n.length > 5 && HOUSES.some((h) => h[0] === t.n) ? 6 : 2.6)), sow = (n: string[], count: number, size: [number, number], gap: number, where: (x: number, z: number) => number) => { for (let k = 0, t = 0; t < count * 60 && k < count; t++) { const x = r.range(-126, 170), z = r.range(-204, 204); if ((abs(z) < 77 && x < 48) || (x > 46 && x < 104 && abs(z) < 79) || r.next() > where(x, z) || dRoad(x, z) < 3.4 || dPath(x, z) < 2.4 || solid(x, z, size[1]) || [...FLAGS, ...Object.values(BASES)].some((q) => hypot(q.x - x, q.z - z) < 9) || things.stones.some((s) => hypot(s.x - x, s.z - z) < gap)) continue; things.stone(r.pick(n), x, z, r.range(...size)); k++; } };
     sow(['rockA', 'rockB', 'rockC'], 60, [1, 2], 5, (x, z) => { const e = inland(x, z); return e > -3 && e < 7 ? 1 : 0; }); sow(['rockA', 'rockB', 'rockC'], 34, [1.3, 2.4], 8, (x, z) => (land.height(x, z) > 7 && inland(x, z) > 8 ? 0.8 : 0)); sow(['rockA', 'rockB', 'rockC'], 60, [0.9, 1.8], 7, (x, z) => (inland(x, z) > 8 ? 0.3 : 0)); }
+  /* no boulder so near to the tower that one has to squeeze past */ for (let i = things.stones.length - 1; i >= 0; i--) { const q = things.stones[i]; if (hypot(q.x - 97, q.z + 106) < 9.5 + q.s) things.stones.splice(i, 1); }
   return (made = { land, things, tracks });
 }
 /** Pines and birches, 0 to 1. */
