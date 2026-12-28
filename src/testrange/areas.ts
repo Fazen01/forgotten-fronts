@@ -108,4 +108,5 @@ import { sands } from './wadi';
 import { stormTown } from './kholm';
 import { city } from './viipuri';
 import { ruiska } from './ruiska';
-export const AREAS = { front, ruiskoski: ruiska, viipuri: city, range, village, summer, meadow, hamlet, kortteli, jungle, laiva: wreckPlace, saari: island, guadalcanal: guadal, kholm: stormTown, huertgen: gorge, greatwall: wall, wadi: sands } as const; export type AreaName = keyof typeof AREAS;
+import { winterRoad } from './raate';
+export const AREAS = { front, ruiskoski: ruiska, viipuri: city, range, village, summer, meadow, hamlet, kortteli, jungle, laiva: wreckPlace, saari: island, guadalcanal: guadal, kholm: stormTown, huertgen: gorge, greatwall: wall, wadi: sands, raate: winterRoad } as const; export type AreaName = keyof typeof AREAS;
