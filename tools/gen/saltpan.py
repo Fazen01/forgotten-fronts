@@ -1,0 +1,12 @@
+"""The crust of the salt pan on the big desert map. Run: python tools/gen/saltpan.py"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from desert_ground import *
+def salt():
+    """Salt that has dried into plates as wide as an arm is long. They grow, push against each other and rise into crumbly white ridges; in between lies blown sand, and here and there the damp shows through. 1024 = 2.9 m."""
+    d, cell = worley(N, 26, 4071); w = lambda s: (GF(fnoise(N, 2.2, s, lo=3), 5) * 20).astype(int); I = (YY.astype(int) + w(4072)) % N, (XX.astype(int) + w(4073)) % N; e = (d[..., 1] - d[..., 0])[I]; k = cell[..., 0][I]; r = np.random.default_rng(4074); M = int(cell.max()) + 1; t = r.random(M)[k]; tx, ty = r.normal(0, 1, M)[k], r.normal(0, 1, M)[k]
+    d2, _ = worley(N, 420, 4075); e2 = (d2[..., 1] - d2[..., 0])[I]; big = norm01(fnoise(N, 2.4, 4076, lo=1)); mid = norm01(fnoise(N, 1.8, 4077, lo=7)); fine = norm01(fnoise(N, .8, 4078, lo=60)); crumb = norm01(fnoise(N, 1.1, 4079, lo=36))
+    ridge = smooth(26, 2, e + (mid - .5) * 14) * (.55 + .45 * smooth(.25, .7, mid)); split = smooth(4.2, 1.2, e + (crumb - .5) * 3) * ridge; hair = smooth(2.6, .6, e2) * smooth(.45, .72, mid) * (1 - ridge) * .8
+    c = mix(C(214, 200, 178), C(243, 238, 226), np.clip(.25 + .35 * t + .35 * mid + .25 * fine, 0, 1)); c = mix(c, C(252, 250, 244), np.clip(ridge * (.45 + .7 * crumb), 0, 1)); sand = smooth(.58, .90, big * .82 + (1 - t) * .18) * (1 - ridge * .8); c = mix(c, C(222, 190, 146), sand * .55); damp = smooth(.62, .90, norm01(fnoise(N, 2.3, 4080, lo=2))) * (1 - ridge); c = mix(c, c * C(196, 182, 172), damp * .5); c = mix(c, C(196, 134, 118), damp * smooth(.6, .9, mid) * .12)
+    c = mix(c, C(128, 104, 82), np.clip(split * .72 + hair * .42, 0, 1)); sparkle = smooth(.95, .995, norm01(fnoise(N, .1, 4081, lo=200))); c = mix(c, C(255, 255, 255), sparkle * .6)
+    H = .34 + .06 * t + .34 * ridge * (.65 + .5 * crumb) + .05 * mid + .05 * crumb + .02 * fine - .26 * split - .06 * hair + .05 * sand; cav = np.clip((GF(H, 7) - H) * 1.1, -.10, .32); c = c * (1 - cav)[..., None]; hz = H * 15 + fine * .5 + crumb * .9; dx = (np.roll(hz, -1, 1) - np.roll(hz, 1, 1)) * .55; dy = (np.roll(hz, -1, 0) - np.roll(hz, 1, 0)) * .55; z = 1 / np.sqrt(1 + dx ** 2 + dy ** 2); save('d_salt', np.clip(c, 0, 1)); save('d_salt_n', np.stack([-dx * z * .5 + .5, .5 + dy * z * .5, np.clip(H, 0, 1)], -1)); print('d_salt', (c.mean((0, 1)) * 255).round())
+if __name__ == '__main__': salt()

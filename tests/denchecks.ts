@@ -16,12 +16,18 @@ export const CITY: [string, string][] = [...TOWN, ...CASTLE].map((n) => ['summer
 export const ISLAND: [string, string][] = ['maja_b', 'maja_c', 'bunkkeri', 'pagoda', 'hangaari', 'lava'] /* maja_a has hardly any walls */.map((n) => ['summer', n]);
 /** The town in the snowstorm: two ruins of its own, and the village houses as they look in winter. */
 export const STORM: [string, string][] = ['vankila', 'kirkko', 'talo', 'navetta', 'makasiini', 'koulu', 'pirtti', 'torppa', 'kauppa', 'junkers_a', 'savusauna', 'aitta'].map((n) => ['winter', n]);
+/** The road to Raate: bunkhouse, border post, two towers and the smithy. */
+export const ROAD: [string, string][] = ['kamppa', 'rajatupa', 'palotorni', 'vartiotorni', 'paja'].map((n) => ['winter', n]);
+/** Round the steel works on the Volga: burnt workers' houses and the power house. */
+export const WORKS: [string, string][] = ['palotalo_a', 'palotalo_b', 'palotalo_c', 'voimala'].map((n) => ['summer', n]);
 /** The houses of the Hürtgen Forest. */
 export const FOREST: [string, string][] = ['haus_a', 'haus_b', 'scheune', 'forsthaus', 'muehle', 'saegewerk', 'kirche', 'gutshof', 'regelbau', 'stollen', 'unterstand'].map((n) => ['summer', n]);
 /** The village and the railway station under the Great Wall. */
 export const WALL: [string, string][] = ['tang', 'xiang', 'dian', 'chezhan'].map((n) => ['summer', n]);
 /** The white village by the oasis and the temple of the Roman town. */
 export const DESERT: [string, string][] = ['menzel', 'souk', 'dar', 'ghorfa', 'kubba', 'temppeli'].map((n) => ['summer', n]);
+/** What the big maps have besides: the trading rows, the fire brigade and the flax mill of Kholm, the inn and the houses on the dam, the houses of the coal pit and the monastery, the inn, the gates and the houses of the white town. */
+export const BIGS: [string, string][] = [...['ryady', 'ryady_b', 'kalancha', 'dom_a', 'dom_b', 'lnozavod', 'kotelnaya'].map((n) => ['winter', n] as [string, string]), ...['gasthaus', 'waerterhaus', 'konehuone', 'paahalli', 'nostotorni', 'funduq', 'bab', 'riad'].map((n) => ['summer', n] as [string, string])];
 export const FILE = 'src/battle/dens.json'; const DT = 1 / 60;
 /** The hall of the castle stands on a step: the yard behind it lies 2.5 m higher than the shore in front. */
 const step = (yaw: number) => (x: number, z: number) => (x * Math.sin(yaw) + z * Math.cos(yaw) < -3.9 ? 2.5 : 0);

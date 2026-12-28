@@ -23,7 +23,7 @@ export const BREACH = { s: 34.5, half: 5 } as const, TOWER = { s: 88.5, half: 5.
 const WAY: P2[] = [[0, 16], [10, 16], [16, 18.6], [27, 19.2], [41, 20.7], [49, 21.2], [60.5, 27.2], [72, 27.8], [79.5, 31.4], [97, 31.5], [104, 34], [130, 41], [175, 52], [240, 66], [340, 74]];
 const table = (t: P2[], s: number) => { if (s <= t[0][0]) return t[0][1]; for (let i = 0; i + 1 < t.length; i++) if (s <= t[i + 1][0]) return lerp(t[i][1], t[i + 1][1], (s - t[i][0]) / (t[i + 1][0] - t[i][0])); return t[t.length - 1][1]; };
 export const way = (s: number) => table(WAY, s);
-/** Height of the ground the Wall stands on. */ const crest = (s: number) => way(s) - 6;
+/** Height of the ground the Wall stands on. */ export const crest = (s: number) => way(s) - 6;
 /** Point beside the line: s along it, off to its left (west, in the northern half) positive. */
 export const beyond = (s: number, off: number): { x: number; z: number; dx: number; dz: number } => { let i = NORTH.findIndex((m) => m.s >= s); if (i < 0) i = NORTH.length - 1; const b = NORTH[i], a = NORTH[Math.max(0, i - 1)], t = b.s === a.s ? 0 : clamp01((s - a.s) / (b.s - a.s)), dx = lerp(a.dx, b.dx, t), dz = lerp(a.dz, b.dz, t), l = Math.hypot(dx, dz); return { x: lerp(a.x, b.x, t) + (dz / l) * off, z: lerp(a.z, b.z, t) - (dx / l) * off, dx: dx / l, dz: dz / l }; };
 /** The tower's middle and heading. */
@@ -71,7 +71,8 @@ const near = () => {
   for (const q of [1, -1]) for (let i = 0; i < NORTH.length; i += 2) { const m = NORTH[i]; pts.push({ x: m.x * q, z: m.z * q, g: crest(m.s) }); } /* through the fortress */ for (let t = -1; t <= 1; t += 0.1) pts.push({ x: 9 * t, z: 17 * t, g: crest(0) });
   for (const p of pts) { const x0 = Math.max(-R, Math.ceil(p.x - REACH)), x1 = Math.min(R, Math.floor(p.x + REACH)), z0 = Math.max(-R, Math.ceil(p.z - REACH)), z1 = Math.min(R, Math.floor(p.z + REACH)); for (let j = z0; j <= z1; j++) for (let i = x0, o = (j + R) * N + x0 + R; i <= x1; i++, o++) { const e2 = (i - p.x) ** 2 + (j - p.z) ** 2; if (e2 > REACH * REACH) continue; const e = Math.sqrt(e2); if (e < d[o]) d[o] = e; const t = clamp01((e + (e > 20 ? bend[o] : e > 8 ? (bend[o] * (e - 8)) / 12 : 0) - 4) / (wide[o] - 4)), y = p.g * (1 - t * t * (3 - 2 * t)); if (y > up[o]) up[o] = y; } } return (near_ = { d, up });
 };
-/** Distance to the middle of the Wall. */ export const dWall = (x: number, z: number) => near().d[(Math.round(z) + R) * N + Math.round(x) + R];
+/** The mountain under the Wall alone, without anything else. */ export const lift = (x: number, z: number) => { const c = (v: number) => Math.max(-R, Math.min(R, Math.round(v))); return near().up[(c(z) + R) * N + c(x) + R]; };
+/** Distance to the middle of the Wall. */ export const dWall = (x: number, z: number) => near().d[(Math.max(-R, Math.min(R, Math.round(z))) + R) * N + Math.max(-R, Math.min(R, Math.round(x))) + R];
 /** Terraces: level strips with a step between them, on the slopes away from the villages. */
 const steps = (y: number, h: number) => { const k = Math.floor(y / h), t = y / h - k; return (k + smoothstep(0.72, 1, t)) * h; };
 const bare = (x: number, z: number) => {
@@ -95,7 +96,7 @@ export const shine = (l: readonly [number, number, number], x: number, y: number
 /** Where the pines and oaks stand: on the slopes, in patches, never close to the Wall or on the terraces. 0 to 1. */
 export const grove = grid((x, z) => { const d = dWall(x, z), t = 0.5 + 1.15 * even(x, z, 31, 61) + 0.5 * even(x, z, 13, 62); return clamp01(t) * smoothstep(11, 19, d) * smoothstep(0.6, 3.5, height0(x, z)); });
 /** Where the grass is burnt by the sun: on the spurs and near the ridge. */
-const dry = (x: number, z: number, y: number) => 0.30 + 0.55 * even(x, z, 21, 63) + 0.45 * even(x, z, 7, 64) + 0.28 * smoothstep(10, 26, y);
+export const dry = (x: number, z: number, y: number) => 0.30 + 0.55 * even(x, z, 21, 63) + 0.45 * even(x, z, 7, 64) + 0.28 * smoothstep(10, 26, y);
 /** Trodden courtyards of the western village: x0, z0, x1, z1. The eastern ones are these turned half round. */
 const YARDS = [[-115, -17, -105, -3], [-92, -13, -83, -4], [-110, 2, -88, 9]] as const;
 export interface Pass { land: Land; things: Things; banks: Bank[]; tracks: { marks: Mark[]; half: number }[] }
@@ -118,7 +119,7 @@ export function greatwall(): Pass {
   // under the fortress: the bed of the tunnel, and the ground its yard rests on
   land.each((x, z, i) => { const ax = Math.abs(x), az = Math.abs(z); if (ax > FORT.x + 1 || az > FORT.z + 1) return; const [u, v] = inTunnel(x, z), low = Math.abs(v) < 6 && Math.abs(u) < 24, e = Math.max(ax - FORT.x, az - FORT.z); if (e < -0.4) land.h[i] = low ? RAIL : YARD - 1; land.surf[i] = low ? 3 : 6; /* nothing grows in the dark */ land.open[i] = 1; });
   // the breaches: two heaps of rubble against the broken ends, and a saddle between them
-  for (const q of [1, -1]) { const m = beyond(BREACH.s, 0); land.around(m.x * q, m.z * q, 19, (i, _d, ox, oz) => { const X = m.x + ox * q, Z = m.z + oz * q, u = (X - m.x) * m.dx + (Z - m.z) * m.dz, v = (X - m.x) * m.dz - (Z - m.z) * m.dx; let y = land.h[i]; for (const e of [1, -1]) { const t = e * u - BREACH.half + 0.4, a = t > 0 ? t * 1.7 : -t, b = Math.max(0, Math.abs(v) - 1.9), h = way(BREACH.s + e * BREACH.half) - 0.12 - 0.72 * Math.hypot(a, b) + 0.12 * noise(X / 1.7, Z / 1.7, 41); if (h > y) { y = h; land.surf[i] = 15; } } const s = crest(BREACH.s) + 2.3 - 0.62 * Math.max(0, Math.abs(v) - 2.4) - Math.max(0, Math.abs(u) - 5) * 2; if (s > y) { y = s; land.surf[i] = 15; } land.h[i] = y; land.open[i] = 1; }); }
+  for (const q of [1, -1]) { const m = beyond(BREACH.s, 0); land.around(m.x * q, m.z * q, 19, (i, _d, ox, oz) => { const X = m.x + ox * q, Z = m.z + oz * q, u = (X - m.x) * m.dx + (Z - m.z) * m.dz, v = (X - m.x) * m.dz - (Z - m.z) * m.dx; let y = land.h[i]; for (const e of [1, -1]) { /* out from the torn end of the Wall: level for a step, so that the heap reaches up to the paving, then down */ const t = BREACH.half - e * u, a = t < -0.4 ? (-0.4 - t) * 1.7 : Math.max(0, t - 0.7), b = Math.max(0, Math.abs(v) - 2.2 - 0.4 * noise(X / 2.3, Z / 2.3, 43)), h = way(BREACH.s + e * BREACH.half) - 0.13 - 0.72 * Math.hypot(a, b) + 0.1 * noise(X / 1.7, Z / 1.7, 41); if (h > y) { y = h; land.surf[i] = 15; } } const s = crest(BREACH.s) + 2.3 - 0.62 * Math.max(0, Math.abs(v) - 2.4) - Math.max(0, Math.abs(u) - 5) * 2; if (s > y) { y = s; land.surf[i] = 15; } land.h[i] = y; land.open[i] = 1; }); }
   // the farm land in the valleys
   const ways = [...ROADS, ...RAILS, ...PATHS, ...LANE.flatMap((l) => [l, turned(l)])], rocks = farm(land, things, (x, z) => { if (dWall(x, z) < 15 || Math.abs(x) > 175 || Math.abs(z) > 121) return 0; let d = 30; for (const l of ways) d = Math.min(d, seg(x, z, l)[0] - 2.6); for (const q of [1, -1]) { for (const [, a, b, , s] of HOUSES) d = Math.min(d, Math.hypot(a - x * q, b - z * q) - s - 3); for (const f of FLAGS) d = Math.min(d, Math.hypot(f.x - x * q, f.z - z * q) - 12); d = Math.min(d, Math.hypot(BASES.cn.x - x * q, BASES.cn.z - z * q) - 17); for (const [x0, z0, x1, z1] of YARDS) d = Math.min(d, Math.hypot(Math.max(x0 - x * q, 0, x * q - x1), Math.max(z0 - z * q, 0, z * q - z1)) - 2); const X = x * q, Z = z * q; if (X > -132 && X < -106 && Z > 41 && Z < 61) d = 0; /* the orchard */ } return d; }, grove);
   // what the ground is made of

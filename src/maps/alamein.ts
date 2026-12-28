@@ -138,7 +138,7 @@ export function alamein(): Pass {
   // the dug earth thrown out of the trenches of the gun pits lies all about them: the only red place on the map
   { const d = near(NETS.slice(0, 5), 12); land.each((x, z, i) => { const e = d(x, z) + 2.2 * noise(x / 5, z / 5, 451); if (e < 6 && !land.paved(i)) land.surf[i] = 3; }); }
   { const d = near(NETS.slice(5), 8); land.each((x, z, i) => { const e = d(x, z) + 1.2 * noise(x / 4, z / 4, 452); if (e < 3.4 && !land.paved(i)) land.surf[i] = 3; }); }
-  const top = land.trenches(NETS, 1.45, (x, z) => deep(ENDS, x, z));
+  const top = land.trenches(NETS, 1.45, (x, z) => deep(ENDS, x, z), true);
   // holes for the shelters beside them
   for (const [x, z, yaw] of SHELTERS) { const X = x - Math.sin(yaw) * SHELTER, Z = z - Math.cos(yaw) * SHELTER, y = land.height(X + 3.4, Z, top); land.around(X, Z, 4.5, (i, _, dx, dz) => { const a = Math.abs(dx), b = Math.abs(dz); if (dx < 1.55 && dx > -2.6 && b < 2.0) land.h[i] = Math.min(land.h[i], y - 1.5); else if (a < 3.6 && b < 3.9 && dx > -1.7) land.h[i] = lerp(y, land.h[i], smoothstep(2.4, 3.8, Math.max(a, b - 0.3))); land.surf[i] = 3; land.open[i] = 1; }); }
   // what the ground is made of

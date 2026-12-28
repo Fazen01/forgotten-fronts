@@ -1,5 +1,7 @@
 # Wadi Akarit: how the desert map is designed (working paper, written before building)
 
+> Two things in this paper were taken out again later: the sandstorm ("the Ghibli") and the rock arch. The flag of the arch now belongs to a half fallen watchtower on the same ridge, and the pit houses were built again. [plan.md](plan.md) tells what the map is like now. The paper is kept because the rest of the thinking still holds, also for the bigger desert map.
+
 Britain against Italy, Tunisia, 6 April 1943. 18 against 18. Nothing drives at first; the land is shaped so that one tank per side could come later.
 
 ## One sentence
@@ -71,14 +73,3 @@ The places are good. What lies between them, the colours and the light are not g
 In the night to 6 April 1943 the British Eighth Army attacked the Gabès gap, 20 km between the sea and the salt lakes, held by the Italian First Army of General Messe with German units. The line was the Wadi Akarit, made longer by a tank ditch, and the ridges Roumana and Fatnassa. It was the last natural line before Sfax; it fell in one day. The map is not a copy: a ksar, pit houses and Roman towns are real for southern Tunisia (Ksar Ouled Soltane, Matmata, Gightis), but did not stand together on this battlefield, and I found no report of a sandstorm on that day.
 
 Sources: [Battle of Wadi Akarit](https://en.wikipedia.org/wiki/Battle_of_Wadi_Akarit) · [51st Highland Division on Wadi Akarit](https://51hd.co.uk/history/wadi_akarit) · [History of War, Gabes](https://www.historyofwar.org/articles/battles_gabes.html) · [Ghorfa](https://en.wikipedia.org/wiki/Ghorfa) · [Socks Studio on the ghorfas](https://socks-studio.com/2025/03/30/preserving-common-food-as-a-defensive-strategy-the-ghorfas-of-southern-tunisia/) · [Matmata houses, Socks Studio](https://socks-studio.com/2023/03/26/matmata-underground-dwellings-for-an-extreme-climate/) · [Beni Zelten, Open Book Publishers](https://books.openbookpublishers.com/10.11647/obp.0388/ch1.xhtml) · [Gightis](https://www.patrimoinedetunisie.com.tn/en/sites/gighti/) · [Ghibli, Skybrary](https://skybrary.aero/articles/ghibli) · [Dust storm](https://en.wikipedia.org/wiki/Dust_storm) · [Italian army equipment](https://en.wikipedia.org/wiki/List_of_Italian_Army_equipment_in_World_War_II) · [Beretta Model 38](https://en.wikipedia.org/wiki/Beretta_Model_38) · [Lone Sentry, Italian weapons](https://lonesentry.com/articles/it_weapons/index.html) · [Bersaglieri](https://en.wikipedia.org/wiki/Bersaglieri) · [1937 webbing](https://www.miniatures.de/webbing-british-1937-pattern.html)
-
-## The sandstorm: rules it must pass (the user is worried it could spoil the map)
-The danger: brown fog that makes the game annoying. So it is only kept if every point holds, judged in pictures and in test battles:
-1. **You see it coming.** A wall of dust, taller than the hills, with a rolling front, stands on the horizon about a minute before it arrives and grows. It is the best view of the map, not a surprise.
-2. **It is beautiful inside.** Golden and warm, never grey or flat: the sun a pale disc, darker shapes of palms and the Ksar fading in layers, streamers of sand along the ground, thicker and thinner gusts.
-3. **You can still fight.** Sight is never under about 35 m, and it breathes (gusts let you see further for a moment). Indoors, in the pits and in the cistern the air is clear, so the houses become worth more.
-4. **Fair.** Bots see exactly as far as you do, by the same formula.
-5. **It changes the battle.** It is the moment to cross the open plain, which is deadly in clear air. One word under the clock tells you when it comes and when it ends.
-6. **Called by the battle (wish of the user).** The game knows how far a battle has come: the points the losing side has left, or the clock, whichever is nearer to the end. The storm hits when about half of the battle is over (42 to 55 %), a second one at about three quarters, but only while both sides can still win. It is sent off 104 seconds early so that everybody sees it coming, stays about two minutes, and a big attack begins seven seconds after it hits. In five full test battles it came at 45, 50, 51, 52 and 55 %.
-7. **No cost.** No slower than clear air: fog in the shaders that already run, few and small particles, and what the dust hides does not have to be drawn.
-8. **If it is not really good: milder, or out.**

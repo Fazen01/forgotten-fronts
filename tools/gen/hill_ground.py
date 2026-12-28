@@ -1,4 +1,4 @@
-"""Ground of the mountains north of Beiping: hill grass, dry grass, trodden loess, bare loess, cliff, broken bricks, the floor under pines. python tools/gen/hill_ground.py [grass dry path earth cliff rubble litter]"""
+"""Ground of the mountains north of Beiping: hill grass, dry grass, trodden loess, bare loess, cliff, broken bricks, the floor under pines. python tools/gen/hill_ground.py [grass dry path earth cliff rubble litter coal]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from forest_ground import *
 import math
@@ -60,9 +60,21 @@ def litter():
     b, h = earth(2071, C(70, 50, 34), C(140, 106, 72), .7); c = bed(2072, b, h); R = c.R; pebbles(c, 200, 6, 18); straw_(c, 9500, (22, 52), ('needle', 'bracken', 'copper', 'needle')); g0 = norm01(fnoise(N, 2.2, 2073)); g1 = norm01(fnoise(N, 2.4, 2074)); blades(c, 2600, g0, g1, .52, (14, 34), ('hill', 'grass', 'hay'), (.5, 1.), .45); straw_(c, 2600, (22, 50), ('needle', 'hay', 'copper'), (.8, 1.2), .4)
     for _ in range(10): forest.cone(c, R.uniform(30, N - 80), R.uniform(30, N - 30), R.uniform(-1.2, 1.2), R.uniform(34, 46), R.uniform(16, 20))
     twigs(c, 24, (60, 240), (1.2, 3.), ('grey', 'deadwood', 'wood'), h=.6); cover(c, 'h_litter', h, .9, 4, 1.05)
+def coal():
+    """Floor of an open pit and what is tipped out beside it: trodden coal dust, broken lumps with bright edges, pale shale between."""
+    r = np.random.default_rng(2081); b, h0 = earth(2082, C(40, 37, 35), C(80, 73, 66), 1.0); H = h0 * .22; col = b.copy(); fine = norm01(fnoise(N, .9, 2083, lo=40)); mid = norm01(fnoise(N, 1.8, 2084, lo=8)); patch = norm01(fnoise(N, 2.2, 2085, lo=2))
+    for lv, (cnt, L0, L1) in enumerate(((5200, 4, 11), (1700, 10, 24), (330, 22, 48))):
+        for q in range(cnt):
+            L = r.uniform(L0, L1); cx, cy = r.integers(0, N, 2)
+            if patch[cy, cx] < .30 + .12 * lv * r.random(): continue
+            m = int(L * .62) + 9; g = np.arange(-m, m + 1); X, Y = np.meshgrid(g, g); ix = np.ix_((cy + g) % N, (cx + g) % N); K = r.integers(4, 7); A = np.sort(r.uniform(0, 6.283, K)); d = np.full(X.shape, 1e9)
+            for a_ in A: d = np.minimum(d, L * r.uniform(.24, .5) - (X * math.cos(a_) + Y * math.sin(a_)))
+            on = smooth(-.5, .8, d) * (np.hypot(X, Y) < L * .6); a_ = r.uniform(0, 6.283); f = (X * math.cos(a_) + Y * math.sin(a_)) / L; ridge = np.abs(f - r.uniform(-.15, .15)); t = r.random(); shale = r.random() < .16; base = mix(C(66, 61, 55), C(108, 100, 88), np.full(X.shape, t)) if shale else mix(C(24, 24, 27), C(62, 62, 68), np.full(X.shape, t))
+            s = smooth(-5, 0, d) * (1 - on) * smooth(L * .62 + 7, L * .5, np.hypot(X, Y)); col[ix] = col[ix] * (1 - .5 * s)[..., None]; lit = .72 + .5 * smooth(-.5, .5, f) + .25 * fine[ix] + (0 if shale else 1.1) * smooth(.05, .0, ridge) * r.random() + .5 * smooth(2.2, .6, d) * smooth(-.2, .5, f); col[ix] = col[ix] * (1 - on)[..., None] + base * lit[..., None] * on[..., None]; hh = .26 + .2 * lv + r.uniform(0, .15) + .25 * f - .3 * ridge; H[ix] = H[ix] * (1 - on) + hh * on
+    dark = np.clip((GF(H, 9) - H) * 1.0 + (GF(H, 2.5) - H) * 1.1, -.3, .6); col = np.clip(col * (1 - dark)[..., None], 0, 1); dx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * 7; dy = (np.roll(H, -1, 0) - np.roll(H, 1, 0)) * 7; z = 1 / np.sqrt(1 + dx ** 2 + dy ** 2); save('h_coal', col); save('h_coal_n', np.stack([-dx * z * .5 + .5, .5 + dy * z * .5, np.clip(norm01(H), 0, 1)], -1)); print('h_coal')
 TONE = {'h_grass': (.77, 1.0, .74), 'h_dry': (.96, 1.0, .88), 'h_litter': (.86, .97, .96), 'h_earth': (.97, .98, 1.02), 'h_path': (.94, .97, 1.02)}  # the low sun is warm enough
 def tone(n):
     if n in TONE: from PIL import Image; f = f'public/assets/textures/{n}.webp'; a = np.asarray(Image.open(f).convert('RGB')).astype(float) * np.array(TONE[n]); Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(f, quality=90, method=5)
 if __name__ == '__main__':
-    F = dict(grass=grass, dry=dry, path=path, earth=earth_, cliff=cliff, rubble=rubble, litter=litter)
+    F = dict(grass=grass, dry=dry, path=path, earth=earth_, cliff=cliff, rubble=rubble, litter=litter, coal=coal)
     for q in sys.argv[1:] or F: F[q](); tone('h_' + q)

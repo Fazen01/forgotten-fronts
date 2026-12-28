@@ -103,7 +103,7 @@ export function kholm(): MapData {
   for (let t = 0, k = 0; t < 16000 && k < 260; t++) { const x = r.range(-170, 170), z = r.range(-60, 60), y = land.height(x, z); if (noise(x / 7, z / 7, 31) < 0.1 || y < 0.03 || y > 1 || paved(x, z) || solid(x, z, 0.4) || land.surf[land.index(x, z)] === 3) continue; things.stone('grass', x, z, r.range(0.8, 1.4)); k++; }
   const top = (x: number, z: number) => land.height(x, z); void snowBanks; void top;
   // fences that would run through something else
-  for (const [x, z] of [[62, 48.5], [22, -75.8], [-22, 73], [64, 45.5], [-12.5, 109.9]]) things.items.splice(0, things.items.length, ...things.items.filter((t) => t.n !== 'zabor' || Math.hypot(t.x - x, t.z - z) > 1.2));
+  for (const [x, z] of [[62, 48.5], [22, -75.8], [-22, 73], [64, 45.5], [-12.5, 109.9], /* these left a gap beside an open gate that was too narrow for a man */ [52.6, 62.7], [-52.1, -62.7]]) things.items.splice(0, things.items.length, ...things.items.filter((t) => t.n !== 'zabor' || Math.hypot(t.x - x, t.z - z) > 1.2));
   // no two fences and snow walls in a row are quite the same
   const odd = (x: number, z: number) => { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v); }; for (const t of things.items) { const u = odd(t.x, t.z); if (t.n === 'zabor') t.n = u < 0.62 ? 'zabor' : u < 0.84 ? 'zabor_b' : 'zabor_c'; else if (t.n === 'lumimuuri' && u < 0.35) t.n = 'lumimuuri_c'; if ((t.n.startsWith('zabor') || t.n.startsWith('lumimuuri')) && odd(t.z, t.x) < 0.5) t.yaw += Math.PI; }
   return (made = { land, things, roads, poles, trees, banks: [] });
