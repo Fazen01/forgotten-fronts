@@ -41,7 +41,7 @@ def ghosted(f, a, b):
         try: return f(*x, **k)
         finally: Plant.card = old
     return g
-hedge = ghosted(T.hedge, {'copperA': 'hedgeA', 'goldA': 'hedgeB'}, 'hedgeA'); green = ghosted(T.hedge, {'copperA': 'hedgeB', 'goldA': 'hedgeA'}, 'hedgeB')
+hedge = ghosted(T.hedge, {'copperA': 'hedgeB', 'goldA': 'hedgeA'}, 'hedgeB'); green = ghosted(T.hedge, {'copperA': 'hedgeB', 'goldA': 'hedgeA'}, 'hedgeB')
 K.KINDS = {  # name: (builder, height, trunk radius, far, gone, how much it bends)
     'poplar': (lambda l: poplar(601, l), 17, .19, 27, 0, .7), 'poplarB': (lambda l: poplar(602, l, 14., .16, 1.55, 76), 14, .16, 25, 0, .65),
     'knot': (lambda l: pollard(603, l), 4.4, .30, 20, 0, .1), 'knotB': (lambda l: pollard(604, l, 1.9, .36, .9, 28, 2.2), 4.2, .36, 20, 0, .1),
