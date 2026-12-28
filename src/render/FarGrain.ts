@@ -32,10 +32,10 @@ const PAINT: Record<Grain, string> = {
   c = mix(c, mix(leaf, GOLD, step(1.0 - SHARE, fract(a.z * 17.0))) * mix(vec3(0.70, 0.78, 0.70), vec3(1.60, 1.50, 1.25), fract(a.z * 9.0)) * (0.46 + 0.80 * a.y), mix(cover * 0.45, oa, ka)); hFar += ka * oa * a.y * 4.2;
   diffuseColor.rgb = mix(diffuseColor.rgb, c, dry);`,
   crag: `
-  float slope = 1.0 - vUp, g1 = fN3(vFar * vec3(0.045, 0.012, 0.045)), g2 = fN3(vFar * vec3(0.150, 0.045, 0.150) + 9.0), g3 = fN3(vFar * vec3(0.42, 0.16, 0.42) + 21.0), ledge = fN3(vFar * vec3(0.022, 0.135, 0.022) + 5.0), k3 = 1.0 - smoothstep(0.8, 2.6, fw), steep = smoothstep(0.12, 0.40, slope);
+  float slope = 1.0 - vUp, g1 = fN3(vFar * vec3(0.045, 0.012, 0.045)), g2 = fN3(vFar * vec3(0.150, 0.045, 0.150) + 9.0), g3 = fN3(vFar * vec3(0.42, 0.16, 0.42) + 21.0), warp = (g2 - 0.5) * 7.0 + (g3 - 0.5) * 2.5, ledge = fN3(vec3(vFar.x * 0.030, (vFar.y + warp) * 0.150, vFar.z * 0.030) + 5.0), sill = fN3(vec3(vFar.x * 0.085, (vFar.y + warp * 0.6) * 0.50, vFar.z * 0.085) + 33.0), k3 = 1.0 - smoothstep(0.8, 2.6, fw), steep = smoothstep(0.12, 0.40, slope);
   g3 = mix(0.5, g3, k3); float lum = dot(diffuseColor.rgb, vec3(0.333)), snow = smoothstep(0.32, 0.58, lum), f = 0.5 * g1 + 0.32 * g2 + 0.18 * g3; vec3 c = diffuseColor.rgb * (0.62 + 0.80 * f);
-  vec3 stone = vec3(0.118, 0.120, 0.128) * (0.55 + 0.95 * f); c = mix(c, stone, snow * steep * smoothstep(0.54, 0.66, 0.6 * g2 + 0.4 * ledge + 0.25 * slope));
-  c = mix(c, vec3(0.700, 0.740, 0.800), (1.0 - snow) * steep * smoothstep(26.0, 90.0, vFar.y) * smoothstep(0.60, 0.72, 0.62 * ledge + 0.38 * g3) * 0.85);
+  vec3 stone = vec3(0.118, 0.120, 0.128) * (0.55 + 0.95 * f); c = mix(c, stone, snow * steep * smoothstep(0.53, 0.60, 0.26 * g1 + 0.18 * g2 + 0.28 * ledge + 0.16 * sill + 0.12 * g3 + 0.30 * (slope - 0.20)));
+  c = mix(c, vec3(0.700, 0.740, 0.800), (1.0 - snow) * steep * smoothstep(26.0, 90.0, vFar.y) * smoothstep(0.56, 0.66, 0.46 * ledge + 0.32 * sill + 0.22 * g3) * 0.85);
   c = mix(c, vec3(0.052, 0.062, 0.022) * (0.7 + 0.7 * g3), (1.0 - snow) * (1.0 - steep) * 0.55 * smoothstep(0.50, 0.66, g2)); hFar += steep * (9.0 * g1 + 3.2 * g2 + 0.9 * g3) + (1.0 - steep) * (1.6 * g2 + 0.5 * g3);
   diffuseColor.rgb = mix(diffuseColor.rgb, c, dry);`,
 };

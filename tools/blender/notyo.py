@@ -16,7 +16,7 @@ def no_tran():
     x_, y_ = W / 2 - .1, D / 2 - .1; hole = (-x_ + .02, -x_ + 1.24, -1.6, 2.5); hatch = (1.4, 3.4, .4, 2.4)
     for i in range(6):
         a, e = -x_ + 2 * x_ * i / 6, -x_ + 2 * x_ * (i + 1) / 6; hs = [h for h in (hole, hatch) if h[0] < e and h[1] > a]
-        floor(s, f'up{i}', a, e, -y_, y_, U + .06, 1, 3, th=.09, kind='beam', mat='planks', hole=hs[0] if hs else None, hp=95)
+        floor(s, f'up{i}', a, e, -y_, y_, U + .06, 1, 3, th=.09, kind='beam', mat='planks', hole=hs[0] if hs else None, hp=95, ceiling='cream')
     stairs(s, 'st', T(-x_ + .64, -1.6, F), 1.14, U + .06 - F, 15, 4.1 / 15, 0, 'planks'); guard(s, 'kd', [(-x_ + 1.3, 2.5), (-x_ + 1.3, -1.65), (-x_ + .02, -1.65)], U + .06); guard(s, 'kh', [(1.36, .36), (3.44, .36), (3.44, 2.44), (1.36, 2.44), (1.36, .36)], U + .06)
     for i, x in enumerate((-8, -4, 0, 4, 8)):
         for j, y in enumerate((-2.1, 2.1)):

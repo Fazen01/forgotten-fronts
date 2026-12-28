@@ -4,7 +4,7 @@ import type { P2 } from './shapes';
 export const SIZE = 640, EDGE = [-262, -128, 262, 124] as const, SEA = 0;
 /** Height of all planks and quays over the sea. */ export const DECK = 1.9;
 const W = -Math.PI / 2, E = Math.PI / 2, N = Math.PI, S = 0;
-export const BASES = { uk: { x: -240, z: 57, yaw: E }, de: { x: 246, z: -58, yaw: W } } as const;
+export const BASES = { uk: { x: -236, z: 57, yaw: E }, de: { x: 246, z: -58, yaw: W } } as const;
 export const FARM = { x: -165, z: -35, y: 9.2 }, CHURCH = { x: -72, z: -97, y: 17 }, SHIP = { x: 8, z: 87.6 }, WORKS = { x: 92, z: 21.6 }, GUNS = { x: 194, z: 44 } as const;
 /** The rocky islet the big quay leans on. */ export const ISLET = { x: 6, z: 54, rx: 34, rz: 21 } as const;
 export const FLAGS: Post[] = [{ id: 'farm', name: 'The Farm', x: FARM.x, z: FARM.z, side: 'uk' }, { id: 'church', name: 'The Church', x: -65.4, z: -78.6, side: 'none' }, { id: 'steamer', name: 'The Steamer', x: SHIP.x - 15, z: SHIP.z, side: 'none', y: DECK + 1.0, low: DECK - 1.8 }, { id: 'works', name: 'The Cod-Oil Works', x: WORKS.x - 3, z: WORKS.z, side: 'none', y: DECK + 0.16 }, { id: 'guns', name: 'The Battery', x: GUNS.x, z: GUNS.z, side: 'de' }];
