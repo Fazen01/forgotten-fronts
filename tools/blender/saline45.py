@@ -238,6 +238,7 @@ def stack(name, X, Y, H, seed, n):
 def sa_stapel(): return stack('sa_stapel', 3.2, 1.9, 2.9, 2, 70)
 def sa_stapel_b(): return stack('sa_stapel_b', 2.3, 1.7, 2.2, 5, 50)
 def sa_stapel_n(): return stack('sa_stapel_n', 2.0, .8, 1.05, 7, 34)
+def sa_buendel(): return stack('sa_buendel', .66, 1.0, 1.95, 11, 10)
 def sa_hecke():
     """Four metres of clipped box hedge, waist-high."""
     s = Set('sa_hecke'); b = MB(); X, Y, H = 2.0, .42, 1.05
@@ -252,7 +253,7 @@ def sa_brunnen():
     """The fountain of the round garden, dry since the war: a wide basin with a thick rim, a column with two bowls."""
     s = Set('sa_brunnen'); b = MB(); b.lathe([(3.3, -.4), (3.3, .72), (2.85, .8), (2.8, .15), (0, .12)][::-1], 'granite', 20); b.lathe([(.7, .1), (.55, .5), (.32, .8), (.3, 1.7), (1.35, 2.1), (1.4, 2.22), (.25, 2.1), (.2, 2.9), (.62, 3.15), (.66, 3.24), (.12, 3.2), (.1, 3.7), (0, 3.85)][::-1], 'granite', 12)
     s.put(b, 'a', 'fixed', 'stone', [mbox(T(rz=a), (0, 0, .18), (3.3 * .97, 3.3 * .42, .58)) for a in (0, 45, 90, 135)] + [box(0, 0, 1.9, .45, .45, 1.9)]); return s
-ALL = [sa_brunnen, sa_bottich, sa_wand, sa_wand_b, sa_tor, sa_bruch, sa_haufen, sa_gel, sa_gel_k, sa_stiege, sa_ende, sa_stiege_e, sa_rohr, sa_siede, sa_windturm, sa_pumphaus, sa_magazin, sa_halle, sa_pavillon, sa_stapel, sa_stapel_b, sa_stapel_n, sa_hecke]
+ALL = [sa_brunnen, sa_bottich, sa_wand, sa_wand_b, sa_tor, sa_bruch, sa_haufen, sa_gel, sa_gel_k, sa_stiege, sa_ende, sa_stiege_e, sa_rohr, sa_siede, sa_windturm, sa_pumphaus, sa_magazin, sa_halle, sa_pavillon, sa_stapel, sa_stapel_b, sa_stapel_n, sa_buendel, sa_hecke]
 def whole(f):
     """Parts nobody can bump into still need a place in the list of solid parts."""
     def g():

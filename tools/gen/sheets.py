@@ -38,6 +38,7 @@ LOOK = { # gain: takes the blue of the sky out of the photograph; road, water (s
     'ratapiha': dict(gain=(1.0, 0.96, 0.88), exposure=4.4, sat=0.85, road=('#c9b48c', 0.35), water=('#7fa4ae', '#3f6a7c', 0.85), roof=('#6b3a2c', 0.0), line='#46382a', shade=(0.62, 0.68, 0.78), roads=(10,), wade=True),
     'suosaaret': dict(gain=(1.0, 0.98, 0.86), exposure=4.6, sat=0.9, road=('#c4ab7c', 0.45), water=('#5f7f84', '#2f4c52', 0.9), roof=('#4c4338', 0.0), line='#3a3526', shade=(0.60, 0.68, 0.76), roads=(1, 6), wade=True),
     'uzhok': dict(gain=(1.0, 0.95, 0.86), exposure=4.4, sat=0.85, road=('#c9ae80', 0.45), water=('#6f97a4', '#3c6475', 0.85), roof=('#6b4a34', 0.0), line='#41352a', shade=(0.60, 0.66, 0.76), roads=(1, 6), wade=True),
+    'saline': dict(gain=(1.0, 0.96, 0.84), exposure=4.2, sat=0.85, road=('#d2bd92', 0.55), water=('#6f97a4', '#3c6475', 0.85), roof=('#7d4436', 0.0), line='#41352a', shade=(0.62, 0.66, 0.76), roads=(17,), wade=False),
     'bocage': dict(gain=(1.0, 0.95, 0.84), exposure=4.6, sat=0.95, road=('#cdb48a', 0.5), water=('#7fa4ae', '#3f6a7c', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.62, 0.70, 0.80), roads=(6, 17), wade=True),
     'guadalcanal': dict(gain=(1.0, 0.95, 0.85), exposure=6.5, sat=0.82, road=('#b08a60', 0.45), water=('#6fb0b4', '#2b6c86', 0.35), roof=('#6b3426', 0.0), line='#3a3a1c', shade=(0.60, 0.72, 0.78)),
 }
