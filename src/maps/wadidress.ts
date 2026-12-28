@@ -1,6 +1,6 @@
 import { Rng } from '../core/Rng';
 import { GARDENS, JESSOUR, LOTS } from './wadi';
-import { FORUM, HILL, KSAR, PITS, ROOMS } from './wadiclay';
+import { FORUM, FRONT_ROOMS, HILL, KSAR, PITS, ROOMS, TOMB, TOWER, atTower } from './wadiclay';
 import { Things, type Land } from './Land';
 import type { P2 } from './shapes';
 /** Everything in the desert that is not land, clay or plant: the white village, the Roman stones, breastworks, wrecks, the camps. */
@@ -8,7 +8,7 @@ const N = Math.PI / 2, H = Math.PI;
 /** The seats of the theatre lean against the northern edge of the square, so that one can walk up over them. */
 export const THEATRE = { x: 84, z: -27.4, r: 9.6 } as const;
 /** Breastworks of loose stones: x, z, which way they look. Each has a small level place. */
-export const SANGARS: readonly (readonly [number, number, number])[] = [[4.6, -70.4, 0.3], [27.4, -70.6, -0.3], [-6.0, -78.0, 0.7], [38.0, -80.5, -0.5], [-24.5, -5.5, -1.4], [-23.0, 11.0, -1.9], [24.5, -9.5, 1.4], [25.5, 9.0, 1.8], [-58.0, -18.0, 1.7], [-60.5, 10.5, 1.4], [54.5, -26.0, -1.6], [57.5, 31.0, -1.5], [-34.0, -31.0, 0.6], [33.0, -36.0, -2.4], [-2.0, 38.0, 0.2], [-62.0, 58.0, 1.8], [50.5, 66.5, -1.6], [116.0, -42.0, -1.2], [-112.0, 44.0, 1.5], [-128.0, 74.0, 1.2], [-92.0, 84.0, 0.4], [-146.0, 50.0, 1.7], [-104.0, 100.0, 0.2], [126.0, -62.0, -1.2], [146.0, -34.0, -1.7], [106.0, -82.0, -0.5], [142.0, 44.0, -1.8], [-148.0, -40.0, 1.6], [122.0, 52.0, -1.4]];
+export const SANGARS: readonly (readonly [number, number, number])[] = [[0.6, -54.6, 0.3], [27.0, -55.4, -0.3], [-9.0, -78.0, 0.7], [41.0, -82.5, -0.5], [-24.5, -5.5, -1.4], [-23.0, 11.0, -1.9], [24.5, -9.5, 1.4], [25.5, 9.0, 1.8], [-58.0, -18.0, 1.7], [-60.5, 10.5, 1.4], [54.5, -26.0, -1.6], [57.5, 31.0, -1.5], [-34.0, -31.0, 0.6], [33.0, -36.0, -2.4], [-2.0, 38.0, 0.2], [-62.0, 58.0, 1.8], [50.5, 66.5, -1.6], [116.0, -42.0, -1.2], [-112.0, 44.0, 1.5], [-128.0, 74.0, 1.2], [-92.0, 84.0, 0.4], [-146.0, 50.0, 1.7], [-104.0, 100.0, 0.2], [126.0, -62.0, -1.2], [146.0, -34.0, -1.7], [106.0, -82.0, -0.5], [142.0, 44.0, -1.8], [-148.0, -40.0, 1.6], [122.0, 52.0, -1.4]];
 export function dress(land: Land, things: Things) {
   const T = (n: string, x: number, z: number, yaw = 0, y?: number) => things.add(n, x, z, yaw, y === undefined ? {} : { y }), R = (n: string, x: number, z: number, yaw = 0) => T(n, x, z, yaw, FORUM.y);
   /** Wall along a line in lengths of four metres; `last`: what stands at its end instead, fallen down. */
@@ -29,14 +29,18 @@ export function dress(land: Land, things: Things) {
   T('teatteri', THEATRE.x, THEATRE.z, H); T('tynka', 77.4, -33.8, 0.4); T('kivet', 97.6, -31.6, 1.2); T('rummut', 72.6, -23.6, 1.4);
   // ---- the pit houses: doors, benches at the end of the rooms, carpets, jars; an oven, a well and shade in the yards
   ROOMS.forEach(([p, a, L, w], i) => { const q = PITS[p], c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180), at = (n: string, far: number, side = 0, turn = 0) => T(n, HILL.x + q.x + c * (q.r + far) - s * side, HILL.z + q.z + s * (q.r + far) + c * side, Math.atan2(-c, -s) + turn, HILL.floor); if (i % 3 !== 2) at('kuoppaovi', 1.02); at('vuode_wadi', 0.95 + L - 0.12 + w * 0.12); at(i % 2 ? 'matto_a' : 'matto_b', 2.9); if (i % 2 === 0) at('wadiruukut', 1.9 + (i % 4) * 0.3, (w - 0.45) * (i % 4 ? -1 : 1), i); });
+  FRONT_ROOMS.forEach((r, i) => { const at = (n: string, far: number, side = 0, turn = 0) => T(n, r.x + r.c * far - r.s * side, r.z + r.s * far + r.c * side, Math.atan2(-r.c, -r.s) + turn, HILL.floor); at('vuode_wadi', r.L - 0.05); at(i % 2 ? 'matto_b' : 'matto_a', 1.9); if (i % 2) at('wadiruukut', 1.2, -0.95, i); });
   { const P = (n: string, k: number, a: number, r: number, turn = 0) => { const q = PITS[k], c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180); T(n, HILL.x + q.x + c * r, HILL.z + q.z + s * r, Math.atan2(-c, -s) + turn, HILL.floor); };
     P('palmukatos', 0, 162, 5.66); P('sakit', 0, 128, 4.4, 0.2); P('wadiruukut', 0, -66, 4.9, 1); P('penkka', 0, -118, 5.2); P('varasto_uk', 0, -171, 4.2, N); P('tabuna', 1, -140, 3.6); P('wadiruukut', 1, 118, 3.9, 2); P('sakit', 1, 178, 3.3, 0.3); P('wadikaivo', 2, -138, 2.9); P('palmukatos', 2, -80, 4.56); P('penkka', 2, 22, 4.1); P('wadiruukut', 3, 40, 3.6, 0.6); P('sakit', 3, 200, 3.0, -0.4); }
+  /* the tomb of a holy man on top of the hill */ T('kubba', TOMB.x, TOMB.z, 2.5, TOMB.y);
   // ---- the Ksar: carpets hung out of the upper doors, hoisting beams, an oil mill, sacks and jars
   { const K = KSAR, f1 = K.floor + K.storey, f2 = f1 + K.storey, f3 = f2 + K.storey, n1 = -K.yz - K.back, n2 = -K.yz - 2 * K.back; for (const [n, i] of [['kilimi_a', -3], ['kilimi_c', -1], ['kilimi_b', 0]] as const) T(n, (i + 0.5) * 2.9, n1 - 0.02, 0, f2 - 0.22); for (const [n, i] of [['kilimi_b', -4], ['kilimi_a', 1]] as const) T(n, (i + 0.5) * 2.9, -K.yz - 0.02, 0, f1 - 0.2);
     for (const [n, i] of [['kilimi_a', -4], ['kilimi_b', -2], ['kilimi_c', -1], ['kilimi_a', 1]] as const) T(n, (i + 0.5) * 2.9, K.yz + 0.02, H, f2 - 0.3); T('ksartikut', 0, n1, 0, f2 - 0.35); T('ksartikut', 0, n2, 0, f3 - 0.42); T('ksartikut', 0, K.yz, H, f2 - 0.38);
     for (const [i, side] of [[-2, -1], [1, -1], [0, 1], [1, 1]] as const) T('ksarovi', i * 2.9, side * (K.yz + 0.36), side < 0 ? 0 : H, K.floor); T('ksarovi', -2.9, n1 - 0.36, 0, f1); T('ksarovi', 2.9, K.yz + 0.36, H, f1);
     T('oljymylly', -5.6, 1.7, 0.7, K.floor); T('sakit', 4.4, -3.6, 0.25, K.floor); T('aasikarry', -19.8, 5.4, 1.3); T('varjo_b', 4.9, -3.7, 0.05, K.floor); T('tabuna', 0.6, 4.9, -0.3, K.floor); for (const [x, z, y] of [[-9.6, -3.6, K.floor], [0.55, -10.9, K.floor], [-5.3, 10.9, K.floor], [6.3, 10.9, K.floor], [-8.2, -11.0, f1], [3.4, 11.0, f1]] as const) T('wadiruukut', x, z, x, y); }
-  // ---- breastworks: round the arch, below the Ksar, at the heads of the crossings
+  // ---- the watchtower: an outpost of the Italians in the yard and under the vaults
+  { const W = (n: string, u: number, v: number, turn = 0) => T(n, ...atTower(u, v), turn + 0.19, TOWER.foot); W('telo_it', 8.2, -4.2, -0.3); W('bensakanat', -8.6, 9.6, 0.8); W('wadiruukut', -2.9, -2.6, 1); W('sakit', 2.6, 0.2, N); W('sakit', -9.4, 0.4, 1.4); W('penkka', 5.4, -5.6, H); W('wadikaivo', -7.8, 6.6 - 11.4, 0.4); }
+  // ---- breastworks: below the watchtower and the Ksar, at the heads of the crossings
   for (const [x, z, to] of SANGARS) T('sangar', x, z, to);
   // ---- what the fighting left on the plain
   T('truck_burnt', -29.0, 23.4, 1.25); T('truck_shot', 52.4, 9.0, -1.0); T('sherman_d', -66.0, -37.0, 1.9); T('panzer_d', 31.0, 34.0, -1.2); T('jeep', -132.0, 11.0, 1.2); T('truck_burnt', 78.0, 41.0, 2.3);
@@ -44,8 +48,8 @@ export function dress(land: Land, things: Things) {
   wall('kiviaita_a', [-112, 70], [-104, 66]); wall('kiviaita_a', [-101, 69], [-98, 77]); wall('kiviaita_a', [-101, 82], [-109, 84]); wall('kiviaita_a', [-114, 80], [-114.6, 74]); T('wadikaivo', -120, 88, 0.4); T('aasikarry', -117, 84.6, 2.0); T('truck_shot', -138, 86, 0.8);
   T('rummut', 118, -72, 0.6); T('kivet', 124, -76, 1.8); T('rummut', 132, -58, 2.4); T('kivet', 112, -56, 0.2); T('tynka', 121, -66.5); T('romapylvas', 114, -66.5); T('kivet', 138, -48, 2.8); T('truck_burnt', 150, -58, 1.9);
   { const r = new Rng(77), near = (x: number, z: number) => things.items.some((t) => Math.hypot(t.x - x, t.z - z) < 4.5); for (let k = 0; k < 900; k++) { const x = r.range(-168, 168), z = r.range(-110, 110), out = Math.max(Math.abs(x) / 1.55, Math.abs(z)), a = r.next(), n = Math.floor(r.range(1, 4)); if (a > (out > 68 ? 0.34 : 0.05) || land.surf[land.index(x, z)] === 9 || land.surf[land.index(x, z)] === 6 || land.wet[land.index(x, z)] || Math.hypot(x + 14, z - 74) < 44 || Math.hypot(x + 88, z) < 40 || Math.hypot(x, z) < 30 || (x > 58 && x < 108 && z > -40 && z < 14) || Math.abs(x) > 138 && Math.abs(z) < 24 || near(x, z)) continue; for (let i = 0; i < n; i++) { const u = x + r.range(-1.6, 1.6) * i, v = z + r.range(-1.6, 1.6) * i; things.stone(i ? 'rockB' : 'rockC', u, v, i ? r.range(0.6, 1.2) : r.range(0.9, 1.35)); } } }
-  // ---- ammunition within reach of every flag (that of the pit houses stands in their big yard): the arch, the oasis, the Ksar, the square of the Roman town
-  T('varasto_uk', 21.6, -70.6, -0.4); T('varasto_uk', -25.4, 69.0, 1.7); T('varasto_it', 8.4, 7.4, -1.9); T('varasto_it', 87.6, 9.6, 2.8);
+  // ---- ammunition within reach of every flag (that of the pit houses stands in their big yard): the watchtower, the oasis, the Ksar, the square of the Roman town
+  T('varasto_it', ...atTower(-7.6, 12.2), 2.5, TOWER.foot); T('varasto_uk', -25.4, 69.0, 1.7); T('varasto_it', 8.4, 7.4, -1.9); T('varasto_it', 87.6, 9.6, 2.8);
   // ---- the camps
   for (const [cx, cz, s] of [[-152, 4, 1], [152, -4, -1]] as const) {
     // u = towards the front, v = to the side; f = where the front of a thing looks, in the same measures

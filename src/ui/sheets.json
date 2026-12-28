@@ -15,5 +15,5 @@
   "summer": {"box": [-186, -186, 186, 186], "mark": 416132565, "posts": [], "words": []},
   "viipuri": {"box": [-150, -152, 112, 152], "mark": 2980710609, "posts": [["The Castle", -88.5, -14.5, 1], ["The Printworks", 39, -91, 1], ["Market Square", 23, -8.4, 1], ["The Harbour", -76, 86, 1], ["The Clock Tower", 74, 78, 1], ["Finnish camp", -9, -132, 0], ["Soviet camp", 53, 132, 0]], "words": [["Castle bridge", -52, -26], ["Footbridge", -74, -57]]},
   "village": {"box": [-186, -186, 186, 186], "mark": 1302803808, "posts": [], "words": []},
-  "wadi": {"box": [-176, -118, 176, 118], "mark": 455658759, "posts": [["The Pit Houses", -88, 1, 1], ["The Arch", 16, -74, 1], ["The Ksar", 0, 0, 1], ["The Oasis", -13, 71.5, 1], ["The Roman Town", 88, -2, 1], ["British camp", -144, -4, 0], ["Italian camp", 144, -12, 0]], "words": []}
+  "wadi": {"box": [-176, -118, 176, 118], "mark": 3423746423, "posts": [["The Pit Houses", -88, 1, 1], ["The Watchtower", 19.3, -68.6, 1], ["The Ksar", 0, 0, 1], ["The Oasis", -5, 70.5, 1], ["The Roman Town", 88, -2, 1], ["British camp", -144, -4, 0], ["Italian camp", 144, -12, 0]], "words": []}
 }

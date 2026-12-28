@@ -4,7 +4,7 @@ import { DRY, type Heightfield } from '../physics/Heightfield';
 import type { Plant } from '../render/Jungle';
 import { noise } from './Land';
 import { BASES, FLAGS, GARDENS, JESSOUR, LOTS, OASIS, PATHS, POOLS, ROADS, WADI, green, wadi } from './wadi';
-import { ARCH, FORUM, HILL, KSAR, MOUTHS, PITS, PLAIN, hillTop, pits } from './wadiclay';
+import { FORUM, HILL, KSAR, MOUTHS, PITS, PLAIN, TOWER, hillTop, pits } from './wadiclay';
 import { beside, seg, type P2 } from './shapes';
 /** What grows in the desert: a wood of date palms round the water, reeds and oleander on the banks, pomegranates in the gardens, bougainvillea on the white houses, old olive trees behind the dry walls, hedges of prickly pear along the tracks, thorns and halfa grass on the plain. Green stands only where water is: one sees from afar where the wadi runs. */
 type Pick = readonly (readonly [string, number])[];
@@ -31,7 +31,7 @@ export function plants(hf: Heightfield): Plant[] {
   const one = (l: Pick) => { let s = 0; for (const [, w] of l) s += Math.max(0, w); let q = r.next() * s; for (const [n, w] of l) if ((q -= Math.max(0, w)) <= 0) return n; return l[0][0]; }, tideAt = (x: number, z: number) => land.tide?.[land.index(x, z)] ?? DRY, deep = (x: number, z: number) => { const t = tideAt(x, z); return t <= DRY ? -9 : t - hf.height(x, z); };
   const plant = (kind: string, x: number, z: number, scale: number, rot: number, sink = 0.03) => { out.push({ kind, x, y: hf.height(x, z) - sink, z, scale, rot }); }, tree = (kind: string, x: number, z: number, scale: number, rot: number) => { note(x, z); plant(kind, x, z, scale, rot, 0.06); };
   const lines = [...ROADS, ...PATHS], inGarden = (x: number, z: number, d = 0) => GARDENS.some(([a, b, w, l]) => Math.abs(x - a) < w + d && Math.abs(z - b) < l + d), hill = (x: number, z: number) => Math.hypot((x - HILL.x) / 39, (z - HILL.z) / 34) < 1, ksar = (x: number, z: number, d = 0) => Math.abs(x) < 19 + d && Math.abs(z) < 14 + d, forum = (x: number, z: number, d = 0) => x > FORUM.x0 - d && x < FORUM.x1 + d && z > FORUM.z0 - d && z < FORUM.z1 + d;
-  const free = (x: number, z: number, d: number) => !LOTS.some(([, a, b, , q]) => Math.hypot(a - x, b - z) < q + d) && !FLAGS.some((f) => Math.hypot(f.x - x, f.z - z) < 4.5 + d) && !Object.values(BASES).some((b) => Math.hypot(b.x - x, b.z - z) < 15 + d) && !lines.some((l) => seg(x, z, l)[0] < 1.7 + d) && !hill(x, z) && !ksar(x, z, 3 + d) && !forum(x, z, 1 + d) && Math.hypot(x - ARCH.x, z - ARCH.z) > 14 + d && !things.items.some((t) => Math.hypot(t.x - x, t.z - z) < 1.6 + d);
+  const free = (x: number, z: number, d: number) => !LOTS.some(([, a, b, , q]) => Math.hypot(a - x, b - z) < q + d) && !FLAGS.some((f) => Math.hypot(f.x - x, f.z - z) < 4.5 + d) && !Object.values(BASES).some((b) => Math.hypot(b.x - x, b.z - z) < 15 + d) && !lines.some((l) => seg(x, z, l)[0] < 1.7 + d) && !hill(x, z) && !ksar(x, z, 3 + d) && !forum(x, z, 1 + d) && Math.hypot(x - TOWER.x, z - TOWER.z - 3) > 18.5 + d && !things.items.some((t) => Math.hypot(t.x - x, t.z - z) < 1.6 + d);
   for (const [k, x, z, s, a] of LONE) tree(k, x, z, s, a);
   // ---- the palms: closest round the water, thinner towards the rim, and up the wadi as far as the ponds reach
   const STEP = 4.3; for (let z = -20; z < 112; z += STEP) for (let x = -78; x < 60; x += STEP) {
