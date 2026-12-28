@@ -55,7 +55,7 @@ export function park({ things: t, land }: Palace) {
 export function yard({ things: t }: Palace) {
   const { x, z, r } = RING, y = STABLES.y, at = (n: string, k: number, d: number) => { const a = (k * Math.PI) / 4; t.add(n, x + d * Math.sin(a), z - d * Math.cos(a), -a, { y }); };
   ['tl_vaunut', 'tl_talli', 'tl_portti', 'tl_talli', 'tl_talli', 'tl_palanut', 'tl_portti', 'tl_talli'].forEach((n, k) => at(n, k, r)); ['gate', 'hole', 'hole', 'gate', 'hole', 'hole', 'gate', 'gate'].forEach((n, k) => at({ gate: 'tl_muuriportti', hole: 'tl_muurirei', full: 'tl_muuri' }[n]!, k + 0.5, 22.25)); t.add('tl_kaivo', x - 6.5, z + 1.5, S, { y });
-  /* the last thing they did here: load what the palace held dear; nobody came to pull the wagon */ for (const [n, a, b, q] of [['tl_kuorma', 5.4, -6.6, 0.5], ['tl_aarteet', 9.6, -9.4, -0.9], ['tl_aarteet', -1.6, 10.2, 2.9], ['tl_lantala', -8.6, -9.2, 0.75], ['heinakuorma', 7.4, 8.2, 2.3], ['tl_lantala', -9.8, 10.4, 2.5]] as const) t.add(n, x + a, z + b, q, { y });
+  /* the last thing they did here: load what the palace held dear; nobody came to pull the wagon */ for (const [n, a, b, q] of [['tl_kuorma', 5.4, -6.6, 0.5], ['tl_aarteet', 9.6, -9.4, -0.9], ['tl_aarteet', -1.6, 10.2, 2.9], ['tl_lantala', -8.6, -9.2, 0.75], ['heinakuorma', 7.4, 8.2, 2.3], ['tl_lantala', -9.8, 10.4, 2.5], ['sandbags', 9.6, 2.8, 1.9], ['sandbags', -4.4, -6.2, 0.7], ['sandbags', -5.2, 6.4, 2.4], ['trough', 3.2, -12.6, 0.1], ['crate_ammo_su', 8.2, 4.4, 0.6], ['drums', 11.4, -2.6, 0.4]] as const) t.add(n, x + a, z + b, q, { y });
 }
 /** The glasshouse in the east with everything that belongs to it. */
 export function glass({ things: t, land }: Palace) {
