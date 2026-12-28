@@ -33,7 +33,9 @@ describe('the lie of the land', () => {
   test('places nobody can walk to are known, and all the others can be reached without looking everywhere', async () => {
     const v = await warWorld(4, 3, false, { wits: ['real', 'real'] }, 'suzhou'), { war, nav, cover } = v, l = war.lore!; while (l.learn(100)); const home = war.bots[0].pos, lay = () => l.lay(war.bots[0], { shy: 2, dread: 2, own: 0.9 }, []); let cut = 0, ways = 0, wide = 0;
     for (let i = 0; i < cover.spots.length; i += 97) { const c = cover.spots[i].pos, k = nav.nearest(c, 2); if (k < 0) continue; if (l.cut(c)) { cut++; continue; } const r = nav.find(home, nav.point(k), { danger: 0.5, surface: 0.6, lay: lay() }); if (r) ways++; if (nav.expanded > 9000) wide++; } expect(cut).toBeGreaterThan(3); expect(ways).toBeGreaterThan(40); expect(wide).toBeLessThan(ways * 0.06);
-    // looking for places round a flag does not disturb somebody else's search
-    const to = nav.point(nav.nearest({ x: war.battle.points[0].x, y: war.battle.points[0].y ?? 0, z: war.battle.points[0].z }, 12)), job = (disturb: boolean) => { let way: V3[] | null = null, done = false; nav.request(home, to, (w) => { way = w; done = true; }, { danger: 0.5, surface: 0.6, lay: lay() }); for (let i = 0; i < 4000 && !done; i++) { if (disturb && i === 1) l.blocks.around(nav.nearest(to, 2), 40); nav.work(0); } return { way: way as V3[] | null, squares: nav.expanded }; }; nav.work(1000); const a = job(false), b = job(true); expect(a.way).not.toBeNull(); expect(b.way).not.toBeNull(); expect(b.squares).toBeLessThan(a.squares * 1.3);
   }, 90000);
+  test('looking for places round a flag does not disturb a search that is under way', () => {
+    const { war, nav, hf } = w, l = lore, o = war.battle.points[0], home = war.bots[0].pos, to = nav.point(nav.nearest({ x: o.x, y: o.y ?? hf.height(o.x, o.z), z: o.z }, 12)); nav.work(2000);
+    const squares = (disturb: boolean) => { let way: V3[] | null = null, done = false; nav.request(home, to, (r) => { way = r; done = true; }, { danger: 0.5, surface: 0.6, lay: l.lay(war.bots[0], { shy: 2, dread: 2, own: 0.9 }, []) }); for (let i = 0; i < 4000 && !done; i++) { if (disturb && i === 2) l.blocks.around(nav.nearest(to, 2), 40); nav.work(0); } expect(way).not.toBeNull(); return nav.expanded; }, a = squares(false); expect(squares(true)).toBeLessThan(a * 1.3);
+  });
 });
