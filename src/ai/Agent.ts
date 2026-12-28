@@ -33,7 +33,7 @@ export class Agent {
   halt() { this.nest = null; this.goal = null; this.path = []; if (this.job) this.job.cancelled = true; this.job = null; }
   /** The map changed in this region: find a new way if ours is blocked or a shorter one may have opened. */
   reroute(r: Region) { if (!this.goal || this.job || !this.path.length) return; let a = this.body.pos, blocked = false, near = false; for (let k = this.i; k < this.path.length; k++) { const b = this.path[k]; if ((b as Way).den) { if (this.den) return; break; } if (!this.nav.open(a, b)) blocked = true; if (Math.min(a.x, b.x) < r.x1 + 9 && Math.max(a.x, b.x) > r.x0 - 9 && Math.min(a.z, b.z) < r.z1 + 9 && Math.max(a.z, b.z) > r.z0 - 9) near = true; a = b; } if (blocked || near) this.again(); }
-  lookAt(p: V3 | null) { this.face = p; }
+  lookAt(p: V3 | null) { this.face = p; }  /** Does he look at something, or just where he walks? */ get looking() { return !!this.face; }
   step(dt: number, others: readonly Agent[]) {
     const b = this.body, p = b.pos, m: MoveIntent = { x: 0, z: 0, sprint: this.sprint, jump: false, stance: this.stance, slow: this.pace };
     if (Math.hypot(p.x - this.spot.x, p.z - this.spot.z) > 1.6) { this.spot = { ...p }; this.held = 0; } else if (this.goal || this.failed) this.held += dt;
