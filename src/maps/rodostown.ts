@@ -1,5 +1,5 @@
 import type { Things } from './Land';
-import { BAY, QUAY, RISERS, fromBay, level } from './rodosplan';
+import { BAY, QUAY, RISERS, fromBay, level, toBay } from './rodosplan';
 import type { P2 } from './shapes';
 /** The white town: four rows of houses in half circles round the bay, each one storey above the other. A house has its front door on the lane below and its back door on the lane above. */
 const FRONT = 8.6, RAD = Math.PI / 180;
@@ -20,6 +20,13 @@ export const SPOTS: readonly Spot[] = (() => {
 })();
 /** The two open stairs from the square up to the lane behind it. */
 export const OPEN = [{ ring: 2, a: 18.6 }, { ring: 2, a: 34.2 }] as const;
+/** All stairs, those between the houses and the two open ones. */
+const STAIRS = [...SPOTS.filter((s) => s.n.startsWith('portaat')), ...OPEN];
+/** Where one walks on something that stands on the ground: the steps between two lanes and the outer edge of each lane. Heights, for the soldiers' map of the ways. */
+export function lanes(x: number, z: number): number[] {
+  const [r, a] = toBay(x, z); if (r < 58 || r > 108 || a < -92 || a > 84) return []; for (let k = 0; k < RISERS.length; k++) { const q = RISERS[k], v = r - q.r; if (a < q.from - 1 || a > q.to + 1) continue; if (v >= -0.35 && v < 2.6) return [level(k + 1)]; if (v < -7.2 || v > 0) continue;
+    for (const s of STAIRS) if (s.ring === k && Math.abs(a - s.a) < 4) { const d = (a - s.a) * RAD, w = r * Math.cos(d) - q.r; if (Math.abs(r * Math.sin(d)) < 1.7 + 0.05 * (w + 7) && w > -7.1) return [level(k + 1) - (level(k + 1) - level(k)) * Math.max(0, (-0.3 - w) / 6.8)]; } } return [];
+}
 export const CUSTOMS = { a: -78.4, r: 61.6 } as const, CHURCH = { a: 42.4, r: 86.7 } as const;
 /** The two moles: from, to; the wall is on the side of the open sea. */
 export const MOLES: readonly { a: P2; b: P2; harbour: 1 | -1 }[] = [{ a: [-76.6, 111.6], b: [-51.4, 121.4], harbour: 1 }, { a: [16.6, 112], b: [0.6, 120.4], harbour: -1 }];

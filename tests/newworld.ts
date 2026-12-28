@@ -10,12 +10,14 @@ import { solids as trunk } from '../src/render/Jungle';
 import type { Area } from '../src/testrange/areas';
 import { alamein } from '../src/maps/alamein';
 import { coast } from '../src/testrange/alamein';
+import { rodos } from '../src/maps/rodos';
+import { isle } from '../src/testrange/rodos';
 import { base, greenModels, type Placed } from './greenmap';
 type Head = { n: string; h: number; r: number; feet: number[][] };
 /** What the file of the plants says about each: height, thickness of the trunk, solid parts. */
 export const headsOf = (flora: string) => { const file = readFileSync(`public/assets/models/${flora}.ffm`) as Uint8Array & { readUInt32LE(o: number): number }, long = file.readUInt32LE(4); return new Map((JSON.parse(new TextDecoder().decode(file.subarray(8, 8 + long))) as Head[]).map((h) => [h.n, h])); };
 /** Maps that are put together in the same way: land, clay, things, stones, plants, wrecks. */
-export const NEW = { alamein: { area: coast, things: (): Things => alamein().things } } satisfies Record<string, { area: Area; things(): Things }>;
+export const NEW = { alamein: { area: coast, things: (): Things => alamein().things }, rodos: { area: isle, things: (): Things => rodos().things } } satisfies Record<string, { area: Area; things(): Things }>;
 export type NewMap = keyof typeof NEW;
 /** One of these maps with everything solid on it, without graphics. */
 export async function newWorld(id: NewMap) {

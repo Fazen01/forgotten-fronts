@@ -3,7 +3,7 @@ import type { Assets } from '../assets/Assets';
 import shapes from './boulders.json';
 interface Shape { cell: number[]; /** Its size along each side; a corner divided by this points the way it was sculpted. */ k: number[]; p: number[]; x: number[] }
 const SHAPES = shapes as unknown as Record<string, Shape>, geos = new Map<string, THREE.BufferGeometry>();
-export type Weather = 'moss' | 'snow' | 'wet' | 'sand' | 'lime';
+export type Weather = 'moss' | 'snow' | 'wet' | 'sand' | 'lime' | 'isle';
 /** Two different ones for some, so that neighbours do not look alike. */
 export const variant = (n: string, x: number, z: number) => (`${n}2` in SHAPES && Math.sin(x * 12.9898 + z * 78.233) > 0 ? `${n}2` : n);
 export const isBoulder = (n: string) => n in SHAPES;
@@ -13,12 +13,12 @@ export function boulder(n: string) {
   g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(s.p, 3)); g.setAttribute('aDir', new THREE.BufferAttribute(dir, 4)); g.setIndex(s.x); g.computeVertexNormals(); g.computeBoundingSphere(); geos.set(n, g); return g;
 }
 /** The picture of what lies on top. */
-const TOP: Record<Weather, string> = { moss: 'rockmoss', wet: 'rockmoss', snow: 'snow', sand: 'd_reg', lime: 'e_reg' };
+const TOP: Record<Weather, string> = { moss: 'rockmoss', wet: 'rockmoss', snow: 'snow', sand: 'd_reg', lime: 'e_reg', isle: 'gr_reg' };
 const mats = new WeakMap<Assets, Map<Weather, THREE.MeshStandardMaterial>>();
 /** Granite: its own fine shape and shade from one picture, grains and lichen close up from another that is laid on from three sides, and on top what the weather left there. */
 export function granite(a: Assets, w: Weather) {
   let by = mats.get(a); if (!by) mats.set(a, (by = new Map())); const hit = by.get(w); if (hit) return hit; const m = new THREE.MeshStandardMaterial({ roughness: w === 'wet' ? 0.34 : 0.9, metalness: 0 }); m.name = 'boulder ' + w; by.set(w, m);
-  const u = { tShape: { value: a.texture('boulders', false, false) }, tStone: { value: a.texture(w === 'lime' ? 'e_rock' : w === 'sand' ? 'sandrock' : 'granite', true) }, tStoneN: { value: a.texture(w === 'sand' || w === 'lime' ? 'sandrock_n' : 'granite_n', false) }, tMoss: { value: a.texture(TOP[w], true) }, tMossN: { value: a.texture(TOP[w] + '_n', false) } };
+  const u = { tShape: { value: a.texture('boulders', false, false) }, tStone: { value: a.texture(w === 'isle' ? 'gr_rock' : w === 'lime' ? 'e_rock' : w === 'sand' ? 'sandrock' : 'granite', true) }, tStoneN: { value: a.texture(w === 'isle' ? 'gr_rock_n' : w === 'sand' || w === 'lime' ? 'sandrock_n' : 'granite_n', false) }, tMoss: { value: a.texture(TOP[w], true) }, tMossN: { value: a.texture(TOP[w] + '_n', false) } };
   m.customProgramCacheKey = () => 'boulder ' + w; m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aDir; varying vec4 vDir; varying vec3 vAt; varying vec3 vOwn; varying vec2 vYaw;').replace('#include <fog_vertex>', '#include <fog_vertex>\n{ mat4 mm = modelMatrix;\n#ifdef USE_INSTANCING\nmm = mm * instanceMatrix;\n#endif\nvAt = (mm * vec4(position, 1.0)).xyz; vOwn = vAt - mm[3].xyz; vYaw = normalize(mm[0].xz); vDir = aDir; }');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -32,7 +32,7 @@ varying vec4 vDir; varying vec3 vAt; varying vec3 vOwn; varying vec2 vYaw; unifo
   col *= vec3(1.07, 1.0, 0.91); bSky = S.b; float hollow = S.a - 0.5; vec3 fine = normalize(n + t * 0.85); float lum = dot(col, vec3(0.33)); bHigh = vOwn.y;
   vec4 M = texture2D(tMoss, vAt.xz * MOSSUV); vec3 mn = texture2D(tMossN, vAt.xz * MOSSUV).xyz; float blot = sin(vAt.x * 1.7 + sin(vAt.z * 2.3)) * sin(vAt.z * 1.9 + sin(vAt.x * 1.3 + 2.0));
   COVER
-  bN = normalize(mix(fine, over, bTop)); diffuseColor.rgb = col; }`.replace('COVER', COVER[w === 'lime' ? 'sand' : w]).replaceAll('MOSSUV', w === 'snow' ? '0.4' : '0.9')).replace('#include <roughnessmap_fragment>', w === 'wet' ? 'float roughnessFactor = roughness;' : `float roughnessFactor = mix(roughness, ${w === 'snow' ? '0.85' : '1.0'}, bTop);`)
+  bN = normalize(mix(fine, over, bTop)); diffuseColor.rgb = col; }`.replace('COVER', COVER[w === 'lime' || w === 'isle' ? 'sand' : w]).replaceAll('MOSSUV', w === 'snow' ? '0.4' : '0.9')).replace('#include <roughnessmap_fragment>', w === 'wet' ? 'float roughnessFactor = roughness;' : `float roughnessFactor = mix(roughness, ${w === 'snow' ? '0.85' : '1.0'}, bTop);`)
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(bN, 0.0)).xyz);').replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= bSky; reflectedLight.indirectSpecular *= bSky * bSky; reflectedLight.directDiffuse *= 0.55 + 0.45 * bSky;'); }; return m;
 }
 /** What lies on top. In: n (shape), fine (with grain), col, lum, hollow, blot, M and mn (the picture of it). Out: bTop, over (its slope), col. */
@@ -46,6 +46,6 @@ const COVER: Record<Weather, string> = {
   // sandstone in thin beds: the soft ones worn back, sand in the hollows and round the foot, the top bleached by the sun
   sand: `float bed = sin(vOwn.y * 17.0 + blot * 1.3 + n.x * 1.6) * 0.5 + 0.5; fine = normalize(fine + vec3(0.0, (bed - 0.5) * 0.42 * (1.0 - abs(n.y)), 0.0)); col *= mix(0.80, 1.10, bed) * mix(0.74, 1.08, smoothstep(-0.10, 0.10, -hollow + 0.02)); col = mix(col, col * vec3(1.12, 1.10, 1.06) + 0.02, smoothstep(0.45, 0.95, n.y) * 0.7);
   float lie = smoothstep(0.66, 0.98, n.y) * 0.42 + hollow * 1.1 + smoothstep(0.42, 0.02, bHigh) * 0.62 + blot * 0.08; bTop = smoothstep(0.50, 0.66, lie); vec3 over = normalize(n + vec3(mn.x * 2.0 - 1.0, 0.3, 1.0 - mn.y * 2.0) * 0.45); col = mix(col, M.rgb, bTop);`,
-  lime: '',
+  lime: '', isle: '',
   wet: `bTop = 0.0; vec3 over = n; float algae = smoothstep(0.35, 0.85, hollow * 2.0 + 0.5 + blot * 0.3) * 0.5; col *= mix(vec3(0.34, 0.35, 0.35), vec3(0.62), smoothstep(0.55, 1.15, bHigh + blot * 0.15)); col = mix(col, vec3(0.030, 0.040, 0.016), algae);`,
 };

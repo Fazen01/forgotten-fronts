@@ -1,6 +1,6 @@
 import { Things, type Land } from './Land';
 import { ABBEY, CASTLE, MILLS, SEA } from './rodosplan';
-import { INNER, ROCK, SHAFT, along, type Path } from './rodosclay';
+import { INNER, ROCK, SHAFTS, along, type Path } from './rodosclay';
 import type { P2 } from './shapes';
 /** The castle on its rock, the monastery, the windmills and the walls of the olive terraces. */
 const { PI, atan2, hypot, cos, sin } = Math, N = PI / 2;
@@ -14,7 +14,7 @@ export function castle(things: Things) {
   T('l_paatorni', W.x0, W.z1, 0); T('l_torni', W.x1, W.z1, 0); T('l_torni', W.x1, W.z0, N); T('l_torni', W.x0, W.z0, PI); T('l_portaat', 78.6, W.z1 - 1.74, PI); T('l_portaat', 80, W.z0 + 1.74, 0);
   // the temple, looking west over the town; what fell lies beside it
   const P = TEMPLE; T('l_temppeli', P.x, P.z); T('l_pylvaat', P.x - 7.1, P.z, -N, P.y); T('l_pylvas', P.x - 4.1, P.z - 4.05, 0.3, P.y); T('l_tynka', P.x - 1.2, P.z - 4.05, 1, P.y); T('l_tynka', P.x - 4.1, P.z + 4.05, 2, P.y); T('l_pylvas', P.x + 7.2, P.z - 4.05, 1.4, P.y); T('l_pylvas', P.x + 4.4, P.z - 4.05, 2.4, P.y); T('l_rummut', P.x + 0.6, P.z + 7.2, 0.12); T('l_rummut', P.x - 11.2, P.z - 6.2, 1.9);
-  T('l_kaivo', SHAFT.x, SHAFT.z, 0.2);
+  SHAFTS.forEach(([x, z], i) => T('l_kaivo', x, z, 0.2 + i));
   // low walls on both sides of the open stairs down to the cistern
   { const w = INNER.hidden as Path, L = along(w, 94, -47.9)[3], at = (s: number): [number, number, number] => { let q = s; for (let i = 0; i + 1 < w.p.length; i++) { const [ax, az] = w.p[i], [bx, bz] = w.p[i + 1], l = hypot(bx - ax, bz - az); if (q <= l || i === w.p.length - 2) return [ax + ((bx - ax) * q) / l, az + ((bz - az) * q) / l, atan2(-(bz - az), bx - ax)]; q -= l; } return [0, 0, 0]; }; for (const s of [L - 3.4, L - 5.9, L - 8.2]) for (const k of [-1, 1]) { const [x, z, a] = at(s); T('l_kaide', x + sin(a) * 1.42 * k, z + cos(a) * 1.42 * k, a); } const [x, z, a] = at(L - 10.0); T('l_kaide', x, z, a + N); }
 }

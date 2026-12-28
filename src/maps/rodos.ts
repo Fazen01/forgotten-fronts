@@ -3,8 +3,9 @@ import { clamp, clamp01, lerp, smoothstep } from '../core/math';
 import { DRY, type SurfaceId } from '../physics/Heightfield';
 import { Land, Things, noise } from './Land';
 import { beside, curve, seg, type P2 } from './shapes';
-import { CISTERN, INNER, OUTER, along, castleRock, covered } from './rodosclay';
+import { INNER, OUTER, along, castleRock, covered } from './rodosclay';
 import { dress } from './rodosdress';
+import { kindOf, plotAt, tilled, walls, type Lie } from './rodosfields';
 import { ABBEY, BAY, QUAY, RISERS, SEA, SIZE, level, toBay } from './rodosplan';
 /** The island of Rhodes, September 1943. A white town climbs up round its bay like the seats of an old theatre; a castle rock above it, a ridge with windmills in the west, a monastery in the east, the sea on two sides. The plan behind it is in plans/rodos. */
 export * from './rodosplan';
@@ -65,6 +66,9 @@ export const TRACKS = {
 } as const;
 export const onWay = beside(Object.values(TRACKS), 12);
 
+/** Vineyard, terraces and lemon grove: 1 = one of them. */
+export const special = (x: number, z: number) => Math.max(grove(x, z), x < -4 && x > -172 ? smoothstep(31, 25, seg(x, z, VALLEY)[0]) : 0, smoothstep(5, 0, Math.max(111 - x, x - 169, 13 - z, z - 67)));
+export const LIE: Lie = { inside, other: special, way: onWay, ridge: (x, z) => seg(x, z, RIDGE)[0] };
 // ------------------------------------------------------------------ the kinds of ground
 const S_ = { reg: 0, earth: 3, rock: 4, soil: 5, track: 6, bed: 9, sand: 16, pave: 18 } as const;
 function paint(land: Land) {
@@ -75,6 +79,7 @@ function paint(land: Land) {
     if (h[i] < 0.1) s = g < 0.2 || d > -30 ? S_.sand : S_.bed;
     if (r < BAY.r + 1) s = r > 30 + 5 * n ? S_.bed : S_.sand;
     const gr = grove(x, z); if (gr > 0.4 && s === 0) s = S_.soil; if (s === 0 && seg(x, z, VALLEY)[0] < 24 + 5 * n && x < -6 && x > -168) s = S_.soil; if (s === 0 && x > 112 && x < 168 && z > 14 && z < 66 && w > 2) s = S_.earth;
+    if (s === 0 && tilled(LIE, x + 1.4 * n, z) > 0.5) { const q = kindOf(...plotAt(x + 0.5 * n, z)); s = q === 'stubble' ? S_.earth : q === 'fallow' ? S_.reg : S_.soil; }
     if (s === 0 && n + 0.4 * noise(x / 31, z / 31, 842) > 0.62) s = S_.rock;
     if (w < 1.7 + 0.3 * n) s = S_.track;
     if (stepped(r, a) > 0.55 && r > BAY.r + 1 && r < 109) s = S_.pave;
@@ -86,16 +91,18 @@ function paint(land: Land) {
 function castle(land: Land) {
   const { lo, hi } = castleRock; land.each((x, z, i) => {
     if (x < lo[0] - 8 || x > hi[0] || z < lo[2] || z > hi[2] + 8) return; if (covered(x, z)) { land.h[i] = Math.min(land.h[i], 14.2); land.open[i] = 1; }
-    const w = INNER.tunnel, [s, o, , , over] = along(w, x, z), y = w.p[0][2]; if (s < 9) { const m = y - 0.16 - (s > 4 ? 0.5 : 0) + Math.max(0, o - w.half - 0.4) * 1.15 + over * 0.05; if (over < 7 && m < land.h[i]) { land.h[i] = m; land.open[i] = 1; } }
+    const w = INNER.tunnel, [s, o, , , over] = along(w, x, z), y = w.p[0][2]; if (s < 15) { const m = y - 0.16 - (s > 4 ? 0.5 : 0) + Math.max(0, o - w.half - (s > 9 ? 1.1 : 0.4)) * 1.15 + over * 0.05; if (over < 7 && m < land.h[i]) { land.h[i] = m; land.open[i] = 1; } }
     for (const q of [OUTER.stairs, OUTER.goat]) { const [a, d, f] = along(q, x, z); if (a < 3 && d < 6) land.h[i] = lerp(land.h[i], f - 0.12, smoothstep(6, 2.4, d) * smoothstep(3, 0, a)); }
   });
 }
+/** Where a small house, a threshing floor or tents need level ground: x, z, metres. */
+const LEVEL: readonly (readonly [number, number, number])[] = [[-221, -14.5, 5.4], [-214, 10, 6.6], [-221.6, 15, 2.6], [-72, -97, 3.6], [98, 24, 3.6], [128, 77.5, 5], [-118.6, -92.6, 5], [-267, 4, 13], [266, -26, 14]];
 export interface Rodos { land: Land; things: Things }
 let made: Rodos | null = null;
 export function rodos(): Rodos {
-  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1943), things = new Things(land, rng); shape(land); terraces(land); castle(land);
-  const tide = (land.tide = new Float32Array(land.n * land.n)); land.each((x, z, i) => { tide[i] = land.h[i] < 0.6 && (inside(x, z) < 9 || toBay(x, z)[0] < 50) ? SEA : Math.abs(x - CISTERN.x) < CISTERN.hx - 0.5 && Math.abs(z - CISTERN.z) < CISTERN.hz - 0.5 ? CISTERN.water : DRY; });
-  paint(land); made = { land, things }; dress(made); return made;
+  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1943), things = new Things(land, rng); shape(land); terraces(land); for (const [x, z, r] of LEVEL) land.pad(x, z, r); land.flat(-99, 79, -84, 96, QUAY - DECK, 7); castle(land);
+  const tide = (land.tide = new Float32Array(land.n * land.n)); land.each((x, z, i) => { tide[i] = land.h[i] < 0.6 && (inside(x, z) < 9 || toBay(x, z)[0] < 50) ? SEA : DRY; });
+  paint(land); made = { land, things }; dress(made); walls(things, land, LIE); return made;
 }
 /** Height of the land beyond the edge of the map: open sea in the south and east, the mountains of the island in the north-west, and far away in the north-east the coast of the mainland. */
 export const beyond = (x: number, z: number) => {

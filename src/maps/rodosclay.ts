@@ -9,12 +9,12 @@ export const rim = (x: number, z: number) => { const u = abs(x - ROCK.x) / ROCK.
 type P3 = readonly [number, number, number];
 /** Ways that lie on the outside of the rock: points (x, z, height), half width, steps? */
 export interface Path { p: readonly P3[]; half: number; steps: boolean }
-export const OUTER = { stairs: { p: [[29.5, -51.4, 13.1], [43.5, -55.4, 19.6], [46.6, -56.3, 19.7], [60.2, -60, 28.02]], half: 2.3, steps: true }, goat: { p: [[45, -72, 14.2], [54, -78, 16.3], [64, -83.4, 19.4], [77, -87.6, 23.0], [88, -87.6, 26.0], [95.6, -83.6, 28.02]], half: 1.25, steps: false }, scree: { p: [[112.5, -59.4, 28.05], [121, -56, 24.6], [128.4, -47, 19.2], [130.6, -35.4, 13.6], [133, -25.6, 9.2]], half: 3.0, steps: false } } as const satisfies Record<string, Path>;
+export const OUTER = { stairs: { p: [[29.5, -51.4, 13.1], [43.5, -55.4, 19.6], [46.6, -56.3, 19.7], [60.2, -60, 28.02]], half: 2.3, steps: true }, goat: { p: [[29.5, -61, 13.35], [36.5, -67.4, 13.85], [45, -72, 14.2], [54, -78, 16.3], [64, -83.4, 19.4], [77, -87.6, 23.0], [88, -87.6, 26.0], [95.6, -83.6, 28.02]], half: 1.25, steps: false }, scree: { p: [[112.5, -59.4, 28.05], [121, -56, 24.6], [128.4, -47, 19.2], [130.6, -35.4, 13.6], [133, -25.6, 9.2]], half: 3.0, steps: false } } as const satisfies Record<string, Path>;
 /** The cistern: middle, half sizes, floor, water. */
-export const CISTERN = { x: 80, z: -56, hx: 10, hz: 5.5, y: 16, water: 15.72, bed: 14.95 } as const;
+export const CISTERN = { x: 80, z: -56, hx: 10, hz: 5.5, y: 16, water: 15.72, bed: 15.1 } as const;
 /** The passages inside. */
 export const INNER = { tunnel: { p: [[52.6, -28.6, 16.7], [58, -35.4, 16.5], [66, -45, 16.1], [71.5, -53, 16]], half: 1.15, steps: false }, hidden: { p: [[89, -56, 16], [102.8, -53.4, 22.3], [104.6, -49.6, 24.0], [96.6, -48.2, 28.0], [94, -47.9, 28.0]], half: 1.1, steps: true } } as const satisfies Record<string, Path>;
-/** The round shaft through which water was drawn. */ export const SHAFT = { x: 77.5, z: -53.2, r: 0.85 } as const;
+/** The two round shafts through which water was drawn: x, z, and half their width. */ export const SHAFTS = [[77.5, -53.2], [83, -59]] as const, SHAFT_R = 0.85;
 /** Nearest place on a way: [how far along in metres, to the side, height there, length, distance beyond the ends]. */
 export const along = (w: Path, x: number, z: number): [number, number, number, number, number] => {
   let best = 1e9, at = 0, y = 0, s = 0, over = 0; const n = w.p.length; for (let i = 0; i + 1 < n; i++) { const [ax, az, ay] = w.p[i], [bx, bz, by] = w.p[i + 1], dx = bx - ax, dz = bz - az, L = hypot(dx, dz), q = ((x - ax) * dx + (z - az) * dz) / (L * L), t = clamp01(q), d = hypot(x - ax - dx * t, z - az - dz * t); if (d < best) { best = d; at = s + t * L; y = lerp(ay, by, t); over = i === 0 && q < 0 ? -q * L : i === n - 2 && q > 1 ? (q - 1) * L : 0; } s += L; } return [at, best, y, s, over];
@@ -30,8 +30,8 @@ const PILLARS = [-5, 0, 5] as const;
 /** The hollows: cistern, tunnel, stairs, shaft. Negative inside. */
 const caves = (x: number, y: number, z: number) => {
   const C = CISTERN, u = x - C.x, v = z - C.z; let c = 9;
-  if (abs(u) < C.hx + 3 && abs(v) < C.hz + 3) { const wall = max(abs(u) - C.hx, abs(v) - C.hz), ceil = C.y + 3.3 + 2.3 * groin(u + 10, v + 5.5), px = max(abs(u + 1.4) - 6.6, 0), pz = max(abs(v) - 4.0, 0), pool = hypot(px, pz) - 0.15, low = lerp(C.bed, C.y, smoothstep(-0.9, 0.12, pool)); let h = max(wall, y - ceil, (low - y) * 0.8); for (const p of PILLARS) { const w = 0.42 + 0.5 * smoothstep(C.y + 2.5, C.y + 3.6, y) + 0.12 * smoothstep(C.y + 0.2, C.y - 0.1, y); h = max(h, w - max(abs(u - p), abs(v))); } c = h; }
-  if (y > CISTERN.y + 3) c = min(c, max(hypot(x - SHAFT.x, z - SHAFT.z) - SHAFT.r, y - ROCK.top - 1));
+  if (abs(u) < C.hx + 3 && abs(v) < C.hz + 3) { const wall = max(abs(u) - C.hx, abs(v) - C.hz), ceil = C.y + 3.3 + 2.3 * groin(u + 10, v + 5.5), px = max(abs(u + 1.4) - 6.6, 0), pz = max(abs(v) - 4.0, 0), pool = px + pz > 0 ? hypot(px, pz) : max(abs(u + 1.4) - 6.6, abs(v) - 4.0), low = lerp(C.bed, C.y, smoothstep(-2.1, 0.05, pool)); let h = max(wall, y - ceil, (low - y) * 0.8); for (const p of PILLARS) { const w = 0.42 + 0.5 * smoothstep(C.y + 2.5, C.y + 3.6, y) + 0.12 * smoothstep(C.y + 0.2, C.y - 0.1, y); h = max(h, w - max(abs(u - p), abs(v))); } c = h; }
+  if (y > CISTERN.y + 3) for (const [a, b] of SHAFTS) c = min(c, max(hypot(x - a, z - b) - SHAFT_R, y - ROCK.top - 1));
   for (const w of [INNER.tunnel, INNER.hidden] as Path[]) { const [s, o, fy, L, over] = along(w, x, z); if (o > w.half + 2) continue; const f = tread(fy, s, w.steps), k = vault(o, y - f, w.half, w.p[0][2] > 16.2 ? 1.35 : 1.5); c = min(c, max(k, (f - y) * 0.9, over - 0.6 - (w.steps && s > L - 1 ? 1 : 0))); if (w.steps && s > L - 13) c = min(c, max(o - w.half - 0.05 * max(0, y - ROCK.top), (f - y) * 0.9, L - 9.2 - s)); /* the last steps lie under the open sky */ }
   return c;
 };
