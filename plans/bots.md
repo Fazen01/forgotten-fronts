@@ -100,3 +100,15 @@ Eight maps, 18 a side, 3 minutes, two battles at a time. Milliseconds for one st
 - **How dangerous are they for a player on "Easy"?** One soldier was marked as the player and fought in 18 battles against each kind: he took 84 damage a minute from Classic and 77 from Realistic, and fell 0.45 and 0.41 times a minute. The same within the error of the measurement.
 - **They fight with you.** Soldiers who wait for an attack go in when you run in past them. When you run near them, whoever knows where the enemy sits fires at him. No orders, no squads: it only depends on who is near.
 
+
+### Round 9: the largest maps, and what it costs
+
+With 24 a side on the largest maps Realistic cost 15 % more than Classic, and some soldiers walked against nothing. Five causes, all put right:
+
+- They planned ways beyond the invisible border of the map. Now they know where it is.
+- They wanted to get to places nobody can walk to (a roof terrace without stairs, the top of a cupboard): one try means looking through the whole map, and they tried again and again. Now it is known from the start what is connected with what. In one battle this was 88 % of all the looking for ways.
+- In the pagoda of Suzhou more floors lie on top of each other than the coarse map could hold; and looking for places round a flag upset a search that was under way. Large searches in two minutes on Suzhou: 223 to 1.
+- A soldier whose way had failed once asked for a new one for ever and stood still meanwhile.
+- What an enemy can see is worked out only for the side somebody asks about, and men around whom nothing happens think half as often.
+
+Eight maps, 24 a side, two battles of each kind, 2.5 minutes, three at a time. Milliseconds for one step: Classic 2.18, Realistic 2.25 (+3 %; if every map counts the same +7 %; most on the open polder of Holland, +0.3 ms, less than Classic on Suzhou and Viipuri). Longest single step: Classic 47, Realistic 42. Soldiers who get nowhere, all battles together: 363 to 98 seconds (Classic 112).
