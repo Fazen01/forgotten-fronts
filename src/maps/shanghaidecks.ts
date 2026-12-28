@@ -4,7 +4,7 @@ type Floor = readonly [u0: number, u1: number, v0: number, v1: number, ...y: num
 /** A shop: its upper floor, and the stairs along its west wall. */
 const shop = (w: number): readonly Floor[] => [[-w / 2, w / 2, -6, 6, 4], [-w / 2, -w / 2 + 1.7, -2.4, 3.5, 1.7, 2.8]];
 /** A house in the lanes: rooms upstairs round the yard, the roof terrace over the kitchen. */
-const home = (stairs: boolean): readonly Floor[] => [[-5.2, 5.2, -6.2, 6.2, 3.45], ...(stairs ? ([[-5.1, -3.6, -3, 2.9, 1.6, 2.5]] as Floor[]) : [])];
+const home = (stairs: boolean): readonly Floor[] => [[-5.2, 5.2, -6.2, 6.2, 3.45], ...(stairs ? ([[-5.1, -3.3, -3.4, 1.1, 1.6, 2.7]] as Floor[]) : [])];
 const HOUSE: Record<string, readonly Floor[]> = {
   sk_tee: shop(10), sk_laake: shop(8), sk_silkki: shop(9), sk_ravintola: shop(11), sk_kuva: shop(8), sk_kirja: shop(8), lo_iso: home(true), lo_iso2: home(true), lo_pari: home(false), lo_pari2: home(false),
   /* warehouse: two upper floors, the stairs in its corner, the iron ones outside */ sh_varasto: [[-18, 18, -12, 12, 5.4, 9.7], [12.4, 18, 4.6, 12, 2.2, 3.3, 4.4, 6.5, 7.6, 8.7], [18, 21.4, -7.2, 4, 1.1, 2.2, 3.3, 4.4, 5.4, 6.5, 7.6, 8.7, 9.7]],
