@@ -32,7 +32,7 @@ def tower(name, H, tiers, w0, w1, over=.45, cabin=True, seed=1):
                 if k == 0: B.append(tbox(p, r_, .05))
         s.put(b, f'br{k}', 'fixed', 'log', B); z0 = z
         # floor with its hatch
-        sg = -1 if k % 2 == 0 else 1; top = z == zt; W = hw(z) + (over if top else -.08); hx, hy = sg * .95 if not top else -.75 * -sg, sg * (.42 + .86) if False else sg * 1.02; hole = (hx - .48, hx + .48, hy - .56, hy + .5); b = MB(); B = []; n = max(4, round(2 * W / .19)); bw = 2 * W / n
+        sg = -1 if k % 2 == 0 else 1; top = z == zt; W = hw(z) + (over if top else -.08); hx, hy = sg * .95 if not top else -.75 * -sg, sg * min(1.02, hw(z) - .66); hole = (hx - .48, hx + .48, hy - .56, hy + .5); b = MB(); B = []; n = max(4, round(2 * W / .19)); bw = 2 * W / n
         for j in range(n):
             y = -W + (j + .5) * bw; sp = [(-W, W)] if y < hole[2] - .02 or y > hole[3] + .02 else [(-W, hole[0]), (hole[1], W)]
             for a, e in sp: b.box(((a + e) / 2, y, z - .02), (e - a - .01, bw - .012, .045), 'oldcut' if j % 3 else 'planks', ch=0, grain=0)
@@ -47,10 +47,10 @@ def tower(name, H, tiers, w0, w1, over=.45, cabin=True, seed=1):
         zb = tiers[k - 1] if k else 0; b = MB(); ly = hy - sg * .47; L = z - zb + .95
         for sx in (-1, 1): b.tube([(hx + sx * .245, ly, zb - .02), (hx + sx * .25, ly, zb + L * .5), (hx + sx * .245, ly, zb + L)], [.044, .04, .036], 'oldcut', 7)
         for j in range(int((L - .5) / .3) + 1): b.tube([(hx - .27, ly, zb + .28 + j * .3), (hx + .27, ly, zb + .28 + j * .3)], .021, 'oldcut', 5)
-        s.put(b, f'{k}ladder', 'fixed', 'wood', [box(hx, ly, zb + L / 2, .25, .03, L / 2)])
+        s.put(b, f'{k}ladder', 'fixed', 'wood', [box(hx, ly, zb + L / 2, .25, .03, L / 2) if sg < 0 else [hx, zb + L / 2, -ly, .25, L / 2, .03, 0.0, 1.0, 0.0, 0.0]])  # one climbs on the side its front looks to
         # rail round the floors on the way
         if not top:
-            for i, (u, v) in enumerate((((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1)))): b = MB(); p, r_ = at(*u, z + .95), at(*v, z + .95); strut(b, p, r_, .05, .12, 'oldcut'); frost(b, 0, math.dist(p, r_), -.025, .025, .06, .05, along(p, r_), i); p2, r2 = at(*u, z + .5), at(*v, z + .5); strut(b, p2, r2, .05, .1, 'oldcut'); s.put(b, f'rail{k}{i}', 'panel', 'wood', [mbox(along(p, r_), (math.dist(p, r_) / 2, 0, -.42), (math.dist(p, r_) / 2, .03, .5))], hp=50)
+            for i, (u, v) in enumerate((((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1)))): b = MB(); p, r_ = at(*u, z + .87), at(*v, z + .87); strut(b, p, r_, .05, .12, 'oldcut'); frost(b, 0, math.dist(p, r_), -.025, .025, .06, .05, along(p, r_), i); p2, r2 = at(*u, z + .5), at(*v, z + .5); strut(b, p2, r2, .05, .1, 'oldcut'); s.put(b, f'rail{k}{i}', 'panel', 'wood', [mbox(along(p, r_), (math.dist(p, r_) / 2, 0, -.42), (math.dist(p, r_) / 2, .03, .5))], hp=50)
     W = hw(zt) + over; z = zt; rh = 1.02
     for i, rz in enumerate((0, 90, 180, 270)):  # boards round the lookout, breast high
         M = T(rz=rz) @ T(0, -W, z); n = 14; w = 2 * W / n
@@ -113,7 +113,7 @@ def rajatupa():
     for q, x in enumerate((-1.45, 1.55)): logwall(s, 'pq'[q], T(x, -D / 2, 0, rz=90), D, Z, n, doors=[((1.5, 5.2)[q], 1.04, 1.97)], lift=.1, seed=15 + q, mat='log', trim='lumber', first=0, last=0, cross=0, sill=True)
     aw = [(D / 2, 1.1, TOP + .85, TOP + 1.95)]; gable(s, 'ge', E, D, TOP - .02, P, 'red', 'planks', .16, 4, aw, seed=5, winkw={'panes': (2, 3)}); gable(s, 'gw', O, D, TOP - .02, P, 'red', 'planks', .16, 4, aw, seed=6, winkw={'panes': (2, 3)}); [trims(s, q + 't', M, D, -.12, TOP, .05, .2, over=0) for q, M in (('ge', E), ('gw', O))]
     gable_roof(s, W, D, TOP, P, .55, .55, 6, 2, snow=.26, eave='white'); At = TOP + .06
-    floor(s, 'fl', -W / 2, W / 2, -D / 2, D / 2, F + .02, 2, 1); hole = (-1.36, -.3, -1.06, 2.0); floor(s, 'at', -W / 2 + .1, W / 2 - .1, -D / 2 + .1, D / 2 - .1, At, 7, 3, th=.12, mat='planks', kind='beam', hole=hole, hp=60); stairs(s, 'stair', T(-.83, 2.72, F + .02, rz=180), .95, At - F - .02, 15, .25, 1); guard(s, 'grd', [(-.27, -.1), (-.27, 2.04), (-1.36, 2.04)], At)
+    floor(s, 'fl', -W / 2, W / 2, -D / 2, D / 2, F + .02, 2, 1); hole = (-1.36, -.28, -1.06, 2.42); floor(s, 'at', -W / 2 + .1, W / 2 - .1, -D / 2 + .1, D / 2 - .1, At, 7, 3, th=.12, mat='planks', kind='beam', hole=hole, hp=60); stairs(s, 'stair', T(-.83, 2.72, F + .02, rz=180), .95, At - F - .02, 15, .25, 1); guard(s, 'grd', [(-.25, -.05), (-.25, 2.46), (-1.36, 2.46)], At)
     # footing, veranda on the yard side, snow
     b = MB()
     for M, L in ((S, W), (E, D), (N, W), (O, D)): quad(b, [(-.12, -.12, -.9), (L + .12, -.12, -.9), (L + .12, -.12, F + .03), (-.12, -.12, F + .03)], 'stone', M); quad(b, [(-.12, -.12, F + .02), (L + .12, -.12, F + .02), (L + .12, .14, F + .02), (-.12, .14, F + .02)], 'stone', M)
