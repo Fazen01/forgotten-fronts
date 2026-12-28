@@ -9,7 +9,7 @@ const { cn, jp } = BASES;
 const approaches = (): Approach[] => {
   const { town } = shanghai(), g = (x: number, z: number, y = town.hf.height(x, z)) => ({ x, y, z }), l: Approach[] = [], add = (to: string, want: number, ...way: Approach['way'][number][]) => l.push({ to, want, way });
   /* the lanes: by the neon street, from the avenue into the second and the third lane, from the cross street, from the back street */
-  add('lanes', 1.1, g(-79.9, -42), g(-79.9, -62)); add('lanes', 1.2, g(-24, -62.4), g(-40, -62.4), g(-70, -62.4)); add('lanes', 1.2, g(-24, -93.6), g(-42, -93.6)); add('lanes', 1.2, g(-121, -93.6), g(-108, -93.6)); add('lanes', 1.2, g(-121, -62.4), g(-108, -62.4), g(-86, -62.4)); add('lanes', 1.1, g(-79.9, -128), g(-79.9, -112));
+  add('lanes', 1.1, g(-79.9, -28), g(-79.9, -42)); add('lanes', 1.2, g(-24, -62.4), g(-40, -62.4), g(-66, -62.4)); add('lanes', 1.2, g(-24, -93.6), g(-42, -93.6), g(-76, -93.6), g(-79.9, -80)); add('lanes', 1.2, g(-121, -93.6), g(-108, -93.6), g(-84, -93.6), g(-79.9, -80)); add('lanes', 1.2, g(-121, -62.4), g(-108, -62.4), g(-92, -62.4)); add('lanes', 1.1, g(-79.9, -128), g(-79.9, -112), g(-79.9, -90));
   /* the cinema: front doors, through the shops, over the park to the stage door, from both cross streets into the park */
   add('cinema', 1.1, g(40, -18), g(56, -21)); add('cinema', 1.1, g(84, -18), g(64, -21)); add('cinema', 1.2, g(-24, -92), g(-4, -92), g(40, -76), g(60, -60)); add('cinema', 1.2, g(118, -81), g(104, -81), g(76, -74), g(60, -60)); add('cinema', 1, g(74.4, -18), g(74.4, -34), g(72, -58));
   /* the warehouse: from the small street, over the yard, from the quay, from the avenue */

@@ -94,3 +94,6 @@ export function makeSky(a: AtmosphereDef, noise: THREE.Texture) {
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), m); mesh.frustumCulled = false; mesh.renderOrder = 1000; mesh.name = 'sky'; return mesh; // drawn last, only where nothing else is
 }
+/** An island far in the north, eight in the morning at the end of May: a cool clear sun in the south-east over the sea, long blue shadows, the air so clean that one sees every rock on the far peaks. */
+export const NORTH_MORNING: AtmosphereDef = { ...SUMMER_AFTERNOON, sunElevation: 25, sunAzimuth: 136, sun: '#fff0dc', sunPower: 7.0, zenith: '#2a64a8', horizon: '#cfe0ea', glow: '#ffeccc', ground: '#6c7468', fogDensity: 0.0006, fogHeight: 0.012, clouds: 0.4, ambient: 0.8, exposure: 1.06,
+  fresh: { ...SUMMER_AFTERNOON.fresh!, picture: 'sky_gabes.avif', turn: (208 - 136) / 360, sun: '#fff0da', sunPower: 8.2, zenith: '#1d5ba6', horizon: '#c9deeb', glow: '#ffeccc', fogDensity: 0.00046, ambient: 0.98, exposure: 1.06, lit: 1.75, sky: '#a4c2ea', skyLit: 0.66, climb: 3.2, veil: 8, bounce: [0.44, 0.48, 0.50], open: 1.08, leaf: 1.45, glowing: 0.5, grade: [0.44, 1.04, 0.24, 0.5] } };
