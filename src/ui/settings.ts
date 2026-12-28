@@ -18,7 +18,7 @@ export const LEVEL: Choice = { key: 'level', label: 'Enemy', d: 1, options: [[0,
 export const BOTS: Choice = { key: 'bots', label: 'Bots', about: 'Classic soldiers run for the flag, realistic ones go from cover to cover.', d: 0, options: [[0, 'Classic'], [2, 'Realistic']] };
 /** How a battle is played. Chosen before it, on the page with the maps. */
 export const MODE: Choice = { key: 'mode', label: 'Mode', about: 'One life: if you fall, the battle is lost.', d: 0, options: [[0, 'Battle'], [1, 'One life']] };
-export const SIZES = [8, 12, 16, 18, 24] as const;
+export const SIZES = [8, 12, 16, 18] as const;
 /** The big maps have room for more. */
 export const sizesOf = (f: { crowd: number }): readonly number[] => (f.crowd > 18 ? [...SIZES, f.crowd] : SIZES);
 /** Everything on the settings page, in its groups. */
