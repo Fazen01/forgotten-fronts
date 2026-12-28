@@ -120,7 +120,7 @@ def hl_aak():
             strut(b, (g * w0, y0, z0), (g * w1, y1, z1), .14, .12, 'planks')
         B.append(box(0, (y0 + y1) / 2, -.4, min(w0, w1) * .97, (y1 - y0) / 2, .55)) if abs(y0 + y1) / 2 < 9.6 else None
     for g in (-1, 1): w, y, z = P[0 if g < 0 else -1]; v = [(-w * .72, y, -1.3), (w * .72, y, -1.3), (w, y, z), (-w, y, z)]; quad(b, v if g < 0 else v[::-1], 'hltar', None, cell=1.4)
-    h0, h1, hb = -6.2, 3.6, -.10  # hold
+    h0, h1, hb = -6.2, 3.6, .08  # hold, its boards just above the water
     dk = .62
     for (w0, y0, z0), (w1, y1, z1) in zip(P, P[1:]):
         m = (y0 + y1) / 2

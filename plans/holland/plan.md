@@ -27,10 +27,17 @@ Soldiers: Americans (1944, blue when one plays them) and Germans (1944). No stor
 - Market: three streets, the passage under the weigh house, through the church, over the moat by the back gardens.
 - Bridge: the four quays, the arch bridge in the north, the gates of the lock in the south, and wading in the canal.
 - Farm: by the lane between the poplars, through the ditch, through the orchard, by the wreck of the glider.
-- Brickworks: over the dyke by the ramp, through the culvert below the dyke, along the river bank, by the rails.
+- Brickworks: over the dyke by the ramp, along the top of the dyke, along the river bank, from the east past the drying sheds and the clay pit.
 
 ## Light and colours
 Late afternoon, sun low in the south-west, long shadows, warm light on the gables, big white clouds that stand still. Water mirrors the sky. Every place has its own colour: white mill cap and green dyke; grey stone and red gables; white bridge and dark water; brown thatch and red apples; orange brick dust.
 
 ## Frame rate
 The dyke cuts the map from west to east, the town from north to south; poplar rows, orchard and drying sheds cut the rest. The houses stand in closed rows and most of them have no inside. No view may cost more than Ruiskoski.
+
+## As built
+- **The culvert** under the dyke was left out: a dark pipe that ends in the open is a trap for the player and the computer soldiers do not find it.
+- **Flags:** the mill's flag stands on the side towards the town, the one of the brickworks between chimney and kiln, the one of the lift bridge at its eastern end. Eight battles of nine minutes after that: Americans 4, Germans 4; on average 107 and 114 tickets left. All five places are fought over.
+- **Water:** the canal, the harbour and the moat mirror the gables beside them, also when the water itself lies in the evening shade.
+- **Work for the graphics card:** 28 views, also the worst ones: 106 to 381 draw calls and 0.64 to 1.65 million triangles; Ruiskoski: 222 to 429 calls and 1.55 to 1.99 million. Rows of closed houses and the dyke hide everything behind them; the brown water is drawn with coarse blocks where nobody sees the bottom.
+- **Reed** grows only within a few steps of the water, so one can see from far away where a ditch is.
