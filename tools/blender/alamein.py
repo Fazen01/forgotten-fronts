@@ -338,4 +338,82 @@ def kivikasa():
     """Heap of white stones as high as a man with an empty tin on a stick: that is how the way is marked where there is nothing else."""
     s = Set('kivikasa'); b = MB(); q = random.Random(41); [rock(b, (math.cos(a) * r_, math.sin(a) * r_, z), k * q.uniform(.85, 1.15), int(a * 13 + z * 50), (1.15, .95, .75), 'whiterock', 8, 5) for r_, z, k, m in ((.62, .08, .34, 8), (.44, .36, .30, 6), (.26, .64, .26, 4), (.06, .92, .26, 2)) for a in np.linspace(0, 6.283, m + 1)[:-1] + z * 3]
     b.tube([(0, .02, .7), (.05, 0, 1.95)], .02, 'kansi', 6); b.lathe([(0, 0), (.055, 0), (.055, .13), (.05, .13), (.05, .01)], 'rust', 10, T(.05, 0, 1.9, 12, 8)); s.put(b, 'k', 'fixed', 'rock', [box(0, 0, .3, .66, .66, .42), box(0, 0, .85, .34, .34, .3)]); return s
-if __name__ == '__main__': main('alamein', [pysakki_al, vesitorni_al, vaja_al, kyltti_al, valetankki_a, valetankki_b, valekuorma, valevarasto, verkko_al, miinalanka_a, miinalanka_b, nauha, lyhtypaalu, miinakyltti_uk, miinakyltti_de, viitta_al, lohkot_a, lohkot_b, lohkot_c, nosturi_al, kapearaide, kippivaunu, louhosmaja, kanisterit, tynnyrit_al, teltta_de, varasto_de, sangar_al, korsu_al, havittaja, kaide_a, kaide_b, kaide_as, kaide_bs, kaidepylvas, valkosalko, kivikasa])
+# ------------------------------------------------------------------ what stands between the places
+def rungs(s, id, x, y, z0, z1, ny=-1, w=.44):
+    """Ladder of poles, upright, to be climbed from the side ny. The piece's name ends in ladder, which makes it one."""
+    b = MB(); [b.tube([(x + sg * w / 2, y, z0), (x + sg * w / 2, y, z1)], .03, 'oldcut', 6) for sg in (-1, 1)]; n = round((z1 - z0) / .3); [b.tube([(x - w / 2 - .06, y + ny * .035, z0 + (k + .5) * (z1 - z0) / n), (x + w / 2 + .06, y + ny * .035, z0 + (k + .5) * (z1 - z0) / n)], .02, 'oldcut', 5) for k in range(n)]
+    s.put(b, id + 'ladder', 'fixed', 'wood', [box(x, y, (z0 + z1) / 2, w / 2, .018, (z1 - z0) / 2)], ghost=True)
+def raunio(name, W, D, seed, high):
+    """Stone hut without a roof: whitewashed inside, shot to pieces, doorways to the south and in the back, windows one can shoot from. high(side, u) = how high the wall still stands, u from 0 to 1."""
+    s = Set(name); q = random.Random(seed); TH = .46
+    def side(id, M, L, holes):
+        n = max(3, round(L / 1.0))
+        for i in range(n):
+            a, e = L * i / n, L * (i + 1) / n; b = MB(); B = []; z = 0.0; c = 0; rows = 11
+            while c < rows:
+                hh = .225; x = a; free = [h for h in holes if h[2] - .05 < z + hh / 2 < h[3] + .05]
+                while x < e - .03:
+                    w = min(q.uniform(.26, .58), e - x); w = e - x if e - x - w < .16 else w; m = x + w / 2; top = high(id, m / L)
+                    if z + hh * .5 < top and not any(h[0] - .02 < m < h[1] + .02 for h in free): b.box((m, q.uniform(-.018, .018), z + hh / 2), (w - .012, TH + q.uniform(-.05, .03), hh - .008), ('whitestone', 'whiterock')[q.random() < .35], (q.uniform(-1, 1), 0, q.uniform(-1.6, 1.6)), ch=.03 if top - z < .5 or q.random() < .25 else 0, M=M, off=(q.random(), q.random()))
+                    x += w
+                z += hh; c += 1
+            # solid boxes: below, above and beside the holes
+            m = (a + e) / 2; top = min(high(id, (a + .15) / L), high(id, m / L), high(id, (e - .15) / L)) + .10; hs = [h for h in holes if h[0] < m < h[1]]
+            if hs: h = hs[0]; [B.append(mbox(M, (m, 0, (u + v) / 2), ((e - a) / 2, TH / 2, (v - u) / 2))) for u, v in ((-.3, h[2]), (h[3], top)) if v - u > .12]
+            elif top > .2: B.append(mbox(M, (m, 0, top / 2 - .15), ((e - a) / 2, TH / 2, top / 2 + .15)))
+            if B: s.put(b, f'{id}{i}', 'wall', 'rock', B, hp=230)
+    side('s', T(-W / 2, -D / 2), W, [(W * .42, W * .58, -1, 9), (W * .16, W * .28, .9, 1.62), (W * .74, W * .86, .9, 1.62)]); side('n', T(W / 2, D / 2, rz=180), W, [(W * .22, W * .36, -1, 9), (W * .62, W * .74, .9, 1.62)]); side('o', T(-W / 2, D / 2 - TH / 2, rz=-90), D - TH, [(D * .36, D * .52, .9, 1.62)]); side('e', T(W / 2, -D / 2 + TH / 2, rz=90), D - TH, [(D * .34, D * .50, .9, 1.62)])
+    b = MB(); B = []  # stones that fell out, a roof beam, the lintels
+    for k in range(34): a = q.uniform(0, 6.283); u, v = math.cos(a) * (W / 2 + q.uniform(-1.0, 1.2)), math.sin(a) * (D / 2 + q.uniform(-1.0, 1.2)); rock(b, (u, v, .04), q.uniform(.10, .24), k, (1.2, .95, .7), 'whiterock', 6, 4)
+    for x, y, k in ((-W * .28, D * .22, 0), (W * .30, -D * .20, 1)):
+        for i in range(9): a = q.uniform(0, 6.283); d = q.uniform(0, .75); rock(b, (x + math.cos(a) * d, y + math.sin(a) * d, .36 * (1 - d) + .02), q.uniform(.16, .30), 50 + i + 20 * k, (1.15, .95, .75), 'whiterock', 7, 4)
+        B.append(box(x, y, .16, .55, .55, .26))
+    b.tube([(-W * .30, D * .30, .52), (W * .06, -D * .05, .10)], .07, 'palmlog', 7); b.tube([(W * .10, D * .34, .09), (W * .34, -D * .30, .50)], .065, 'palmlog', 7); s.put(b, 'heap', 'fixed', 'rock', B)
+    b = MB(); [b.box((x, -D / 2, 1.70), (1.35, .30, .12), 'palmw', ch=.01) for x in (W * .22 - W / 2, W * .80 - W / 2) if high('s', (x + W / 2) / W) > 1.7]; s.put(b, 'lin', 'panel', 'wood', [box(W * .22 - W / 2, -D / 2, 1.70, .66, .15, .06)], hp=60) if b.v else None; return s
+def raunio_a(): return raunio('raunio_a', 8.0, 5.8, 61, lambda i, u: {'s': 2.35 - 1.55 * smooth((u - .55) / .4), 'n': 1.15 + 1.2 * smooth((u - .5) / .3), 'o': 2.4 - .5 * u, 'e': .75 + .75 * u}[i] + .16 * math.sin(u * 23))
+def raunio_b(): return raunio('raunio_b', 6.4, 5.0, 67, lambda i, u: {'s': 1.1 + 1.2 * smooth((u - .3) / .5), 'n': 2.3 - 1.4 * smooth((u - .5) / .3), 'o': .8 + .4 * u, 'e': 2.35 - .2 * u}[i] + .15 * math.sin(u * 19 + 1))
+def smooth(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
+def tuulipumppu():
+    """Wind pump over a well: a lattice mast of iron, a wheel with some of its blades shot away, a tail, a round trough of stone."""
+    s = Set('tuulipumppu'); H = 8.2; b = MB(); leg = lambda sx, sy, z: (sx * (1.15 - .98 * z / H), sy * (1.15 - .98 * z / H), z); Z = [0, 1.9, 3.7, 5.3, 6.7, H]
+    for sx in (-1, 1):
+        for sy in (-1, 1): strut(b, leg(sx, sy, -.4), leg(sx, sy, H), .06, .06, 'rust')
+    for k in range(5):
+        for (a, c) in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))): strut(b, leg(*a, Z[k + 1]), leg(*c, Z[k + 1]), .035, .035, 'rust'); strut(b, leg(*(a if k % 2 else c), Z[k]), leg(*(c if k % 2 else a), Z[k + 1]), .022, .022, 'iron')
+    b.tube([(0, 0, -.2), (0, 0, H + .1)], .025, 'iron', 6); s.put(b, 'mast', 'fixed', 'steel', [mbox(T(0, 0, 0), (sx * .72, sy * .72, 2.3), (.05, .05, 2.5)) for sx in (-1, 1) for sy in (-1, 1)] + [box(0, 0, 6.4, .3, .3, 1.8)])
+    b = MB(); C = (0, -.55, H + .35); b.tube([(0, .5, H + .35), (0, -.62, H + .35)], .06, 'iron', 8); b.box((0, 0, H + .33), (.26, .5, .3), 'rust', ch=.03); n = 18
+    for k in range(n):
+        if k in (3, 4, 11): continue
+        a = 6.2832 * k / n; ca, sa = math.cos(a), math.sin(a); t = .16; P = [(r_ * ca + sg * w * -sa, C[1] + sg * t * w * 2, C[2] + r_ * sa + sg * w * ca) for r_, w in ((.42, .07), (1.42, .19)) for sg in (-1, 1)]; v = [P[0], P[1], P[3], P[2]]; m = 'aaltor' if k % 5 == 2 else 'tin'; b.add(v, [(0, 1, 2, 3)], [[(0, 0), (.1, 0), (.2, 1), (0, 1)]], m); b.add([(p[0], p[1] + .008, p[2]) for p in v], [(3, 2, 1, 0)], [[(0, 1), (.2, 1), (.1, 0), (0, 0)]], m)
+    for r_ in (.55, 1.25): b.tube([(r_ * math.cos(a), C[1] + .03, C[2] + r_ * math.sin(a)) for a in np.linspace(0, 6.2832, 25)], .014, 'iron', 4)
+    [b.tube([(0, C[1] + .02, C[2]), (1.25 * math.cos(a), C[1] + .03, C[2] + 1.25 * math.sin(a))], .014, 'iron', 4) for a in np.linspace(0, 6.2832, 7)[:-1]]; b.lathe([(0, 0), (.09, 0), (.09, .12), (0, .14)], 'rust', 10, T(0, C[1] + .05, C[2], rx=90))
+    b.tube([(0, .4, H + .35), (0, 2.0, H + .42)], .03, 'iron', 6); v = [(0, 1.5, H + .1), (0, 2.75, H - .15), (0, 2.6, H + .5), (0, 2.8, H + 1.0), (0, 1.5, H + .72)]; [b.add([(p[0] + sg * .006, p[1], p[2]) for p in (v if sg > 0 else v[::-1])], [tuple(range(5))], [[(p[1], p[2]) for p in (v if sg > 0 else v[::-1])]], 'tin') for sg in (-1, 1)]
+    s.put(b, 'wheel', 'panel', 'steel', [box(0, -.55, H + .35, 1.4, .08, 1.4), box(0, 2.1, H + .4, .03, .6, .4)], hp=240)
+    b = MB(); q = random.Random(12); r = 1.75; cx, cy = 2.7, .3
+    for lay in range(2):
+        for i in range(17): a = 6.2832 * (i + .5 * lay) / 17; b.box((cx + math.cos(a) * r, cy + math.sin(a) * r, .14 + .29 * lay), (.36, .62, .28), ('whitestone', 'whiterock')[q.random() < .3], (0, 0, math.degrees(a) + q.uniform(-2, 2)), ch=.035, off=(q.random(), q.random()))
+    grid(b, cx - 1.5, cx + 1.5, cy - 1.5, cy + 1.5, lambda x, y: .10 + .05 * nz(x * 2, y * 2) - (.4 if (x - cx) ** 2 + (y - cy) ** 2 > 2.4 else 0), 'dksand', 10, 10); b.tube([(0, 0, .75), (.9, .1, .75), (1.35, .16, .70), (1.42, .17, .5)], .035, 'rust', 7); s.put(b, 'trough', 'fixed', 'rock', [mbox(T(cx, cy, 0, rz=22.5 + 45 * i), (r, 0, .26), (.18, .72, .32)) for i in range(8)]); return s
+def tahystorni():
+    """Lookout of poles: from up there one sees over every ridge, and is seen from everywhere. Ladder at the back, sandbags round the platform."""
+    s = Set('tahystorni'); H = 6.6; b = MB(); q = random.Random(17); leg = lambda sx, sy, z: (sx * (1.55 - .55 * z / H), sy * (1.55 - .55 * z / H), z)
+    for sx in (-1, 1):
+        for sy in (-1, 1): p, e = leg(sx, sy, -.6), leg(sx, sy, H + 1.0); b.tube([p, tuple((u + v) / 2 + .02 for u, v in zip(p, e)), e], .075, 'oldcut', 8)
+    for z0, z1 in ((.5, 3.2), (3.4, 6.1)):
+        for a, c in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((-1, 1), (-1, -1))): strut(b, leg(*a, z0), leg(*c, z1), .05, .05, 'oldcut'); strut(b, leg(*c, z0), leg(*a, z1), .05, .05, 'oldcut'); strut(b, leg(*a, z1 + .1), leg(*c, z1 + .1), .06, .06, 'oldcut')
+    s.put(b, 'legs', 'fixed', 'wood', [mbox(T(sx * 1.28, sy * 1.28, 3.2), (0, 0, 0), (.08, .08, 3.8)) for sx in (-1, 1) for sy in (-1, 1)])
+    b = MB(); [b.box((-1.12 + .28 * k, -.0, H + .04), (.265, 2.5, .05), 'kansi', (0, 0, q.uniform(-.6, .6))) for k in range(9)]; [b.tube([(x, -1.3, H - .06), (x, 1.3, H - .06)], .06, 'oldcut', 7) for x in (-.95, 0, .95)]; s.put(b, 'floor', 'floor', 'wood', [box(0, 0, H + .02, 1.25, 1.25, .06)], hp=160)
+    for id, M, L in (('n', T(0, -1.12), 2.3), ('o', T(-1.12, 0, rz=-90), 2.3), ('e', T(1.12, 0, rz=90), 2.3)):
+        b = MB(); [bag(b, -L / 2 + (i + .5 + .5 * (r_ % 2)) * .52, 0, H + .07 + .17 * r_, 0, q, M, .56, .32, .19, 'sakkis') for r_ in range(5) for i in range(4 if r_ % 2 == 0 else 3)]; s.put(b, 'b' + id, 'panel', 'sand', [mbox(M, (0, 0, H + .50), (L / 2, .15, .44))], hp=130)
+    b = MB(); [b.tube([(sx * 1.05, sy * 1.05, H), (sx * 1.0, sy * 1.0, H + 2.35)], .045, 'oldcut', 6) for sx in (-1, 1) for sy in (-1, 1)]; grid(b, -1.35, 1.35, -1.35, 1.35, lambda x, y: H + 2.40 + .05 * nz(x * 2, y * 2) - .10 * (x * x + y * y) / 3, 'telo', 8, 8); grid(b, -1.35, 1.35, -1.35, 1.35, lambda x, y: H + 2.37 + .05 * nz(x * 2, y * 2) - .10 * (x * x + y * y) / 3, 'telo', 8, 8, flip=True); s.put(b, 'roof', 'roof', 'wood', [box(0, 0, H + 2.36, 1.3, 1.3, .05)], hp=40); rungs(s, 'a', 0, 1.42, -.1, H + .1, 1); b = MB(); [b.tube([(sx * .27, 1.36, H), (sx * .27, 1.36, H + 1.0)], .03, 'oldcut', 6) for sx in (-1, 1)]; s.put(b, 'grip', 'panel', 'wood', [box(sx * .7, 1.2, H + .5, .36, .03, .03) for sx in (-1, 1)], hp=30, ghost=True); return s
+def lennatin(name, cut=None, lean=0):
+    """Telegraph pole along the way; the wires are long gone."""
+    s = Set(name); b = MB(); H = 6.6 if cut is None else cut; b.lathe([(.105, -.9), (.10, H * .5), (.08 if cut is None else .095, H), (0, H + .03)], 'oldcut', 9)
+    def head(M):
+        for z, w in ((-.35, .75), (-.85, .75)): b.box((0, -.11, z), (2 * w, .08, .09), 'oldcut', ch=.008, M=M); [b.lathe([(.012, 0), (.012, .08), (.04, .09), (.045, .15), (.03, .20), (0, .21)], 'whiteb', 8, M @ T(sx * d, -.11, z + .04)) for sx in (-1, 1) for d in (.30, .66)]
+    if cut is None: head(T(0, 0, H)); b.tube([(-.66, -.11, H - .18), (-.9, -.2, H - .7), (-.86, -.22, H - 1.7), (-1.0, -.1, H - 2.1)], .006, 'iron', 4)
+    else:
+        M = T(.05, 0, cut - .05, ry=118); b.lathe([(.09, 0), (.085, 1.4), (.07, 3.9), (0, 3.92)], 'oldcut', 9, M); head(M @ T(0, 0, 3.9, rz=20)); [b.box((.03 * k - .06, .02 * k - .03, cut + .06), (.03, .03, .26), 'lumber', (12 * k - 20, 10 * k, 0), ch=0) for k in range(4)]
+    s.put(b, 'p', 'fixed', 'wood', [box(0, 0, H / 2 - .3, .09, .09, H / 2 + .3)] + ([mbox(T(.05, 0, cut - .05, ry=118), (0, 0, 2.0), (.09, .09, 1.9))] if cut else [box(0, -.11, H - .6, .75, .05, .32)])); return s
+def lennatin_a(): return lennatin('lennatin_a')
+def lennatin_b(): return lennatin('lennatin_b', 2.35)
+if __name__ == '__main__': main('alamein', [pysakki_al, vesitorni_al, vaja_al, kyltti_al, valetankki_a, valetankki_b, valekuorma, valevarasto, verkko_al, miinalanka_a, miinalanka_b, nauha, lyhtypaalu, miinakyltti_uk, miinakyltti_de, viitta_al, lohkot_a, lohkot_b, lohkot_c, nosturi_al, kapearaide, kippivaunu, louhosmaja, kanisterit, tynnyrit_al, teltta_de, varasto_de, sangar_al, korsu_al, havittaja, kaide_a, kaide_b, kaide_as, kaide_bs, kaidepylvas, valkosalko, kivikasa, raunio_a, raunio_b, tuulipumppu, tahystorni, lennatin_a, lennatin_b])

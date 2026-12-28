@@ -12,8 +12,8 @@ Q.TONE.update({
     'e_rock': (H(46, .10, .92), H(36, .18, .64), 1.0),
     'e_sand': (H(44, .15, .95), H(38, .21, .82), .9),       # the white dunes of this coast, a breath of yellow in them
     'e_track': (H(41, .17, .89), H(34, .22, .72), 1.0),
-    'e_soil': (H(44, .27, .66), H(38, .30, .42), .9),       # where the thorn bushes stand: grey-green dust and dead leaves
-    'e_earth': (H(31, .29, .74), H(23, .36, .52), 1.0),     # fresh out of the trench: the only red on the map
+    'e_soil': (H(43, .24, .80), H(39, .28, .60), .95),       # where the thorn bushes stand: grey-green dust and dead leaves
+    'e_earth': (H(34, .24, .79), H(28, .31, .58), 1.0),     # fresh out of the trench: the only red on the map
     'e_clay': (H(44, .07, .93), H(38, .12, .74), 1.0),      # a white pan of lime
 })
 Q.KEEP.update(e_rock=.25, e_reg=.55, e_bed=.4, e_sand=.4, e_soil=.6)

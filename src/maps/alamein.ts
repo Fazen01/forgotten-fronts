@@ -5,12 +5,12 @@ import type { Post } from './honkajarvi';
 import { Land, Things, noise, type Mark } from './Land';
 import { curve, seg, type P2 } from './shapes';
 import { deep, openEnds } from './Trench';
-import { QUARRY, quarryTop, quarry, POOL } from './alameinclay';
+import { QUARRY, RAMP, mouthY, quarryTop, quarry, POOL, toQuarry } from './alameinclay';
 import { SHELTER, SHELTERS, dress } from './alameindress';
 /** El Alamein, Egypt, late October 1942. A wide stony plain between the sea and the hills, crossed by low ridges behind which tanks hide. Five places: trenches round a big gun in the west, a white railway halt in the north, a ring of a ridge in the middle, a quarry in the south, a camp of dummy tanks in the east. The plan behind it is in plans/alamein. */
 export const SIZE = 896, EDGE = [-385, -240, 385, 240] as const, /** Height of the rails, the same all the way; height of the sea. */ RAIL = 10.7, SEA = 0;
 export const BASES = { uk: { x: 344, z: 4, yaw: Math.PI / 2 }, de: { x: -344, z: -2, yaw: -Math.PI / 2 } } as const;
-export const FLAGS: Post[] = [{ id: 'pits', name: 'The Gun Pits', x: -222, z: 46, side: 'de' }, { id: 'halt', name: 'The Halt', x: -66, z: -152, side: 'none' }, { id: 'kidney', name: 'Kidney Ridge', x: 0, z: 4, side: 'none' }, { id: 'quarry', name: 'The Quarry', x: QUARRY.x + 1, z: QUARRY.z + 1, side: 'none', y: QUARRY.floor, low: QUARRY.floor - 1 }, { id: 'dummies', name: 'The Dummy Camp', x: 226, z: -52, side: 'uk' }];
+export const FLAGS: Post[] = [{ id: 'pits', name: 'The Gun Pits', x: -222, z: 46, side: 'de' }, { id: 'halt', name: 'The Halt', x: -50, z: -152, side: 'none' }, { id: 'kidney', name: 'Kidney Ridge', x: 6, z: 4, side: 'none' }, { id: 'quarry', name: 'The Quarry', x: QUARRY.x + 1, z: QUARRY.z + 1, side: 'none', y: QUARRY.floor, low: QUARRY.floor - 1 }, { id: 'dummies', name: 'The Dummy Camp', x: 226, z: -52, side: 'uk' }];
 
 // ------------------------------------------------------------------ lines
 const track = (p: P2[]) => curve(p, 6);
@@ -20,11 +20,11 @@ export const LINE = curve([[-520, -168], [-420, -172], [-300, -178], [-190, -183
 export const TRACKS = {
   middle: track([[-344, -2], [-316, 12], [-284, 18], [-254, 2], [-216, -8], [-182, -10], [-156, -6], [-132, -26], [-112, -46], [-78, -54], [-44, -60], [-10, -62], [24, -60], [58, -52], [86, -46], [110, -40], [130, -35], [160, -36], [194, -28], [226, -20], [262, -18], [292, 8], [318, 12], [344, 4]]),
   north: track([[-344, -2], [-334, -58], [-312, -112], [-262, -138], [-206, -140], [-156, -136], [-104, -134], [-60, -133], [-14, -138], [40, -146], [96, -148], [150, -154], [204, -162], [262, -156], [306, -122], [330, -62], [344, 4]]),
-  south: track([[-344, -2], [-332, 58], [-314, 120], [-282, 168], [-232, 188], [-176, 178], [-124, 160], [-70, 160], [-22, 166], [22, 160], [38, 186], [62, 206], [96, 210], [132, 196], [160, 160], [206, 140], [262, 142], [312, 122], [330, 62], [344, 4]]),
+  south: track([[-344, -2], [-332, 58], [-314, 120], [-282, 168], [-232, 188], [-176, 178], [-124, 160], [-70, 160], [-22, 166], [22, 160], [36, 189], [62, 211], [98, 217], [134, 200], [160, 160], [206, 140], [262, 142], [312, 122], [330, 62], [344, 4]]),
   /* round the gun pits */ pits: track([[-216, -8], [-250, 8], [-268, 48], [-248, 94], [-208, 104], [-178, 78], [-172, 34], [-182, -10]]), pitsouth: track([[-208, 104], [-222, 142], [-232, 188]]),
   /* the second gap in the western mines, below Kidney Ridge, the second gap in the eastern mines */ low: track([[-178, 78], [-152, 66], [-124, 82], [-84, 90], [-50, 76], [-22, 66], [12, 68], [48, 60], [76, 68], [104, 84], [138, 84], [170, 90], [206, 104], [240, 86], [280, 42], [318, 12]]),
   /* into the ring from the north and out in the south-east */ ring: track([[-10, -62], [2, -44], [-2, -22], [6, -2], [20, 14], [36, 24], [48, 42], [48, 60]]), halt: track([[-60, -133], [-52, -110], [-50, -84], [-44, -60]]), hump: track([[24, -60], [14, -90], [10, -116], [-14, -138]]),
-  ramp: track([[22, 160], [36, 157], [50, 155]]), dip: track([[12, 68], [20, 92], [18, 122], [22, 160]]),
+  ramp: track([[21.5, 157], [22.6, 149], [29.5, 147.4], [44, 149.6]]), dip: track([[12, 68], [20, 92], [18, 122], [22, 160]]),
   /* round the dummy camp */ camp: track([[194, -28], [184, -62], [204, -92], [240, -94], [266, -66], [262, -18]]), campnorth: track([[204, -92], [150, -154]]), campsouth: track([[226, -20], [232, 24], [240, 86]]),
   /* over the railway */ crossing: track([[-104, -134], [-134, -158], [-140, -184], [-138, -206]]),
 } as const;
@@ -65,7 +65,14 @@ export const NETS: P2[][] = [
 /** Pits for the big gun and the smaller ones: x, z, which way the gun looks, radius, how deep. */
 export const PITS: readonly (readonly [number, number, number, number, number])[] = [[-214, 43, -Math.PI / 2, 5.0, 1.15], [-190, 20, -Math.PI / 2, 3.4, 0.8], [-187, 72, -1.35, 3.4, 0.8], [201, -58, Math.PI / 2, 3.4, 0.8], [208, -26, 1.9, 3.4, 0.8], [-78, -140, -2.6, 3.2, 0.7]];
 /** Breastworks of loose stone: x, z, which way they look. */
-export const SANGARS: readonly (readonly [number, number, number])[] = [[-44, -14, -1.7], [-36, 26, -2.2], [-14, 38, 3.0], [-30, -26, -0.9], [36, -18, 1.0], [42, 6, 1.6], [30, -30, 0.5], [-98, -4, 1.6], [-90, 22, 1.5], [-104, 40, -1.6], [96, 6, -1.6], [92, 28, -1.4], [100, 44, 1.5], [168, 30, -1.6], [172, 46, 1.6], [-166, -96, 0.4], [-128, -82, -0.5], [-104, -92, 2.8], [62, -104, 2.9], [102, -96, 0.3], [-148, 126, 0.2], [-98, 114, 0.1], [-58, 122, 3.0], [212, 168, -0.6], [240, -118, 3.0], [204, -122, 0.2], [-284, 78, 1.6], [-286, -70, 1.6], [292, -30, -1.6], [288, 66, -1.7], [-10, 150, 1.4], [150, 14, -1.5], [-172, -20, 1.6], [-176, 54, 1.7], [62, 34, -0.8], [-66, -44, 1.2]];
+export const SANGARS: readonly (readonly [number, number, number])[] = [[-44, -14, -1.7], [-36, 26, -2.2], [-14, 38, 3.0], [-30, -26, -0.9], [36, -18, 1.0], [42, 6, 1.6], [30, -30, 0.5], [-98, -4, 1.6], [-90, 22, 1.5], [-104, 40, -1.6], [96, 6, -1.6], [92, 28, -1.4], [100, 44, 1.5], [168, 30, -1.6], [172, 46, 1.6], [-166, -96, 0.4], [-128, -82, -0.5], [-104, -92, 2.8], [62, -104, 2.9], [102, -96, 0.3], [-148, 126, 0.2], [-98, 114, 0.1], [-58, 122, 3.0], [212, 168, -0.6], [240, -118, 3.0], [204, -122, 0.2], [-284, 78, 1.6], [-286, -70, 1.6], [292, -30, -1.6], [288, 66, -1.7], [-10, 150, 1.4], [150, 14, -1.5], [-181, -22, 1.6], [-176, 54, 1.7], [62, 34, -0.8], [-66, -44, 1.2]];
+
+/** Small places between the big ones. Stone huts without roofs: x, z, which way the front looks, which of the two. */
+export const HUTS: readonly (readonly [number, number, number, 'raunio_a' | 'raunio_b'])[] = [[-180, -121, -0.5, 'raunio_a'], [172, 112, 2.7, 'raunio_a'], [44, -90, 1.9, 'raunio_b'], [-42, 105, -1.2, 'raunio_b']];
+/** The well with the wind pump; the two lookouts. */
+export const WELL = { x: -34, z: -96, yaw: 0.5 } as const, LOOKOUTS: readonly (readonly [number, number, number])[] = [[-283, 92, -1.75], [297, -54, 1.6]];
+/** Mounds of sand that the wind has piled up round a bush: x, z, half the width, how high. */
+export interface Mound { x: number; z: number; r: number; h: number }
 
 // ------------------------------------------------------------------ the land
 /** A shape worked out once per metre over the whole map. */
@@ -90,7 +97,7 @@ export const height0 = wide((x, z) => {
   /* white rock comes out in steps along the crests */ if (r > 2.2) { const h = y / 0.55, k = Math.floor(h), t = h - k; y = lerp(y, (k + smoothstep(0.55, 1, t)) * 0.55, 0.62 * smoothstep(2.2, 3.4, r) * smoothstep(-0.15, 0.25, noise(x / 15, z / 15, 406))); }
   return y;
 });
-export interface Pass { land: Land; things: Things; tracks: { marks: Mark[]; half: number }[]; /** The ground before the trenches were dug. */ top: Float32Array }
+export interface Pass { land: Land; things: Things; tracks: { marks: Mark[]; half: number }[]; mounds: Mound[]; /** The ground before the trenches were dug. */ top: Float32Array }
 let made: Pass | null = null;
 /** How far the ends of the trenches run out, like Trench.ts wants it. */
 export const ENDS = openEnds(NETS);
@@ -109,10 +116,17 @@ export function alamein(): Pass {
   for (const [k, l] of Object.entries(TRACKS)) if (k !== 'crossing' && k !== 'ramp') add(l, k === 'middle' || k === 'north' || k === 'south' ? 2.8 : 2.4);
   { const l = TRACKS.crossing, at = l.reduce((b, p, i) => (Math.abs(p[1] + 185.6) < Math.abs(l[b][1] + 185.6) ? i : b), 0); tracks.push({ marks: land.road(l.filter((_, i) => i % 3 === at % 3 || i === l.length - 1).map(([x, z], i) => [x, z, i === Math.floor(at / 3) ? { y: RAIL - 0.06 } : undefined] as [number, number, { y?: number }?]), { half: 2.4, grade: 0.14, soft: 3, clear: 2, surface: 6 }), half: 2.7 }); }
   land.gully(GULLY.filter((_, i) => i % 3 === 0 || i === GULLY.length - 1), 1.35, 1.2, 3.0);
+  // the ramp down into the quarry and the ditches in front of its passages
+  land.each((x, z, i) => { if (Math.hypot(x - QUARRY.x, z - QUARRY.z) > 74) return; const m = mouthY(x, z); if (m > land.h[i] - 0.02) return; land.h[i] = m; land.open[i] = 1; const [u, v] = toQuarry(x, z); if (u < RAMP.clay + 3 && Math.abs(v - RAMP.v) < RAMP.half) land.surf[i] = 9; });
   // shell holes: thick round the gun pits and Kidney Ridge, a few everywhere
   { const roads = near(Object.values(TRACKS), 14), c = new Rng(23), free = (x: number, z: number, q: number) => roads(x, z) > q * 1.7 + 3 && !NETS.some((n) => seg(x, z, n)[0] < q * 1.7 + 2) && !PITS.some((p) => Math.hypot(p[0] - x, p[1] - z) < p[3] + q * 1.7) && !SANGARS.some((p) => Math.hypot(p[0] - x, p[1] - z) < 3 + q) && Math.hypot(x - QUARRY.x, z - QUARRY.z) > 58 && z > -170 && z < 236 && !(x > -112 && x < -26 && z < -138) && !Object.values(BASES).some((b) => Math.hypot(b.x - x, b.z - z) < 34), done: [number, number, number][] = [];
     for (const [cx, cz, R, n] of [[-222, 46, 62, 26], [0, 4, 60, 24], [-66, -140, 50, 9], [226, -52, 60, 9], [-150, 10, 70, 14], [130, 0, 80, 12], [0, 0, 380, 74]] as const) for (let k = 0; k < n * 3 && done.length < 200; k++) { const a = c.range(0, 6.283), d = R * Math.sqrt(c.next()), x = cx + Math.cos(a) * d, z = R > 200 ? c.range(-165, 232) : cz + Math.sin(a) * d, q = c.range(1.2, 2.7); if (k % 3 && n < 40) continue; if (Math.abs(x) > 378 || !free(x, z, q) || done.some((p) => Math.hypot(p[0] - x, p[1] - z) < (p[2] + q) * 1.5)) continue; done.push([x, z, q]); land.crater(x, z, q, q * 0.42); } }
   for (const [x, z] of SANGARS) land.pad(x, z, 2.4, 0.04, 1.0);
+  for (const [x, z] of HUTS) land.pad(x, z, 5.4, 0.05, 0.9); land.pad(WELL.x + 1, WELL.z - 1, 5.2, 0, 0.9); for (const [x, z] of LOOKOUTS) land.pad(x, z, 2.2, 0, 0.9);
+  // mounds of sand in groups, the steep side against the wind from the north-west, a tail behind: something to lie behind on the open plain
+  const mounds: Mound[] = []; { const c = new Rng(88), roads = near(Object.values(TRACKS), 16), dug = near(NETS, 12), free = (x: number, z: number, q: number) => Math.abs(x) < 392 && z > -164 && z < 246 && roads(x, z) > q + 2.6 && dug(x, z) > q + 3.4 && !PITS.some((p) => Math.hypot(p[0] - x, p[1] - z) < p[3] + q + 3) && !SANGARS.some((p) => Math.hypot(p[0] - x, p[1] - z) < q + 3) && ![...HUTS, ...LOOKOUTS, [WELL.x, WELL.z]].some((p) => Math.hypot((p[0] as number) - x, (p[1] as number) - z) < q + 8) && Math.hypot(x - QUARRY.x, z - QUARRY.z) > 56 + q && !(x > -124 && x < -14 && z < -136) && !Object.values(BASES).some((b) => Math.hypot(b.x - x, b.z - z) < 32) && !BELTS.some(({ p, w }) => seg(x, z, p)[0] < w / 2 + q) && seg(x, z, GULLY)[0] > q + 4 && Math.hypot(x, z - 4) > 15 && crest(x, z) < 2.6;
+    for (let k = 0; k < 700 && mounds.length < 330; k++) { const cx = c.range(-385, 385), cz = c.range(-150, 240), n = c.int(3, 6); if (noise(cx / 66, cz / 66, 455) < -0.3) continue; for (let i = 0; i < n; i++) { const a = c.range(0, 6.283), d = c.range(2, 15), r = c.range(1.9, 3.7), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (!free(x, z, r) || mounds.some((m) => Math.hypot(m.x - x, m.z - z) < (m.r + r) * 1.15)) continue; mounds.push({ x, z, r, h: r * c.range(0.30, 0.42) }); } }
+    const X = 0.8, Z = 0.6; for (const m of mounds) land.around(m.x, m.z, m.r * 2.1, (i, _, dx, dz) => { const u = dx * X + dz * Z, v = -dx * Z + dz * X, d = Math.hypot(u / (m.r * (u > 0 ? 1.95 : 0.95)), v / (m.r * (u > 0 ? 0.85 : 1))); if (d >= 1) return; land.h[i] += m.h * (1 - smoothstep(0.05, 1, d)); if (d < 0.86) { land.surf[i] = 16; land.open[i] = 1; } }); }
   // round pits for the guns, with a low bank in front and a way in behind
   for (const [x, z, yaw, R, d] of PITS) { const y = land.height(x, z), fx = -Math.sin(yaw), fz = -Math.cos(yaw); land.around(x, z, R + 4.5, (i, e, dx, dz) => { const front = (dx * fx + dz * fz) / (e || 1), g = land.h[i], back = smoothstep(-0.70, -0.90, front); if (e < R) { land.h[i] = Math.min(g, lerp(y - d, g, smoothstep(R - 1.1, R, e) * (1 - back))); land.surf[i] = 3; } else land.h[i] = back > 0.5 ? Math.min(g, lerp(y - d, g, smoothstep(R - 0.5, R + 4.4, e))) : g + 0.42 * smoothstep(R + 3.2, R + 1.0, e) * smoothstep(R, R + 0.8, e) * smoothstep(-0.75, -0.4, front); land.open[i] = 1; if (e < R + 2.6) land.surf[i] = 3; }); }
   // the dug earth thrown out of the trenches of the gun pits lies all about them: the only red place on the map
@@ -123,12 +137,12 @@ export function alamein(): Pass {
   for (const [x, z, yaw] of SHELTERS) { const X = x - Math.sin(yaw) * SHELTER, Z = z - Math.cos(yaw) * SHELTER, y = land.height(X + 3.4, Z, top); land.around(X, Z, 4.5, (i, _, dx, dz) => { const a = Math.abs(dx), b = Math.abs(dz); if (dx < 1.55 && dx > -2.6 && b < 2.0) land.h[i] = Math.min(land.h[i], y - 1.5); else if (a < 3.6 && b < 3.9 && dx > -1.7) land.h[i] = lerp(y, land.h[i], smoothstep(2.4, 3.8, Math.max(a, b - 0.3))); land.surf[i] = 3; land.open[i] = 1; }); }
   // what the ground is made of
   land.each((x, z, i) => {
-    if (land.surf[i] === 3 || land.surf[i] === 6 || land.surf[i] === 9) return; const j = i % land.n, k = Math.floor(i / land.n), dx = land.h[i + (j < land.n - 1 ? 1 : 0)] - land.h[i - (j ? 1 : 0)], dz = land.h[i + (k < land.n - 1 ? land.n : 0)] - land.h[i - (k ? land.n : 0)], steep = Math.hypot(dx, dz) / 2, c = crest(x, z), n = noise(x / 14, z / 14, 461), m = noise(x / 46, z / 46, 462), white = Math.hypot(x - QUARRY.x, z - QUARRY.z);
-    let s: SurfaceId = 17; if (steep > 0.62 + 0.15 * noise(x / 4, z / 4, 463)) s = 4; else if (z < -204 + 9 * n) s = 16; else if (white < 62 + 9 * n || (c > 2.5 + 1.1 * n && noise(x / 9, z / 9, 464) > -0.25)) s = 9; else { let low = 0; for (const [a, b, R] of HOLLOWS) low = Math.max(low, 1 - Math.hypot(x - a, z - b) / R); if (low > 0.45 + 0.25 * n && low < 0.98) s = m > 0.1 ? 18 : 16; else if (wave(x, z) + 0.55 * noise(x / 64, z / 52, 465) > 0.62 + 0.3 * n && c < 2) s = 16; else if (Math.hypot(x, z - 4) < 58 && n > -0.45) s = 16; else if (m + 0.5 * n > 0.62) s = 5; }
+    if (land.surf[i] === 3 || land.surf[i] === 6 || land.surf[i] === 9 || land.surf[i] === 16) return; const j = i % land.n, k = Math.floor(i / land.n), dx = land.h[i + (j < land.n - 1 ? 1 : 0)] - land.h[i - (j ? 1 : 0)], dz = land.h[i + (k < land.n - 1 ? land.n : 0)] - land.h[i - (k ? land.n : 0)], steep = Math.hypot(dx, dz) / 2, c = crest(x, z), n = noise(x / 14, z / 14, 461), m = noise(x / 46, z / 46, 462), white = Math.hypot(x - QUARRY.x, z - QUARRY.z);
+    let s: SurfaceId = 17; if (steep > 0.62 + 0.15 * noise(x / 4, z / 4, 463)) s = 4; else if (z < -204 + 9 * n) s = 16; else if (white < 62 + 9 * n || (c > 2.5 + 1.1 * n && noise(x / 9, z / 9, 464) > -0.25)) s = 9; else { let low = 0; for (const [a, b, R] of HOLLOWS) low = Math.max(low, 1 - Math.hypot(x - a, z - b) / R); if (low > 0.45 + 0.25 * n && low < 0.98) s = m > 0.1 ? 18 : 16; else if (wave(x, z) + 0.55 * noise(x / 64, z / 52, 465) > 0.62 + 0.3 * n && c < 2) s = 16; else if (Math.hypot(x, z - 4) < 58 && n > -0.45) s = 16; else if (m + 0.5 * n + 0.42 * noise(x / 3.7, z / 3.7, 466) + 0.3 * noise(x / 1.7, z / 1.7, 467) > 0.72) s = 5; }
     if (steep < 0.5 && Math.hypot(x + 66, z + 160) < 60 && z > -184 && z < -136 && s !== 4) s = n > 0.35 ? 17 : 6 as SurfaceId; land.surf[i] = s;
   });
   // under the sculpted quarry the ground gives way
   land.each((x, z, i) => { const c = quarry; if (x < c.lo[0] || x > c.hi[0] || z < c.lo[2] || z > c.hi[2]) return; if (c.hollow!(x, z)) { land.h[i] = Math.min(land.h[i], QUARRY.floor - 0.8); land.open[i] = 1; } });
   { const tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY)); land.around(POOL.x, POOL.z, POOL.r + 3, (i) => { tide[i] = POOL.y; }); }
-  void H; dress(land, things, top); return (made = { land, things, tracks, top });
+  void H; dress(land, things, top); return (made = { land, things, tracks, mounds, top });
 }

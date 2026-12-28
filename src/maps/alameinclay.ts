@@ -42,15 +42,15 @@ export const foot = (x: number, z: number) => {
 };
 /** Height of the ground outside the mouths of the passages and on the ramp: the land is dug down to this. */
 export const mouthY = (x: number, z: number) => {
-  const [u, v] = toQuarry(x, z); let y = 99; if (u > RAMP.from - 8 && u < RAMP.to) y = rampY(u) + max(0, abs(v - RAMP.v) - RAMP.half + 0.4) * 1.25; for (const w of WAYS) if (w.out > 2) { const [s, o, L] = pass(w, u, v); if (s > L - 5 && s < L + w.out) y = min(y, w.b[2] + max(0, abs(o) - w.half) * 1.1 + max(0, s - L - 1) * 0.16); } return y;
+  const [u, v] = toQuarry(x, z); let y = 99; if (u > RAMP.from - 12 && u < RAMP.clay + 3) y = rampY(u) + max(0, RAMP.from - u) * 0.12 - 0.12 * smoothstep(RAMP.clay - 4.6, RAMP.clay - 2.6, u) + max(0, abs(v - RAMP.v) - RAMP.half + 0.3) * 1.25; for (const w of WAYS) if (w.out > 2) { const [s, o, L] = pass(w, u, v); if (s > L - 5 && s < L + w.out) y = min(y, w.b[2] + max(0, abs(o) - w.half) * 1.1 + max(0, s - L - 1) * 0.16); } return y;
 };
 const quarry_ = (x: number, y: number, z: number) => {
-  const e = foot(x, z); if (e > 4.6) return min(e - 4.4, 1.5); const [u, v] = toQuarry(x, z), top = quarryTop(x, z) - 0.55 * smoothstep(2.0, 4.0, e), rough = 0.05 * noise(x / 0.9 + y / 1.3, z / 0.9 - y / 1.1, 481) + 0.10 * noise(x / 3.2, z / 3.2 + y / 2.4, 482);
+  const e = foot(x, z); if (e > 4.6) return min(e - 4.4, 1.5); const [u, v] = toQuarry(x, z), top = quarryTop(x, z) + 0.07 * (1 - smoothstep(1.7, 2.7, e)) - 0.6 * smoothstep(2.5, 4.0, e), rough = 0.05 * noise(x / 0.9 + y / 1.3, z / 0.9 - y / 1.1, 481) + 0.10 * noise(x / 3.2, z / 3.2 + y / 2.4, 482);
   if (y > top + 1.2) return 1;
   // ---- taken out in blocks: every cut a little out of line with the next one
   let c = 9; const line = (s: number, k: number) => 0.10 * noise(floor(s / 2.6 + k * 0.37), floor((y - F0) / 1.0 + 0.02) + k * 7, 483);
   for (let i = 0; i < CUTS.length; i++) { const [a, b, p, q, f] = CUTS[i]; c = min(c, max(rect(u, v, a, b, p, q) + line(abs(u - a) < 0.6 || abs(u - p) < 0.6 ? v : u, i), f - y)); }
-  { const s = rampY(u) - (u < RAMP.clay - 0.5 ? 0.3 * smoothstep(RAMP.clay - 0.5, RAMP.clay - 3.2, u) : 0); c = min(c, max(abs(v - RAMP.v) - RAMP.half, u - RAMP.to - 1, RAMP.from - u, (s - y) * 0.98)); }
+  { const s = rampY(u) - (u < RAMP.clay - 2.2 ? 0.35 * smoothstep(RAMP.clay - 2.2, RAMP.clay - 4.2, u) : 0); c = min(c, max(abs(v - RAMP.v) - RAMP.half, u - RAMP.to - 1, RAMP.from - u, (s - y) * 0.98)); }
   // the pool
   { const r = hypot(u - POOL.u, v - POOL.v) / POOL.r + 0.10 * noise(u / 2.3, v / 2.3, 484); if (r < 1.25) c = min(c, max((r - 1.0) * 3, F0 - 1.1 * (1 - smoothstep(0.35, 1.0, r)) - y)); }
   // ---- what was left standing, and the steps
@@ -64,5 +64,5 @@ const quarry_ = (x: number, y: number, z: number) => {
 /** Its stone: sawn faces, raw rock where nobody cut, white chips on the floors. */
 export const quarry: Clay = {
   key: 'quarry', dark: [0.50, 0.34], lo: [Q.x - 54, F0 - 1.7, Q.z - 40], hi: [Q.x + 44, 22.2, Q.z + 54], step: 0.19, tris: 30000, f: quarry_, hollow: (x, z) => foot(x, z) < 1.35,
-  mat: (x, y, z, _nx, ny) => { const [u, v] = toQuarry(x, z), deep_ = y < quarryTop(x, z) - 1.1; return ny > 0.62 ? (hypot(u - POOL.u, v - POOL.v) < POOL.r * 1.25 && y < F0 - 0.05 ? 'limemud' : y > quarryTop(x, z) - 0.35 ? 'limegravel' : 'limechips') : deep_ ? 'limecut' : 'limerock'; },
+  mat: (x, y, z, _nx, ny) => { const [u, v] = toQuarry(x, z), deep_ = y < quarryTop(x, z) - 1.1; return ny > 0.62 ? (hypot(u - POOL.u, v - POOL.v) < POOL.r * 1.25 && y < F0 - 0.05 ? 'limemud' : y > quarryTop(x, z) - 0.6 || y < F0 + 1.2 || u < RAMP.to ? 'limechips' : 'limegravel') : deep_ ? 'limecut' : 'limerock'; },
 };
