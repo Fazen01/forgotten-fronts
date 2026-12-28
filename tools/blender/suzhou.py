@@ -119,7 +119,7 @@ def yinhang():
     """The bank: a hall two storeys high under a glass roof that has come down, a gallery round it at the height of the warehouse's first storey, a vault with its steel door open and its back wall blown in. Front = the quay."""
     s = town('yinhang'); s.ground = True; W, D, F, Z1, Z2, TH_ = 24.0, 20.0, .3, 5.8, 10.3, .5; o = Shell(s, W, D, TH_, 2.4); q = random.Random(19); inn = lambda d, p: 'papers'; HALL = (-6.5, 6.5, -5.5, 3.5)
     low, up = (1.35, 4.5), (Z1 + 1.0, Z1 + 3.3); two_ = ck.two('marmoriv', 'papers', F + 1.2)
-    walls(s, 'w', W, D, TH_, F, Z1, 'ashlar', two_, {'s': [(x, 1.7, *low) for x in (-8.2, -4.2, 4.2, 8.2)], 'e': [(-6.5, 1.5, *low), (.5, 1.5, *low)], 'o': [(-6.5, 1.5, *low), (-1.5, 1.5, *low), (7.5, 1.5, *low)], 'n': [(-9, 1.2, 1.9, 3.7)]}, {'s': [(0, 2.6, 3.6)], 'e': [(6.0, 1.6, 2.5)], 'o': [(3.2, 1.6, 2.5)], 'n': [(9.2, 1.5, 2.5), (-2.2, 1.5, 1.95)]}, .3, q=q, bars=(4, 6), frame='trimstone')
+    walls(s, 'w', W, D, TH_, F, Z1, 'ashlar', two_, {'s': [(x, 1.7, *low) for x in (-8.2, -4.2, 4.2, 8.2)], 'e': [(-6.5, 1.5, *low), (.5, 1.5, *low)], 'o': [(-6.5, 1.5, *low), (-1.5, 1.5, *low), (7.5, 1.5, *low)], 'n': [(-9, 1.2, 1.9, 3.7)]}, {'s': [(0, 2.6, 3.6)], 'e': [(3.0, 1.6, 2.5)], 'o': [(3.2, 1.6, 2.5)], 'n': [(9.2, 1.5, 2.5), (-2.2, 1.5, 1.95)]}, .3, q=q, bars=(4, 6), frame='trimstone')
     walls(s, 'v', W, D, TH_, Z1, Z2, 'greyl', ck.two('marmoriv', 'papers', Z1 + 1.0), {'s': [(x, 1.5, *up) for x in (-8.2, -4.2, 0, 4.2, 8.2)], 'e': [(2.5, 1.4, *up), (7.2, 1.4, *up)], 'o': [(x, 1.4, *up) for x in (-7, 0, 7)], 'n': [(-8, 1.4, *up), (-2.5, 1.4, *up), (8, 1.4, *up)]}, {'e': [(-3.0, 2.2, 2.6)], 'n': [(2.4, 1.3, 2.3)]}, .3, q=q, bars=(4, 5), frame='trimstone')
     b = MB(); B = [foot(b, -W / 2, W / 2, -D / 2, D / 2, F, 'granite', .1)]; S = sides(W, D); B += steps(b, S[0], W / 2, 5.0, F, 2, 'granite', run=.42); B += steps(b, S[1], 6.0 + D / 2, 2.2, F, 1, 'granite'); B += steps(b, S[3], D / 2 - 3.2, 2.2, F, 1, 'granite'); B += steps(b, S[2], W / 2 - 9.2, 2.2, F, 1, 'granite'); B += steps(b, S[2], W / 2 + 2.2, 1.8, F, 1, 'granite'); s.put(b, 'base', 'fixed', 'rock', B)
     # floor of marble squares with a border, the vault on bare concrete
@@ -129,7 +129,7 @@ def yinhang():
     s.put(b, 'fl', 'fixed', 'concrete', [box(0, 0, F - .1, W / 2 - .4, D / 2 - .4, .1)])
     # gallery with its stairs in the west and the east
     b = MB(); B = []; H = [HALL, (-11.4, -9.5, 1.5, 5.1), (9.5, 11.4, 1.5, 5.1)]; ck.floor_(b, B, X0 - .1, X1 + .1, Y0 - .1, Y1 + .1, Z1, H, 'parquet', 'whitel', .3, 1.3); s.put(b, 'gal', 'fixed', 'concrete', B)
-    b = MB(); B = []; [ck.steps(b, B, a, a + 1.8, 9.0, 1.6, F, Z1, 28, 'marmori', 'whitel') for a in (-11.35, 9.55)]; s.put(b, 'st', 'fixed', 'stone', B); ck.railing(s, 'str', [[(-9.5, 8.7, F + .2), (-9.5, 1.7, Z1)], [(-9.45, 1.5, Z1), (-9.45, 5.15, Z1), (-11.4, 5.15, Z1)], [(9.5, 8.7, F + .2), (9.5, 1.7, Z1)], [(9.45, 1.5, Z1), (9.45, 5.15, Z1), (11.4, 5.15, Z1)]])
+    b = MB(); B = []; [ck.steps(b, B, a, a + 1.8, 8.1, 1.49, F, Z1, 25, 'marmori', 'whitel') for a in (-11.35, 9.55)]; s.put(b, 'st', 'fixed', 'stone', B); ck.railing(s, 'str', [[(-9.5, 7.8, F + .2), (-9.5, 1.7, Z1)], [(-9.45, 1.5, Z1), (-9.45, 5.15, Z1), (-11.4, 5.15, Z1)], [(9.5, 7.8, F + .2), (9.5, 1.7, Z1)], [(9.45, 1.5, Z1), (9.45, 5.15, Z1), (11.4, 5.15, Z1)]])
     P = [(sx * 6.75, y) for sx in (-1, 1) for y in (-5.75, -1.0, 3.75)] + [(sx * 2.4, y) for sx in (-1, 1) for y in (-5.75, 3.75)]
     b = MB(); B = []
     for x, y in P:
@@ -169,7 +169,7 @@ def yinhang():
     b = MB(); B = []
     for d, M, L in zip('seno', S, (W, D, W, D)): b.box((L / 2, .2, Z2 + .75), (L, .4, 1.5), 'greyl', off=None, M=M); b.box((L / 2, .16, Z2 + 1.56), (L + .16, .62, .14), 'trimstone', ch=.02, M=M); b.box((L / 2, -.04, Z2 + .1), (L + .1, .2, .22), 'trimstone', ch=.02, M=M); b.box((L / 2, -.02, Z1 - .02), (L + .06, .12, .3), 'trimstone', ch=.02, M=M) if d != 's' else None; B.append(mbox(M, (L / 2, .2, Z2 + .78), (L / 2, .22, .8)))
     b.box((0, -D / 2 - .1, Z2 + 2.0), (8.0, .7, 1.4), 'greyl', ch=.03); b.box((0, -D / 2 - .1, Z2 + 2.76), (8.4, .9, .16), 'trimstone', ch=.02); B.append(box(0, -D / 2 - .1, Z2 + 2.0, 4, .35, .8)); [tubes(b, c, -3.0 + 1.55 * i, Z2 + 2.55, 1.45, .055, 'brass', y=-D / 2 - .5) for i, c in enumerate('BANK')]; s.put(b, 'par', 'fixed', 'rock', B)
-    for d, p, w, h_ in (('s', 0, 2.6, 3.6), ('e', 6.0, 1.6, 2.5), ('o', 3.2, 1.6, 2.5), ('n', 9.2, 1.5, 2.5)): cdoor(s, 'd' + d, o.F[d], o.u(d, p), w, h_, TH_, F, 'darkwood', 100, 1, d == 's', .9 if d == 's' else 0, 'greyl')
+    for d, p, w, h_ in (('s', 0, 2.6, 3.6), ('e', 3.0, 1.6, 2.5), ('o', 3.2, 1.6, 2.5), ('n', 9.2, 1.5, 2.5)): cdoor(s, 'd' + d, o.F[d], o.u(d, p), w, h_, TH_, F, 'darkwood', 100, 1, d == 's', .9 if d == 's' else 0, 'greyl')
     # counters with a brass grille, room for the clerks behind them
     for i, (a, e) in enumerate(((-6.2, -1.0), (1.0, 6.2))):
         b = MB(); L = e - a; xm = (a + e) / 2; b.box((xm, 1.7, F + .52), (L, .62, 1.04), 'marmorim', ch=.015); b.box((xm, 1.7, F + 1.07), (L + .1, .8, .07), 'marmori', ch=.012); [b.box((a + .5 + k * .9, 1.37, F + .55), (.6, .03, .7), 'marmoriv', ch=.008) for k in range(int(L / .9))]; s.put(b, f'cnt{i}', 'panel', 'stone', [box(xm, 1.7, F + .55, L / 2, .33, .55)], hp=300)
@@ -368,7 +368,7 @@ def chalou():
             for y in (CY[0], CY[-1]): [b.box((x + d * sg, y, z - h / 2 - .06 * k - .03), (.5 - .16 * k, .06, .06), 'lack', ch=0) for k, d in ((0, -.3), (1, -.22))]
     s.put(b, 'beam', 'fixed', 'wood', B)
     # upper floor with two holes for the stairs, railing of the gallery
-    b = MB(); B = []; ck.floor_(b, B, -W / 2 + .15, W / 2 - .15, -D / 2 + .15, D / 2 - .15, Z1, [(1.0, 3.6, 1.55, IY - .15)], 'floor', 'planks', .15, 1.3); ck.floor_(b, B, -W / 2 - 1.15, -W / 2 + .15, -1.7, -.4, Z1, [], 'floor', 'planks', .15, 1.3); s.put(b, 'fl', 'fixed', 'wood', B)
+    b = MB(); B = []; ck.floor_(b, B, -W / 2 + .15, W / 2 - .15, -D / 2 + .15, D / 2 - .15, Z1, [(.45, 3.6, 1.55, IY - .15)], 'floor', 'planks', .15, 1.3); ck.floor_(b, B, -W / 2 - 1.15, -W / 2 + .15, -1.7, -.4, Z1, [], 'floor', 'planks', .15, 1.3); s.put(b, 'fl', 'fixed', 'wood', B)
     b = MB(); B = []; y0, y1, x0, x1 = -D / 2 + .22, D / 2 - .22, -W / 2 + .22, W / 2 - .22
     for p, r in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, -.35)), ((x0, -1.75), (x0, y0)), ((x0 - 1.3, -.4), (x0 - 1.3, -1.7)), ((x0 - 1.3, -1.7), (x0, -1.7))):
         A = along((*p, Z1), (*r, Z1)); L = math.dist(p, r); [b.box((L / 2, 0, z), (L, .07, .07), 'lack', ch=0, grain=0, M=A) for z in (.1, .62, .98)]; n = max(1, round(L / .3)); [b.box((L * (i + .5) / n, 0, .36), (.035, .035, .5), 'lack', ch=0, grain=2, M=A) for i in range(n)]; [b.box((L * (i + .5) / n, 0, .8), (.035, .035, .3), 'lack', ch=0, grain=2, M=A) for i in range(0, n, 2)]; B.append(mbox(A, (L / 2, 0, .8), (L / 2, .04, .2))); B.append(mbox(A, (L / 2, 0, .3), (L / 2, .03, .28)))
@@ -383,7 +383,7 @@ def chalou():
             n = 10 if w_ < 2 else 6; w = (L - .3) / n
             for i in range(n):
                 x = .15 + w * (i + .5); mid = n // 2 - 1 <= i <= n // 2; pan(s, f'u{f}{w_}{i}', M, x, w - .02, zt + .13, z1 - (.18 if not f else .1), 'win' if q.random() < .7 else 'torn')
-                if mid: i == n // 2 - 1 and wing(s, f'o{f}{w_}{i}', M, x - w * .5 + .02, w - .02, 2.24, z0, 1, 88, 0); i == n // 2 and wing(s, f'o{f}{w_}{i}', M, x + w * .5 - .02, w - .02, 2.24, z0, -1, 88, 0)
+                if mid: i == n // 2 - 1 and wing(s, f'o{f}{w_}{i}', M, x - w * .5 + .02, w - .02, 2.24, z0, 1, -88 if w_ == 1 and not f else 88, 0); i == n // 2 and wing(s, f'o{f}{w_}{i}', M, x + w * .5 - .02, w - .02, 2.24, z0, -1, -88 if w_ == 1 and not f else 88, 0)
                 elif q.random() < .72: k = q.random(); b = MB(); L_ = M @ T(x, 0, z0 + 1.13); both(b, 'leaf2', L_, w - .03, 2.22, .02); b.box((0, 0, 0), (w - .03, .036, 2.22), 'lack', ch=0, grain=2, M=L_); s.put(b, f'v{f}{w_}{i}', 'window', 'wood', [mbox(L_, (0, 0, 0), (w / 2 - .02, .02, 1.1))], hp=16, ghost=False)
     # stairs: one inside, one from the garden up to the gallery in the west
     b = MB(); B = []; k = 15; r, h = 3.9 / k, (Z1 - F) / k
@@ -391,7 +391,7 @@ def chalou():
     [strut(b, (-.3, y, F + .1), (3.6, y, Z1 - .05), .05, .24, 'darkwood') for y in (1.64, 2.76)]; k = 20; r, h = 4.8 / k, Z1 / k
     for j in range(k): b.box((-7.65, 4.4 - r * (j + .5), h * (j + 1) - .02), (1.1, r + .03, .04), 'darkwood', ch=0, grain=0); B.append(box(-7.65, 4.4 - r * (j + .5), h * (j + 1) - .11, .55, r / 2 + .01, .11))
     [strut(b, (x, 4.4, .1), (x, -.4, Z1 - .05), .05, .24, 'darkwood') for x in (-8.18, -7.12)]; [b.box((-8.1, y, Z1 / 2), (.12, .12, Z1), 'lack', ch=0, grain=2) for y in (-.45, -1.65)]; B += [box(-8.1, y, Z1 / 2, .06, .06, Z1 / 2) for y in (-.45, -1.65)]; s.put(b, 'st', 'fixed', 'wood', B)
-    rail(s, 'sr0', [(-.1, 1.5), (3.6, 1.5)], Z1, .9, 'darkwood') if False else rail(s, 'sr0', [(3.62, 1.5), (1.0, 1.5), (1.0, IY - .15)], Z1, .9, 'darkwood'); ck.railing(s, 'sr1', [[(-8.18, 4.2, .2), (-8.18, -.4, Z1)], [(-7.12, 4.2, .2), (-7.12, .6, Z1 - .85)]], 1.0, 'darkwood')
+    rail(s, 'sr0', [(-.1, 1.5), (3.6, 1.5)], Z1, .9, 'darkwood') if False else rail(s, 'sr0', [(3.62, 1.5), (.45, 1.5), (.45, IY - .15)], Z1, .9, 'darkwood'); ck.railing(s, 'sr1', [[(-8.18, 4.2, .2), (-8.18, -.4, Z1)], [(-7.12, 4.2, .2), (-7.12, .6, Z1 - .85)]], 1.0, 'darkwood')
     b = MB(); B = []; swing(b, B, W / 2 + .75, D / 2 + .75, W - D + .8, ZE - .02, ZE + 2.7, .85); s.put(b, 'roof', 'fixed', 'wood', B)
     # name over both entrances, scrolls, tables, counter with jars
     b = MB(); [sk(b, 'k_tee', (0, -.03, 0), .8, 2.0, T(x, y, F + 2.0) @ T(rz=a)) for x, y, a in ((-2.35, -D / 2 + .28, 0), (2.35, D / 2 - .28, 180))]; [b.box((x, y, F + 2.0), (.86, .05, 2.06), 'darkwood', ch=0) for x, y in ((-2.35, -D / 2 + .3), (2.35, D / 2 - .3))]; [hn(b, 'innb', (0, -.05, 0), 2.6, .85, T(0, y, Z1 + .52) @ T(rz=a)) for y, a in ((-D / 2 + .18, 0), (D / 2 - .18, 180))]; s.put(b, 'signs', 'panel', 'wood', [box(-2.35, -D / 2 + .3, F + 2, .43, .03, 1.03), box(2.35, D / 2 - .3, F + 2, .43, .03, 1.03)], hp=40)
@@ -417,7 +417,7 @@ def silta_puisto():
             n = max(1, round((e - a) / 1.3)); Q = [(p[0] + u[0] * (a + (e - a) * k / n) + sg * o[0], p[1] + u[1] * (a + (e - a) * k / n) + sg * o[1]) for k in range(n + 1)]; [b.box((*c, .48), (.12, .12, .62), 'trimstone', ch=.012) for c in Q]; m = ((Q[0][0] + Q[-1][0]) / 2, (Q[0][1] + Q[-1][1]) / 2); LL = math.dist(Q[0], Q[-1]); b.box((*m, .6), (LL if dx else .07, LL if dy else .07, .08), 'trimstone', ch=0); B.append(box(*m, .5, (LL if dx else .1) / 2, (LL if dy else .1) / 2, .3))
     s.put(b, 'b', 'fixed', 'rock', B); return s
 # ------------------------------------------------------------------ on the water
-def hull(b, B, L, W, dz, h=1.0, rise=.55, mat='oldcut', deck='planks', n=10, seed=0, blunt=.55, inn=True):
+def hull(b, B, L, W, dz, h=1.0, rise=.28, mat='oldcut', deck='planks', n=10, seed=0, blunt=.55, inn=True):
     """Flat Chinese boat: broad blunt ends that rise, a plank deck. The waterline is z = 0, dz = height of the deck."""
     q = random.Random(seed); Sx = [-L / 2 + L * i / n for i in range(n + 1)]; wf = lambda x: W / 2 * (blunt + (1 - blunt) * (1 - abs(2 * x / L) ** 3.2)); up = lambda x: rise * abs(2 * x / L) ** 3; bot = lambda x: -h * (1 - abs(2 * x / L) ** 3 * 1.3)
     for x0, x1 in zip(Sx, Sx[1:]):
@@ -425,7 +425,7 @@ def hull(b, B, L, W, dz, h=1.0, rise=.55, mat='oldcut', deck='planks', n=10, see
         for sg in (-1, 1):
             P = [(x0, sg * g0 * .8, b0), (x1, sg * g1 * .8, b1), (x1, sg * g1, t1), (x0, sg * g0, t0)]; quad(b, P if sg < 0 else P[::-1], mat, None, [(x0, 0), (x1, 0), (x1, 1), (x0, 1)] if sg < 0 else [(x0, 1), (x1, 1), (x1, 0), (x0, 0)], 1.5); K = [(x0, sg * g0, t0), (x1, sg * g1, t1), (x1, sg * (g1 - .09), t1), (x0, sg * (g0 - .09), t0)]; quad(b, K if sg < 0 else K[::-1], 'wood', cell=3); I_ = [(x1, sg * (g1 - .09), d1), (x0, sg * (g0 - .09), d0), (x0, sg * (g0 - .09), t0), (x1, sg * (g1 - .09), t1)]; quad(b, I_ if sg < 0 else I_[::-1], mat, cell=3)
         quad(b, [(x0, -g0 + .09, d0), (x1, -g1 + .09, d1), (x1, g1 - .09, d1), (x0, g0 - .09, d0)], deck, None, [(-g0, x0), (-g1, x1), (g1, x1), (g0, x0)], 1.2); xm = (x0 + x1) / 2; B.append(box(xm, 0, (d0 + d1) / 2 - .16, (x1 - x0) / 2 + .01, wf(xm) - .02, .16))
-    for x, sg in ((Sx[0], -1), (Sx[-1], 1)): g_ = wf(x); P = [(x, -g_ * .8, bot(x)), (x, g_ * .8, bot(x)), (x, g_, dz + .16 + rise), (x, -g_, dz + .16 + rise)]; quad(b, P if sg > 0 else P[::-1], mat, cell=2); b.box((x, 0, dz + .2 + rise), (.12, 2 * g_ + .1, .12), 'wood', ch=.01, grain=1)
+    for x, sg in ((Sx[0], -1), (Sx[-1], 1)): g_ = wf(x); P = [(x, -g_ * .8, bot(x)), (x, g_ * .8, bot(x)), (x, g_, dz + .1 + rise), (x, -g_, dz + .1 + rise)]; quad(b, P if sg > 0 else P[::-1], mat, cell=2); b.box((x, 0, dz + .06 + rise), (.12, 2 * g_ + .1, .12), 'wood', ch=.01, grain=1); B.append(box(x, 0, dz + rise / 2, .06, g_, .1 + rise / 2))
 def hood(b, B, x0, x1, r, z, h):
     """Hood of bamboo mats bent over the boat."""
     n = 8; F = lambda a: (-r * math.cos(a), z + h * math.sin(a) ** .8)
@@ -446,9 +446,9 @@ def lankku():
     s = Set('lankku', ground=False); s.sky = .8; b = MB(); [b.box((0, y, -.03), (3.4, .3, .06), 'planks', ch=.008, grain=0) for y in (-.31, 0, .31)]; [b.box((x, 0, .015), (.05, .9, .03), 'oldcut', ch=0) for x in np.arange(-1.4, 1.5, .4)]; s.put(b, 'l', 'fixed', 'wood', [box(0, 0, -.03, 1.7, .46, .03)]); return s
 def lotja():
     """Lighter for bales and tea chests: 15 m of deck, half of its load still on board."""
-    s = Set('lotja', ground=False); s.sky = .75; q = random.Random(9); b = MB(); B = []; hull(b, B, 15.0, 4.2, .75, 1.3, .45, seed=3, n=12, blunt=.72); b.box((.6, 0, .98), (6.4, 2.7, .34), 'oldcut', ch=.02); B.append(box(.6, 0, .95, 3.2, 1.35, .2)); s.put(b, 'h', 'fixed', 'wood', B); b = MB(); B = []
+    s = Set('lotja', ground=False); s.sky = .75; q = random.Random(9); b = MB(); B = []; hull(b, B, 15.0, 4.2, .75, 1.3, .1, seed=3, n=12, blunt=.72); b.box((.6, 0, .98), (6.4, 2.7, .34), 'oldcut', ch=.02); B.append(box(.6, 0, .95, 3.2, 1.35, .2)); s.put(b, 'h', 'fixed', 'wood', B); b = MB(); B = []
     for x, y, z, w, d, h, m in ((-1.6, -.6, 1.15, 1.1, .8, .72, 'sakki'), (-1.5, .55, 1.15, 1.2, .85, .7, 'sakki'), (-1.55, 0, 1.86, 1.1, .8, .66, 'sakki'), (.1, .5, 1.15, .62, .62, .6, 'planks'), (.15, -.25, 1.15, .62, .62, .6, 'planks'), (.12, .15, 1.75, .62, .62, .6, 'planks'), (2.6, -.5, 1.15, 1.2, .85, .72, 'sakki'), (2.7, .6, 1.15, .62, .62, .6, 'planks')): a = q.uniform(-7, 7); b.box((x, y, z + h / 2), (w, d, h), m, (0, 0, a), ch=.05 if m == 'sakki' else .01); [b.box((x + k * w * .27, y, z + h / 2), (.03, d + .02, h + .02), 'rope' if False else 'hay', (0, 0, a), ch=0) for k in (-1, 1) if m == 'sakki']; B.append(mbox(T(x, y, z + h / 2, rz=a), (0, 0, 0), (w / 2, d / 2, h / 2)))
-    hood(b, B, 4.0, 6.2, 1.25, .8, 1.6); [b.lathe([(.09, 0), (.09, .4), (.14, .44), (.14, .5), (0, .52)], 'iron', 9, M=T(x, y, 1.0)) for x in (-6.6, 6.8) for y in (-.9, .9)]; s.put(b, 'c', 'fixed', 'wood', B); return s
+    hood(b, B, 4.0, 6.2, .95, .8, 1.45); [b.lathe([(.09, 0), (.09, .4), (.14, .44), (.14, .5), (0, .52)], 'iron', 9, M=T(x, y, 1.0)) for x in (-6.6, 6.8) for y in (-.9, .9)]; s.put(b, 'c', 'fixed', 'wood', B); return s
 def laituriporras():
     """Stone steps along the quay wall, from the street to a landing just over the water and on down into it, so that nobody who falls in stays there. The wall stands at y = 0, the water at -y; the steps go down along +x."""
     s = Set('laituriporras', ground=False); s.sky = .7; b = MB(); B = []; w = 1.9; x = 0; z = 0
@@ -536,5 +536,27 @@ def tavarat():
     return [sacks('sakit_a', [(-1.5, 0, 1.5, 0)], 6, 1), sacks('sakit_b', [(-1.5, 0, 1.2, 0), (1.4, -.1, 1.4, 1.9)], 6, 2), sacks('sakit_c', [(-1.5, 0, 1.5, 0)], 4, 3), sacks('sakit_u', [(-1.3, -.1, -1.3, 1.6), (-1.1, 0, 1.1, 0), (1.3, -.1, 1.3, 1.6)], 6, 4),
         bales('paalit_a', [(-.62, 0, 0, *c, 'sakki'), (.64, .06, 0, *c, 'sakki'), (.02, .02, .74, *c, 'linen')], 5), bales('paalit_b', [(-1.24, 0, 0, *c, 'sakki'), (0, .04, 0, *c, 'linen'), (1.25, -.03, 0, *c, 'sakki'), (-1.2, .05, .74, *c, 'sakki'), (.05, 0, .74, *c, 'sakki'), (-.6, .02, 1.48, *c, 'linen'), (-1.2, .86, 0, *c, 'sakki'), (1.2, .85, 0, *c, 'sakki')], 6), bales('paalit_c', [(0, 0, 0, *c, 'sakki')], 7),
         bales('teet_a', [(-.62, 0, 0, *k, 'planks'), (0, .03, 0, *k, 'planks'), (.63, -.04, 0, *k, 'planks'), (-.3, .02, .55, *k, 'planks'), (.32, 0, .55, *k, 'planks'), (.0, .65, 0, *k, 'planks')], 8), bales('teet_b', [(-.62 + .62 * i, .62 * j, .55 * z, *k, 'planks') for i in range(3) for j in range(2) for z in range(3) if not (z == 2 and i == 2)], 9), bales('teet_c', [(-.32, 0, 0, *k, 'planks'), (.34, .1, 0, *k, 'planks')], 10)]
-def suzhoutavara(): return [vesisailio(), kattokyltti(), kivet('puistokivi_a', 3, 3, 1.5), kivet('puistokivi_b', 8, 4, 1.1), silta_puisto(), sampan_a(), sampan_b(), lankku(), lotja(), laituriporras(), kellariporras(), longtang(), longtang_b(), terassilta(), huangbaoche(), *kyltit_(), *taustat(), *tavarat()]
+def katot(name, seed, burnt=.35):
+    """A block of the dead quarter, 48 x 36 m, for the distance only: rows of roofs with stepped gables, walls without roofs, a chimney. Nobody comes near it."""
+    s = Set(name); s.sky = .75; q = random.Random(seed); b = MB(); tri = lambda P, m: b.add(P, [(0, 1, 2)], [[(p[0] + p[1], p[2]) for p in P]], m)
+    for r in range(3):
+        y0 = -16 + 12.5 * r; x = -24 + q.uniform(0, 3); D = 7.6
+        while x < 23:
+            w = min(24 - x, q.choice((5, 9.6, 14.4, 19.2))); H = q.uniform(5.2, 6.6) + (3 if q.random() < .16 else 0); a, e, c, d = x, x + w, y0, y0 + D; m = q.choice(('greyl', BR, BR, 'palob')); dead = q.random() < burnt
+            if dead:
+                n = max(2, round(w / 4.8))
+                for P0, P1 in (((a, c), (e, c)), ((e, c), (e, d)), ((e, d), (a, d)), ((a, d), (a, c))):
+                    k = max(2, round(math.dist(P0, P1) / 2.2)); h = [H * q.uniform(.3, 1.05) for _ in range(k + 1)]
+                    for i in range(k): u0, u1 = i / k, (i + 1) / k; A, B_ = [(P0[0] + (P1[0] - P0[0]) * u, P0[1] + (P1[1] - P0[1]) * u) for u in (u0, u1)]; F = [(*A, 0), (*B_, 0), (*B_, h[i + 1]), (*A, h[i])]; quad(b, F, 'palob', cell=9); quad(b, F[::-1], 'palow', cell=9)
+                for i in range(1, n): X_ = a + w * i / n; h0, h1, h2 = (H * q.uniform(.4, 1.2) for _ in range(3)); F = [(X_, c, 0), (X_, d, 0), (X_, d, h2), (X_, (c + d) / 2, h1 + 1), (X_, c, h0)]; [b.add(G_, [tuple(range(5))], [[(p[1], p[2]) for p in G_]], 'palow') for G_ in (F, F[::-1])]
+            else:
+                t_ = 2.1; [quad(b, F, m, cell=9) for F in ([(a, c, 0), (e, c, 0), (e, c, H), (a, c, H)], [(e, d, 0), (a, d, 0), (a, d, H), (e, d, H)], [(e, c, 0), (e, d, 0), (e, d, H), (e, c, H)], [(a, d, 0), (a, c, 0), (a, c, H), (a, d, H)])]; mid = (c + d) / 2; quad(b, [(a - .2, c - .4, H - .15), (e + .2, c - .4, H - .15), (e + .2, mid, H + t_), (a - .2, mid, H + t_)], 'tongwa', None, [(a, 0), (e, 0), (e, 5), (a, 5)], 9); quad(b, [(e + .2, d + .4, H - .15), (a - .2, d + .4, H - .15), (a - .2, mid, H + t_), (e + .2, mid, H + t_)], 'tongwa', None, [(e, 0), (a, 0), (a, 5), (e, 5)], 9)
+                n = max(1, round(w / 4.8))
+                for i in range(n + 1): X_ = a + w * i / n; [b.box((X_, mid, z), (.3, l_, h_), m if m != 'palob' else BR, ch=0) for z, l_, h_ in ((H + .5, D * .72, 1.5), (H + 1.5, D * .36, 1.6))]
+                for i in range(int(w / 2.4)):
+                    if q.random() < .8: X_ = a + 1.2 + 2.4 * i; quad(b, [(X_ - .45, c - .02, H - 2.6), (X_ + .45, c - .02, H - 2.6), (X_ + .45, c - .02, H - 1.1), (X_ - .45, c - .02, H - 1.1)], 'dark', cell=9); quad(b, [(X_ + .45, d + .02, H - 2.6), (X_ - .45, d + .02, H - 2.6), (X_ - .45, d + .02, H - 1.1), (X_ + .45, d + .02, H - 1.1)], 'dark', cell=9)
+            x += w + (0 if q.random() < .5 else q.uniform(1.5, 3.5))
+    if seed % 2: b.lathe([(1.1, 0), (.75, 17), (.85, 17.2), (.85, 17.8), (.6, 17.8)], BRR, 12, M=T(19, -9))
+    s.put(b, 'k', 'fixed', 'brick', [box(0, 0, 2, 22, 16, 2)]); return s
+def suzhoutavara(): return [vesisailio(), kattokyltti(), kivet('puistokivi_a', 3, 3, 1.5), kivet('puistokivi_b', 8, 4, 1.1), silta_puisto(), sampan_a(), sampan_b(), lankku(), lotja(), laituriporras(), kellariporras(), longtang(), longtang_b(), terassilta(), huangbaoche(), *kyltit_(), *taustat(), *tavarat(), katot('katot_a', 11), katot('katot_b', 12, .6), katot('katot_c', 13, .2)]
 if __name__ == '__main__': main('suzhou', [cangku_ulko, suzhoutavara, yinhang, lilong_a, lilong_b, lilong_c, lilong_r, lilong_x, chalou])
