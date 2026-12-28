@@ -107,7 +107,7 @@ def block(name, plan, tone, seed, balconies=()):
         for i in range(4 * n):
             sec = plan[(4 * n - 1 - i if back else i) // 4]; j = i % 4
             for k in range(4):
-                if k == 0 and sec == 's' and j == (2 if back else 1): H.append((3 * i + .85, 3 * i + 2.15, F0, F0 + 2.4)); continue
+                if k == 0 and sec == 's' and j == 1: H.append((3 * i + .85, 3 * i + 2.15, F0, F0 + 2.4)); continue
                 H.append((3 * i + WIN[0], 3 * i + WIN[1], ZK[k] + (0 if not back and (i, k) in balconies else WIN[2]), ZK[k] + WIN[3]))  # doors lead out to the balconies
         return H
     for j, (M, top, back) in enumerate(((M0, tf, False), (M1, tb_, True))):
@@ -167,7 +167,7 @@ def block(name, plan, tone, seed, balconies=()):
                 xl = x0 + 2.2 + 9 * run; ybox(b, xl, x0 + 6.0, 2.4, k_ + .01, z + SH / 2 - .2, z + SH / 2, 'concrete'); B.append(box((xl + x0 + 6.0) / 2, (2.4 + k_) / 2, z + SH / 2 - .1, (x0 + 6.0 - xl) / 2, (k_ - 2.4) / 2, .1)); yb = 3.74
                 [b.tube([(x0 + 2.2, yb, z + .9), (xl, yb, z + SH / 2 + .9), (xl + .02, yb, z + SH / 2 + .9), (x0 + 2.25, yb, z + SH + .9)], .022, 'rust', 5, caps=False)]; [b.tube([(x0 + 2.2 + t * 9 * run, yb, z + t * SH / 2 - .02), (x0 + 2.2 + t * 9 * run, yb, z + SH - t * SH / 2 + .9)], .012, 'rust', 4, caps=False) for t in (.1, .5, .9)]; s.put(b, f't{i}{k}', 'fixed', 'concrete', B)
             b = MB(); z = ZK[3]; [b.tube([(x0 + 2.2, 2.42, z + h), (x0 + 6.0, 2.42, z + h)], .022, 'rust', 5, caps=False) for h in (.5, .98)]; [b.tube([(x, 2.42, z), (x, 2.42, z + .98)], .022, 'rust', 5, caps=False) for x in (x0 + 3.2, x0 + 4.6, x0 + 6.0)]; s.put(b, f'v{i}', 'fixed', 'steel', [box(x0 + 4.6, 2.42, z + .75, 1.4, .03, .25)])
-            b = MB(); xd = x0 + 4.5; [ybox(b, xd - .9, xd + .9, -D2 - .35 * (2 - j) - .1, -D2 + .05, -.3, F0 * (j + 1) / 3, 'concrete') for j in range(2)]; xb = o + L - (( n - 1 - i) * SW + 7.5); [ybox(b, xb - .9, xb + .9, D2 - .05, D2 + .35 * (2 - j) + .1, -.3, F0 * (j + 1) / 3, 'concrete') for j in range(2)]; s.put(b, f'd{i}', 'fixed', 'concrete', [box(xx, sy * (D2 + .175 * (2 - j)), F0 * (j + 1) / 6 - .15, .9, .175 * (2 - j) + .05, F0 * (j + 1) / 6 + .15) for xx, sy in ((xd, -1), (xb, 1)) for j in range(2)])
+            b = MB(); xd = x0 + 4.5; [ybox(b, xd - .9, xd + .9, -D2 - .35 * (2 - j) - .1, -D2 + .05, -.3, F0 * (j + 1) / 3, 'concrete') for j in range(2)]; xb = o + L - ((n - 1 - i) * SW + 4.5); [ybox(b, xb - .9, xb + .9, D2 - .05, D2 + .35 * (2 - j) + .1, -.3, F0 * (j + 1) / 3, 'concrete') for j in range(2)]; s.put(b, f'd{i}', 'fixed', 'concrete', [box(xx, sy * (D2 + .175 * (2 - j)), F0 * (j + 1) / 6 - .15, .9, .175 * (2 - j) + .05, F0 * (j + 1) / 6 + .15) for xx, sy in ((xd, -1), (xb, 1)) for j in range(2)])
         if c == 'o': b = MB(); B = []; heap(b, B, x0 + 5.6, -D2 - .9, 10.5, 5.6, 1.35, seed + 90 + i, n=60); heap(b, B, x0 + 3.4, -D2 + 2.0, 5, 3, .55, seed + 91 + i, n=24, z=F0); s.put(b, f'h{i}', 'fixed', 'brick', B)
         if c == 'r':  # the slope up to the first floor
             b = MB(); B = []; sx = 1 if far else -1; cx = x0 + (4.0 if far else SW - 4.0); y1, y0 = f + 1.7, -D2 - 7.4; hh = ZK[1] - .02; fz = lambda y: hh * min(1, max(0, (y - y0) / (y1 - y0))); P = lambda X, Y: fz(Y) * max(0, 1 - max(0, abs(X - cx) - 1.5) / 3.6) ** 1.1

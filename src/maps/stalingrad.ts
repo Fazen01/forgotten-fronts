@@ -113,6 +113,9 @@ export function stalingrad(): MapData {
   const ends = openEnds(TRENCHES), top = land.trenches(TRENCHES, 1.5, (x, z) => deep(ends, x, z));
   // ---------------------------------------------------------------- the buildings
   for (const [n, x, z, a, b, , y] of HOUSES) T(n, x, z, F(a, b), y === undefined ? {} : { y });
+  /* what one sees beyond the edge: burnt blocks of the city in the west, another works in the north, chimneys of burnt wooden houses in the south */ for (const [n, x, z, a, b] of [['palotalo_a', -276, -18, 1, 0.05], ['palotalo_b', -270, 68, 1, -0.04], ['palotalo_c', -262, -84, 1, 0.1], ['palotalo_c', -276, 128, 1, -0.2], ['palotalo_b', -258, -150, 0.6, 1]] as [string, number, number, number, number][]) { land.pad(x, z, 24, 0, 0.5); T(n, x, z, F(a, b), { y: land.height(x, z) }); }
+  land.flat(0, -238, 60, -214, land.height(30, -226), 8); for (let i = 0; i < 5; i++) if (i !== 3) T(i === 1 ? 'teras_kehys_b' : 'teras_kehys', 12 + i * 10, -226, 0); for (const [n, x, z] of [['piippu', -30, -232], ['piippu_b', -8, -240], ['piippu', 70, -236], ['piippu_c', 92, -228], ['makasiini', -72, -222]] as [string, number, number][]) { land.pad(x, z, 11, 0, 0.7); T(n, x, z, x, {}); }
+  { const r = new Rng(77); for (let x = -226; x < 96; x += 17) for (let k = 0; k < 2; k++) { const X = x + r.range(-4, 4), Z = 184 + k * 24 + r.range(-6, 6); land.pad(X, Z, 6, 0, 0.8); T(r.chance(0.3) ? 'ruin_cabin' : 'chimney_lone', X, Z, r.range(0, 6.28)); } }
   hall(T); flue(T); yard(T, put);
   // the chimneys in a row between the hall and the power house; the seventh lies across the works
   for (const [n, x] of [['piippu', -4], ['piippu', 16], ['piippu_b', 36], ['piippu', 56], ['piippu', 76], ['piippu', 96]] as const) T(n, x, -67, x, { y: Y.works - 0.05 });
@@ -171,8 +174,8 @@ function hall(T: Add) {
 }
 /** The flues: pieces of ten metres, ways down of nine. */
 function flue(T: Add) {
-  const o = { y: Y.works }, { z, branch, drain } = FLUE; for (const [n, x] of [['kanava', -2.5], ['kanava_b', 7.5], ['kanava', 27.5], ['kanava_aukko', 37.5], ['kanava_b', 47.5], ['kanava', 57.5]] as const) T(n, x, z, 0, o); T('kanava_t', branch, z, Math.PI, o); T('kanava_ramppi', -12, z, 0, o); T('kanava_ramppi', 67, z, Math.PI, o);
-  T('kanava_haara', branch, z + 5, -N, o); T('kanava_b', branch, z + 15, -N, o); T('kanava_ramppi', branch, -28, N, o); T('kanava_ramppi', drain, 40.5, -N, o); for (let k = 0; k < 4; k++) T(k === 1 ? 'kanava_b' : 'kanava', drain, 50 + k * 10, -N, o);
+  const o = { y: Y.works }, { z, branch, drain } = FLUE; for (const [n, x] of [['kanava_l', -2.5], ['kanava_b', 7.5], ['kanava_l', 27.5], ['kanava_aukko', 37.5], ['kanava_l', 47.5], ['kanava', 57.5]] as const) T(n, x, z, 0, o); T('kanava_t', branch, z, Math.PI, o); T('kanava_ramppi', -12, z, 0, o); T('kanava_ramppi', 67, z, Math.PI, o);
+  T('kanava_haara', branch, z + 5, -N, o); T('kanava_l', branch, z + 15, -N, o); T('kanava_ramppi', branch, -28, N, o); T('kanava_ramppi', drain, 40.5, -N, o); for (let k = 0; k < 4; k++) T(k % 2 ? 'kanava_b' : 'kanava_l', drain, 50 + k * 10, -N, o);
 }
 /** Five tracks with wagons, and the footbridge over them. */
 function yard(T: Add, put: Put) {

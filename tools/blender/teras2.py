@@ -2,7 +2,7 @@
 Run: FF_SUMMER=1 tools/blender/build.sh teras2.py savukanava piiput pihateras ylikulku"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from teras import *
-from kit import rock, grid, stairs
+from kit import rock, grid, stairs, lamp
 from rail44 import under, baseboxes, buffers, RT
 # ------------------------------------------------------------------ flues: 2.6 m wide inside, the floor 2.7 m under the ground, the cover level with it
 KW, KF, KO = 1.3, -2.7, 2.62  # half the width inside, height of the floor, half the width of the cover
@@ -13,20 +13,24 @@ def vault(b, x0, x1, holes=(), M=None):
 def lid(b, x0, x1, seed, y0=-KO, y1=KO, w=1.25, M=None, z=.03):
     """Cover slabs of concrete, one beside the other."""
     q = random.Random(seed); n = max(1, round((x1 - x0) / w)); d = (x1 - x0) / n; [b.box((x0 + (i + .5) * d, (y0 + y1) / 2, z - .13 + q.uniform(-.012, .012)), (d - .03, y1 - y0, .26), 'concrete' if q.random() < .8 else 'clinker', (0, q.uniform(-.4, .4), 0), ch=.02, M=M) for i in range(n)]
-def side(b, sy, x0, x1, B, M=None, top=-.24):
-    """One wall of a flue."""
-    y = sy * (KW + .17); L = x1 - x0; v = [(x0, sy * KW, KF - .3), (x1, sy * KW, KF - .3), (x1, sy * KW, top), (x0, sy * KW, top)]; v = v[::-1] if sy > 0 else v; v = v[::-1]; b.add(v, [(0, 1, 2, 3)], [[(p[0], p[2]) for p in v]], 'brick', M=M); B.append(mbox(M or I4, ((x0 + x1) / 2, y, (KF - .3 + top) / 2), (L / 2, .17, (top - KF + .3) / 2)))
+def side(b, sy, x0, x1, B, M=None, top=-.24, fine=False):
+    """One wall of a flue. fine = in small pieces, so that the light of a lamp shows on it."""
+    y = sy * (KW + .17); L = x1 - x0; n = max(1, round(L / .7)) if fine else 1; Z = [KF - .3, KF + .45, KF + 1.1, -.95, top] if fine else [KF - .3, top]
+    for i in range(n):
+        for z0, z1 in zip(Z, Z[1:]): a, e = x0 + L * i / n, x0 + L * (i + 1) / n; v = [(a, sy * KW, z0), (e, sy * KW, z0), (e, sy * KW, z1), (a, sy * KW, z1)]; v = v if sy > 0 else v[::-1]; b.add(v, [(0, 1, 2, 3)], [[(p[0], p[2]) for p in v]], 'brick', M=M)
+    B.append(mbox(M or I4, ((x0 + x1) / 2, y, (KF - .3 + top) / 2), (L / 2, .17, (top - KF + .3) / 2)))
     e = [(x0, sy * KW, KF - .3), (x0, sy * (KW + .34), KF - .3), (x0, sy * (KW + .34), top), (x0, sy * KW, top)]; g = [(x1, p[1], p[2]) for p in e]; e = e if sy > 0 else e[::-1]; g = g[::-1] if sy > 0 else g; [b.add(k[::-1], [(0, 1, 2, 3)], [[(p[1], p[2]) for p in k[::-1]]], 'brick', M=M) for k in (e, g)]
 def pour(b, seed, x0, x1, n=10):
     """What has fallen from the vault: bricks and soot along the walls."""
     q = random.Random(seed)
     for _ in range(n): x, sy = q.uniform(x0 + .3, x1 - .3), q.choice((-1, 1)); b.box((x, sy * q.uniform(.75, 1.2), KF + .05), (.25, .12, .08), q.choice(('brick', 'palob')), (q.uniform(-20, 20), q.uniform(-20, 20), q.uniform(0, 180)))
-def kanava(name, L, gate=None, seed=0, start=None, hole=None):
+def kanava(name, L, gate=None, seed=0, start=None, hole=None, light=False):
     """L metres of flue along x. gate = where a side flue joins on the +y side (its middle). start = where the walls begin, if not at the end. hole = (x0, x1): the cover has been blown in there."""
-    s = Set(name, ground=False); H = L / 2; b = MB(); B = []; a = -H if start is None else -H + start; side(b, -1, a, H, B)
-    if gate is None: side(b, 1, a, H, B)
+    s = Set(name, ground=False); H = L / 2; b = MB(); B = []; a = -H if start is None else -H + start; side(b, -1, a, H, B, fine=light)
+    if gate is None: side(b, 1, a, H, B, fine=light)
     else: side(b, 1, a, gate - KW, B); side(b, 1, gate + KW, H, B); b.box((gate, KW + .17, -.62), (2 * KW + .6, .4, .44), 'rust', ch=.02); B.append(box(gate, KW + .17, -.62, KW, .17, .22))
     spans = [(a, H)] if not hole else [(a, hole[0]), (hole[1], H)]
+    if light: spans = [(a + (H - a) * i / 14, a + (H - a) * (i + 1) / 14) for i in range(14)]
     for x0, x1 in spans: vault(b, x0, x1)
     n = round(L / 2.5); [b.box((x, 0, -.5 - .02), (.16, 2 * KW, .1), 'rust', grain=1) for x in [(-H + (i + .5) * L / n) for i in range(n)] if not hole or not hole[0] - .2 < x < hole[1] + .2]; pour(b, seed, a, H, int(L * .9)); s.put(b, 'w', 'fixed', 'brick', B)
     b = MB(); B = []; e0 = -H if start is None else -H + KO
@@ -34,7 +38,9 @@ def kanava(name, L, gate=None, seed=0, start=None, hole=None):
     if hole:  # two strips stay beside the hole, over the walls; bent iron hangs into it
         h0, h1 = hole; [(lid(b, h0, h1, seed + sy, *sorted((sy * KW, sy * KO))), B.append(box((h0 + h1) / 2, sy * (KW + KO) / 2, -.2, (h1 - h0) / 2, (KO - KW) / 2, .23))) for sy in (-1, 1)]; q = random.Random(seed + 9); [b.tube([(x, y, -.1), (x + d * .25, y, -.16), (x + d * .5, y + q.uniform(-.2, .2), -.5)], .012, 'rust', 5) for x, d in ((h0, 1), (h1, -1)) for y in np.linspace(-1.1, 1.1, 6)]
         for x, d in ((h0, -1), (h1, 1)): P = [(-KW * math.cos(math.pi * i / 10), -1.15 + .72 * math.sin(math.pi * i / 10)) for i in range(11)]; o = [(x, y, z) for y, z in P] + [(x, KW, -.33), (x, -KW, -.33)]; o = o if d > 0 else o[::-1]; b.add(o, [tuple(range(13))], [[(p[1], p[2]) for p in o]], 'brick')
-    s.put(b, 'c', 'fixed', 'concrete', B); return s
+    s.put(b, 'c', 'fixed', 'concrete', B)
+    if light: lamp(s, 2.6, .66, -1.02); lamp(s, -2.4, -.66, -1.02, 'lampb')
+    return s
 def kanava_aukko():
     """Ten metres of flue with a hole blown through the cover: fallen slabs lie as a ramp, so one can climb out here."""
     s = kanava('kanava_aukko', 10, seed=31, hole=(-3.4, 3.0)); b = MB(); B = []; q = random.Random(4)
@@ -53,7 +59,7 @@ def kanava_ramppi(name, L=9.0, seed=0):
 def kanava_paa():
     """Bricked-up end of a flue."""
     s = Set('kanava_paa', ground=False); b = MB(); v = [(0, -KW - .3, KF - .3), (0, KW + .3, KF - .3), (0, KW + .3, -.1), (0, -KW - .3, -.1)][::-1]; b.add(v, [(0, 1, 2, 3)], [[(p[1], p[2]) for p in v]], 'brick'); s.put(b, 'w', 'fixed', 'brick', [box(.17, 0, (KF - .4) / 2, .17, KW + .3, (-KF + .2) / 2)]); return s
-def savukanava(): return [kanava('kanava', 10, seed=1), kanava('kanava_b', 10, seed=2), kanava('kanava_t', 10, gate=0, seed=3), kanava('kanava_haara', 10, seed=4, start=KW + .34), kanava_aukko(), kanava_ramppi('kanava_ramppi', seed=5), kanava_paa()]
+def savukanava(): return [kanava('kanava', 10, seed=1), kanava('kanava_b', 10, seed=2), kanava('kanava_l', 10, seed=6, light=True), kanava('kanava_t', 10, gate=0, seed=3), kanava('kanava_haara', 10, seed=4, start=KW + .34), kanava_aukko(), kanava_ramppi('kanava_ramppi', seed=5), kanava_paa()]
 # ------------------------------------------------------------------ chimneys
 def pipe_(b, z0, z1, r0, r1, th, seg=22, mat='palob', inn='soot', rag=0, seed=0, M=None, bands=True, uvz=0):
     """Round brick shaft from z0 to z1, open at both ends. rag = how ragged the upper end is."""
