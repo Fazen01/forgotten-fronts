@@ -1,41 +1,94 @@
 import { clamp01, lerp, smoothstep } from '../core/math';
 import { noise } from './Land';
 import { block, hollow, smax, smin, vault, type Clay, type Hollow } from './clay';
-/** The four places of the desert map that are cut out of clay and rock: the houses dug into the hill, the ksar, the rock arch and the Roman cistern. All numbers in metres. */
+/** The four places of the desert map that are cut out of clay and rock: the houses dug into the hill, the ksar, the old watchtower and the Roman cistern. All numbers in metres. */
 const { hypot, abs, max, min, sin, cos, atan2, floor, sqrt, PI } = Math;
 export const PLAIN = 6;
 
-// ------------------------------------------------------------------ The Pit Houses: a bare hill with round courtyards in it
+// ------------------------------------------------------------------ The Pit Houses: a bare hill with round courtyards sunk into it, as in Matmata
 export const HILL = { x: -88, z: 0, rx: 31, rz: 28, top: 13.1, floor: 6.05 } as const;
-/** Courtyards: x, z from the middle of the hill, radius. */
-export const PITS = [{ x: 0, z: 1, r: 5.8 }, { x: -13, z: -8.5, r: 4.7 }, { x: 13.5, z: -9, r: 4.7 }, { x: 12, z: 11.5, r: 4.4 }] as const;
+/** Courtyards: x, z from the middle of the hill, radius. The first is the big one with the flag and the stair. */
+export const PITS = [{ x: 0, z: 1, r: 5.9 }, { x: -13, z: -8.5, r: 4.7 }, { x: 13.5, z: -9, r: 4.7 }, { x: 12, z: 11.5, r: 4.5 }] as const;
 const way = (ax: number, az: number, bx: number, bz: number, half = 0.98, spring = 1.42): Hollow => ({ ax, az, bx, bz, half, spring, y: HILL.floor });
-/** Dark passages: three from the foot of the hill, three between the courtyards. */
-export const GALLERIES: readonly Hollow[] = [way(-34, -5.4, -13, -8.5), way(34, -7.6, 13.5, -9), way(13.4, 32, 12, 11.5), way(-13, -8.5, 0, 1), way(13.5, -9, 0, 1), way(12, 11.5, 0, 1)];
+/** Dark passages: three from the foot of the hill, three between the courtyards; then narrower ones that lead on from the rooms, so that hardly any room is a dead end. */
+export const GALLERIES: readonly Hollow[] = [way(-34, -5.4, -13, -8.5), way(34, -7.6, 13.5, -9), way(13.4, 32, 12, 11.5), way(-13, -8.5, 0, 1), way(13.5, -9, 0, 1), way(12, 11.5, 0, 1), way(-13, -8.5, -0.2, -8.1, 0.82, 1.36), way(-0.2, -8.1, 13.5, -9, 0.82, 1.36), way(-12.7, 0.4, -10.4, 4.4, 0.8, 1.36), way(17.8, -1.3, 13.0, 9.4, 0.82, 1.36)];
 /** A room off a courtyard: which one, the direction it lies in (degrees, 0 = east, 90 = south), how long and wide. */
-export const ROOMS = [[0, 96, 4.6, 1.55], [0, -92, 4.4, 1.5], [0, 162, 5, 1.6], [1, -88, 4, 1.5], [1, 88, 4.2, 1.4], [2, -80, 4, 1.5], [2, 60, 3.6, 1.3], [3, -8, 4.4, 1.5]] as const;
-const DOORS: Hollow[] = [], CELLS: Hollow[] = []; for (const [p, a, L, w] of ROOMS) { const { x, z, r } = PITS[p], c = cos((a * PI) / 180), s = sin((a * PI) / 180); DOORS.push(way(x + c * (r - 0.8), z + s * (r - 0.8), x + c * (r + 1.4), z + s * (r + 1.4), 0.68, 1.42)); CELLS.push(way(x + c * (r + 0.95), z + s * (r + 0.95), x + c * (r + 0.95 + L), z + s * (r + 0.95 + L), w, 1.3)); }
+export const ROOMS = [[0, 96, 5, 1.75], [0, -92, 4.9, 1.75], [0, 162, 5, 1.7], [1, -88, 4.4, 1.65], [1, 88, 4.3, 1.5], [2, -80, 4.2, 1.6], [2, 60, 3.6, 1.4], [3, 165, 3.8, 1.5]] as const;
+const DOORS: Hollow[] = [], CELLS: Hollow[] = []; for (const [p, a, L, w] of ROOMS) { const { x, z, r } = PITS[p], c = cos((a * PI) / 180), s = sin((a * PI) / 180); DOORS.push(way(x + c * (r - 1), z + s * (r - 1), x + c * (r + 1.4), z + s * (r + 1.4), 0.68, 1.42)); CELLS.push(way(x + c * (r + 0.95), z + s * (r + 0.95), x + c * (r + 0.95 + L), z + s * (r + 0.95 + L), w, 1.3)); }
 /** The stair in the wall of the big courtyard: from this angle round to that one, up to the top of the hill. */
 export const STEPS = { a0: -23, a1: 86, r0: 5.6, r1: 7.05 } as const;
-export const hillTop = (x: number, z: number) => { const u = x - HILL.x, v = z - HILL.z, a = atan2(v / HILL.rz, u / HILL.rx), s = ((abs(u) / HILL.rx) ** 2.6 + (abs(v) / HILL.rz) ** 2.6) ** (1 / 2.6) * (1 + 0.05 * sin(a * 3 + 1) + 0.035 * noise(x / 9, z / 9, 301)); return PLAIN - 0.9 + (HILL.top - PLAIN + 0.9) * (1 - smoothstep(0.6, 1.04, s)) + 0.22 * noise(x / 6, z / 6, 302) + 0.1 * noise(x / 2.2, z / 2.2, 303); };
+/** Little store rooms high up in the walls, reached by a rope only: courtyard, direction, how high. */
+const LOFTS = [[0, 121, 3.5], [0, -172, 3.75], [0, -118, 3.45], [0, -62, 3.7], [1, -44, 3.4], [1, 62, 3.6], [1, 134, 3.35], [1, -138, 3.65], [2, -30, 3.5], [2, 108, 3.6], [2, -140, 3.4], [3, 128, 3.5], [3, -100, 3.6], [3, 206, 3.35]] as const;
+/** Benches of clay along the walls: courtyard, from this direction to that one. */
+const BENCHES = [[1, -72, -18], [2, 84, 122], [3, 104, 142]] as const;
+/** On the southern side of the last courtyard the wall has come down: a ramp of earth leads up over it and out onto the slope. */
+export const BREACH = { p: 3, deg: 21, from: 2.6, to: 15.5, high: 1.35 } as const;
+const HERMIT = { x: -15.5, z: 10.5 } as const; /** The tomb of a holy man on top of the hill: a white dome one sees from both camps. */ export const TOMB = { x: HILL.x + HERMIT.x, z: HILL.z + HERMIT.z, y: 13.0 } as const;
+export const hillTop = (x: number, z: number) => { const u = x - HILL.x, v = z - HILL.z, a = atan2(v / HILL.rz, u / HILL.rx), s = ((abs(u) / HILL.rx) ** 2.6 + (abs(v) / HILL.rz) ** 2.6) ** (1 / 2.6) * (1 + 0.05 * sin(a * 3 + 1) + 0.035 * noise(x / 9, z / 9, 301)), y = PLAIN - 0.9 + (HILL.top - PLAIN + 0.9) * (1 - smoothstep(0.6, 1.04, s)) + 0.22 * noise(x / 6, z / 6, 302) + 0.1 * noise(x / 2.2, z / 2.2, 303), d = hypot(u - HERMIT.x, v - HERMIT.z); return d < 6 ? lerp(TOMB.y, y, smoothstep(3.6, 6, d)) : y; };
 const climb = (deg: number) => { const L = ((STEPS.a1 - STEPS.a0) * PI * 6.3) / 180, u = ((deg - STEPS.a0) * PI * 6.3) / 180, up = (HILL.top - HILL.floor) / L, rise = 0.27, y = clamp01(u / L) * L * up, k = floor(y / rise), t = y / rise - k; return HILL.floor + lerp(y, (k + smoothstep(0.35, 1, t)) * rise, 0.6); };
+/** Difference of two directions in degrees, -180 to 180. */ const turn = (a: number, b: number) => ((((a - b + 180) % 360) + 360) % 360) - 180;
+/** How far a spot is from the wall of a courtyard, seen from above; less than 0 = inside. They were dug by hand and are not quite round. */
+const rim = (i: number, u: number, v: number) => { const p = PITS[i], r = hypot(u - p.x, v - p.z), a = atan2(v - p.z, u - p.x), still = i ? 1 : smoothstep(-40, -60, turn((a * 180) / PI, 32)) + smoothstep(68, 88, turn((a * 180) / PI, 32)) /* where the stair is the wall stays as it was worked out */; return r - p.r * (1 + still * (0.030 * sin(2 * a + i * 1.7) + 0.022 * sin(3 * a + i * 2.3) + 0.012 * sin(5 * a + i))); };
+/** Whitewashed fronts where the three passages leave the hill, so that one sees from the camp where the way in is: middle, and the direction that leads in. */
+export const MOUTHS = GALLERIES.slice(0, 3).map((g) => { const L = hypot(g.bx - g.ax, g.bz - g.az), c = (g.bx - g.ax) / L, s = (g.bz - g.az) / L; let u = 0; while (u < L && hillTop(HILL.x + g.ax + c * u, HILL.z + g.az + s * u) < HILL.floor + 0.8) u += 0.1; return { x: g.ax + c * u, z: g.az + s * u, c, s }; });
+/** Before each of them a yard is cut into the slope: how deep and how wide to each side. */ const FORE = { deep: 5.5, wide: 5.1 } as const;
+const along = (m: (typeof MOUTHS)[number], u: number, v: number): [number, number] => [(u - m.x) * m.c + (v - m.z) * m.s, (u - m.x) * m.s - (v - m.z) * m.c];
+const fore = (m: (typeof MOUTHS)[number], u: number, v: number) => { const [a, b] = along(m, u, v); return a > -9 ? ((max(0, a) / FORE.deep) ** 2.6 + (abs(b) / (FORE.wide + 0.35 * max(0, -a))) ** 2.6) ** (1 / 2.6) * 5.2 - 5.2 : 9; };
+/** Rooms in these fronts, beside the way in: which front, which side. */
+const SIDES_ = [[0, 1], [0, -1], [1, -1], [2, 1], [2, -1]] as const, HUTS = SIDES_.map(([i, k]) => { const m = MOUTHS[i], at = (a: number, b: number): [number, number] => [m.x + m.c * a + m.s * b, m.z + m.s * a - m.c * b], [ax, az] = at(4.0, 3.05 * k), [bx, bz] = at(6.1, 3.75 * k), [cx, cz] = at(5.7, 3.62 * k), [dx, dz] = at(9.0, 4.75 * k); return { door: way(ax, az, bx, bz, 0.66, 1.38), cell: way(cx, cz, dx, dz, 1.45, 1.22), eye: at(5.0, 1.75 * k), m }; });
+/** For what stands in them: the door and the far end of every such room, in world measures, and which way it leads. */
+export const FRONT_ROOMS = HUTS.map(({ cell: g }) => { const L = hypot(g.bx - g.ax, g.bz - g.az); return { x: HILL.x + g.ax, z: HILL.z + g.az, c: (g.bx - g.ax) / L, s: (g.bz - g.az) / L, L, w: g.half }; });
+/** Along the ramp of the fallen wall, and beside it; and how high the earth lies there over the floor of the yard. */
+const slide = (u: number, v: number): [number, number] => { const p = PITS[BREACH.p], a = (BREACH.deg * PI) / 180, x = u - p.x, z = v - p.z; return [x * cos(a) + z * sin(a), -x * sin(a) + z * cos(a)]; };
+const heapY = (r: number, s: number, u: number, v: number) => BREACH.high * smoothstep(BREACH.from, 6.6, r) * (1 - smoothstep(9.5, 14.5, r)) + 0.10 * noise(u / 0.9, v / 0.9, 307) * smoothstep(3, 5, r) + 0.12 * max(0, abs(s) - 0.9);
+const inBreach = (u: number, y: number, v: number) => { const [r, s] = slide(u, v); if (r < 1 || r > BREACH.to + 2 || abs(s) > 6) return 9; const Y = y - HILL.floor, w = 1.55 + 0.30 * max(0, Y - 0.6) + 0.45 * noise(r / 1.7, Y / 1.5, 308) + 0.05 * max(0, r - 8) + 0.9 * smoothstep(10, 14, r); return max(abs(s) - w, (heapY(r, s, u, v) - Y) * 0.85, r - BREACH.to, 1.5 - r); };
+/** A shaft that lets light into a room. */ const LIGHTS = [[CELLS[1], 0.72], [CELLS[0], 0.6], [CELLS[3], 0.55]].map(([g, t]) => { const h = g as Hollow, q = t as number; return [lerp(h.ax, h.bx, q), lerp(h.az, h.bz, q)] as const; });
+const bench = (u: number, y: number, v: number) => { let d = 9; const C = column(u, v); for (const [i, a, b] of BENCHES) { const p = PITS[i], w = (C.turns[i] * 180) / PI, e = C.rims[i]; if (e < -1.4 || e > 0.6) continue; d = min(d, block(e + 0.02, y - HILL.floor - 0.09, (turn(w, (a + b) / 2) * PI * p.r) / 180, 0.44, 0.30, ((b - a) * PI * p.r) / 360, 0.08)); } return d; };
+/** Everything about a spot that does not depend on the height, kept for the row that is being worked on: the formula is asked many times above the same spot. */
+interface Near { h: Hollow; s: number; e: number; t: number; L: number; k: 0 | 1 | 2 }
+interface Column { rims: number[]; turns: number[]; fores: number[]; abs: [number, number][]; near: Near[]; lofts: [number, number, number, number][]; r: number; s: number; wave: number; light: number; edge: number[] }
+const ALL_HOLLOWS: readonly (readonly [Hollow, 0 | 1 | 2])[] = [...GALLERIES.map((g) => [g, 0] as const), ...DOORS.map((g) => [g, 1] as const), ...HUTS.map((h) => [h.door, 1] as const), ...CELLS.map((g) => [g, 2] as const), ...HUTS.map((h) => [h.cell, 2] as const)];
+const row = { v: NaN, list: new Map<number, Column>() };
+const column = (u: number, v: number): Column => {
+  if (row.v !== v) { row.v = v; row.list.clear(); } let c = row.list.get(u); if (c) return c; const near: Near[] = [];
+  for (const [h, k] of ALL_HOLLOWS) { const dx = h.bx - h.ax, dz = h.bz - h.az, L = hypot(dx, dz), t = ((u - h.ax) * dx + (v - h.az) * dz) / L, s = ((u - h.ax) * dz - (v - h.az) * dx) / L, e = abs(t - L / 2) - L / 2; if (e < 1.7 && abs(s) < h.half + 1.7) near.push({ h, s, e, t, L, k }); }
+  const rims = PITS.map((_, i) => rim(i, u, v)), turns = PITS.map((p) => atan2(v - p.z, u - p.x)), lofts: Column['lofts'] = []; for (const [i, deg, up] of LOFTS) { const p = PITS[i], a = (deg * PI) / 180, x = (u - p.x) * cos(a) + (v - p.z) * sin(a), s = -(u - p.x) * sin(a) + (v - p.z) * cos(a); if (abs(s) < 1.8 && x > 2 && x < p.r + 2.9) lofts.push([x - p.r, s, up, i]); }
+  const [r, s] = slide(u, v); let light = 9; for (const [x, z] of LIGHTS) light = min(light, hypot(u - x, v - z) - 0.33);
+  c = { rims, turns, fores: MOUTHS.map((m) => fore(m, u, v)), abs: MOUTHS.map((m) => along(m, u, v)), near, lofts, r, s, light, wave: 0.25 * noise(u / 3, v / 3, 309), edge: rims.map((e, i) => (e < 2.2 ? max(0, noise(turns[i] * PITS[i].r * 1.25, i * 3 + 0.4, 310) - 0.12) : 0)) }; row.list.set(u, c); return c;
+};
 const inHill = (u: number, y: number, v: number) => {
-  let c = 9; const wob = 0.09 * noise(u / 1.6, v / 1.6 + y / 2.1, 304) + 0.05 * noise(u / 0.7 + y, v / 0.7, 305);
-  for (const p of PITS) c = min(c, hypot(u - p.x, v - p.z) - p.r - 0.035 * (y - HILL.floor) + wob);
-  for (const g of GALLERIES) c = smin(c, hollow(g, u, y, v) + wob * 0.7, 0.22); for (const g of DOORS) c = smin(c, hollow(g, u, y, v), 0.12); for (const g of CELLS) c = smin(c, hollow(g, u, y, v) + wob * 0.5, 0.1);
-  { const p = PITS[0], r = hypot(u - p.x, v - p.z), a = (atan2(v - p.z, u - p.x) * 180) / PI; if (r > 4.5 && r < 9) { const d = max(abs(r - (STEPS.r0 + STEPS.r1) / 2) - (STEPS.r1 - STEPS.r0) / 2, ((abs(a - (STEPS.a0 + STEPS.a1) / 2) - (STEPS.a1 - STEPS.a0) / 2) * PI * 6.3) / 180, (climb(a) - y) * 0.84); c = min(c, d); } }
+  const C = column(u, v), Y = y - HILL.floor, wob = 0.07 * noise(u / 1.6, v / 1.6 + y / 2.1, 304) + 0.04 * noise(u / 0.7 + y, v / 0.7, 305), bed = Y > 1.9 ? 0.075 * noise(Y * 1.9 + C.wave, 5.1, 306) * smoothstep(1.9, 2.6, Y) : 0 /* harder and softer layers of the earth */; let c = 9;
+  C.rims.forEach((e, i) => { if (e < 2.2) c = min(c, e - 0.030 * Y - 0.16 * C.edge[i] * smoothstep(3.2, 6.8, Y) /* the rain has washed runnels into the upper edge */ + wob + bed); });
+  for (const e of C.fores) if (e < 2) c = min(c, e - 0.05 * Y + wob * 0.8 + bed * 0.7);
+  for (const { h, s, e, t, L, k } of C.near) { const a = vault(s, Y, h.half, h.spring), m = max(a, e); let d = max(m > 0 ? hypot(max(a, 0), max(e, 0)) : m, -Y); if (k === 2) { d += wob * 0.4; if (h.half > 1.47 || L < 4) d = min(d, block(abs(t - L * 0.52) - 0.95, Y - 1.32, abs(s) - h.half, 0.36, 0.27, 0.34, 0.06)); /* shelves in the walls */ } c = smin(c, k ? d : d + wob * 0.6, k ? 0.08 : 0.16); }
+  for (const [x, s, up] of C.lofts) c = smin(c, max(vault(s, Y - up, 0.46, 0.66), up - Y, abs(x) - 1.35), 0.06);
+  /* two small windows over each front door */ C.abs.forEach(([a, b], i) => { if (C.fores[i] < 2.4) c = min(c, block(abs(b) - 1.7, Y - 3.15, a - 5.4, 0.27, 0.34, 0.7, 0.05)); });
+  if (C.light < 2) c = min(c, max(C.light, 2.4 - Y));
+  { const p = PITS[0], r = hypot(u - p.x, v - p.z), a = (C.turns[0] * 180) / PI; if (r > 4.5 && r < 9) { const d = max(abs(r - (STEPS.r0 + STEPS.r1) / 2) - (STEPS.r1 - STEPS.r0) / 2, ((abs(a - (STEPS.a0 + STEPS.a1) / 2) - (STEPS.a1 - STEPS.a0) / 2) * PI * 6.3) / 180, (climb(a) - y) * 0.84); c = min(c, d); } }
+  if (C.r > 1 && abs(C.s) < 6) c = smin(c, inBreach(u, y, v), 0.2);
   return max(c, HILL.floor - y);
 };
-/** Whitewashed gates where the three passages leave the hill, so that one sees from the camp where the way in is: middle, and the direction that leads in. */
-export const MOUTHS = GALLERIES.slice(0, 3).map((g) => { const L = hypot(g.bx - g.ax, g.bz - g.az), c = (g.bx - g.ax) / L, s = (g.bz - g.az) / L; let u = 0; while (u < L && hillTop(HILL.x + g.ax + c * u, HILL.z + g.az + s * u) < HILL.floor + 0.8) u += 0.1; return { x: g.ax + c * u, z: g.az + s * u, c, s }; });
-const gate = (u: number, y: number, v: number) => { let d = 9; for (const m of MOUTHS) { const a = (u - m.x) * m.c + (v - m.z) * m.s, b = (u - m.x) * m.s - (v - m.z) * m.c, Y = y - HILL.floor, wob = 0.03 * noise(b / 0.8, Y / 0.8, 306); /* a front wall with rounded shoulders and a little step in the middle, behind it a vault that disappears in the slope, and a low cheek on each side of the way */
-  d = min(d, block(a - 0.1, Y - 0.95, b, 0.36, 2.0, 1.95, 0.2) + wob, block(a - 0.1, Y - 1.2, b, 0.33, 2.12, 1.0, 0.18) + wob, max(vault(b, Y, 1.5, 1.42), abs(a - 3) - 2.9) + wob, block(a + 1.2, Y - 0.05 - 0.26 * a, abs(b) - 1.62, 1.35, 0.95, 0.27, 0.16) + wob); } return d; };
+/** Low walls round the edges, so that nobody walks over them in the dark. They have gaps, one of them at the head of the stair. */
+const parapet = (u: number, y: number, v: number, t: number) => {
+  const up = y - t; if (up > 1.1 || up < -1.6) return 9; let d = 9; const C = column(u, v); const high = 0.52 + 0.06 * noise(u / 0.9, v / 0.9, 311);
+  PITS.forEach((_, i) => { const e = C.rims[i] - 0.030 * (y - HILL.floor); if (e < -0.4 || e > 2.6) return; const a = (C.turns[i] * 180) / PI, stair = i ? 0 : smoothstep(62, 58, abs(turn(a, 34))), o = i ? 0.5 : lerp(0.5, 1.85, stair), hole = i ? 0.16 + 0.2 * noise(a / 26 + i * 9, 1.5, 312) : noise(a / 22, 4.5, 312) * 0.5 + 0.25; let g = max(abs(e - o) - 0.19, up - high, -up - 1.5, (0.06 - hole) * 6); if (!i) g = max(g, 1.4 - abs(turn(a, 92)) * 0.1); if (i === BREACH.p) g = max(g, 2.6 - abs(C.s)); d = min(d, g); });
+  MOUTHS.forEach((_, i) => { const e = C.fores[i] - 0.05 * (y - HILL.floor); if (e < -0.4 || e > 1.4) return; const [a] = C.abs[i]; d = min(d, max(abs(e - 0.42) - 0.18, up - high + 0.1, -up - 1.5, 1.1 - a)); });
+  return d;
+};
+/** What is built before the earth: a thick white frame round each way in, with a step in the middle. */
+const frame = (u: number, y: number, v: number) => { let d = 9; const C = column(u, v), Y = y - HILL.floor; for (let i = 0; i < MOUTHS.length; i++) { const e = C.fores[i], [a, b] = C.abs[i]; if (a < 3 || abs(b) > 2.2 || Y > 3.2) continue; const wob = 0.02 * noise(b / 0.8, Y / 0.8, 313); d = min(d, max(min(block(Y, b, 0, 2.72, 1.52, 1, 0.1), block(Y, b, 0, 2.95, 0.72, 1, 0.1)), abs(e + 0.02 - 0.05 * Y) - 0.20, -vault(b, Y, 0.94, 1.40)) + wob); } return d; };
+const white = (u: number, y: number, v: number) => {
+  let d = 9; const Y = y - HILL.floor; for (const g of [...DOORS, ...CELLS, ...HUTS.map((h) => h.cell), ...HUTS.map((h) => h.door)]) d = min(d, hollow(g, u, y, v) - (g.half > 1 ? 0.45 : 0.14)); for (const g of [...DOORS, ...HUTS.map((h) => h.door)]) d = min(d, hollow({ ...g, half: 1.05, spring: 1.62 }, u, y, v) - 0.05);
+  for (const [i, deg, up] of LOFTS) { const p = PITS[i], a = (deg * PI) / 180, x = (u - p.x) * cos(a) + (v - p.z) * sin(a), s = -(u - p.x) * sin(a) + (v - p.z) * cos(a); d = min(d, max(vault(s, Y - up, 0.66, 0.70), up - 0.18 - Y, abs(x - p.r) - 1.2)); }
+  /* the lower part of the walls in two of the courtyards, and of the fronts */ for (const i of [0, 2]) { const e = rim(i, u, v), a = atan2(v - PITS[i].z, u - PITS[i].x); d = min(d, max(e - 0.5, Y - 1.95 - 0.22 * noise(a * 2.2, i, 314))); } for (const m of MOUTHS) { const [a, b] = along(m, u, v); d = min(d, max(fore(m, u, v) - 0.6, Y - 2.55 - 0.3 * noise(b / 1.7, 2, 314), 1.2 - a)); }
+  return min(d, frame(u, y, v) - 0.05, bench(u, y, v) - 0.06, y > hillTop(u + HILL.x, v + HILL.z) - 0.2 && min(rim(0, u, v), rim(2, u, v), ...MOUTHS.map((m) => fore(m, u, v))) < 2.6 ? parapet(u, y, v, hillTop(u + HILL.x, v + HILL.z)) - 0.1 : 9);
+};
 export const pits: Clay = {
-  key: 'pits', dark: [0.52, 0.34], lo: [HILL.x - 35, 5.2, HILL.z - 32], hi: [HILL.x + 35, 14.6, HILL.z + 32], step: 0.17, tris: 22000,
-  f: (x, y, z) => { const t = hillTop(x, z), u = x - HILL.x, v = z - HILL.z, d = min((y - t) * 0.72, gate(u, y, v)); if (d > 0.6) return d; return smax(d, -inHill(u, y, v), 0.16); },
+  key: 'pits', dark: [0.52, 0.34], lo: [HILL.x - 35, 5.2, HILL.z - 32], hi: [HILL.x + 35, 14.6, HILL.z + 32], step: 0.155, tris: 31000,
+  f: (x, y, z) => { const t = hillTop(x, z), u = x - HILL.x, v = z - HILL.z, wall = parapet(u, y, v, t), d = min((y - t) * 0.72, wall); if (d > 0.6) return d; return min(smax(d, -inHill(u, y, v), 0.1), frame(u, y, v), bench(u, y, v)); },
   hollow: (x, z) => { const u = x - HILL.x, v = z - HILL.z; let c = 9; for (const y of [6.4, 7.4, 9, 11, 12.6]) c = min(c, inHill(u, y, v)); return c < 1.35; },
-  mat: (x, y, z, _nx, ny) => { if (y > HILL.floor + 0.12 && gate(x - HILL.x, y, z - HILL.z) < 0.1 && y > hillTop(x, z) - 0.2) return 'clay'; if (ny > 0.62 && y > hillTop(x, z) - 0.35) return 'hillclay'; return ny > (y < HILL.floor + 0.12 ? 0.3 : 0.7) ? 'earthfloor' : 'clay'; },
-  /* the rooms are white inside, and so is a band round every door */ paint: (x, y, z) => { const u = x - HILL.x, v = z - HILL.z; let d = 9; for (const g of [...DOORS, ...CELLS]) d = min(d, hollow(g, u, y, v) - 0.14); for (const g of DOORS) d = min(d, hollow({ ...g, half: 1.05, spring: 1.62 }, u, y, v) - 0.05); return min(d, gate(u, y, v) - 0.12); },
+  mat: (x, y, z, _nx, ny) => { const u = x - HILL.x, v = z - HILL.z, t = hillTop(x, z); if (parapet(u, y, v, t) < 0.06 || (y > HILL.floor + 0.12 && frame(u, y, v) < 0.06) || bench(u, y, v) < 0.05) return 'clay'; if (ny > 0.3 && inBreach(u, y + 0.3, v) < 0.1) { const [r] = slide(u, v); if (r > 3.6 && r < 14) return 'clayrubble'; } if (ny > 0.62 && y > t - 0.35) return 'hillclay'; return ny > (y < HILL.floor + 0.12 ? 0.3 : 0.7) ? 'earthfloor' : 'clay'; },
+  paint: (x, y, z) => white(x - HILL.x, y, z - HILL.z),
 };
 
 // ------------------------------------------------------------------ The Ksar: vaulted store cells round a yard, up to three floors
@@ -43,7 +96,7 @@ export const KSAR = { x: 0, z: 0, hx: 17, hz: 12.5, yx: 10.5, yz: 6, floor: 13.2
 const K = KSAR, F = [K.floor, K.floor + K.storey, K.floor + 2 * K.storey, K.floor + 3 * K.storey] as const, PITCH = 2.9;
 /** Cells along the long sides: number of the cell from -5 to 5. */ const cellAt = (x: number) => max(-5, min(5, Math.round(x / PITCH))) * PITCH;
 /** Ways up in the yard: along the northern front at its western end, along the southern front from the middle to the west; and one flight cut into the first floor of the northern side. */
-export const RAMPS = [{ x0: -9.9, x1: -4.9, z: -5.2, y0: F[0], y1: F[1], land: 0.95 }, { x0: -2.6, x1: -7.6, z: 5.2, y0: F[0], y1: F[1], land: 1.75 }, { x0: 10.0, x1: 5.0, z: -7.95, y0: F[1], y1: F[2], land: 0 }] as const;
+export const RAMPS = [{ x0: -9.9, x1: -4.9, z: -5.2, y0: F[0], y1: F[1], land: 0.95 }, { x0: -3.65, x1: -8.65, z: 5.2, y0: F[0], y1: F[1], land: 1.7 }, { x0: 10.0, x1: 5.0, z: -7.95, y0: F[1], y1: F[2], land: 0 }] as const;
 const rampY = (r: (typeof RAMPS)[number], x: number) => { const t = (x - r.x0) / (r.x1 - r.x0), L = abs(r.x1 - r.x0), y = clamp01(t) * (r.y1 - r.y0), rise = 0.275, k = floor(y / rise), q = y / rise - k; void L; return r.y0 + lerp(y, (k + smoothstep(0.3, 1, q)) * rise, 0.5); };
 /** The heap of rubble where the south-eastern corner has fallen, up to the roof, and the one in the breach. */
 const heap = (x: number, z: number) => { const so = (t: number) => 0.5 * (t + hypot(t, 1.7)); /* no sharp ridges: stones roll */ const a = -smax(-(F[2] + 0.30 - 0.16 * max(0, 9.2 - x)), -(F[2] + 1.0 - 0.50 * so(x - 8.2) - 0.42 * so(7.8 - z) - 0.80 * so(z - 9.0) - 0.35 * max(0, z - 12.3) + 0.30 * noise(x / 3.4, z / 3.4, 310) * smoothstep(8.5, 11, x)), 0.5) - 0.95 * max(0, 9.2 - x) * smoothstep(12.1, 13.0, z) /* outside the wall it runs out before the ground falls away */ - 0.74 * max(0, 8.6 - x) * (1 - smoothstep(3.6, 7.4, z)) /* it has slid out into the yard */ + 0.08 * noise(x / 1.3, z / 1.3, 311), b = K.floor + 1.15 - 0.40 * max(0, abs(x - 14.2) - 2) - 0.30 * abs(z - 0.4) + 0.14 * noise(x / 1.2, z / 1.2, 312); return max(a, b); };
@@ -72,15 +125,45 @@ export const ksar: Clay = {
   mat: (x, y, z, _nx, ny) => { if (y < heap(x, z) + (y > F[2] - 0.35 ? 0.07 : 0.12) && x > (z < 6 ? 1.6 : y > F[2] - 0.35 ? 5.7 : 5) && y > K.floor + 0.08) return ny > 0.45 ? 'clayrubble' : 'ksarclay'; /* bricks lie all about the foot of it */ if (ny > 0.6 && ((x > K.hx - 0.4 && z > -7) || (z > K.hz - 0.4 && x > 1)) && y < K.floor + 1.2) return 'clayrubble'; const inside = max(abs(x) - K.hx + 0.5, abs(z) - K.hz + 0.5) < 0 && (abs(z) > K.yz + 0.35 || abs(x) > K.yx + 0.35); return ny > 0.75 ? 'earthfloor' : inside && y < F[3] - 0.45 ? 'clayroom' : 'ksarclay'; },
 };
 
-// ------------------------------------------------------------------ The Arch on the ridge
-export const ARCH = { x: 16, z: -74, dx: 0.982, dz: -0.189, foot: 17, half: 4.7, high: 6.7 } as const;
-export const alongArch = (x: number, z: number): [number, number] => { const a = x - ARCH.x, b = z - ARCH.z; return [a * ARCH.dx + b * ARCH.dz, -a * ARCH.dz + b * ARCH.dx]; };
-const arch_ = (x: number, y: number, z: number) => {
-  const [u, v] = alongArch(x, z), Y = y - ARCH.foot, wild = 0.42 * noise(x / 3.1, z / 3.1 + y / 2.7, 331) + 0.2 * noise(x / 1.2 + y / 1.5, z / 1.2, 332) + 0.09 * noise(x / 0.5, z / 0.5 + y / 0.6, 333), layer = 0.30 * noise(Y * 1.15 + 0.12 * u, 3.3, 334) + 0.14 * noise(Y * 3.1 + 0.2 * u, 7.1, 335);
-  const top = 9.5 * (1 - (u / 19.5) ** 2) + 0.22 * noise(u / 2.4, v / 2.4, 336), wide = 1.75 + 0.15 * max(0, top - Y) + 0.55 * smoothstep(5, 9, abs(u)) + layer, hole = (hypot(u / (ARCH.half + 0.35 * noise(Y / 2, 1, 337)), max(0, Y + 0.4) / (ARCH.high + 0.4)) - 1) * 4.2;
-  return smax(smax((Y - top) * 0.8, abs(v) - wide + wild * 0.8, 0.45), -hole - wild * 0.5, 0.4) + 0.0 * wild;
+// ------------------------------------------------------------------ The Watchtower on the ridge: a square tower of the Roman frontier, half fallen, in a yard of dry walls
+export const TOWER = { x: 16, z: -77.5, dx: 0.982, dz: -0.189, foot: 19.2, half: 4.6, up: 3.9 } as const;
+/** From the middle of the tower: along its front (u, to the east) and out of its front door (v, to the south); and back. */
+export const inTower = (x: number, z: number): [number, number] => { const a = x - TOWER.x, b = z - TOWER.z; return [a * TOWER.dx + b * TOWER.dz, -a * TOWER.dz + b * TOWER.dx]; };
+export const atTower = (u: number, v: number): [number, number] => [TOWER.x + u * TOWER.dx - v * TOWER.dz, TOWER.z + u * TOWER.dz + v * TOWER.dx];
+/** The wall round the yard: middle, half sizes, how round the corners are. */
+export const YARD = { u: 0, v: 3.4, a: 13, b: 12.2, r: 4 } as const;
+/** Openings in it: a point in the gap and its half width. */
+export const GAPS = [[-0.6, 15.6, 1.5], [-13, 5.4, 1.4], [13, 1.2, 1.5], [3.4, -8.8, 1.3], [11.8, 14.4, 1.4], [-11.8, -7.6, 1.4]] as const;
+/** The stair on the western side: from the front to the back, up to the floor that is left. */
+const FLIGHT = { v0: 5.6, v1: -1.3, land: -3.0, u0: -6.15, u1: -4.35 } as const;
+const flightY = (v: number) => { const L = FLIGHT.v0 - FLIGHT.v1, t = clamp01((FLIGHT.v0 - v) / L), y = t * TOWER.up, rise = 0.26, k = floor(y / rise), q = y / rise - k; return lerp(y, (k + smoothstep(0.35, 1, q)) * rise, 0.55); };
+/** What came down at the south-eastern corner lies there as a slope of stones. */
+const scree = (u: number, v: number) => { const d = (u + v) * 0.7071 - 5.3, s = max(0, abs(u - v) * 0.7071 - 0.9), out = 0.5 * (d + hypot(d, 0.9)); return min(TOWER.up + 0.08, TOWER.up + 0.45 - hypot(0.535 * out, 0.84 * s) + 0.34 * noise(u / 1.9, v / 1.9, 351) * smoothstep(0, 1.6, d)) + 0.17 * noise(u / 0.75, v / 0.75, 352) * smoothstep(-0.6, 0.4, d); };
+/** How high the wall still stands, going round it: the western side from -1 (front) to 1 (back), the northern one from there to 3, the eastern one to 5, the front to 7. */
+const CROWN: readonly (readonly [number, number])[] = [[-1.0, 4.75], [-0.62, 4.85], [-0.48, 6.2], [-0.05, 7.0], [0.5, 7.0], [1.0, 9.4], [1.35, 8.9], [1.6, 7.1], [2.5, 6.7], [2.9, 7.7], [3.25, 7.2], [3.45, 5.0], [4.3, 4.85], [4.55, 5.6], [4.8, 4.0], [5.0, 3.2], [5.3, 3.4], [5.62, 5.3], [5.8, 4.85], [7.0, 4.75]];
+const ringAt = (u: number, v: number) => { const h = TOWER.half; return -u >= abs(v) ? -v / h : -v >= abs(u) ? 2 + u / h : u >= abs(v) ? 4 + v / h : 6 - u / h; };
+const crown = (u: number, v: number) => { const q = ringAt(u, v); let i = 0; while (i + 2 < CROWN.length && CROWN[i + 1][0] < q) i++; const [a, ya] = CROWN[i], [b, yb] = CROWN[i + 1], y = lerp(ya, yb, clamp01((q - a) / (b - a))) + 0.35 * noise(u / 1.1, v / 1.1, 353), k = floor(y / 0.42), f = y / 0.42 - k; return lerp(y, (k + smoothstep(0.35, 0.65, f)) * 0.42, 0.85); };
+const yardEdge = (u: number, v: number) => { const a = abs(u - YARD.u) - YARD.a + YARD.r, b = abs(v - YARD.v) - YARD.b + YARD.r; return (a > 0 && b > 0 ? hypot(a, b) : max(a, b)) - YARD.r + 0.35 * noise(u / 5, v / 5, 354); };
+const tower_ = (x: number, y: number, z: number) => {
+  const [u, v] = inTower(x, z), Y = y - TOWER.foot, T = TOWER, m = max(abs(u), abs(v)); if (Y > 10.4) return Y - 9.9; const wob = 0.035 * noise(u / 0.55 + v / 0.7, Y / 0.5, 355) + 0.05 * noise(u / 1.7, v / 1.7 + Y / 1.9, 356); let d = 9;
+  if (m < T.half + 2.6) {
+    const out = m - T.half + 0.03 * Y, top = crown(u, v), wall = max(out, -(out + (Y > 6.6 ? 0.72 : 1.0)), Y - top), body = max(out, Y - T.up - 0.03 * noise(u, v, 357)); d = min(wall, body);
+    let c = 9; for (const q of [-1.85, 1.85]) c = min(c, max(vault(u - q, Y, 1.5, 1.85), abs(v) - 3.4)); for (const q of [-1.7, 1.7]) c = min(c, max(vault(v - q, Y, 0.85, 1.45), abs(u) - 0.8));
+    /* front door in the western room, back door in the eastern one, slits */ c = min(c, max(vault(u + 1.85, Y, 0.78, 1.5), abs(v - 4.5) - 1.6), max(vault(u - 1.85, Y, 0.78, 1.5), abs(v + 4.5) - 1.6)); { const e = T.half - m; c = min(c, max(block(v + 1.0, Y - 1.62, u - 4.2, 0.13 + 0.15 * clamp01(e), 0.30 + 0.1 * clamp01(e), 1.1)), max(block(u + 1.85, Y - 1.62, v + 4.2, 0.13 + 0.15 * clamp01(e), 0.30 + 0.1 * clamp01(e), 1.1))); }
+    /* above: the door at the head of the stair, windows to the north and the west */ c = min(c, max(vault(v + 2.15, Y - T.up, 0.72, 1.42), abs(u + 4.4) - 1.6, T.up - Y)); for (const q of [-1.7, 1.5]) c = min(c, max(vault(u - q, Y - T.up - 0.98, 0.5, 0.72), abs(v + 4.4) - 1.6, T.up + 0.98 - Y)); c = min(c, max(vault(v - 1.3, Y - T.up - 0.98, 0.42, 0.62), abs(u + 4.4) - 1.6, T.up + 0.98 - Y));
+    c = max(c, -Y); d = smax(d, -c, 0.04);
+    { const w = max(abs(u - (FLIGHT.u0 + FLIGHT.u1) / 2) - (FLIGHT.u1 - FLIGHT.u0) / 2, FLIGHT.land - v, v - FLIGHT.v0, (Y - flightY(v)) * 0.87); d = min(d, w); /* a little arch under its head, and a kerb along it */ d = max(d, -max(vault(v + 1.0, Y, 1.05, 1.0), u + 5.05, -7 - u)); d = min(d, max(abs(u - FLIGHT.u0 - 0.13) - 0.14, FLIGHT.land - v, v - 3.9, Y - flightY(v) - 0.34 - 0.1 * noise(v / 0.8, 3, 358), -(Y - flightY(v) + 0.4))); }
+    d += wob * 0.7;
+  }
+  if (u > -1 && v > -1) { const h = (Y - scree(u, v)) * 0.80; d = min(d, m < T.half - 0.1 ? max(h, 3.3 - u, 3.3 - v) : max(h, m - 14)); }
+  { const e = yardEdge(u, v); if (abs(e) < 1.5) { let high = 1.18 + 0.75 * noise(u / 3.1, v / 3.1, 359) + 0.12 * noise(u / 0.7, v / 0.7, 360); const cu = abs(u) - 8.4, cv = abs(v - YARD.v) - 7.8; high = max(0.55, high) + 0.55 * smoothstep(0, 2.4, min(cu, cv) + 1.2); for (const [a, b, w] of GAPS) high -= 3 * smoothstep(w + 0.7, w, hypot(u - a, v - b)); const k = floor(high / 0.19), f = high / 0.19 - k; high = lerp(high, (k + smoothstep(0.3, 0.7, f)) * 0.19, 0.7); d = min(d, max(abs(e) - 0.34 + 0.06 * Y, (Y - high) * 0.9) + wob * 1.3); } }
+  return d;
 };
-export const arch: Clay = { key: 'arch', lo: [-3.4, 15.2, -83], hi: [35.4, 27.6, -65], step: 0.2, tris: 7000, f: arch_, mat: () => 'desertrock' };
+export const tower: Clay = {
+  key: 'tower', dark: [0.42, 0.42], lo: [-1.4, 16.9, -92], hi: [34.6, 29.6, -57], step: 0.17, tris: 15000, f: (x, y, z) => { const [u, v] = inTower(x, z), Y = y - TOWER.foot, in_ = max(abs(u), abs(v)) - TOWER.half; return min(tower_(x, y, z), max(Y - 0.03, in_ - 0.3)); },
+  hollow: (x, z) => { const [u, v] = inTower(x, z); return max(abs(u), abs(v)) < TOWER.half + 0.1; },
+  mat: (x, y, z, _nx, ny) => { const [u, v] = inTower(x, z), Y = y - TOWER.foot, m = max(abs(u), abs(v)); if (Y > 0.06 && Y < scree(u, v) + 0.09 && u + v > (m < TOWER.half - 0.1 ? 6.6 : 3) && ny > 0.1) return 'clayrubble'; if (Y < 0.1 && ny > 0.7) return 'earthfloor'; if (Y > TOWER.up - 0.15 && Y < TOWER.up + 0.15 && ny > 0.7 && m < TOWER.half) return 'earthfloor'; if (m > TOWER.half + 0.35 && !(u < -4 && u > -6.4 && v > -3.3 && v < 5.9)) return 'drystone'; return Y < 2.6 || (m < TOWER.half - 0.9 && Y < TOWER.up - 0.2) ? 'ashlar' : 'drystone'; },
+};
 
 // ------------------------------------------------------------------ The cistern under the Roman town
 export const FORUM = { x0: 62.5, x1: 104, z0: -17, z1: 9, y: 8 } as const;
@@ -104,4 +187,4 @@ export const cistern: Clay = {
   mat: (x, y, z, _nx, ny) => (y > FORUM.y - 0.12 && ny > 0.7 ? 'forum' : ny > 0.75 && x > DOWN.x0 && y > C.floor + 0.1 ? 'ashlar' : inCistern(x, y, z) < 0.15 ? 'romanvault' : x < 62 ? 'hillclay' : 'ashlar'),
   /* plastered as high as the water once stood */ paint: (_x, y) => y - C.spring + 0.2,
 };
-export const CLAYS: readonly Clay[] = [pits, ksar, arch, cistern];
+export const CLAYS: readonly Clay[] = [pits, ksar, tower, cistern];

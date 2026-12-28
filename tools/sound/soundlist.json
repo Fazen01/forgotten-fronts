@@ -170,8 +170,6 @@
   "m1932_far": {"versions": 1, "seconds": 1.35, "what": "Mauser M1932 machine pistol, heard from several hundred metres: soft low roll, no sharp crack", "stereo": true, "kb": 40},
   "c96": {"versions": 4, "seconds": 1.15, "what": "Mauser C96 pistol, one shot: sharp and high", "stereo": true, "kb": 88},
   "c96_far": {"versions": 1, "seconds": 1.73, "what": "Mauser C96 pistol, heard from several hundred metres: soft low roll, no sharp crack", "stereo": true, "kb": 40},
-  "dustroar": {"versions": 1, "seconds": 11.0, "what": "LOOP a sandstorm coming nearer: a very deep, broad roar far away, like a train that never arrives", "stereo": true, "kb": 88},
-  "duststorm": {"versions": 1, "seconds": 13.0, "what": "LOOP inside a sandstorm: strong wind with fine sand hissing against cloth and metal, gusts", "stereo": true, "kb": 88},
   "smle": {"versions": 3, "seconds": 2.3, "what": "British Lee-Enfield rifle, one shot: full, hard crack, deep", "stereo": true, "kb": 88},
   "smle_far": {"versions": 1, "seconds": 3.45, "what": "British Lee-Enfield rifle, heard from several hundred metres: soft low roll, no sharp crack", "stereo": true, "kb": 40},
   "carcano": {"versions": 3, "seconds": 2.1, "what": "Italian Carcano rifle, one shot: lighter and drier than the British one", "stereo": true, "kb": 88},

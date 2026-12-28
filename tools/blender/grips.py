@@ -34,7 +34,7 @@ def pinch(side, at, F, N, thick=.012, slide=(0, 0, 0), curl=None):
     return H, p
 class Work:
     def __init__(s, name):
-        bpy.ops.wm.open_mainfile(filepath=os.path.join(PREV, name + '.blend')); bpy.context.view_layer.update(); s.name = name; s.ob = {o.name: o for o in bpy.context.scene.objects}; s.out = {}; s.hands = {}; s.trees = {}
+        bpy.ops.wm.open_mainfile(filepath=os.path.join(PREV, name + '.blend')); bpy.context.view_layer.update(); s.name = name; s.ob = {o.name: o for o in bpy.context.scene.objects}; s.out = {}; s.hands = {}; s.trees = {}; s.first = {}
     def bvh(s, skip=('sling', 'clip', 'round'), extra=()):
         key = (tuple(skip), tuple(extra))
         if key not in s.trees: s.trees[key] = tree([o for n, o in s.ob.items() if o.type == 'MESH' and n not in skip and n not in ('glass',)] + [posed(glove_ob(), *s.hands[e][1:], s.hands[e][0]) if False else s.show(e, True) for e in extra])
@@ -43,7 +43,7 @@ class Work:
     def put(s, name, side, H, pose, on=''):
         s.hands[name] = (side, H, pose); P = s.ob[on].matrix_world if on else I4(); M = CV @ (P.inverted() @ H) @ CV.inverted(); q = M.to_quaternion(); p = M.translation; s.out[name] = {'side': side, 'on': on, 'p': [round(x, 5) for x in p], 'q': [round(x, 5) for x in (q.x, q.y, q.z, q.w)], 'pose': pose}
     def hold(s, name, side, C, F, N, on='', skip=('sling', 'clip', 'round'), extra=(), trig=None, **k):
-        H = frame(side, C, F, N); idx = None
+        H = frame(side, C, F, N); idx = None; s.first[name] = (V(C), trig, on, tuple(skip), tuple(extra))
         if trig: p, e = reach(H, side, 'i', trig); idx = p[:3]; sp = p[3]; print('  trigger finger off by', round(e * 1000, 1), 'mm')
         pose = solve(s.bvh(skip, extra), H, side, index=idx, spread=(sp if trig else 3, 1, -1, -3), **k); s.put(name, side, H, pose, on)
     def pin(s, name, side, at, F, N, thick, on='', **k): H, p = pinch(side, at, F, N, thick, **k); s.put(name, side, H, p, on)
@@ -161,7 +161,20 @@ def look(w, names, out, kind, aim=False, res=(640, 400)):
     E_ = cam.translation; t = cam @ V((0, 1, 0)); lens = 21.6 if not aim else 30
     if out.endswith('s.png'): c = sum((w.hands[n][1].translation for n in names), V((0, 0, 0))) / len(names); E_ = c + V((-.55, .25, .12)) if names[-1] in ('fore', 'mag') else c + V((.5, .3, .15)); t = c; lens = 45
     shot(out, E_[:], t[:], res, lens, samples=6, sky=1.0, sun=3, sunrot=(50, 0, -40)); [bpy.data.objects.remove(o) for o in shown]
+def KIND(k): return None if k.startswith('throw') or k == 'mines' else 'pistol' if k in ('l35', 'tt33', 'm1911', 'nambu', 'p38', 'c96', 'm34', 'enfield2') else 'l39' if k in ('l39', 'ptrd') else 'lmg' if k in ('ls26', 'dp27', 'bar', 'type96', 'mg42', 'zb26', 'bren', 'breda30') else 'smg' if k in ('suomi', 'ppd', 'ppsh', 'thompson', 'type100', 'mp40', 'm1932', 'sten', 'mab38') else 'rifle'
+BACK = {'pistol': .52, 'rifle': .36, 'smg': .34, 'lmg': .33, 'l39': .33}  # from the eye to the rear sight, as in ViewModel.ts
+LOW = {'sten': -2.6, 'zb26': -2.9, 'bren': -2.9}  # thin barrels: the fingers must reach higher to hold them
+def clear(w, kind):
+    """The two hands that hold the gun: closer round it, and out of the picture while the soldier aims."""
+    import lowhold as L; w.bore = 0; s = L.Sight(w, .5 if w.name == 'mg42' else .19 if w.name == 'ptrd' else BACK[kind]); lim = LOW.get(w.name, -2.4 if kind == 'pistol' else -3.5)
+    if 'hold' in w.hands and w.first['hold'][1]:
+        side, H, p = w.hands['hold']; C, trig, on, skip, extra = w.first['hold']; y = (H.to_3x3() @ V((0, 1, 0))).normalized(); b = math.degrees(y.angle(L.forearm(side, H, s.cam()))); H, p = L.grip(w, w.bvh(skip), side, H, p, s, lim, trig=trig, bend=b + 4, stay=(7, 12, 12) if kind == 'pistol' else (6, 9, 7), wrap=185, round_=(0, C.y - .004, C.z)); w.put('hold', side, H, p, on)
+    if 'fore' in w.hands:
+        side, H, p = w.hands['fore']; C, trig, on, skip, extra = w.first['fore']; w.trees.clear()
+        if kind != 'pistol' and abs(C.x) < .007: H, p = L.cradle(w, w.bvh(skip), C.y, s, lim)
+        else: y = (H.to_3x3() @ V((0, 1, 0))).normalized(); b = math.degrees(y.angle(L.forearm(side, H, s.cam()))); H, p = L.grip(w, w.bvh(skip, extra), side, H, p, s, lim, bend=b + 4, stay=(12, 12, 14), wrap=165, together=.8, wrist=.1 if kind == 'pistol' else 1)
+        w.put('fore', side, H, p, on)
 if __name__ == '__main__':
-    a = sys.argv[sys.argv.index('--') + 1:]; k = a[0]; w = Work(k); WEAPONS[k](w); json.dump(w.out, open(os.path.join(PREV, f'grips_{k}.json'), 'w'))
-    kind = 'pistol' if k in ('l35', 'tt33', 'm1911', 'nambu', 'p38', 'c96', 'm34', 'enfield2') else 'l39' if k in ('l39', 'ptrd') else 'lmg' if k in ('ls26', 'dp27', 'bar', 'type96', 'mg42', 'zb26', 'bren', 'breda30') else 'smg' if k in ('suomi', 'ppd', 'ppsh', 'thompson', 'type100', 'mp40', 'm1932', 'sten', 'mab38') else 'rifle'
+    a = sys.argv[sys.argv.index('--') + 1:]; k = a[0]; w = Work(k); WEAPONS[k](w); KIND(k) and clear(w, KIND(k)); json.dump(w.out, open(os.path.join(PREV, f'grips_{k}.json'), 'w'))
+    kind = KIND(k)
     for i, v in enumerate(a[1:]): n = v.split('+'); look(w, [q for q in n if q not in ('aim', 'side')], os.path.join(PREV, f'hold_{k}_{i}' + ('s' if 'side' in n else '') + '.png'), kind, 'aim' in n)

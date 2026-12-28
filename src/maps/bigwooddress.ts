@@ -1,0 +1,36 @@
+import { Rng } from '../core/Rng';
+import { BASES, BIG_PATHS, BIG_ROADS, DUGOUTS, HOUSES, NESTS, POSTS, across, dBigPath, dRoad, dStreamAt, dTrench } from './bigwood';
+import { damLamps, STAIR, VALVES } from './bigwoodclay';
+import { DAM, LAKE, TEETH, damAt, teethAt } from './bigwoodplan';
+import { Things, type Land } from './Land';
+import type { P2 } from './shapes';
+/** Everything small on the new ground of the big Hürtgen map: the teeth of the Westwall, wire, walls of the fields, orchards, what lies on the dam and in the empty lake. Written down for the American half; the German half gets the same places on the other side of the valley, with things of the same size. */
+const TWIN: Record<string, string> = { s_mines: 's_minen', s_ration: 's_burst', weiser_us: 'weiser_de', kisten_us: 'kisten_de', graeber: 'woodpile', wegkreuz: 'well', obst_a: 'obst_b', obst_b: 'obst_a', sherman: 'panzer' };
+export function dressWood(land: Land, things: Things) {
+  const r = new Rng(404), F = Things.face, taken = (x: number, z: number, m: number) => DUGOUTS.some((d) => Math.hypot(d[0] - x, d[1] - z) < 4.7 + m) || [...NESTS, ...POSTS].some((d) => Math.hypot(d[0] - x, d[1] - z) < 2.4 + m), both = (n: string, x: number, z: number, yaw = 0, twin = TWIN[n] ?? n) => { const m = /^(feldmauer|zaun|stapel|cart|stacheldraht)/.test(n) ? 2 : 1; if (!taken(x, z, m)) things.add(n, x, z, yaw); const [X, Z] = across(x, z); if (!taken(X, Z, m)) things.add(twin, X, Z, -yaw); };
+  const row = (n: string, pts: P2[], step: number, skip?: (i: number) => boolean) => { let i = 0; for (let q = 0; q + 1 < pts.length; q++) { const [ax, az] = pts[q], [bx, bz] = pts[q + 1], dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz), k = Math.max(1, Math.round(l / step)); for (let j = 0; j < k; j++, i++) if (!skip?.(i)) both(n, ax + (dx * (j + 0.5)) / k, az + (dz * (j + 0.5)) / k, Math.atan2(-dz, dx)); } }, W = 'feldmauer';
+  // ---- the teeth: five rows, the highest in the middle, with gaps for the stream, the road and the paths
+  { const yaw = Math.atan2(-TEETH.dz, TEETH.dx), kind = ['hoecker_1', 'hoecker_2', 'hoecker_3', 'hoecker_2', 'hoecker_1']; for (let q = 0; q < 5; q++) for (let t = -TEETH.half + (q % 2) * 2.1; t <= TEETH.half; t += 4.2) { const [x, z] = teethAt(t, (q - 2) * 2.2), ends = [-1.6, 0, 1.6].map((a) => teethAt(t + a, (q - 2) * 2.2)); if (ends.some(([a, b]) => dRoad(a, b) < 3.1 || dBigPath(a, b) < 1.9 || dStreamAt(a, b) < 3.6 || dTrench(a, b) < 3.4 || Math.hypot(a - 13, b + 160.5) < 3.4 || taken(a, b, 0.6))) continue; things.add(r.chance(0.13) ? 'hoecker_b' : kind[q], x, z, yaw + (r.chance(0.5) ? Math.PI : 0)); } }
+  { const g = BIG_ROADS.flat().filter((p) => Math.abs(p[1] - TEETH.z) < 9 && p[0] > 2 && p[0] < 16).sort((a, b) => Math.hypot(a[0] - TEETH.x, a[1] - TEETH.z) - Math.hypot(b[0] - TEETH.x, b[1] - TEETH.z)); things.add('torsperre', g[0][0], g[0][1], F(g[1][0] - g[0][0], g[1][1] - g[0][1])); }
+  both('sherman', -21.5, -158.5, F(1, -0.25)); both('kisten_us', -34.5, -169.5, 0.3); both('s_mines', -25.6, -162.8, 1.9); both('s_ration', -38.6, -176.4, 1.4);
+  for (const [x, z, a] of [[-20.6, -188, -1.45], [-20.2, -178.6, -1.7], [-20.4, -149.6, -1.5], [-19.6, -141.4, -1.4]] as const) both('stacheldraht', x, z, a);
+  // ---- the dead wood on the slopes, and the farms above it
+  row(W, [[-106, -98], [-107, -112]], 4, (i) => i === 2); row(W, [[-121, -116], [-138, -116]], 4, (i) => i === 2); row(W, [[-117, -160], [-116, -166]], 4); row(W, [[-109, -182], [-102, -190]], 4); row('zaun_a', [[-137, -137], [-137, -145]], 4); row('zaun_a', [[-112, -141], [-111, -156]], 4, (i) => i === 1); both('zaun_b', -119.6, -160.6, 0.1); both('wegkreuz', -98.6, -112.5, 1.4, 'wegkreuz');
+  both('cart', -118.4, -136.4, 0.7); both('woodpile', -119.6, -157, 1.6); both('haystack', -140.5, -160, 0.4); both('haystack', -143.5, -119, 1.4); both('stapel', -90.6, -132, 1.2); both('stapel', -94.4, -169, 0.6); both('cart', -109.6, -172.4, 2.2); both('drums', -121.6, -119.4, 0.2); both('weiser_us', -101, -100.5, 0.6);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if ((i * 5 + j * 3) % 7 !== 3) both((i + j) % 2 ? 'obst_a' : 'obst_b', -152 + i * 6.8 + ((j * 7) % 3) * 0.5, -118 - j * 7.0 + ((i * 5) % 3) * 0.6, i * 1.7 + j);
+  // ---- rocks, fallen giants
+  for (const [n, x, z, a] of [['felsen_a', -52, -137, 1.7], ['felsen_b', -58, -156, 1.5], ['windwurf', -71, -129, 1.3], ['felsen_b', -48, -170.5, 1.8], ['felsen_a', -72, -188, 1.2], ['windwurf', -48.5, -196, 1.2], ['felsen_b', -84, -150, 1.6], ['felsen_a', -40, 113, 1.6], ['felsen_b', -68, 119, 1.9], ['windwurf', -78, 105, 1.4], ['felsen_b', -29, 125, 1.3], ['felsen_a', -87, 175.5, 1.5], ['felsen_b', -80, 199, 1.7], ['windwurf', -90, 192, 1.4], ['felsen_b', -58, 153, 1.5], ['felsen_a', -52, 168, 1.4], ['felsen_b', -47, 189, 1.6], ['felsen_a', -56, 199, 1.7]] as const) both(n, x, z, a);
+  // ---- the fields south of the villages, on the way to the dam
+  row(W, [[-104.4, 75], [-105.4, 87]], 4, (i) => i === 1); row(W, [[-114, 101], [-128, 101]], 4, (i) => i === 2); row(W, [[-114.6, 126], [-114, 130]], 4); row('zaun_a', [[-131, 106], [-131, 122]], 4, (i) => i === 2); both('cart', -110.8, 121.5, 1.1); both('woodpile', -114.4, 143.5, 1.55); both('haystack', -134, 112, 0.8); both('stapel', -97.5, 116, 0.7); both('drums', -111.4, 110.6, 0.4); both('zaun_b', -112, 149, 0.1);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i + j !== 3) both((i + j) % 2 ? 'obst_b' : 'obst_a', -142 + i * 6.6, 128 + j * 7.2, i + j * 1.3);
+  // ---- on the dam: the two little towers over the valves, lamps, and what gives shelter on the long straight road
+  const on = (n: string, u: number, v: number, turn: number, y: number) => { const [x, z] = damAt(u, v); things.add(n, x, z, F(-Math.sin(u / DAM.R), -Math.cos(u / DAM.R)) + turn, { y }); };
+  for (const q of [1, -1]) { on('schieberturm', VALVES.u * q, VALVES.v, 0, DAM.crest + 0.02); on('kisten_' + (q < 0 ? 'us' : 'de'), 28.5 * q, 1.35 * q, 0.1, DAM.crest); on('cart', 44.5 * q, -0.9, 0.35 * q, DAM.crest); on('drums', 21.8 * q, -1.4, 0.1, DAM.crest); on('kisten_' + (q < 0 ? 'us' : 'de'), 56 * q, 1.4, 0.05, DAM.crest); on('woodpile', 8 * q, 1.5 * q, 0, DAM.crest); on('drums', 37 * q, 1.35, 1.0, DAM.crest); }
+  for (const [x, y, z] of damLamps()) things.add('tunnelilamppu', x, z, 0, { y }); void STAIR;
+  // ---- the empty lake
+  things.add('ausflugsboot', -25.5, 159.5, 0.55); things.add('rowboat', 19.5, 160.5, 1.1); things.add('rowboat', 2.4, 200, 2.0); things.add('rowboat', -41, 205, 0.4); things.add('rowboat', 34, 173.6, 2.6);
+  { const c = LAKE.axis[1][0]; for (const [z, q] of [[166, -1], [171, 1]] as const) { const x = c + q * 64.6; things.add('bootssteg', x, z, F(-q, 0), { y: land.height(x + q * 1.4, z) + 0.02 }); } }
+  both('kisten_us', -45, 172, 0.4); both('stacheldraht', -40, 196, 0.9); both('stacheldraht', -60, 170.4, 1.5); both('s_mines', -66, 163.8, 1.3); both('cart', -81.5, 178, 1.2); both('woodpile', -99.6, 170, 1.57);
+  // ---- the shore: garden of the inn, fence along the way
+  row('zaun_a', [[-81.4, 184], [-78, 194]], 4, (i) => i === 1); row(W, [[-80.6, 146], [-81, 150]], 4); row(W, [[-82.4, 168.4], [-90, 169.4]], 4); both('weiser_us', -75.6, 141.4, 0.7); both('kisten_us', -87.4, 144.4, 1.2); void BASES; void BIG_PATHS; void HOUSES;
+}

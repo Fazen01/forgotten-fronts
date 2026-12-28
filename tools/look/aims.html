@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8"><base href="/"><title>Every gun while aiming</title>
+<style>body{margin:0;background:#222}canvas{display:block}</style><body>
+<script type="module">
+// Only the gun and the hands, without a map: quick to look at every weapon in every hold.
+// AIMS.shot('sten', { aim: 1 }) paints one, AIMS.sheet([...], options, columns) many of them on one canvas with the id "sheet".
+import * as THREE from '/node_modules/three/build/three.module.js';
+const { WEAPONS, NATIONS, setEra } = await import('/src/weapons/defs.ts'), { Armoury } = await import('/src/weapons/Armoury.ts'), { ViewModel } = await import('/src/weapons/ViewModel.ts'), { Weapon } = await import('/src/weapons/Weapon.ts'), { handShadow, pointAtHands } = await import('/src/render/HandLight.ts');
+const W = 960, H = 540, gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); gl.setSize(W, H); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.shadowMap.enabled = true; document.body.append(gl.domElement); gl.domElement.id = 'view';
+const sc = new THREE.Scene(), sky = new THREE.Scene(); sky.add(new THREE.Mesh(new THREE.SphereGeometry(5, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }', fragmentShader: 'varying vec3 p; void main(){ float h = normalize(p).y; gl_FragColor = vec4(h > 0.0 ? mix(vec3(1.0,1.02,1.05), vec3(0.45,0.62,0.95), pow(h,0.6)) : vec3(0.30,0.27,0.22), 1.0); }' })));
+sc.environment = new THREE.PMREMGenerator(gl).fromScene(sky, 0, 0.1, 10).texture; sc.background = new THREE.Color('#aeb9c4'); const sun = new THREE.DirectionalLight('#fff1dc', 2.6); sun.castShadow = true; handShadow(sun); sc.add(sun, sun.target);
+const store = new Armoury(), vm = new ViewModel(store, sc), cam = new THREE.PerspectiveCamera(58, W / H, 0.01, 20), Q = new THREE.Quaternion();
+const nationOf = (id) => Object.keys(NATIONS).find((n) => NATIONS[n].classes.some((c) => c.guns.includes(id))) ?? 'su';
+const body = (o) => ({ speed: 0, stride: 0, sprint: false, air: false, low: false, rested: false, yaw: 0, pitch: 0, off: { yaw: 0, pitch: 0 }, lean: 0, wall: 0, trigger: false, fov: 74, ...o });
+window.AIMS = {
+  ids: Object.keys(WEAPONS), THREE, vm, store, sc, cam, gl, nationOf,
+  /** aim 0 to 1, t = moment of a movement (clip), target = a man-sized mark at so many metres, hands = false hides the arms, from and to = look from the side. */
+  async shot(id, { aim = 1, nation, clip = null, t = 0, target = 60, hands = true, fresh = true, zoom = 1, rested = false, from = null, to = [0, -0.1, -0.5] } = {}) {
+    await vm.equip(nation ?? nationOf(id), [id], fresh, () => id); const w = new Weapon(WEAPONS[id]); w.act = null; w.aim = aim; if (clip) { w.play(clip); w.act.t = t * w.act.clip.dur; }
+    for (let i = 0; i < 40; i++) vm.frame(1 / 30, Q, { kind: 'gun', id, w }, body({ rested })); cam.fov = vm.fov / zoom; cam.position.set(...(from ?? [0, 0, 0])); if (from) cam.lookAt(...to); else cam.quaternion.identity(); cam.updateProjectionMatrix(); pointAtHands(sun, new THREE.Vector3(-0.45, 0.8, 0.4).normalize(), Q);
+    if (!this.man) { this.man = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.25, 4, 12), new THREE.MeshBasicMaterial({ color: '#d02020' })); sc.add(this.man); } const far = 8, k = far / target; this.man.position.set(0, -0.45 * k, -far); this.man.scale.setScalar(k); this.man.visible = !!target;
+    for (const a of [vm.arms.R, vm.arms.L]) a.group.visible = hands; gl.render(sc, cam); return id;
+  },
+  async sheet(list, o = {}, cols = 4, crop = [0.2, 0.2, 0.6, 0.8], w = 1600) {
+    let c = document.getElementById('sheet'); if (!c) { c = document.createElement('canvas'); c.id = 'sheet'; document.body.append(c); } const cw = w / cols, ch = cw * (crop[3] * H) / (crop[2] * W); c.width = w; c.height = Math.ceil(list.length / cols) * ch; const g = c.getContext('2d');
+    for (const [i, q] of list.entries()) { const id = typeof q === 'string' ? q : q[0], p = typeof q === 'string' ? o : { ...o, ...q[1] }; await this.shot(id, p); const X = (i % cols) * cw, Y = Math.floor(i / cols) * ch; g.drawImage(gl.domElement, crop[0] * W, crop[1] * H, crop[2] * W, crop[3] * H, X, Y, cw - 2, ch - 2); g.fillStyle = '#ff0'; g.font = '15px sans-serif'; g.fillText(id + (p.label ?? ''), X + 6, Y + 18); } return list.length;
+  },
+  /** How much of the round the eye looks through is taken by the hands: rays from the eye through a cone round the line of sight. Counts what a hand covers that the gun itself leaves open. */
+  async covered(id, deg = 3, o = {}) {
+    await this.shot(id, { ...o, target: 0 }); const { width: w, height: h } = gl.domElement, rt = new THREE.WebGLRenderTarget(w, h), px = new Uint8Array(w * h * 4), white = new THREE.MeshBasicMaterial({ color: '#fff' }), black = new THREE.MeshBasicMaterial({ color: '#000' }), bg = sc.background, was = []; sc.background = new THREE.Color('#000');
+    const arms = [vm.arms.R.group, vm.arms.L.group]; vm.root.traverse((m) => { if (m.isMesh) { was.push([m, m.material]); m.material = arms.some((a) => { let p = m; while (p) { if (p === a) return true; p = p.parent; } return false; }) ? white : black; } });
+    gl.setRenderTarget(rt); gl.render(sc, cam); gl.readRenderTargetPixels(rt, 0, 0, w, h, px); gl.setRenderTarget(null); for (const [m, k] of was) m.material = k; sc.background = bg; rt.dispose(); const f = h / 2 / Math.tan((cam.fov * Math.PI) / 360), r = f * Math.tan((deg * Math.PI) / 180); let n = 0, top = -h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4] > 99) { const dx = x - w / 2, dy = y - h / 2; if (dx * dx + dy * dy < r * r) n++; if (Math.abs(dx) < r * 2) top = Math.max(top, dy); } return { share: +(n / (Math.PI * r * r)).toFixed(3), top: +((Math.atan(top / f) * 180) / Math.PI).toFixed(1) };
+  },
+};
+document.title = 'ready';
+</script>

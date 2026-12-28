@@ -14,10 +14,13 @@ def chunk(b, c, size, rot, seed, mat='wallbrick'):
     x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
     for i in range(n): a, e, f, g = (q.uniform(0, .2) for _ in range(4)); k = 1 - .35 * abs(i / (n - 1) - .4); z = -h / 2 + i * h / n; b.box((((x0 + a) + (x1 - e)) / 2 * k, ((y0 + f) + (y1 - g)) / 2 * k, z + h / n / 2), ((x1 - x0 - a - e) * k, (y1 - y0 - f - g) * k, h / n - .004), mat, ch=0, grain=0, M=M)
     return M
+def heap(b, w, d, h, seed, nx, ny):
+    """A mound of earth and mortar whose edge goes down into the ground, so that it lies well on a slope too."""
+    grid(b, -w, w, -d, d, lambda x, y: (lambda r: h * max(0, 1 - r) + .07 * nz(x * 3.1 + seed, y * 3.1) - .05 - 1.3 * max(0, r - .72))((x / w) ** 2 + (y / d) ** 2), 'loess', nx, ny)
 def raunio_a():
-    s = Set('raunio_a'); b = MB(); zf = lambda x, y: .42 * max(0, 1 - (x / 1.7) ** 2 - (y / 1.25) ** 2) - .04; grid(b, -1.8, 1.8, -1.35, 1.35, lambda x, y: zf(x, y) + .07 * nz(x * 3.1, y * 3.1) - .03, 'debris', 11, 9); bricks(b, 26, 3.5, 2.6, zf, 3); M = chunk(b, (.3, .1, .42), (1.0, .7, .6), (14, -20, 30), 4); s.put(b, 'a', 'fixed', 'rock', [box(0, 0, .1, 1.1, .8, .22), mbox(M, (0, 0, 0), (.46, .32, .29))]); return s
+    s = Set('raunio_a'); b = MB(); zf = lambda x, y: .42 * max(0, 1 - (x / 1.7) ** 2 - (y / 1.25) ** 2) - .04; heap(b, 1.7, 1.25, .42, 0, 11, 9); bricks(b, 26, 3.5, 2.6, zf, 3); M = chunk(b, (.3, .1, .42), (1.0, .7, .6), (14, -20, 30), 4); s.put(b, 'a', 'fixed', 'rock', [box(0, 0, .1, 1.1, .8, .22), mbox(M, (0, 0, 0), (.46, .32, .29))]); return s
 def raunio_b():
-    s = Set('raunio_b'); b = MB(); zf = lambda x, y: .24 * max(0, 1 - (x / 1.3) ** 2 - (y / 1.0) ** 2) - .04; grid(b, -1.4, 1.4, -1.1, 1.1, lambda x, y: zf(x, y) + .05 * nz(x * 3.3 + 5, y * 3.3) - .03, 'debris', 9, 7); bricks(b, 22, 2.7, 2.1, zf, 8); s.put(b, 'a', 'fixed', 'rock', [box(0, 0, .02, .8, .6, .14)]); return s
+    s = Set('raunio_b'); b = MB(); zf = lambda x, y: .24 * max(0, 1 - (x / 1.3) ** 2 - (y / 1.0) ** 2) - .04; heap(b, 1.3, 1.0, .24, 5, 9, 7); bricks(b, 22, 2.7, 2.1, zf, 8); s.put(b, 'a', 'fixed', 'rock', [box(0, 0, .02, .8, .6, .14)]); return s
 def lohkare():
     """Big tumbled piece with a battlement still on it: cover."""
     s = Set('lohkare'); b = MB(); M = chunk(b, (0, 0, .5), (2.1, .85, 1.15), (8, -11, 0), 11); N = chunk(b, (1.35, -.5, .22), (.8, .7, .5), (-20, 14, 40), 12); bricks(b, 16, 3.6, 2.4, lambda x, y: 0, 13); s.put(b, 'a', 'fixed', 'rock', [mbox(M, (0, 0, 0), (.95, .38, .52)), mbox(N, (0, 0, 0), (.35, .3, .22))]); return s
@@ -75,9 +78,45 @@ def katos():
     [b.box((0, y, Z - .08), (3.0, .12, .16), 'lack', ch=0, grain=0) for y in (-2.7, 0, 2.7)]; s.put(b, 'p', 'beam', 'wood', B, hp=300)
     with s.at(T(rz=90)): z = tile_roof(s, D, W, Z, P, .4, .25, 3, 1, 'tongwa', 'planks', None, 50); crest(s, 'cr', -D / 2 - .22, D / 2 + .22, z + .02, .22, .15)
     return s
-def porttiovi():
-    """One leaf of the fortress gate: thick timber with rows of iron nails."""
-    b = MB(); w, h = 1.62, 3.3; both(b, 'leaf', T(0, 0, h / 2), w, h, .075); b.box((0, 0, h / 2), (w, .14, h), 'lack', ch=0, grain=2); return ONE_('porttiovi', b, 'wood', [box(0, 0, h / 2, w / 2, .07, h / 2)], 900, 'fixed')
+GATE = {'w': 2.12, 'h': 4.5, 'n': 8, 'rows': (.46, 1.13, 1.80, 2.47, 3.14, 3.81), 'bars': (.46, 1.80, 3.14, 4.2)}
+def gateleaf(b, sg, M, tops):
+    """One leaf on its wooden pivots. x runs from the hinge, studs look to -y. tops: how high every board still stands (None: whole)."""
+    w, h, n = GATE['w'], GATE['h'], GATE['n']; q = random.Random(7 + sg); bw = w / n; up = lambda x: tops[min(n - 1, int(x / bw))] if tops else h; S = M @ T(rz=90)
+    for i in range(n):
+        x0, x1, t = i * bw + .003, (i + 1) * bw - .003, tops[i] if tops else h; y = -.004 * (i % 3); whole = t >= h - .01
+        P = lambda pts, m, d=.07: b.prism([(-sg * x, z) for x, z in pts], d, m, S @ T(y, 0, 0))
+        if whole: P([(x0, .16), (x1, .16), (x1, h), (x0, h)], 'lack')
+        else:
+            a, c, d = (q.uniform(-.3, .1) for _ in range(3)); k = t - .45; xm = x0 + (x1 - x0) * q.uniform(.3, .7); P([(x0, .16), (x1, .16), (x1, k + c * .6), (x0, k + a * .6)], 'lack')
+            P([(x0, k + a * .6), (x1, k + c * .6), (x1 - .02, t + c), (xm, t - .2 + d), (x0 + .03, t + a)], 'splinter', .056)
+    ends = lambda z: max((x1 for x1 in [(i + 1) * bw for i in range(n)] if all(up((k + .5) * bw) > z + .12 for k in range(round(x1 / bw)))), default=0)
+    for z in GATE['bars']:
+        e = ends(z)
+        if e > .2: b.box((sg * e / 2, .072, z), (e - .04, .074, .15), 'lack', ch=0, grain=0, M=M)
+    for z in (.27, h - .13):
+        e = ends(z - .12)
+        if e > .2: b.box((sg * e / 2, -.046, z), (e - .01, .012, .13), 'iron', ch=0, grain=0, M=M)
+    for z in GATE['rows']:
+        for k in range(7):
+            x = .17 + k * (w - .34) / 6
+            if up(x) > z + .3: b.lathe([(.047, 0), (.036, .026), (0, .038)], 'iron', 7, M=M @ T(sg * x, -.0425, z, 90))
+    b.tube([(-sg * .03, 0, .02), (-sg * .03, 0, h + .25)], .062, 'lack', 9, M=M)
+    if not tops:
+        A = M @ T(sg * (w - .33), -.043, 1.47, 90); b.lathe([(.125, 0), (.115, .012), (.06, .02), (.045, .05), (0, .058)], 'brass', 12, M=A); b.tube([(.085 * math.cos(a), -.075 + .085 * math.sin(a), .052) for a in [math.pi * 2 * k / 12 for k in range(13)]], .011, 'brass', 6, M=A)
+def portti():
+    """The gate of the fortress as seen from the yard: a stone socket and a hole in the beam overhead for each pivot, one leaf whole and folded back against the wall, the other shot to pieces, its boards on the paving, and the bar that held both. Origin: the middle of the arch, on the floor, at the face of the wall; the yard is at -y."""
+    s = Set('portti'); b = MB(); b.box((0, -.2, 4.86), (5.5, .3, .24), 'darkwood', ch=.012, grain=0); B = [box(0, -.2, 4.86, 2.75, .15, .12)]
+    for sg in (-1, 1):
+        b.box((sg * 2.62, -.16, 4.64), (.26, .32, .2), 'wallstone', ch=.02, grain=0); b.box((sg * 2.62, -.09, 4.47), (.24, .18, .14), 'wallstone', ch=.02, grain=0); b.box((sg * 2.24, -.23, .06), (.4, .4, .13), 'wallstone', ch=.02, grain=0); B += [box(sg * 2.24, -.23, .06, .2, .2, .065)]
+    s.put(b, 'k', 'fixed', 'rock', B)
+    b = MB(); M = T(2.13, -.23, 0) @ T(rz=-5); gateleaf(b, 1, M, None); s.put(b, 'l', 'fixed', 'wood', [mbox(M, (1.06, .02, 2.33), (1.06, .075, 2.17))])
+    b = MB(); M = T(-2.13, -.23, 0) @ T(rz=17); gateleaf(b, -1, M, [4.5, 4.5, 3.75, 4.02, 2.9, 2.25, 2.6, 1.42]); s.put(b, 'r', 'fixed', 'wood', [mbox(M, (-.5, .02, 2.05), (.5, .075, 1.9)), mbox(M, (-1.56, .02, .95), (.56, .075, .8))])
+    b = MB(); q = random.Random(3); b.box((3.35, -.62, .078), (3.1, .15, .15), 'darkwood', (0, 0, -3), ch=.012, grain=0); B = [box(3.35, -.62, .078, 1.55, .08, .075)]
+    for x, y, L, a in ((-3.35, -1.32, 1.9, 12), (-2.9, -1.62, 1.35, -24), (-3.9, -1.05, 1.0, 64)):
+        P = T(x, y, .036) @ T(rz=a); b.box((0, 0, 0), (L, .255, .06), 'lack', ch=0, grain=0, M=P); c, d = q.uniform(-.05, .08), q.uniform(-.06, .06); b.prism([(-L / 2, .125), (-L / 2, -.125), (-L / 2 - .16 - c, -.1), (-L / 2 - .06, d), (-L / 2 - .2 + c, .11)], .05, 'splinter', P @ FLAT); B.append(mbox(P, (0, 0, -.02), (L / 2, .12, .025)))
+        for k in range(int(L / .67)): b.lathe([(.047, 0), (.036, .026), (0, .038)], 'iron', 7, M=P @ T(-L / 2 + .3 + k * .67, 0, .03))
+    s.put(b, 'f', 'fixed', 'wood', B); return s
+FLAT = Matrix(((0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0), (0, 0, 0, 1)))  # an outline drawn on the floor: (y, z) of prism become x, y
 def tunnelilamppu():
     """Lamp in a wire cage under the vault."""
     b = MB(); b.lathe([(0, 0), (.09, 0), (.09, -.05), (.05, -.08), (0, -.08)][::-1], 'iron', 10); b.lathe([(0, -.24), (.05, -.2), (.055, -.14), (.03, -.08), (0, -.08)], 'flame', 9); [b.tube([(math.cos(a) * .05, math.sin(a) * .05, -.07), (math.cos(a) * .085, math.sin(a) * .085, -.17), (0, 0, -.28)], .005, 'iron', 4) for a in (0, 1.57, 3.14, 4.71)]; s = Set('tunnelilamppu', ground=False); s.put(b, 'a', 'window', 'glass', [box(0, 0, -.14, .08, .08, .14)], ghost=True, hp=3); s.mark('lamp', 0, 0, -.16); return s
@@ -106,4 +145,4 @@ def tikapuu(name='tikapuu', long=7.7, foot=1.88):
     s = Set(name); b = MB(); M = T(0, -foot, 0, rx=-15.5); [b.tube([(sx * .28, 0, -.1), (sx * .22, 0, long)], .042, 'bambu', 7, True, M=M) for sx in (-1, 1)]; [b.tube([(-.31 + k * .0012, .03, .28 + k * .31), (.31 - k * .0012, .03, .28 + k * .31)], .025, 'bambu', 6, True, M=M) for k in range(int((long - .35) / .31))]
     for z in (long * .33, long * .68): b.tube([(-.27, .06, z - .16), (.26, .06, z + .13)], .018, 'bambu', 5, True, M=M)
     s.put(b, 'ladder', 'panel', 'wood', [mbox(M, (0, 0, long / 2), (.25, .03, long / 2))], hp=60); return s
-if __name__ == '__main__': main('hanpiha', [raunio_a, raunio_b, lohkare, bricksies, mylly_kivi, karry, maissi, olkiaita, ruukut, korit, stele, lambda: lion(-1), lambda: lion(1), pyhakko, katos, porttiovi, tunnelilamppu, laituri, luiska, laatikot, asemakyltti, kmkivi, kiinapenkki, tornisalko, tikapuu, lambda: tikapuu('tikapuu_b', 6.4, 1.5)])
+if __name__ == '__main__': main('hanpiha', [raunio_a, raunio_b, lohkare, bricksies, mylly_kivi, karry, maissi, olkiaita, ruukut, korit, stele, lambda: lion(-1), lambda: lion(1), pyhakko, katos, portti, tunnelilamppu, laituri, luiska, laatikot, asemakyltti, kmkivi, kiinapenkki, tornisalko, tikapuu, lambda: tikapuu('tikapuu_b', 6.4, 1.5)])
