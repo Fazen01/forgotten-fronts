@@ -5,7 +5,7 @@ import type { Post } from './honkajarvi';
 import { Land, Things, noise, type Mark } from './Land';
 import { floorsOf, type Floors } from './floors';
 import floors from './provence_floors.json';
-import { under } from './provenceclay';
+import { LAMPS, under } from './provenceclay';
 import { EDGE, SIZE, STREAM, Y, acrossGorge, alongGorge, at, bare, cliff, dStream, eHigh, eLow, waterAt, type P3 } from './provenceplan';
 import { beside, curve, type P2 } from './shapes';
 /** The Red Gorge, Provence, August 1944: the land and everything that stands on it. Rock, castle and aqueduct are in provenceclay.ts, the numbers all of them share in provenceplan.ts, the thoughts behind it in plans/provence/plan.md. */
@@ -77,6 +77,7 @@ export function provence(): Provence {
   /* inside the rock the ground gives way */ land.each((x, z, i) => { const y = under(x, z, land.h[i]); if (y < land.h[i] - 0.02) { land.h[i] = y; land.open[i] = 1; land.surf[i] = 17; } });
   // ---- everything that stands on it
   for (const [n, x, z, a, b] of HOUSES) T(n, x, z, F(a, b)); for (const [n, x, z, yaw, y] of BITS) T(n, x, z, yaw, y === undefined ? {} : { y });
+  for (const [x, y, z] of LAMPS) T('lampada', x, z, 0.4, { y });
   return (made = { land, things, tracks });
 }
 /** Oaks and pines on the hills all round, 0 to 1. */

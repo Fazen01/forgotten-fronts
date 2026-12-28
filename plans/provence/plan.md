@@ -58,4 +58,16 @@ Valley 0 m, terraces and middle road 7 m, table lands and top of the aqueduct 15
 
 The aqueduct (seen from nearly everywhere), the castle on its hill, the two windmills with broken sails, the tall chimney of the kiln, the towers of red ochre in the north.
 
-BATTLES
+## What the bot battles changed
+
+Four battles of twelve minutes for each round, 24 on each side, two of them with the sides swapped. Kills are British to Germans, all four battles together.
+
+| Round | What was seen | What was changed |
+|---|---|---|
+| a | 638 to 774. Only five flags: the cliffs in the north and the south were just scenery, and the bed of the gorge was bare. | Two new flags, the Needles and the Rock Dwellings. Real cliffs with a broad terrace half way up instead of steep slopes. Boulders in the gorge and on the terraces. |
+| b | 683 to 696. All flags change hands. But hardly anybody went into the rooms in the rock. | Vines on the way to the farm. The flag of the dwellings also counts men in the lower rooms, and later it was moved into the rock itself. |
+| c, d | 693 to 735, then 690 to 747. With the flag inside the rock men really fought from room to room, but the side with the Windmills kept it more than nine tenths of the time, because its stair led straight in. | That stair was turned away and made longer, and the valley got its own stair right up into the middle of the rooms. |
+| e | 661 to 707. The dwellings change hands two to six times. Earth lay under the side arches of the aqueduct, so one could walk up to the middle road beside the bridge. | The earth is gone and the three roads are truly apart. Fallen blocks lie there as cover instead. |
+| f, g | 649 to 727, then 684 to 716. The Arches change hands five to seven times, every flag is fought for. | Walls, olives and stacks on the bare slopes in front of the camps, a wall round the stair to the cistern. |
+
+What is still weak: the two heights at home, the Old Castle and the Windmills, change hands least (nought to seven times in twelve minutes). The Germans win slightly more duels (about 52 of 100). Bots seldom use the secret way through the cistern; a player will.
