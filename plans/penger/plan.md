@@ -80,4 +80,6 @@ Four battles of twelve minutes for each round, 18 on each side, two of them with
 
 Measured in one battle: whoever starts from a camp has an enemy within 60 metres after 24 seconds (half of all men) to 38 seconds (four in five).
 
-What is still weak: the Germans held the chapel more often than the Americans, because the mill is nearer to it than the farm.
+Last check, twelve battles of twelve minutes: 1658 American kills to 1613 German ones, and 1622 to 1649 for the two ends of the valley, so the place is even. Every flag changes hands two to five times per battle.
+
+What is still weak: the Germans win 8 of those twelve battles by flags, because they hold the Halt and the Chapel a little longer. The mill is nearer to the chapel than the farm.
