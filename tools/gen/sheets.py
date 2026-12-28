@@ -27,6 +27,7 @@ LOOK = { # gain: takes the blue of the sky out of the photograph; road, water (s
     'huertgen': dict(gain=(1.0, 0.95, 0.88), exposure=6.6, sat=0.92, road=('#a98a63', 0.55), water=('#7fa0a6', '#3f6470', 0.85), roof=('#6b3426', 0.55), line='#4a3a22', shade=(0.62, 0.70, 0.80), plain=5),
     'greatwall': dict(gain=(1.0, 0.95, 0.86), exposure=4.7, sat=0.90, road=('#c9a878', 0.45), water=('#7fa0a6', '#3f6470', 0.85), roof=('#54585c', 0.45), line='#4a3a22', shade=(0.60, 0.68, 0.80), plain=5, under=(-21.4, -12.6, 21.4, 12.6)),
     'alamein': dict(gain=(1.0, 0.83, 0.475), exposure=3.6, sat=1.12, road=('#fff6e2', 0.62), water=('#74c3bd', '#1f6a86', 0.9), roof=('#f4efe2', 0.35), line='#7a5c36', shade=(0.66, 0.65, 0.70), plain=(16, 17, 10, 18, 0, 3)),
+    'rodos': dict(gain=(1.0, 0.90, 0.64), exposure=4.0, sat=1.08, road=('#f6ecd6', 0.60), water=('#5fc2c6', '#17688f', 0.9), roof=('#f4efe2', 0.12), line='#7a5c36', shade=(0.62, 0.66, 0.76), plain=(0, 3, 5, 9, 16)),
     'wadi': dict(gain=(1.0, 0.885, 0.60), exposure=4.6, sat=1.0, road=('#f3dcb0', 0.62), water=('#6fb0a8', '#2c6f7c', 0.85), roof=('#efe6d4', 0.35), line='#6a4424', shade=(0.64, 0.64, 0.72), plain=(16, 17, 10, 18, 0, 3), mound=(-126, -32, -50, 32)),
     'guadalcanal': dict(gain=(1.0, 0.95, 0.85), exposure=6.5, sat=0.82, road=('#b08a60', 0.45), water=('#6fb0b4', '#2b6c86', 0.35), roof=('#6b3426', 0.0), line='#3a3a1c', shade=(0.60, 0.72, 0.78)),
 }

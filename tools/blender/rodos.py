@@ -6,7 +6,13 @@ from houses import table, chair, bed, bench
 STEP = 2.9; F0 = .12; U0 = STEP + F0  # height from lane to lane; floors
 PIC = {'lou': (0, 0, 256, 512), 'loup': (256, 0, 512, 512), 'plank': (512, 0, 768, 512), 'panel': (768, 0, 1024, 512), 'sash': (0, 512, 256, 1024), 'gate': (256, 512, 512, 1024), 'bv': (512, 512, 768, 1024), 'bh': (768, 512, 1024, 1024)}
 W_, IN, PV, RF, BL = 'limew', 'limein', 'pavew', 'roofw', 'gblue'
-def leafw(b, M, w, h, pic, mat=BL, t=.045):
+LEAF = [False]; PLAIN = {'gblue': 'pblue', 'ggreen': 'pgreen', 'gbrown': 'pbrown', 'gwhitew': 'pwhitew', 'gred': 'pred', 'whitel': 'limein'}; _add = MB.add
+def _plain(s, v, f, uv, mat, smooth=False, M=None):
+    """The picture of the g-woods is a sheet of doors and shutters; everything that is not a leaf gets plain painted wood instead."""
+    _add(s, v, f, uv, mat if LEAF[0] else PLAIN.get(mat, mat), smooth, M)
+MB.add = _plain
+def leafw(b, M, w, h, pic, mat=BL, t=.045): LEAF[0] = True; leaf_(b, M, w, h, pic, mat, t); LEAF[0] = False
+def leaf_(b, M, w, h, pic, mat=BL, t=.045):
     """One leaf of a shutter or door: middle of its lower edge at the origin, seen from both sides."""
     [sign(b, PIC[pic], (0, -t / 2, 0), w, h, M @ T(0, 0, h / 2, rz=r), mat) for r in (0, 180)]
     for x, r in ((w / 2, 90), (-w / 2, -90)): quad(b, [(-t / 2, 0, 0), (t / 2, 0, 0), (t / 2, 0, h), (-t / 2, 0, h)], mat, M @ T(x, 0, 0, rz=r), [(.01, 0), (.03, 0), (.03, 1), (.01, 1)], 9)

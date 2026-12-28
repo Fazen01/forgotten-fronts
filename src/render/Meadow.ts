@@ -4,8 +4,8 @@ import type { Assets } from '../assets/Assets';
 import { windUniform } from './Materials';
 import { groundVertex, marksGlsl, type GroundKind, type Marks } from './ground';
 /** What grows where. sp = dirt road, forest floor, mud, rock; sq = crops, river bed, dry meadow, wet edge. The rest is grass. The ground and everything that grows on it ask the same function, so they always agree. */
-/** On a jungle map little grass is ever dry. */
-export const cover = (hf: Heightfield) => (hf.tropic ? COVER.replace('smoothstep(0.44, 0.74, n1.r * 0.6 + n2.g * 0.4))', 'smoothstep(0.50, 0.80, n1.r * 0.6 + n2.g * 0.4) * 0.45)') : COVER);
+/** On a jungle map little grass is ever dry, except where the map brings its own ground (the dry season of Burma). */
+export const cover = (hf: Heightfield) => (hf.tropic && !hf.sands ? COVER.replace('smoothstep(0.44, 0.74, n1.r * 0.6 + n2.g * 0.4))', 'smoothstep(0.50, 0.80, n1.r * 0.6 + n2.g * 0.4) * 0.45)') : COVER);
 export const COVER = `void cover(vec4 a, vec4 b, vec4 n1, vec4 n2, out vec4 sp, out vec4 sq, out float dry){ float j = (n2.g - 0.5) * 0.42; sp = smoothstep(0.25, 0.75, a + j); sq = vec4(smoothstep(0.25, 0.75, b.rgb + j), b.a); dry = clamp(max(sq.b, smoothstep(0.44, 0.74, n1.r * 0.6 + n2.g * 0.4)), 0.0, 1.0); }`;
 /** Place in the splat pictures, with ragged edges. */
 export const splatUv = (hf: Heightfield) => `((p + (n2.rg - 0.5) * 1.5) / ${hf.size.toFixed(2)} + 0.5 + ${(0.5 / hf.n).toFixed(6)})`;
