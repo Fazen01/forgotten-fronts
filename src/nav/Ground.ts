@@ -82,7 +82,8 @@ export class Ground {
     v.key = key; v.low = low; v.w = w; v.used = this.clock; v.at = { ...at }; v.x0 = (i % n) - R; v.z0 = ((i / n) | 0) - R; v.done = 0; v.eye = eye; v.see[R * w + R] = 2; return v;
   }
   /** Look round in the whole circle. */
-  whole(v: View): View { for (let p = 0; p < PIES; p++) if (!((v.done >> p) & 1)) this.turn(v, p); return v; }
+  /** One twelfth more of the circle. False = he has seen it all. */ more(v: View): boolean { for (let p = 0; p < PIES; p++) if (!((v.done >> p) & 1)) { this.turn(v, p); return true; } return false; }
+  whole(v: View): View { while (this.more(v)); return v; }
   /** Look round in one twelfth of the circle: mostly somebody asks only about one side. */
   private turn(v: View, pie: number) {
     v.done |= 1 << pie; const { n, cell, floor, top, veil, brush, roof } = this, R = (v.w - 1) >> 1, ci = v.x0 + R, cj = v.z0 + R, i = cj * n + ci, y = Math.max(v.at.y, floor[i] - 30) + v.eye, see = v.see, F = fan(R), { rays, dx, dz, k: at0 } = F, house = !!roof[i], inner = ci >= R && cj >= R && ci + R < n && cj + R < n, a = Math.floor((pie * rays) / PIES) - 2, b = Math.ceil(((pie + 1) * rays) / PIES) + 1;
