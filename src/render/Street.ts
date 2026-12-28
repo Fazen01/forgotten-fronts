@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Paving, Wet } from '../maps/Town';
 import type { Heightfield } from '../physics/Heightfield';
 import { FRESH_SKY, skyU, type AtmosphereDef } from './Atmosphere';
+import { cityGlsl, cityU } from './FarBank';
 import { groundVertex, marksGlsl, type GroundKind, type Marks } from './ground';
 import { windUniform } from './Materials';
 import { mirrorU, standsGlsl } from './Mirror';
@@ -14,7 +15,7 @@ export function wetPicture(w: Wet | null) { const t = new THREE.DataTexture((w?.
 export const POOL = 'float poolAt(float level, float h){ return smoothstep(-0.05, 0.10, level * 1.42 - 0.40 - h * 0.42); }';
 /** Ground of a town after the rain: grass and earth, rows of hewn stone, round cobbles, slabs, kerbs, rails and quay walls. Everything is wet, water stands between the stones and in puddles, and it mirrors the sky and what stands around. One picture less than the graphics card allows. */
 export function streetGround(hf: Heightfield, al: THREE.Texture, nr: THREE.Texture, noise: THREE.Texture, splat: THREE.Texture[], wet: Wet | null, marks: Marks, air: AtmosphereDef) {
-  const M = (wet?.n ?? 1).toFixed(1), own = { tAl: { value: al }, tNr: { value: nr }, tSplat: { value: splat[0] }, tSplat2: { value: splat[1] }, tNoise: { value: noise }, tStreet: { value: wetPicture(wet) }, wind: windUniform, ...skyU, ...mirrorU, ...marks }, S = hf.size.toFixed(2), zen = new THREE.Color(air.zenith).toArray().map((v) => v.toFixed(4)).join(', ');
+  const M = (wet?.n ?? 1).toFixed(1), own = { tAl: { value: al }, tNr: { value: nr }, tSplat: { value: splat[0] }, tSplat2: { value: splat[1] }, tNoise: { value: noise }, tStreet: { value: wetPicture(wet) }, wind: windUniform, ...skyU, ...mirrorU, ...(air.city ? cityU : {}), ...marks }, S = hf.size.toFixed(2), zen = new THREE.Color(air.zenith).toArray().map((v) => v.toFixed(4)).join(', ');
   return (kind: GroundKind) => {
     const pave = kind === 'pave', m = new THREE.MeshLambertMaterial(); m.name = ('street ' + kind).trim(); m.customProgramCacheKey = () => m.name; if (pave) m.side = THREE.DoubleSide;
     m.onBeforeCompile = (s) => {
@@ -25,7 +26,7 @@ export function streetGround(hf: Heightfield, al: THREE.Texture, nr: THREE.Textu
         void layer(int i, float w, vec2 p, vec2 dx, vec2 dy, inout vec3 c, inout vec2 n, inout float h){ if (w < 0.004) return; float k = SC[i]; vec3 u = vec3(p * k, float(i)); vec4 t = textureGrad(tAl, u, dx * k, dy * k); c += t.rgb * w; h += (HT[i] < 0.0 ? t.a : HT[i]) * w; n += (textureGrad(tNr, u, dx * k, dy * k).xy * 2.0 - 1.0) * w; }
         /* the same, turned: rows of stones follow the street */
         void turned(int i, float w, vec2 p, vec2 dx, vec2 dy, vec2 a, inout vec3 c, inout vec2 n, inout float h){ if (w < 0.004) return; mat2 R = mat2(a.x, -a.y, a.y, a.x); vec2 q = vec2(0.0); layer(i, w, R * p, R * dx, R * dy, c, q, h); n += vec2(q.x * a.x + q.y * -a.y, q.x * a.y + q.y * a.x); }`)
-        .replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\n' + FRESH_SKY + standsGlsl(hf.size))
+        .replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\n' + FRESH_SKY + cityGlsl(air.city) + standsGlsl(hf.size))
         .replace('#include <map_fragment>', `{ vec2 p = vW.xz, dx = dFdx(p), dy = dFdy(p); float dist = length(vW - cameraPosition); vec4 n1 = texture2D(tNoise, p * 0.013), n2 = texture2D(tNoise, p * 0.11); vec3 wn = normalize(vWN);
           vec2 st = p / ${S} + 0.5; vec4 wet = texture2D(tStreet, st); float an = texelFetch(tStreet, ivec2(clamp(st * ${M}, 0.0, ${M} - 1.0)), 0).g * 3.14159265; vec2 turn = vec2(cos(an), sin(an)); float hgt = 0.0, stone = 1.0, open = uLook[0].x > 0.5 ? skyHere() : 1.0; vec3 c = vec3(0.0); vec2 n = vec2(0.0); float bump = 0.62;
           ${marksGlsl(hf.size)}
@@ -49,7 +50,7 @@ export function streetGround(hf: Heightfield, al: THREE.Texture, nr: THREE.Textu
         .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);')
         .replace('#include <opaque_fragment>', `{ vec3 sunL = reflectedLight.directDiffuse * gSun, sky = reflectedLight.indirectDiffuse * gAo, E = normalize(vW - cameraPosition), R = reflect(E, gW); float fr = 0.034 + 0.966 * pow(1.0 - clamp(dot(-E, gW), 0.0, 1.0), 4.6), k = min(fr, mix(0.42, 0.92, gPool)) * gFilm, lit = clamp(sunL.g / max(dot(gN, SUN_DIR), 0.06) * ${(Math.PI / (air.sunPower * new THREE.Color(air.sun).g)).toFixed(4)}, 0.0, 1.0);
           outgoingLight = gC * (sunL + sky) * (1.0 - k);
-          if (k > 0.012) { R.y = abs(R.y) + 0.012; R = normalize(R); vec3 mir = uLook[0].x > 0.5 ? freshSky(R).rgb : mix(airColor(R), vec3(${zen}), 1.0 - exp(-R.y * 3.4)); float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); vec4 st = stands(vW, R, sky * 1.6 + 0.05, sunL * 1.5, jit); outgoingLight += (mir * (1.0 - st.a) + st.rgb) * k; }
+          if (k > 0.012) { R.y = abs(R.y) + 0.012; R = normalize(R); vec3 mir = uLook[0].x > 0.5 ? freshSky(R).rgb : mix(airColor(R), vec3(${zen}), 1.0 - exp(-R.y * 3.4));${air.city ? ' mir = cityOver(mir, vW, R);' : ''} float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); vec4 st = stands(vW, R, sky * 1.6 + 0.05, sunL * 1.5, jit); outgoingLight += (mir * (1.0 - st.a) + st.rgb) * k; }
           vec3 H = normalize(SUN_DIR - E); float hn = max(dot(gW, H), 0.0); outgoingLight += vec3(${new THREE.Color(air.sun).toArray().map((v) => v.toFixed(3)).join(', ')}) * lit * gFilm * pow(hn, gSharp) * mix(1.9, 16.0, gPool) * smoothstep(0.0, 0.1, fr + 0.02); }
         #include <opaque_fragment>`);
       if (kind === 'bank') s.fragmentShader = 'varying vec2 vBank;\n' + s.fragmentShader;

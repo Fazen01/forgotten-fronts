@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Assets } from '../assets/Assets';
 import { DRY, type Heightfield } from '../physics/Heightfield';
 import { FRESH_SKY, skyU, type AtmosphereDef } from './Atmosphere';
+import { cityGlsl, cityU } from './FarBank';
 import { windUniform } from './Materials';
 import { mirrorU, standsGlsl } from './Mirror';
 /** A tree as the water sees it: where it stands and how high. */ export interface Tall { x: number; y: number; z: number; h: number }
@@ -25,12 +26,12 @@ export class Water {
   private material(a: Assets, air: AtmosphereDef, tops: THREE.Texture) {
     const m = new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true }), z = new THREE.Color(air.zenith), S = this.hf.size.toFixed(1), /** The sea around a town, with houses mirrored in it. */ bay = !!this.hf.top, /** A warm sea over coral sand, with small waves that run up the beach. */ reef = this.hf.tropic, /** Spring water under palms: clear and turquoise. */ spring = this.hf.sandy, /** Autumn: gold and black stand on the banks. */ fall = this.hf.woods && !spring; m.name = bay ? 'bay' : reef ? 'reef' : spring ? 'spring' : fall ? 'brook' : 'water'; m.customProgramCacheKey = () => m.name;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { ...skyU, tRip: { value: a.texture('s_water', false) }, tNoise: { value: a.texture('noise', false) }, tTops: { value: tops }, wind: windUniform, ...(bay ? mirrorU : {}), uT: this.t, uRing: { value: this.rings } });
+      Object.assign(s.uniforms, { ...skyU, tRip: { value: a.texture('s_water', false) }, tNoise: { value: a.texture('noise', false) }, tTops: { value: tops }, wind: windUniform, ...(bay ? mirrorU : {}), ...(air.city ? cityU : {}), uT: this.t, uRing: { value: this.rings } });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aFlow; varying vec3 vFl, vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFl = aFlow; vW = position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 vFl, vW; uniform sampler2D tRip, tNoise${bay ? '' : ', tTops'}; uniform float wind, uT; uniform vec4 uRing[${RINGS}]; vec3 wN; float foam; float inland_ = 0.0;
         vec4 rip(vec2 p, vec2 f){ float a = fract(uT * 0.16), b = fract(a + 0.5), k = abs(a - 0.5) * 2.0; vec2 q = f / 0.16; vec4 x = texture2D(tRip, (p - q * (a - 0.5)) * 0.19), y = texture2D(tRip, (p - q * (b - 0.5)) * 0.19 + 0.37); return mix(x, y, k); }`)
-        .replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\n' + FRESH_SKY + (bay ? standsGlsl(this.hf.size, 14) : '')).replace('#include <map_fragment>', `
+        .replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\n' + FRESH_SKY + cityGlsl(air.city) + (bay ? standsGlsl(this.hf.size, 14) : '')).replace('#include <map_fragment>', `
         vec2 p = vW.xz; float far_ = length(cameraPosition - vW), depth = max(vFl.z, 0.0), run = length(vFl.xy), shal = smoothstep(0.55, 0.12, depth); vec4 r1 = rip(p, vFl.xy), r2 = texture2D(tRip, p * 0.067 - vec2(wind * 0.004, wind * 0.0025)); vec2 sl = (r1.rg - 0.5) * (0.35 + run * (0.9 + 1.3 * shal)) + (r2.rg - 0.5) * 0.35; foam = r1.b * smoothstep(0.35, 0.9, run) * shal; float wild = smoothstep(1.0, 1.7, run); if (wild > 0.0) { vec4 r3 = rip(p * vec2(0.8, 1.9) + 7.3, vFl.xy * 1.5); float n = texture2D(tNoise, p * vec2(0.11, 0.21) - vFl.xy * uT * vec2(0.055, 0.105)).r; foam = max(foam, wild * smoothstep(0.42, 0.95, n * 0.75 + r3.b * 0.55 + r1.b * 0.25 + 0.25 * shal)); sl += (r3.rg - 0.5) * 1.3 * wild; }
         for (int i = 0; i < ${RINGS}; i++) { vec4 g = uRing[i]; if (g.z > 3.0) continue; vec2 d = p - g.xy; float l = length(d), R = 0.12 + g.z * 1.05, e = (l - R) / (0.10 + g.z * 0.11); if (abs(e) < 3.0) { float k = g.w * exp(-e * e) * exp(-g.z * 1.5); sl += d / max(l, 0.02) * sin(e * 4.2) * k; foam += k * 0.10; } }
 ${bay ? `
@@ -47,6 +48,7 @@ ${reef ? `
  { vec4 o = underDust(R); mir = mix(o.rgb, mir, o.a); }
 #endif
  } else { vec2 cl = R.xz / (R.y + 0.14); mir = mix(mir, vec3(0.95, 0.96, 0.98), smoothstep(0.55, 0.85, texture2D(tNoise, cl * 0.055).r * 0.42 + texture2D(tNoise, cl * vec2(0.021, 0.034)).r * 0.62) * 0.45 * smoothstep(0.05, 0.3, R.y)); }
+        ${air.city ? 'mir = cityOver(mir, vW, R);' : ''}
         ${bay ? `vec4 on = stands(vW, R, sky * 3.0 + 0.04, sunL * 2.6, fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))); mir = mir * (1.0 - on.a) + on.rgb;` : `float hid = 0.0, gd = 0.0, st = 2.5, t = 1.5; vec2 dir = R.xz; float up = R.y / max(length(dir), 0.02); dir = normalize(dir); for (int i = 0; i < 11; i++) { vec2 q = (vW.xz + dir * t) / ${S} + 0.5; vec2 h = texture2D(tTops, q).rg * 63.75 + ${this.low.toFixed(2)}; float y = vW.y + up * t, soft = 0.6 + t * 0.03; gd = max(gd, smoothstep(-soft * 0.4, soft * 0.4, h.r - y - 0.15)); hid = max(hid, smoothstep(-soft, soft * 2.2, h.g - y) * step(1.0, h.g - h.r)); t += st; st *= 1.32; }
         vec3 wood = (${fall ? 'mix(vec3(0.024, 0.036, 0.018), vec3(0.125, 0.062, 0.016), smoothstep(0.42, 0.62, texture2D(tNoise, vW.xz * 0.021 + dir * 0.13).r))' : 'vec3(0.030, 0.052, 0.016)'} * (0.7 + 0.9 * texture2D(tNoise, vec2(atan(dir.x, dir.y) * 3.0, up * 1.2)).r)) * (sky * 2.2 + 0.55); mir = mix(mir, wood, hid * 0.93); mir = mix(mir, ${spring ? 'vec3(0.170, 0.125, 0.085)' : fall ? 'vec3(0.070, 0.050, 0.024)' : 'vec3(0.062, 0.085, 0.022)'} * (sky * 2.0 + 0.9), gd * 0.9);`}
 ${reef ? `        float in_ = 1.0 - smoothstep(0.10, 0.62, skyHere()); { mir = mix(mir, vec3(0.075, 0.066, 0.052) * (sky * 2.4 + 0.25), in_); lit *= 1.0 - in_ * 0.85; foam *= 1.0 - in_ * 0.7; } /* water that has run into a ship mirrors her dark hold, not the sky */

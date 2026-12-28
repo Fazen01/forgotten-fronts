@@ -1,0 +1,11 @@
+import { BLUE_HOUR } from '../render/Atmosphere';
+import { BASES, EDGE, FLAGS, decks, shanghai } from '../maps/shanghai';
+import type { Area } from './areas';
+const { cn, jp } = BASES;
+/** The warehouse on the Suzhou Creek. What stands where is decided in maps/shanghai.ts; here it is put into the world. */
+export const creek: Area = {
+  season: 'summer', city: true, year: 1942, sides: ['cn', 'jp'], packs: ['cangku', 'forts', 'army', 'village'], stuff: ['noki_a', 'lime', 'brick', 'ashlar', 'concrete', 'papers', 'sora', 'tin', 'planks', 'tongwa', 'hankyltit', 'oldpaint'],
+  start: { x: cn.x, z: cn.z, yaw: cn.yaw }, camps: { cn: { ...cn }, jp: { ...jp } }, air: BLUE_HOUR, skyline: 'ruins', plumes: [[330, 400, 230, 190, 1], [292, 410, 180, 150, 0.8], [18, 405, 210, 160, 0.9]], edge: EDGE, tanks: [], town: () => shanghai().town, trees: () => [], decks,
+  war: { flags: FLAGS, rules: { tickets: 150, limit: 25 * 60 }, roads: () => [] },
+  build(g) { const m = shanghai(); for (const t of m.things) g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); for (const f of FLAGS) g.flag(f.x, f.z, f.side, f.name, f.y); g.flag(cn.x + 4, cn.z - 5, 'cn', 'Chinese camp'); g.flag(jp.x - 4, jp.z - 4, 'jp', 'Japanese camp'); },
+};

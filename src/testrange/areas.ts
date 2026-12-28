@@ -110,4 +110,5 @@ import { city } from './viipuri';
 import { ruiska } from './ruiska';
 import { winterRoad } from './raate';
 import { steelWorks } from './stalingrad';
-export const AREAS = { front, ruiskoski: ruiska, viipuri: city, range, village, summer, meadow, hamlet, kortteli, jungle, laiva: wreckPlace, saari: island, guadalcanal: guadal, kholm: stormTown, huertgen: gorge, greatwall: wall, wadi: sands, raate: winterRoad, stalingrad: steelWorks } as const; export type AreaName = keyof typeof AREAS;
+import { creek } from './shanghai';
+export const AREAS = { front, ruiskoski: ruiska, viipuri: city, range, village, summer, meadow, hamlet, kortteli, jungle, laiva: wreckPlace, saari: island, guadalcanal: guadal, kholm: stormTown, huertgen: gorge, greatwall: wall, wadi: sands, raate: winterRoad, stalingrad: steelWorks, shanghai: creek } as const; export type AreaName = keyof typeof AREAS;
