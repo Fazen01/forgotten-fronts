@@ -186,7 +186,7 @@ def chandelier(s, id, x, y, z, r=.8, arms=8, fallen=False, M=None):
     for A, B_ in ((ring(.10, .62), ring(r * .62, .16)), (ring(r * .60, .12), ring(r * .34, -.34))): v = A + B_; f = [(i, (i + 1) % N, N + (i + 1) % N, N + i) for i in range(0, N, 2)]; u = [[(0, 0), (.1, 0), (.1, .5), (0, .5)]] * len(f); b.add(v, [q[::-1] for q in f], u, 'crystalp', False, C); b.add(v, f, u, 'crystalp', False, C)
     if not fallen: b.tube([(x, y, z + .74), (x, y, z + 1.7)], .012, 'brass', 5, caps=False)
     s.put(b, id, 'window' if not fallen else 'panel', 'steel', [mbox(C, (0, 0, .05), (r * .6, r * .6, .4))], inner=True, ghost=not fallen, hp=14 if not fallen else 40)
-def dusted(s, id, x, y, z, w, d, h, rz=0, seed=0, hump=.25, mat='linen', hp=20):
+def dusted(s, id, x, y, z, w, d, h, rz=0, seed=0, hump=.25, mat='dustsheet', hp=20):
     """Something large under a white sheet: soft on top, folds hang down to the floor and open there."""
     q = random.Random(seed); b = MB(); M = T(x, y, z, rz=rz); n = max(28, round((w + d) * 2 / .105)); a_ = [q.uniform(0, 6.28) for _ in range(4)]; nf = max(7, round((w + d) * 2 / .36))
     rim = []
