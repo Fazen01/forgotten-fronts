@@ -1,8 +1,8 @@
 """Burnt-out workers' houses at the steel works: four floors, 11 m deep, in sections of 12 m. A section is whole ('w'), has the stairs ('s'), has lost its front ('o': rooms open like shelves) or has come down to a stump with a slope of rubble one can walk up ('r').
-Run: FF_SUMMER=1 tools/blender/build.sh rauniot.py rauniot"""
+Run: FF_SUMMER=1 tools/blender/build.sh palotalot.py palotalot"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from teras import *
-from kit import grid, rock
+from kit import rock
 SW, D2, F0, SH, TH = 12.0, 5.5, .5, 3.2, .42; ZK = [F0 + SH * k for k in range(5)]; WIN = (.85, 2.15, .9, 2.4)
 PAINT = [('palod2', 'palow'), ('palog', 'palow'), ('palov', 'palow'), ('palor', 'palow')]
 def knots(K, rough, seed):
@@ -92,11 +92,6 @@ def slab_(b, B, x0, x1, ya, yb, z, q, top='floor', step=1.0, rebar=True, th=.24)
 def line(v, broken=False): f = lambda x: v; f.broken = broken; return f
 def raggededge(base, amp, seed, cap=None):
     q = random.Random(seed); ph = [q.uniform(0, 9) for _ in range(3)]; f = lambda x: min(cap if cap is not None else 9, base + amp * (.6 * math.sin(x * .55 + ph[0]) + .3 * math.sin(x * 1.7 + ph[1]) + .22 * math.sin(x * 4.1 + ph[2]))); f.broken = True; return f
-def heap(b, B, x, y, w, d, h, seed, stuff=('brick', 'palob', 'concrete'), n=40, mat='tiilimurska', z=0):
-    """Rubble heap, round, that one can walk over."""
-    q = random.Random(seed); f = lambda X, Y: h * max(0, 1 - math.hypot((X - x) / (w / 2), (Y - y) / (d / 2)) ** 1.8); grid(b, x - w / 2 - .2, x + w / 2 + .2, y - d / 2 - .2, y + d / 2 + .2, lambda X, Y: z + f(X, Y) - .14 * (f(X, Y) < .02) + .09 * nz(X * 2 + seed, Y * 2) * min(1, f(X, Y) * 4), mat, max(6, int(w / .45)), max(5, int(d / .45)))
-    for _ in range(n): a, r = q.uniform(0, 6.28), q.uniform(0, 1.05) ** .6; X, Y = x + math.cos(a) * r * w / 2, y + math.sin(a) * r * d / 2; big = q.random() < .16; b.box((X, Y, z + f(X, Y) + .03), (q.uniform(.4, .9), q.uniform(.3, .5), q.uniform(.12, .22)) if big else (.25, .12, .075), q.choice(stuff), (q.uniform(-28, 28), q.uniform(-28, 28), q.uniform(0, 180)), ch=.02 if big else 0)
-    for k, t in ((.92, .2), (.72, .5), (.48, .78)): B.append(box(x, y, z + h * t / 2, w / 2 * k * .82, d / 2 * k * .82, h * t / 2))
 def block(name, plan, tone, seed, balconies=()):
     s = Set(name); s.sky = .95; n = len(plan); L = SW * n; o = -L / 2; q = random.Random(seed); FULL = ZK[4] + .3; M0 = T(o, -D2 + TH / 2, 0); M1 = T(o + L, D2 - TH / 2, 0, 0, 0, 180)
     # upper edges of the front and the back
@@ -187,6 +182,6 @@ def block(name, plan, tone, seed, balconies=()):
     for i, (col, k) in enumerate(balconies):
         x = o + 3 * col + 1.5; z = ZK[k]; b = MB(); ybox(b, x - 1.1, x + 1.1, -D2 - 1.0, -D2 + .02, z - .16, z, 'concrete'); P = [(x - 1.05, -D2), (x - 1.05, -D2 - .95), (x + 1.05, -D2 - .95), (x + 1.05, -D2)]; [strut(b, (*u, z + h), (*v, z + h), .035, .035, 'rust') for u, v in zip(P, P[1:]) for h in (.12, 1.0)]; [strut(b, (u[0] + (v[0] - u[0]) * t / m, u[1] + (v[1] - u[1]) * t / m, z), (u[0] + (v[0] - u[0]) * t / m, u[1] + (v[1] - u[1]) * t / m, z + 1.0), .016, .016, 'rust') for u, v, m in ((P[0], P[1], 6), (P[1], P[2], 13), (P[2], P[3], 6)) for t in range(m + 1) if q.random() < .82]; s.put(b, f'b{i}', 'fixed', 'concrete', [box(x, -D2 - .5, z - .08, 1.1, .5, .08)])
     s.mark('door', o + SW, -D2 - 2, 0); return s
-def rauniot(): return [block('raunio_a', 'osw', '', 1, [(5, 2), (9, 1), (9, 3), (6, 3)]), block('raunio_b', 'wsr', 'r', 2, [(2, 1), (6, 2), (1, 3)]), block('raunio_c', 'so', 'h', 3, [(2, 1), (2, 3)])]
-RAUNIOT = [rauniot]
-if __name__ == '__main__': main('rauniot', RAUNIOT)
+def palotalot(): return [block('palotalo_a', 'osw', '', 1, [(5, 2), (9, 1), (9, 3), (6, 3)]), block('palotalo_b', 'wsr', 'r', 2, [(2, 1), (6, 2), (1, 3)]), block('palotalo_c', 'so', 'h', 3, [(2, 1), (2, 3)])]
+PALOTALOT = [palotalot]
+if __name__ == '__main__': main('palotalot', PALOTALOT)

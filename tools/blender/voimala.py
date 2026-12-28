@@ -1,7 +1,7 @@
 """The power house of the steel works: a tall hall of pale concrete with two turbines, a gallery round two sides of it and a block with the switch room below and the control room above. x along the building, the front (-y) has the tall windows.
 Run: FF_SUMMER=1 tools/blender/build.sh voimala.py voimala"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rauniot import *
+from palotalot import *
 XW, YD, F, G, TOP, T5 = 20.0, 9.0, .3, 4.9, 12.2, .5
 def two(lo, hi, z): return lambda k: lo if k < z else hi
 def skin(h, M, mats, sg=1, k=1.0):

@@ -2,7 +2,7 @@
 Run: SUMMER=1 tools/blender/build.sh teras.py terashalli"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from myrsky import *
-from kit import cutrect, rubble, wall, sides
+from kit import cutrect, grid, nz as wave, wall, sides
 import kit44
 from kitcity import ybox
 from leiri import tarp
@@ -86,6 +86,11 @@ def ragged(q, p, r, n, rough=.3):
     o = []; 
     for i in range(1, n): t = i / n; o.append((p[0] + (r[0] - p[0]) * t + q.uniform(-rough, rough), p[1] + (r[1] - p[1]) * t + q.uniform(-rough, rough)))
     return o
+def heap(b, B, x, y, w, d, h, seed, stuff=('brick', 'palob', 'concrete'), n=40, mat='tiilimurska', z=0):
+    """Rubble heap, round, that one can walk over."""
+    q = random.Random(seed); f = lambda X, Y: h * max(0, 1 - math.hypot((X - x) / (w / 2), (Y - y) / (d / 2)) ** 1.8); grid(b, x - w / 2 - .2, x + w / 2 + .2, y - d / 2 - .2, y + d / 2 + .2, lambda X, Y: z + f(X, Y) - .14 * (f(X, Y) < .02) + .09 * wave(X * 2 + seed, Y * 2) * min(1, f(X, Y) * 4), mat, max(6, int(w / .45)), max(5, int(d / .45)))
+    for _ in range(n): a, r = q.uniform(0, 6.28), q.uniform(0, 1.05) ** .6; X, Y = x + math.cos(a) * r * w / 2, y + math.sin(a) * r * d / 2; big = q.random() < .16; b.box((X, Y, z + f(X, Y) + .03), (q.uniform(.4, .9), q.uniform(.3, .5), q.uniform(.12, .22)) if big else (.25, .12, .075), q.choice(stuff), (q.uniform(-28, 28), q.uniform(-28, 28), q.uniform(0, 180)), ch=.02 if big else 0)
+    for k, t in ((.92, .2), (.72, .5), (.48, .78)): B.append(box(x, y, z + h * t / 2, w / 2 * k * .82, d / 2 * k * .82, h * t / 2))
 def seina(name, kind, seed):
     s = Set(name); q = random.Random(seed); H = BAY / 2; TH = .52; M = T(0, -HW + .02, 0); W = [(-4.2, -.45), (.45, 4.2)]; z0, z1 = 4.3, 11.7; b = MB(); B = []
     def solid(x0, x1, a, e): B.append(box((x0 + x1) / 2, -HW + .02, (a + e) / 2, (x1 - x0) / 2, TH / 2, (e - a) / 2))
@@ -104,7 +109,7 @@ def seina(name, kind, seed):
         b = MB(); zt = 7.4 if kind == 'down' else z1; pane(b, a, e, z0, zt, 5, 6 if kind != 'down' else 3, q, {'plain': .5, 'gate': .4, 'hole': .12, 'down': .05}[kind], y=-HW + .02); s.put(b, f'g{i}', 'window', 'glass', [box((a + e) / 2, -HW + .02, (z0 + zt) / 2, (e - a) / 2, .03, (zt - z0) / 2)], ghost=True, hp=14)
     if kind == 'gate':  # one leaf stands open, the other has come off
         b = MB(); A = T(-2.25, -HW - .28, 0, 0, 0, -104); b.box((1.12, 0, 2.1), (2.2, .07, 4.1), 'tinred', M=A, grain=2); [strut(b, (.05, -.06, z), (2.2, -.06, z), .05, .14, 'rust', A) for z in (.35, 2.1, 3.9)]; s.put(b, 'l', 'panel', 'tin', [mbox(A, (1.12, 0, 2.1), (1.1, .05, 2.05))], hp=160)
-    if kind in ('hole', 'down'): rubble(s, 'rub', .3 if kind == 'hole' else 1.8, -HW - 1.4, 5.6, 3.2, .75, ('palob', 'brick', 'concrete'), .05, 26, seed)
+    if kind in ('hole', 'down'): b, B = MB(), []; heap(b, B, .3 if kind == 'hole' else 1.8, -HW - 1.7, 6.4, 3.8, .95, seed, ('palob', 'brick', 'concrete'), 34); s.put(b, 'rub', 'fixed', 'brick', B)
     return s
 def paaty(name, broken, seed):
     """End of the hall: a brick gable with two gates, one to the floor and one for the ramp up to the charging floor."""
