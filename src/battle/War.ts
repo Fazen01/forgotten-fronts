@@ -31,7 +31,8 @@ import { Battle, homeOf, RULES, reserves, SIDES, other, type Camps, type Point, 
 /** What the battle needs from the world; the game and the tests both have it. */
 export interface Field { ph: Physics; nav: NavGrid; cover: CoverMap; sense: Perception; boxes: Hitboxes; shots: Ballistics; throws: Throwables; hulls: Hull[]; /** The houses, for windows to shoot from. */ broken?: Destruction }
 /** The soldiers from before, who only run and shoot, or the mixed ones: just as quick, but they listen, get hurt, hide and search. */ export type Wits = 'old' | 'mixed';
-export interface Plan { size: number; flags: ConstructorParameters<typeof Battle>[0]; camps: Camps; roads: readonly (readonly { x: number; z: number }[])[]; seed?: number; /** First side, second side. */ wits?: [Wits, Wits]; /** Other numbers than usual. */ rules?: Partial<typeof RULES>; /** Good ways to attack a flag, stop by stop. want: how often, 1 = as often as just walking there. */ approaches?: readonly Approach[] }
+export interface Plan { size: number; flags: ConstructorParameters<typeof Battle>[0]; camps: Camps; roads: readonly (readonly { x: number; z: number }[])[]; seed?: number; /** First side, second side. */ wits?: [Wits, Wits]; /** Other numbers than usual. */ rules?: Partial<typeof RULES>; /** Good ways to attack a flag, stop by stop. want: how often, 1 = as often as just walking there. */ approaches?: readonly Approach[]; /** How well each side blends in, 0 to 1. The first side of the winter maps wears snow smocks. */ camo?: readonly [number, number] }
+const SMOCKS = [0.55, 0.25] as const;
 export interface Approach { to: string; way: readonly V3[]; want?: number }
 /** How hard the enemy makes it for you. It only counts for shots at you, so the battle itself stays even. */
 export interface Level { name: string; aim: number; react: number; hurt: number; /** How often they get it wrong when it is about you. */ slip: number; /** How often the first shots at you go past. */ warn: number; /** How many aim well at you at the same time. */ aims: number }
@@ -212,5 +213,6 @@ export class War {
     this.room.tick(); this.shouts.tick(); const y = this.you; if (y && !y.down) { if (this.time - y.hurtAt > 7 && y.hp < 100) y.hp = Math.min(100, y.hp + dt * 9); y.loud = Math.max(0, y.loud - dt * 1.6); }
   }
   /** Where he is and what can be hit, for the bullets and for everyone's eyes. */
-  private feel(b: Bot) { const p = b.a.body, m = b.man, o = p.pos; if (m?.posed && Math.abs(o.x - m.at.x) + Math.abs(o.y - m.at.y) + Math.abs(o.z - m.at.z) < 1.5) { b.hit.pos = { ...o }; b.hit.parts = m.hitParts(o.x - m.at.x, o.y - m.at.y, o.z - m.at.z); } else Hitboxes.pose(b.hit, o, b.a.yaw, p.stance); this.sense.set({ id: b.id, team: b.team, pos: o, eye: p.eyePos(), vel: p.vel, yaw: b.a.yaw, stance: p.stance, alive: true, camo: b.team ? 0.25 : 0.55, loud: clamp01(b.loud) }); }
+  /** How well each side blends in. */ get camo(): readonly [number, number] { return this.plan.camo ?? SMOCKS; }
+  private feel(b: Bot) { const p = b.a.body, m = b.man, o = p.pos; if (m?.posed && Math.abs(o.x - m.at.x) + Math.abs(o.y - m.at.y) + Math.abs(o.z - m.at.z) < 1.5) { b.hit.pos = { ...o }; b.hit.parts = m.hitParts(o.x - m.at.x, o.y - m.at.y, o.z - m.at.z); } else Hitboxes.pose(b.hit, o, b.a.yaw, p.stance); this.sense.set({ id: b.id, team: b.team, pos: o, eye: p.eyePos(), vel: p.vel, yaw: b.a.yaw, stance: p.stance, alive: true, camo: this.camo[b.team], loud: clamp01(b.loud) }); }
 }
