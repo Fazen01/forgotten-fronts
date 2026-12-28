@@ -1,22 +1,46 @@
 import { Blocks } from '../nav/Blocks';
 import { Ground, type View } from '../nav/Ground';
+import type { V3 } from '../core/math';
 import type { Lay } from '../nav/NavGrid';
 import type { Bot } from './Bot';
-import type { Team } from './rules';
+import type { Soldier } from './Soldier';
+import { other, type Point, type Team } from './rules';
 import type { War } from './War';
 /** Seconds after which half the fear of a place where somebody fell is gone, and half the wish not to walk where the others just walked. */
 const MOURN = 45, SPREAD = 22;
 /** Waves of taste over the map, about 25 m long, so that two soldiers with the same goal do not take the same way. */
 const WAVE = 64, WAVES = (() => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, a = Float32Array.from({ length: WAVE * WAVE }, r), b = new Float32Array(WAVE * WAVE); for (let z = 0; z < WAVE; z++) for (let x = 0; x < WAVE; x++) { const at = (i: number, j: number) => a[((z + j) & (WAVE - 1)) * WAVE + ((x + i) & (WAVE - 1))]; b[z * WAVE + x] = (at(0, 0) * 4 + (at(1, 0) + at(-1, 0) + at(0, 1) + at(0, -1)) * 2 + at(1, 1) + at(-1, 1) + at(1, -1) + at(-1, -1)) / 16; } return b; })();
+/** A place near a flag where one can get ready unseen: how far it is to walk, and how well it is hidden. */
+interface Spot { p: V3; i: number; d: number; a: number; bad: number }
+/** A few men who happen to be close to each other and go for the same flag from the same side. Nobody leads them, and it is over as soon as they have gone in. */
+export interface Party { team: Team; to: Point; /** Where they get ready. */ at: V3; /** From which side they come. */ side: number; men: Set<Bot>; made: number; /** When the first one was there, and when they went in; 0 = not yet. */ first: number; go: number }
+const flat = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z), turn = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 /** What makes a way good or bad for one soldier. */
 export interface Taste { /** How much he minds open ground, and places somebody looks at. */ shy: number; dread: number; /** How much he goes his own way. */ own: number }
 /** What the realistic soldiers of a battle know together: the lie of the land, where people fell, and which ways are already in use. Only things anybody there could know. */
 export class Lore {
-  readonly ground: Ground; readonly blocks: Blocks; private graves: [Float32Array, Float32Array]; private trod: [Float32Array, Float32Array]; private val: Float32Array; private mark: Uint32Array; private run = 0; private wane = 0;
-  constructor(readonly w: War) { const g = (this.ground = new Ground(w.ph, w.nav, w.sense.leaves)), c = g.n * g.n; this.graves = [new Float32Array(c), new Float32Array(c)]; this.trod = [new Float32Array(c), new Float32Array(c)]; this.val = new Float32Array(c); this.mark = new Uint32Array(c); this.blocks = new Blocks(w.nav); w.nav.blocks = this.blocks; w.nav.watch.add((r) => { g.patch(r); this.blocks.patch(r); }); w.events.on('died', ({ who }) => { if (!who.ride) this.stamp(this.graves[who.team], who.pos, 4, 1.5, 9); }); }
+  readonly ground: Ground; readonly blocks: Blocks; private graves: [Float32Array, Float32Array]; private trod: [Float32Array, Float32Array]; /** Where somebody has just had a look, while they search a place: from which time on it is worth another one. */ readonly looked = new Map<number, number>(); private val: Float32Array; private mark: Uint32Array; private run = 0; private wane = 0;
+  constructor(readonly w: War) { const g = (this.ground = new Ground(w.ph, w.nav, () => w.sense.leaves)), c = g.n * g.n; this.graves = [new Float32Array(c), new Float32Array(c)]; this.trod = [new Float32Array(c), new Float32Array(c)]; this.val = new Float32Array(c); this.mark = new Uint32Array(c); this.blocks = new Blocks(w.nav); w.nav.blocks = this.blocks; w.nav.watch.add((r) => { g.patch(r); this.blocks.patch(r); }); w.events.on('died', ({ who, by, blow }) => { if (who.ride) return; this.stamp(this.graves[who.team], who.pos, 4, 1.5, 9); for (const b of w.bots) if (b !== who && b.team === who.team && !b.down && !b.out && !b.ride && flat(b.pos, who.pos) < 22) (b.brain as Soldier).loss?.(who.pos, blow.from ?? by?.pos ?? null); }); }
   /** Not everything about the map is known yet. */ get learning() { return !this.ground.ready || !this.blocks.ready; }
   /** Learn for some milliseconds. False = done. */ learn(ms: number) { if (!this.ground.ready) this.ground.work(ms); else this.blocks.work(ms); return this.learning; }
-  forget() { for (const t of [0, 1]) { this.graves[t].fill(0); this.trod[t].fill(0); } }
+  /** Those who are getting ready or have just gone in. */ parties: Party[] = []; private rings = new Map<Point, { t: number; list: Spot[] }>();
+  /** What an enemy at the flag sees. */ watch(o: Point) { return this.ground.view({ x: o.x, y: o.y ?? this.w.ph.terrain?.height(o.x, o.z) ?? 0, z: o.z }); }
+  /** Places round a flag to get ready at: 20 to 48 m to walk from it. Looked for once in a while, houses may be gone by then. */
+  private ring(o: Point) {
+    const { w, ground: g } = this, nav = w.nav, old = this.rings.get(o); if (old && w.time - old.t < 150) return old.list; const k = nav.nearest({ x: o.x, y: o.y ?? w.ph.terrain?.height(o.x, o.z) ?? 0, z: o.z }, 12), v = this.watch(o), list: Spot[] = [];
+    if (k >= 0) for (const { c, d } of this.blocks.around(k, 48)) { const p = nav.point(c), e = flat(p, o); if (d < 20 || e < o.r + 4) continue; const i = g.index(p.x, p.z), inside = g.under(p), s = inside ? 0 : g.seen(v, i); list.push({ p, i, d, a: Math.atan2(p.z - o.z, p.x - o.x), bad: s * 1.1 + (inside ? 0.1 : (g.bare[i] / 255) * 1.6 + (g.open[i] / 255) * 0.6) + Math.abs(d - 30) * 0.018 }); }
+    this.rings.set(o, { t: w.time, list }); return list;
+  }
+  /** Come along with others who go for the same flag, or choose a side of one's own. Null = there is no good place, one simply goes. */
+  join(b: Bot, o: Point): Party | null {
+    const { w } = this, now = w.time, r = w.rng; this.leave(b); this.parties = this.parties.filter((p) => { for (const m of p.men) if (m.down || m.out) p.men.delete(m); return p.men.size > 0 && (p.go ? now < p.go + 25 : now < p.made + 90); }); const mine = this.parties.filter((p) => p.team === b.team && p.to === o), far = flat(b.pos, o);
+    let best: Party | null = null, bd = 1e9; for (const p of mine) { if (p.go || p.men.size > 3 || flat(b.pos, p.at) > far + 12) continue; let d = flat(b.pos, p.at) * 0.6; for (const m of p.men) d = Math.min(d, flat(m.pos, b.pos)); if (d < 42 && d < bd) { bd = d; best = p; } } if (best && r.chance(0.8)) { best.men.add(b); return best; }
+    const l = this.ring(o); if (!l.length || far < 24) return null; const foes = this.w.outlook(b, o), front = Math.atan2(foes.z - b.pos.z, foes.x - b.pos.x), grave = this.graves[b.team]; let at: Spot | null = null, bs = 1e9; for (let k = 0; k < 60; k++) { const q = l[Math.floor(r.next() * l.length)], way = flat(b.pos, q.p); let s = q.bad + (way + q.d - far) / 55 + Math.min(3, grave[q.i] * 0.5) + r.range(0, 0.9) + (o.owner === b.team ? 0 : Math.max(0, 1.1 - turn(q.a, front)) * 0.9); for (const p of mine) s += Math.max(0, 1.2 - turn(q.a, p.side)) * 0.8; if (s < bs) { bs = s; at = q; } }
+    if (!at) return null; const p: Party = { team: b.team, to: o, at: at.p, side: at.a, men: new Set([b]), made: now, first: 0, go: 0 }; this.parties.push(p); return p;
+  }
+  leave(b: Bot) { for (const p of this.parties) p.men.delete(b); }
+  /** Is somebody of the enemy known to be at this flag, or is it theirs? */ hostile(team: Team, o: Point) { return o.owner === other(team) || o.men[other(team)] > 0; }
+  forget() { this.parties = []; this.rings.clear(); this.looked.clear(); for (const t of [0, 1]) { this.graves[t].fill(0); this.trod[t].fill(0); } }
   /** Once per step: a little learning, and old fears fade, one row of the map after another. */
   step(dt: number) {
     const g = this.ground; if (this.learning) { this.learn(1.4); return; } g.fixed(); const n = g.n, rows = 8, every = (n / rows) * dt, a = Math.pow(0.5, every / MOURN), b = Math.pow(0.5, every / SPREAD), i0 = this.wane * n, i1 = Math.min(n, this.wane + rows) * n; for (const t of [0, 1]) { const u = this.graves[t], v = this.trod[t]; for (let i = i0; i < i1; i++) { if (u[i]) u[i] = u[i] < 0.03 ? 0 : u[i] * a; if (v[i]) v[i] = v[i] < 0.03 ? 0 : v[i] * b; } } this.wane += rows; if (this.wane >= n) this.wane = 0;

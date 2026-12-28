@@ -11,7 +11,7 @@ const REACH = 42, DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1,
 /** Four spots inside a square, and how much ground at that distance (in squares) counts: right beside him little, far away less and less. */
 const FOUR = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]] as const, WEIGHT = Float32Array.from({ length: REACH + 2 }, (_, s) => (s < 5 ? 0.4 : s < 24 ? 1 : 1 - (s - 24) * 0.035)), FULL = WEIGHT.slice(1, REACH + 1).reduce((a, b) => a + b, 0);
 /** What somebody sees from one place: a window of squares round him. 0 = hidden, 1 = he sees who stands there, 2 = also who crouches there. */
-export interface View { key: number; x0: number; z0: number; w: number; see: Uint8Array; used: number; /** Where the eye was. */ at: V3 }
+export interface View { key: number; x0: number; z0: number; w: number; see: Uint8Array; used: number; /** Where the eye was. */ at: V3; low: boolean }
 /** The lie of the land for somebody who wants to live: how open every place is, from which sides one is hidden there, and what is seen from where. It is worked out from the ground and from what stands on it, a little at a time, so it fits every map. Squares of 1.5 m; good enough to choose a way or a place, while the shooting itself always looks closely. */
 export class Ground {
   readonly name = 'ground'; readonly n: number; readonly cell: number; readonly half: number;
@@ -23,7 +23,7 @@ export class Ground {
   /** Bit k: whoever crouches there cannot be seen from more than a few steps away in direction k. */ readonly shade: Uint8Array;
   private step = 0; private at = 0; private list: RAPIER.Collider[]; private views: View[] = []; private clock = 0; private dirty: Region[] = [];
   /** For the tests: how long it took, and how much is done. */ spent = 0; made = 0;
-  constructor(private ph: Physics, private nav: NavGrid, private leaves: Leaves | null) {
+  constructor(private ph: Physics, private nav: NavGrid, private leaves: () => Leaves | null) {
     const t = ph.terrain!; this.cell = nav.cell * 2; this.n = Math.ceil(t.size / this.cell); this.half = t.size / 2; const c = this.n * this.n; this.floor = new Float32Array(c); this.top = new Float32Array(c); this.veil = new Uint8Array(c); this.brush = new Uint8Array(c); this.roof = new Uint8Array(c); this.far = new Uint8Array(c * 8); this.deep = new Uint8Array(c * 8); this.open = new Uint8Array(c); this.bare = new Uint8Array(c); this.shade = new Uint8Array(c); this.list = ph.statics.slice();
   }
   get ready() { return this.step > 3; }
@@ -34,7 +34,7 @@ export class Ground {
     const t0 = performance.now(), end = t0 + ms, c = this.n * this.n; while (this.step < 4 && performance.now() < end) {
       if (this.step === 0) { for (let k = 0; k < 1024 && this.at < c; k++) this.land(this.at++); if (this.at >= c) this.next(); }
       else if (this.step === 1) { for (let k = 0; k < 96 && this.at < this.list.length; k++) this.thing(this.list[this.at++]); if (this.at >= this.list.length) this.next(); }
-      else if (this.step === 2) { const l = this.leaves?.plants ?? []; for (let k = 0; k < 128 && this.at < l.length; k++) this.plant(l[this.at++]); if (this.at >= l.length) this.next(); }
+      else if (this.step === 2) { const l = this.leaves()?.plants ?? []; for (let k = 0; k < 128 && this.at < l.length; k++) this.plant(l[this.at++]); if (this.at >= l.length) this.next(); }
       else { for (let k = 0; k < 128 && this.at < c; k++) this.look(this.at++); if (this.at >= c) { this.next(); this.list = []; } }
     }
     this.spent += performance.now() - t0; return this.step < 4;
@@ -72,10 +72,10 @@ export class Ground {
     const f = own ? 0.25 : 1; this.open[i] = Math.min(255, (sum / 8 / FULL) * 255 * f); this.bare[i] = Math.min(255, (low / 8 / FULL) * 255 * f); this.shade[i] = shade; this.made++;
   }
   /** What is seen from this eye, up to m metres away. Remembered for a while, because several soldiers often think about the same enemy. */
-  view(at: V3, eye = EYE, m = 66): View {
-    const n = this.n, i = this.index(at.x, at.z), key = i * 4 + (eye < 1 ? 1 : 0), R = Math.ceil(m / this.cell), found = this.views.find((v) => v.key === key && v.w === R * 2 + 1 && Math.abs(v.at.y - at.y) < 1.5); this.clock++; if (found) { found.used = this.clock; return found; }
-    let v = this.views.length < 40 ? undefined : this.views.reduce((a, b) => (a.used < b.used ? a : b)); const w = R * 2 + 1; if (!v || v.see.length < w * w) { const o: View = { key, x0: 0, z0: 0, w, see: new Uint8Array(w * w), used: 0, at: { ...at } }; if (v) this.views[this.views.indexOf(v)] = o; else this.views.push(o); v = o; } else v.see.fill(0);
-    v.key = key; v.w = w; v.used = this.clock; v.at = { ...at }; const ci = i % n, cj = (i / n) | 0, { floor, top, veil, brush, roof } = this, y = Math.max(at.y, floor[i] - 30) + eye, see = v.see, x0 = (v.x0 = ci - R), z0 = (v.z0 = cj - R), rays = Math.ceil(R * 6.6), house = !!roof[i]; see[R * w + R] = 2;
+  view(at: V3, eye = EYE, m = 66, /** Exactly from here; otherwise the view from two steps away will do. */ sharp = false): View {
+    const n = this.n, i = this.index(at.x, at.z), key = i * 4 + (eye < 1 ? 1 : 0), R = Math.ceil(m / this.cell), low = eye < 1, found = this.views.find((v) => v.w === R * 2 + 1 && v.low === low && (v.key === key || (!sharp && (v.at.x - at.x) ** 2 + (v.at.z - at.z) ** 2 < 5)) && Math.abs(v.at.y - at.y) < 1.5); this.clock++; if (found) { found.used = this.clock; return found; }
+    let v = this.views.length < 40 ? undefined : this.views.reduce((a, b) => (a.used < b.used ? a : b)); const w = R * 2 + 1; if (!v || v.see.length < w * w) { const o: View = { key, x0: 0, z0: 0, w, see: new Uint8Array(w * w), used: 0, at: { ...at }, low }; if (v) this.views[this.views.indexOf(v)] = o; else this.views.push(o); v = o; } else v.see.fill(0);
+    v.key = key; v.low = low; v.w = w; v.used = this.clock; v.at = { ...at }; const ci = i % n, cj = (i / n) | 0, { floor, top, veil, brush, roof } = this, y = Math.max(at.y, floor[i] - 30) + eye, see = v.see, x0 = (v.x0 = ci - R), z0 = (v.z0 = cj - R), rays = Math.ceil(R * 6.6), house = !!roof[i]; see[R * w + R] = 2;
     for (let q = 0; q < rays; q++) {
       const t = (q / rays) * 6.28319, dx = Math.cos(t), dz = Math.sin(t); let slope = -9, va = 0, vb = 0, inside = house;
       for (let s = 1; s <= R; s++) { const x = Math.round(ci + dx * s), z = Math.round(cj + dz * s); if (x < 0 || z < 0 || x >= n || z >= n) break; const p = z * n + x, d = 1 / (s * this.cell), k = (z - z0) * w + x - x0; if (inside && s < 8 && (roof[p] || top[p] > floor[p] + 1.6)) { if (see[k] < 2 && s < 6) see[k] = 2; continue; } inside = false;

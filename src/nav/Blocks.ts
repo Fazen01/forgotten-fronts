@@ -37,6 +37,13 @@ export class Blocks {
         const ng = gc + (Math.sqrt(dx * dx + dz * dz) + 0.3) * (1 + (this.pay[v] / 16 - 1) * this.sw + (up > 1 ? 0.8 : 0) + nav.danger[r] * this.dw + (a < e ? a * 0.65 + e * 0.35 : e * 0.65 + a * 0.35)); if (this.stamp[v] === run && ng >= this.g[v]) continue; this.stamp[v] = run; this.g[v] = ng; this.from[v] = c; const u = Math.abs(X - gx), w = Math.abs(Z - gz); this.push(v, ng + (u + w - 0.5858 * Math.min(u, w)) * this.hw); } }
     } return 0;
   }
+  /** Every place one can walk to from here within that many metres, and how far it is: squares of the fine map, one for each part of a block. */
+  around(e: number, most: number): { c: number; d: number }[] {
+    const { nav, n, rep } = this, N = nav.n, a = this.node(e), out: { c: number; d: number }[] = []; if (!this.ready || a < 0) return out; const run = ++this.run; this.heap.length = this.prio.length = 0; this.g[a] = 0; this.stamp[a] = run; this.push(a, 0);
+    while (this.heap.length) { const c = this.pop(); if (this.closed[c] === run) continue; this.closed[c] = run; const gc = this.g[c]; out.push({ c: rep[c], d: gc }); const b = (c / MOST) | 0, bx = b % n, bz = (b / n) | 0, L = this.links[c], f = nav.flat(rep[c]), x = f % N, z = (f / N) | 0;
+      for (let k = 0; k < 8; k++) { const m = (L >>> (k * 4)) & 15; if (!m) continue; const q = ((bz + DZ[k]) * n + bx + DX[k]) * MOST; for (let j = 0; j < MOST; j++) { if (!((m >> j) & 1)) continue; const v = q + j; if (rep[v] < 0 || this.closed[v] === run) continue; const h = nav.flat(rep[v]), ng = gc + Math.hypot((h % N) - x, ((h / N) | 0) - z) * nav.cell; if (ng > most || (this.stamp[v] === run && ng >= this.g[v])) continue; this.stamp[v] = run; this.g[v] = ng; this.push(v, ng); } } }
+    return out;
+  }
   /** The blocks of the way and everything joined with them. */
   private mark(e: number) { const { n, strip, run } = this; for (let c = e; c >= 0; c = this.from[c]) { strip[c] = run; const b = (c / MOST) | 0, bx = b % n, bz = (b / n) | 0, L = this.links[c]; for (let k = 0; k < 8; k++) { const m = (L >>> (k * 4)) & 15, q = ((bz + DZ[k]) * n + bx + DX[k]) * MOST; for (let j = 0; j < MOST; j++) if ((m >> j) & 1) strip[q + j] = run; } } }
   private push(v: number, p: number) { const h = this.heap, q = this.prio; let i = h.length; h.push(v); q.push(p); while (i > 0) { const u = (i - 1) >> 1; if (q[u] <= p) break; h[i] = h[u]; q[i] = q[u]; i = u; } h[i] = v; q[i] = p; }
