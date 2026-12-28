@@ -18,6 +18,8 @@ export const ISLAND: [string, string][] = ['maja_b', 'maja_c', 'bunkkeri', 'pago
 export const STORM: [string, string][] = ['vankila', 'kirkko', 'talo', 'navetta', 'makasiini', 'koulu', 'pirtti', 'torppa', 'kauppa', 'junkers_a', 'savusauna', 'aitta'].map((n) => ['winter', n]);
 /** The road to Raate: bunkhouse, border post, two towers and the smithy. */
 export const ROAD: [string, string][] = ['kamppa', 'rajatupa', 'palotorni', 'vartiotorni', 'paja'].map((n) => ['winter', n]);
+/** Round the steel works on the Volga: burnt workers' houses and the power house. */
+export const WORKS: [string, string][] = ['palotalo_a', 'palotalo_b', 'palotalo_c', 'voimala'].map((n) => ['summer', n]);
 /** The houses of the Hürtgen Forest. */
 export const FOREST: [string, string][] = ['haus_a', 'haus_b', 'scheune', 'forsthaus', 'muehle', 'saegewerk', 'kirche', 'gutshof', 'regelbau', 'stollen', 'unterstand'].map((n) => ['summer', n]);
 /** The village and the railway station under the Great Wall. */

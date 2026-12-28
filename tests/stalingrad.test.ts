@@ -3,7 +3,7 @@ import { worksWorld } from './worksmap';
 import { base } from './greenmap';
 import { corners as box, overlap } from './mapworld';
 import { foot, greenModels } from './models';
-import { BASES, EDGE, FLAGS, FLUE, FOOTBRIDGE, HALL, HOLES, HOUSES, PIPES, RAMPS, Y, decks, stalingrad } from '../src/maps/stalingrad';
+import { BASES, EDGE, FLAGS, FLUE, FOOTBRIDGE, HALL, HOLES, HOUSES, PIPES, RAMPS, WAYS, Y, decks, stalingrad } from '../src/maps/stalingrad';
 import { LEAN } from '../src/maps/Land';
 // @ts-expect-error node
 import { readFileSync } from 'node:fs';
@@ -39,11 +39,12 @@ test('one walks through the flues, up into the hall and out by the hole', () => 
 }, 30000);
 test('one gets onto the charging floor, the walkways and the crane, and over both bridges', () => {
   const z = HALL.z - 7.8, up = walk(P([HALL.x - HALL.half - 16, z], [HALL.x - HALL.half + 3, z])); expect(up.stopped).toBe(null); expect(up.seen[0]).toBeGreaterThan(Y.works + HALL.deck - 0.2); const right = walk(P([HALL.x + HALL.half + 16, z], [HALL.x + HALL.half - 3, z])); expect(right.stopped).toBe(null); expect(right.seen[0]).toBeGreaterThan(Y.works + HALL.deck - 0.2);
-  const stair = walk(P([HALL.x - 41, HALL.z - 11.8], [HALL.x - 28.4, HALL.z - 11.7], [HALL.x - 28.0, HALL.z - 12.8], [HALL.x - 12, HALL.z - 12.8], [HALL.x - 12, HALL.z + 12.8]), Y.works + HALL.deck); expect(stair.stopped).toBe(null); expect(stair.seen[3]).toBeGreaterThan(Y.works + HALL.rail - 0.3);
+  const stair = walk(P([HALL.x - 41, HALL.z - 11.2], [HALL.x - 28, HALL.z - 11.2], [HALL.x - 28.0, HALL.z - 12.8], [HALL.x - 12, HALL.z - 12.8], [HALL.x - 12, HALL.z + 12.8]), Y.works + HALL.deck); expect(stair.stopped).toBe(null); expect(stair.seen[3]).toBeGreaterThan(Y.works + HALL.rail - 0.3);
   const f = FOOTBRIDGE, foot_ = walk(P([f.x - 22.1, f.z + 11], [f.x - 22.1, f.z + 0.2], [f.x + 22.1, f.z + 0.2], [f.x + 22.1, f.z + 11])); expect(foot_.stopped).toBe(null); expect(foot_.seen[1]).toBeGreaterThan(f.y - 0.3); const pipe = walk(P([PIPES.x, PIPES.z0 - 3], [PIPES.x, PIPES.z1 + 3])); expect(pipe.stopped).toBe(null); expect(pipe.seen[0]).toBeGreaterThan(Y.works - 0.6);
 }, 30000);
 test('every cut way up the bank, the ravine and the slag heap can be walked both ways', () => { const bad: string[] = []; for (const { p } of RAMPS) for (const q of [p, [...p].reverse()]) { const r = walk(q.map(([x, z]) => ({ x, z })), undefined, 0.9); if (r.stopped) bad.push(`${q[0]} ${r.stopped}`); } expect(bad).toEqual([]); }, 60000);
 test('bots know the upper floors as well', () => { const y = Y.works, from = { x: -40, z: 0 }; for (const [n, x, z, h] of [['charging floor', 10, -31.5, y + 3.3], ['walkway', 20, -34.8, y + 9.2], ['crane', 16, -20, y + 9.97], ['footbridge', -62, 5, y + 6], ['pipes', PIPES.x, 100, PIPES.y], ['flue', 0, FLUE.z, y - 2.7]] as const) expect(path(from, { x, z, y: h }), n).toBeLessThan(240); });
+test('every stop on every way to a flag can be reached, one from the other', () => { const bad: string[] = []; for (const [to, , ...p] of WAYS) { const f = FLAGS.find((q) => q.id === to)!, s = [...p, [f.x, f.z] as const]; for (let i = 1; i < s.length; i++) { const [a, b] = [s[i - 1], s[i]].map(([x, z, y]) => ({ x, z, y: y ?? w.hf.height(x, z) })), d = Math.hypot(a.x - b.x, a.z - b.z), l = path(a, b); if (!(l < d * 2.2 + 22)) bad.push(`${to}: ${a.x},${a.z} -> ${b.x},${b.z}: ${l.toFixed(0)} instead of ${d.toFixed(0)}`); } } expect(bad).toEqual([]); });
 test('every surface on the models has its picture loaded on this map', () => {
   const pictures = new Set(picturesOf(true, false, false, steelWorks.stuff ?? [])), bad = new Set<string>(), skip = /^(satama: (ashlar|boulder|cobble)|katu: (cobble|signs3)|[a-z]+: hay$)/; for (const p of steelWorks.packs) { const b = readFileSync(`public/assets/models/${p}_s.ffm`) as Uint8Array, v = new DataView(b.buffer, b.byteOffset); for (const m of (JSON.parse(new TextDecoder().decode(b.subarray(8, 8 + v.getUint32(4, true)))) as { mats: string[] }).mats) { const s = (SURF as Record<string, { tex: string } | undefined>)[m]; if (s && !pictures.has(s.tex) && !skip.test(`${p}: ${s.tex}`)) bad.add(`${p}: ${m} needs ${s.tex}`); } } expect([...bad]).toEqual([]);
 });
