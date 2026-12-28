@@ -53,6 +53,7 @@ def one(f, look=False):
             if (hit & keep).any(): said.append(f"{s['name']}: {int((hit & keep).sum())} corners shared with a surface that is right")
             hit &= ~keep; turned.append((m, pos, surf, nor, x, hit, ty))
         if look or not any(q[5].any() for q in turned): continue
+        if not every[1]: continue  # nothing in it but looks
         co = np.concatenate(every[0]); fl = 60; g = len(co); tree = BVHTree.FromPolygons([V(v) for v in np.stack([co[:, 0], -co[:, 2], co[:, 1]], 1).tolist()] + [V((-fl, -fl, 0)), V((fl, -fl, 0)), V((fl, fl, 0)), V((-fl, fl, 0))], [tuple(t) for t in np.concatenate(every[1]).tolist()] + [(g, g + 1, g + 2), (g, g + 2, g + 3)], all_triangles=True); lamps = [V((l[0], -l[2], l[1])) for l in s['marks'].get('lamp', [])]
         for m, pos, surf, nor, x, hit, ty in turned:
             for i in np.nonzero(hit)[0]:

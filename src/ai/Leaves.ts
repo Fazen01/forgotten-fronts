@@ -2,12 +2,12 @@ import type { V3 } from '../core/math';
 import table from './leaves.json';
 interface Kind { /** Rows = height, columns = distance from the trunk: how much of the view a metre takes away. */ m: number[][]; r: number; h: number; dense: boolean }
 export interface Plant { /** Name of the model. */ n: string; x: number; y: number; z: number; s: number; /** The tree it belongs to, if it can fall. */ i?: number }
-const CELL = 6, { dr, hz } = table, KINDS = { winter: read(table.winter), summer: read({ ...table.summer, ...table.tropic }), woods: read(table.woods), grove: read({ ...table.summer, ...table.grove }), oasis: read(table.oasis), hills: read(table.hills), monsoon: read(table.monsoon) };
+const CELL = 6, { dr, hz } = table, KINDS = { winter: read(table.winter), summer: read({ ...table.summer, ...table.tropic }), woods: read(table.woods), grove: read({ ...table.summer, ...table.grove }), oasis: read(table.oasis), hills: read(table.hills), monsoon: read(table.monsoon), autumn: read(table.autumn) };
 function read(t: Record<string, number[][]>): Record<string, Kind> { const o: Record<string, Kind> = {}; for (const [n, m] of Object.entries(t)) o[n] = { m, r: m[0].length * dr, h: m.length * hz, dense: 2 * dr * (m[2] ?? []).reduce((a, b) => a + b, 0) > 2 }; return o; }
 /** Branches and bushes. Bullets go through them and nobody bumps into them, but one cannot see through them: not the player, and not the bots either. leaves.json comes from the real models (tools/leaves.py). */
 export class Leaves {
   /** More than this and there is nothing left to see. */ static readonly THICK = 2.3; readonly plants: { p: Plant; k: Kind }[] = []; private grid = new Map<number, number[]>(); private seen: Uint32Array; private turn = 0;
-  constructor(list: readonly Plant[], /** Which plants grow here. */ kind: boolean | 'woods' | 'grove' | 'hills' | 'oasis' | 'monsoon', /** Trees that have come down hide nobody. */ private down: (i: number) => boolean = () => false) {
+  constructor(list: readonly Plant[], /** Which plants grow here. */ kind: boolean | 'woods' | 'grove' | 'hills' | 'oasis' | 'monsoon' | 'autumn', /** Trees that have come down hide nobody. */ private down: (i: number) => boolean = () => false) {
     const kinds = KINDS[kind === true ? 'summer' : kind || 'winter']; for (const p of list) { const k = kinds[p.n]; if (!k) continue; const id = this.plants.push({ p, k }) - 1, r = k.r * p.s; for (let a = Math.floor((p.x - r) / CELL); a <= Math.floor((p.x + r) / CELL); a++) for (let b = Math.floor((p.z - r) / CELL); b <= Math.floor((p.z + r) / CELL); b++) { const q = this.key(a, b); let l = this.grid.get(q); if (!l) this.grid.set(q, (l = [])); l.push(id); } } this.seen = new Uint32Array(this.plants.length);
   }
   private key(a: number, b: number) { return (a + 512) * 1024 + b + 512; }
