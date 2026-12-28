@@ -67,7 +67,7 @@ export class Lore {
   lay(b: Bot, t: Taste, views: readonly View[]): Lay {
     const { ground: g, val, mark, mire } = this, gn = g.n, grave = this.graves[b.team], trod = this.trod[b.team], ox = b.id * 7 + b.deaths * 13, oz = b.id * 11 + b.deaths * 5, me = this; let run = 0;
     return { least: 0.5 * t.shy, begin() { run = ++me.run; }, cost(x, z, y) {
-      const c = (z >> 1) * gn + (x >> 1); if (mark[c] === run) return val[c]; mark[c] = run; let v: number; if (g.roof[c] || y < g.floor[c] - 1.6) v = 0.12 * t.shy; else { const o = g.open[c] / 255; v = t.shy * o * (0.6 + 1.6 * o); for (const s of views) { const k = g.seen(s, c); if (k) v += t.dread * (k > 1 ? 1 : 0.7); } }
+      const c = (z >> 1) * gn + (x >> 1); if (mark[c] === run) return val[c]; mark[c] = run; let v: number; if (g.beyond[c]) return (val[c] = 30); if (g.roof[c] || y < g.floor[c] - 1.6) v = 0.12 * t.shy; else { const o = g.open[c] / 255; v = t.shy * o * (0.6 + 1.6 * o); for (const s of views) { const k = g.seen(s, c); if (k) v += t.dread * (k > 1 ? 1 : 0.7); } }
       return (val[c] = v + grave[c] + trod[c] + mire[c] + t.own * WAVES[(((z >> 5) + oz) & (WAVE - 1)) * WAVE + (((x >> 5) + ox) & (WAVE - 1))]);
     } };
   }

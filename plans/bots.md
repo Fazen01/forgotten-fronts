@@ -92,3 +92,11 @@ Eight maps, 18 a side, 3 minutes, two battles at a time. Milliseconds for one st
 - **The storm.** In a gust of snow on Kholm, or behind a bank of fog, they stop waiting and use it to get across: on the move 72 % of the time instead of 54 %.
 - Looked into and left alone: soldiers who have an enemy in view and do not shoot. Three seconds in 1,900.
 
+### Round 8: small and large sides, calm movements, and you
+
+- **8 and 24 a side** (six maps, one battle of each kind; 6 and 4 minutes). 8 a side: deaths 5.4 a minute instead of 9.3, flags in ten minutes 15 in both. 24 a side: deaths 18 instead of 27, flags 16.7 and 16.3, attacks from two sides 74 and 58 %, cost of a step 5 % more than Classic.
+- **Calm movements.** They looked about with quick jerks and guards bobbed up and down. Who only looks about now turns calmly, and who has got down stays down for a moment. Down and up again within 0.8 s: 1.5 to 0.5 times a minute (Classic: 1.0 to 1.3).
+- **Loading in sight of an enemy**, counted over the whole time of loading: 35 % (Classic 56 %). The old number counted only the first moment.
+- **How dangerous are they for a player on "Easy"?** One soldier was marked as the player and fought in 18 battles against each kind: he took 84 damage a minute from Classic and 77 from Realistic, and fell 0.45 and 0.41 times a minute. The same within the error of the measurement.
+- **They fight with you.** Soldiers who wait for an attack go in when you run in past them. When you run near them, whoever knows where the enemy sits fires at him. No orders, no squads: it only depends on who is near.
+

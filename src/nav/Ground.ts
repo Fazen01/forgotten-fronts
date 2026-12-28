@@ -1,6 +1,6 @@
 import { clamp, type V3 } from '../core/math';
 import { LEAF, type Leaves } from '../ai/Leaves';
-import { RAPIER, type Physics } from '../physics/Physics';
+import { Layer, RAPIER, type Physics } from '../physics/Physics';
 import type { Region } from '../physics/Destruction';
 import { Surface } from '../physics/Heightfield';
 import type { NavGrid } from './NavGrid';
@@ -21,10 +21,12 @@ export class Ground {
   /** Metres one can be seen from, for each of the eight directions, standing and crouching. */ readonly far: Uint8Array; readonly deep: Uint8Array;
   /** 0 = hidden from everywhere, 255 = on a plate. For someone who stands, and for someone who crouches. */ readonly open: Uint8Array; readonly bare: Uint8Array;
   /** Bit k: whoever crouches there cannot be seen from more than a few steps away in direction k. */ readonly shade: Uint8Array;
+  /** Outside the invisible border of the map, where the bots' map still shows firm ground. */ readonly beyond: Uint8Array;
   private step = 0; private at = 0; private list: RAPIER.Collider[]; private views: View[] = []; private clock = 0; /** New views in this step: after two of them an older one from close by has to do. */ private fresh = 0; private dirty: Region[] = [];
   /** For the tests: how long it took, and how much is done. */ spent = 0; made = 0;
   constructor(private ph: Physics, private nav: NavGrid, private leaves: () => Leaves | null) {
-    const t = ph.terrain!; this.cell = nav.cell * 2; this.n = Math.ceil(t.size / this.cell); this.half = t.size / 2; const c = this.n * this.n; this.floor = new Float32Array(c); this.top = new Float32Array(c); this.veil = new Uint8Array(c); this.brush = new Uint8Array(c); this.roof = new Uint8Array(c); this.far = new Uint8Array(c * 8); this.deep = new Uint8Array(c * 8); this.open = new Uint8Array(c); this.bare = new Uint8Array(c); this.shade = new Uint8Array(c); this.list = ph.statics.slice();
+    const t = ph.terrain!; this.cell = nav.cell * 2; this.n = Math.ceil(t.size / this.cell); this.half = t.size / 2; const c = this.n * this.n; this.floor = new Float32Array(c); this.top = new Float32Array(c); this.veil = new Uint8Array(c); this.brush = new Uint8Array(c); this.roof = new Uint8Array(c); this.far = new Uint8Array(c * 8); this.deep = new Uint8Array(c * 8); this.open = new Uint8Array(c); this.bare = new Uint8Array(c); this.shade = new Uint8Array(c); this.beyond = new Uint8Array(c); this.list = ph.statics.slice();
+    const rim = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).map(([x, z]) => (ph.cast({ x: 0, y: 0, z: 0 }, { x, y: 0, z }, t.size, Layer.Edge)?.dist ?? 1e9) - 0.6); for (let i = 0; i < c; i++) { const x = this.x(i), z = this.z(i); if (x > rim[0] || -x > rim[1] || z > rim[2] || -z > rim[3]) this.beyond[i] = 1; }
   }
   get ready() { return this.step > 3; }
   index(x: number, z: number) { const m = this.n - 1, i = clamp(Math.floor((x + this.half) / this.cell), 0, m), j = clamp(Math.floor((z + this.half) / this.cell), 0, m); return j * this.n + i; }
@@ -69,7 +71,7 @@ export class Ground {
         const h = Math.max(top[q], floor[q]), ta = (h - a) * r, tb = (h - b) * r; if (ta > sa) sa = ta; if (tb > sb) sb = tb; const m = l * (s < 2 ? 0.6 : 1); va += veil[q] * m; vb += Math.max(brush[q], veil[q] * 0.7) * m; if ((sa > 1.2 || va > 92) && (sb > 1.2 || vb > 92)) break; }
       this.far[i * 8 + k] = Math.min(255, fa * l * 2); this.deep[i * 8 + k] = Math.min(255, fb * l * 2); sum += ca * LEN[k]; low += cb * LEN[k]; if (fb * l < 9) shade |= 1 << k;
     }
-    const f = own ? 0.25 : 1; this.open[i] = Math.min(255, (sum / 8 / FULL) * 255 * f); this.bare[i] = Math.min(255, (low / 8 / FULL) * 255 * f); this.shade[i] = shade; this.made++;
+    const f = own ? 0.25 : 1; this.open[i] = Math.min(255, (sum / 8 / FULL) * 255 * f); this.bare[i] = Math.min(255, (low / 8 / FULL) * 255 * f); this.shade[i] = shade; this.made++; if (this.beyond[i]) { this.open[i] = this.bare[i] = 255; this.shade[i] = 0; this.far.fill(0, i * 8, i * 8 + 8); this.deep.fill(0, i * 8, i * 8 + 8); }
   }
   /** What is seen from this eye, up to m metres away. Remembered for a while, because several soldiers often think about the same enemy. */
   view(at: V3, eye = EYE, m = 66, /** Exactly from here; otherwise the view from two steps away will do. */ sharp = false): View {
