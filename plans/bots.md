@@ -56,3 +56,30 @@ Two guards stood side by side in a prison yard and looked the same way. Now each
 ### Round 4: every class has its job
 
 Snipers leave their place after two to four shots. Submachine gunners do not lie down for somebody far away, they get closer. Machine gunners nearly always look for a place with a view first. A grenade is thrown before somebody looks behind a wall. Tank hunters go to the side of a tank and wait there. Tanks stop before a flag of the enemy until some of their infantry are with them, at most 45 seconds.
+
+Longer battles (8 maps, 8 minutes, 18 a side) after this round:
+
+| | Classic | Realistic |
+|---|---|---|
+| in the open % | 27.5 | 19.5 |
+| an enemy could shoot at him % | 40.7 | 28.9 |
+| closer than 2 m to a comrade % | 7.3 | 3.0 |
+| deaths a minute, each side | 10.4 | 7.4 |
+| attacks from two sides % | 61.0 | 68.5 |
+| flags taken in 10 minutes, each side | 9.5 | 7.6 |
+| seconds until he is at the fighting | 41 | 56 |
+| shots fired standing % | 54.1 | 30.2 |
+
+### Round 5: men and tanks
+
+A rifleman ran about in front of a tank for a minute until it killed him. Whoever cannot hurt a tank now gets out of its sight, waits, and goes on when it looks elsewhere. The crews chose their flag without a thought for their infantry; now they go where most of their own men go. Of the time tanks spend near a flag of the enemy, they are without infantry 25 % instead of 39 %.
+
+Two men wanted to hide in the same tiny guard hut and pushed each other in its door for eight seconds. Now everybody remembers a spot where somebody hung, for a few minutes, and goes elsewhere.
+
+### Round 6: small things
+
+Whoever sits behind a wall comes up, looks or shoots, and is gone again. While others run, somebody who knows where the enemy sits fires a few shots at him. When an attack goes in, the machine gunner stays back and covers it for some seconds. Submachine gunners get ready inside houses if they can. The wounded crawl only where the way is short.
+
+### Speed after round 5
+
+Eight maps, 18 a side, 3 minutes, two battles at a time. Milliseconds for one step (there are 60 in a second), bots, paths, cover and sight together: Classic 1.412, Realistic 1.444 (+2 %). Longest single step: Classic 23.0, Realistic 21.2.

@@ -2,7 +2,9 @@ import { Blocks } from '../nav/Blocks';
 import { Ground, type View } from '../nav/Ground';
 import type { V3 } from '../core/math';
 import type { Lay } from '../nav/NavGrid';
-import type { CoverSpot } from '../nav/Cover';
+import { dirBit, type CoverSpot } from '../nav/Cover';
+import { STANCE } from '../physics/Character';
+import type { Lookout } from './Pals';
 import type { Bot } from './Bot';
 import type { Soldier } from './Soldier';
 import { other, type Point, type Team } from './rules';
@@ -42,10 +44,17 @@ export class Lore {
     const l = this.ring(o); if (!l.length || far < 24) return null; const foes = this.w.outlook(b, o), front = Math.atan2(foes.z - b.pos.z, foes.x - b.pos.x), grave = this.graves[b.team]; let at: Spot | null = null, bs = 1e9; for (let k = 0; k < 60; k++) { const q = l[Math.floor(r.next() * l.length)], way = flat(b.pos, q.p); let s = q.bad - (q.in && b.cls === 'smg' ? 0.6 : 0) + (way + q.d - far) / 55 + Math.min(3, grave[q.i] * 0.5) + r.range(0, 0.9) + (o.owner === b.team ? 0 : Math.max(0, 1.1 - turn(q.a, front)) * 0.9); for (const p of mine) s += Math.max(0, 1.2 - turn(q.a, p.side)) * 0.8; if (s < bs) { bs = s; at = q; } }
     if (!at) return null; const p: Party = { team: b.team, to: o, at: at.p, side: at.a, men: new Set([b]), made: now, first: 0, go: 0 }; this.parties.push(p); return p;
   }
+  private hills = new Map<Point, { t: number; list: number[] }>();
+  /** Where a flag can be seen from, from behind something and from far enough: for snipers and machine gunners, when there is no window or tower. */
+  overlook(b: Bot, o: Point): Lookout | null {
+    const { w, ground: g } = this, nav = w.nav, r = w.rng, y = o.y ?? w.ph.terrain?.height(o.x, o.z) ?? 0, eye = { x: o.x, y: y + 1.3, z: o.z }; let k = this.hills.get(o); if (!k || w.time - k.t > 200) { const v = g.view({ x: o.x, y, z: o.z }, 1.6, 105, true), list: number[] = []; for (let j = 0; j < v.w; j++) for (let i = 0; i < v.w; i++) { if (!v.see[j * v.w + i]) continue; const c = (j + v.z0) * g.n + i + v.x0; if (i + v.x0 < 0 || j + v.z0 < 0 || i + v.x0 >= g.n || j + v.z0 >= g.n || g.bare[c] > 150 || g.roof[c]) continue; const d = Math.hypot(g.x(c) - o.x, g.z(c) - o.z); if (d > 24 && d < 104) list.push(c); } this.hills.set(o, (k = { t: w.time, list })); }
+    if (!k.list.length) return null; const far = b.cls === 'sniper' ? 72 : 44, side = Math.atan2(b.pos.z - o.z, b.pos.x - o.x), l: { s: number; p: V3 }[] = [], dist = flat(b.pos, o); for (let q = 0; q < 48; q++) { const c = k.list[Math.floor(r.next() * k.list.length)], x = g.x(c), z = g.z(c), d = Math.hypot(x - o.x, z - o.z); if (d < far * 0.6) continue; const s = Math.abs(d - far) / 40 + turn(Math.atan2(z - o.z, x - o.x), side) * 1.1 + Math.hypot(x - b.pos.x, z - b.pos.z) / 60 + (g.bare[c] / 255) * 2 + Math.min(3, this.graves[b.team][c] * 0.5) + (d > dist + 25 ? 0.8 : 0) + r.range(0, 0.5); l.push({ s, p: { x, y: g.floor[c], z } }); }
+    l.sort((p, q) => p.s - q.s); let rays = 0; for (const { s, p } of l) { if (rays > 12 || s > 4.2) break; const c = w.cover.near(p, 3.5).filter((c) => !c.taken && !this.no(c) && c.low & dirBit(o.x - c.pos.x, o.z - c.pos.z) && Math.abs(c.pos.y - p.y) < 1.5)[0] ?? null, n = c ? -1 : nav.nearest(p, 2); if (!c && n < 0) continue; const at = c ? c.pos : nav.point(n); if (w.near(b.team, at, 4, b)) continue; for (const st of ['crouch', 'stand'] as const) { if (st === 'stand' && !c) break; rays++; if (w.sense.open({ x: at.x, y: at.y + STANCE[st].eye, z: at.z }, eye)) return { pos: at, cover: c, stance: st }; } } return null;
+  }
   leave(b: Bot) { for (const p of this.parties) p.men.delete(b); }
   /** Is somebody of the enemy known to be at this flag, or is it theirs? */ hostile(team: Team, o: Point) { return o.owner === other(team) || o.men[other(team)] > 0; }
   /** What happened how often, for the measuring tool. */ readonly tally: Record<string, number> = {}; count(k: string, n = 1) { this.tally[k] = (this.tally[k] ?? 0) + n; }
-  forget() { this.parties = []; this.rings.clear(); this.looked.clear(); this.mire.fill(0); this.bad.clear(); for (const t of [0, 1]) { this.graves[t].fill(0); this.trod[t].fill(0); } }
+  forget() { this.parties = []; this.rings.clear(); this.looked.clear(); this.mire.fill(0); this.bad.clear(); this.hills.clear(); for (const t of [0, 1]) { this.graves[t].fill(0); this.trod[t].fill(0); } }
   /** Once per step: a little learning, and old fears fade, one row of the map after another. */
   step(dt: number) {
     const g = this.ground; if (this.learning) { this.learn(1.4); return; } g.fixed(); const n = g.n, rows = 8, every = (n / rows) * dt, a = Math.pow(0.5, every / MOURN), b = Math.pow(0.5, every / SPREAD), i0 = this.wane * n, i1 = Math.min(n, this.wane + rows) * n; for (const t of [0, 1]) { const u = this.graves[t], v = this.trod[t]; for (let i = i0; i < i1; i++) { if (u[i]) u[i] = u[i] < 0.03 ? 0 : u[i] * a; if (v[i]) v[i] = v[i] < 0.03 ? 0 : v[i] * b; } } const m = this.mire; for (let i = i0; i < i1; i++) if (m[i]) m[i] = m[i] < 0.05 ? 0 : m[i] * a; this.wane += rows; if (this.wane >= n) this.wane = 0;
