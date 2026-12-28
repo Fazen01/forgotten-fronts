@@ -112,3 +112,14 @@ With 24 a side on the largest maps Realistic cost 15 % more than Classic, and so
 - What an enemy can see is worked out only for the side somebody asks about, and men around whom nothing happens think half as often.
 
 Eight maps, 24 a side, two battles of each kind, 2.5 minutes, three at a time. Milliseconds for one step: Classic 2.18, Realistic 2.25 (+3 %; if every map counts the same +7 %; most on the open polder of Holland, +0.3 ms, less than Classic on Suzhou and Viipuri). Longest single step: Classic 47, Realistic 42. Soldiers who get nowhere, all battles together: 363 to 98 seconds (Classic 112).
+
+### Round 10: run or shoot, and face to face
+
+- **13 % of all shots were fired by men who were running for cover**, often at somebody 60 or 90 m away. Now they do one or the other: shots fired while moving 17 to 3 %, the battles otherwise the same.
+- **Face to face.** Realistic and Classic fought against each other (24 battles, 18 a side): as many dead on both sides, but Classic nearly always ended ahead. The reason: when somebody suddenly saw an enemy 8 to 25 m away, he ran for cover first. First shot after 1.4 s (Classic 0.6 s), and 17 % were hit before they had fired at all. Now, if there is nothing to hide behind within two steps, he stops and fires, and gets away from there afterwards: 0.5 s and 10 %. Realistic against Classic: 1.0 to 1.14 enemies for each man lost, and Realistic now ends ahead in about a third of the battles.
+- **The badly hurt** look for a better hidden place once the first shock is over. Wounded men who lie in sight of an enemy for more than ten seconds: 20 to 12 %.
+- Tried and thrown away, because nothing got better: on the last stretch to the flag they stop only briefly (14 % more dead for 5 % more flags); looking for cover ahead rather than behind; standing and fighting also when badly frightened.
+
+### Round 11: guards who look at something
+
+Guards at a flag had a wall right in front of their faces for 25 to 43 % of the time: they looked towards a noise, through the wall. Now they take the window, the door or the gap closest to that direction, and look over a low wall instead of sitting behind it. On four maps: 0 to 6 %, on Suzhou 25 %.
