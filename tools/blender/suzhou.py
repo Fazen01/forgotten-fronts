@@ -89,12 +89,22 @@ def cangku_ulko():
         B.append(box(25.5, (a + e) / 2, z - .05, 1.4, (e - a) / 2, .05)); [strut(b, (24.05, y, z - 1.9), (26.84, y, z - .12), .07, .07, 'rust') for y in (a + .1, e - .1)]
     [b.tube([(26.9, y, 0), (26.9, y, z)], .06, 'rust', 7) for y, z in ((-6.6, Z1), (3.6, Z2))]; [B.append(box(26.9, y, z / 2, .06, .06, z / 2)) for y, z in ((-6.6, Z1), (3.6, Z2))]; s.put(b, 'fe', 'fixed', 'steel', B)
     ck.railing(s, 'fer', [[(24.15, -6.68, Z1), (26.9, -6.68, Z1), (26.9, -4.9, Z1)], [(25.4, -4.88, Z1), (25.4, -4.88, Z1 + .01)], [(25.4, .02, Z2), (24.15, .02, Z2)], [(26.9, .0, Z2), (26.9, 3.68, Z2), (24.15, 3.68, Z2)]])
+    # ---- iron stair in the west: from the gangway to the second storey
+    treads(s, 'w1', -25.22, -24.03, 6.35, 1.35, Z1, Z2, 20, rails=(-1,)); b = MB(); B = []; a, e = -5.0, 1.35
+    for i in range(int((e - a) / .15) + 1): y = min(e, a + i * .15); b.box((-24.66, y, Z2 - .02), (1.32, .06, .035), 'iron', ch=0)
+    for x in (-24.1, -25.28): strut(b, (x, a, Z2 - .1), (x, e, Z2 - .1), .06, .14, 'rust')
+    B.append(box(-24.66, (a + e) / 2, Z2 - .05, .66, (e - a) / 2, .05)); [strut(b, (-24.04, y, Z2 - 1.5), (-25.26, y, Z2 - .12), .07, .07, 'rust') for y in (a + .1, -1.9, e - .1)]; s.put(b, 'we', 'fixed', 'steel', B)
+    ck.railing(s, 'wer', [[(-25.28, 1.3, Z2), (-25.28, a + .05, Z2), (-24.1, a + .05, Z2)]])
     # ---- gangway from the first storey to the bank, its sides boarded up to the chest
     b = MB(); B = []; y0, y1 = 6.4, 8.6; X0, X1 = -32.1, -HX + .02; boards(b, X0, X1, y0, y1, Z1, .23, q, 'oldcut', .05, .02); B.append(box((X0 + X1) / 2, 7.5, Z1 - .08, (X1 - X0) / 2, 1.1, .08))
     for y in (y0, y1):
-        ibeam(b, (X0, y, Z1 - .2), (X1, y, Z1 - .2), .3, .14); lattice(b, (X0 + .05, y, Z1 - 1.2), (X1, y, Z1 - 1.2), .08, 1.0, 5, 'girder', None, .05) if False else None; strut(b, (X0, y, Z1 + 1.12), (X1, y, Z1 + 1.12), .07, .07, 'rust'); [strut(b, (x, y, Z1 - .1), (x, y, Z1 + 1.12), .06, .06, 'rust') for x in np.linspace(X0 + .05, X1 - .05, 6)]
-        for i in range(8): x = X0 + .55 + i * 1.0; w = .98; h = 1.0 - q.uniform(0, .1); m = 'tin' if q.random() < .7 else 'rust'; sg = -1 if y == y0 else 1; b.box((x, y + sg * .05, Z1 + h / 2), (w, .02, h), m, (q.uniform(-1.5, 1.5), 0, q.uniform(-1, 1)), ch=0)
-        B.append(box((X0 + X1) / 2, y, Z1 + .53, (X1 - X0) / 2, .05, .56)); B.append(box((X0 + X1) / 2, y, Z1 - .2, (X1 - X0) / 2, .07, .15))
+        ibeam(b, (X0, y, Z1 - .2), (X1, y, Z1 - .2), .3, .14); lattice(b, (X0 + .05, y, Z1 - 1.2), (X1, y, Z1 - 1.2), .08, 1.0, 5, 'girder', None, .05) if False else None; Xe = -25.36 if y == y0 else X1; strut(b, (X0, y, Z1 + 1.12), (Xe, y, Z1 + 1.12), .07, .07, 'rust'); [strut(b, (x, y, Z1 - .1), (x, y, Z1 + 1.12), .06, .06, 'rust') for x in np.linspace(X0 + .05, Xe - .03, 6 if Xe == X1 else 5)]  # open where the iron stair begins
+        for i in range(8):
+            x = X0 + .55 + i * 1.0; w = .98; h = 1.0 - q.uniform(0, .1); m = 'tin' if q.random() < .7 else 'rust'; sg = -1 if y == y0 else 1
+            if x + .4 > Xe: continue
+            if x + .5 > Xe: x -= .1
+            b.box((x, y + sg * .05, Z1 + h / 2), (w, .02, h), m, (q.uniform(-1.5, 1.5), 0, q.uniform(-1, 1)), ch=0)
+        B.append(box((X0 + Xe) / 2, y, Z1 + .53, (Xe - X0) / 2, .05, .56)); B.append(box((X0 + X1) / 2, y, Z1 - .2, (X1 - X0) / 2, .07, .15))
     s.put(b, 'gang', 'fixed', 'steel', B); b = MB(); B = []
     for x in (X0 + .6, X1 - .6): strut(b, (x, y0, Z1 - .28), (x, y1, Z1 - .28), .1, .14, 'rust')
     s.put(b, 'gang', 'fixed', 'steel')
@@ -277,6 +287,7 @@ def rivi(name, plan, seed=0, ends='gg', holes=(), stair=True):
         hol = [(yy(-.9) - .8, yy(-.9) + .8, LF, LF + 1.95)] if i in holes else []
         def seg(y0, y1, z1, h=(), a=None, c=None): a_, e_ = sorted((yy(y0), yy(y1))); ck.wallh(b, B, M @ T(a_, 0), e_ - a_, LF, z1, [(p - a_, r - a_, u, v) for p, r, u, v in h], a or (BR if end else o), c or o, t, 1.5, BR)
         if L_ or R_:
+            if hol: qh = random.Random(seed * 7 + i); xm = X[i] + t / 2; [b.box((xm, -.9 + sg * (.8 - d / 2 + .01), LF + .13 + .15 * k), (t + .02, d, .14), BRR if qh.random() < .5 else BR, (0, 0, qh.uniform(-3, 3)), ch=.01) for sg in (-1, 1) for k in range(13) for d in (qh.uniform(.03, .2 if k > 1 else .3),)]; [b.box((xm, -.9 - .7 + .2 * k, LF + 1.95 - d / 2), (t + .02, .19, d), BRR if qh.random() < .5 else BR, (qh.uniform(-4, 4), 0, 0), ch=.01) for k in range(8) for d in (qh.uniform(.03, .17),)]  # torn edges
             seg(YF + .3, YM, 4.1, (), None, 'greyl'); seg(YR, YB - .25, 4.35 if end else 3.3, (), None, 'greyl'); seg(YM, YR, LE, hol)
             # stepped gable above the roof
             for y0, y1, z0, z1 in ((YM - .25, YR + .25, LE, LE + .55), (ym - 1.55, ym + 1.55, LE + .55, LE + 1.45), (ym - .6, ym + .6, LE + 1.45, LE + 2.1)):

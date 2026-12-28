@@ -78,7 +78,7 @@ def cangku():
     floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, ZC, [(-5.4, -.6, -HY + .3, -1.5)], 'renderdark', None, .3, 1.25)
     for x, y, w, d in ((-5.55, -6.6, .3, 10.8), (-.45, -6.6, .3, 10.8), (-3.0, -1.35, 5.4, .3)): b.box((x, y, -4.15), (w, d, 2.1), 'ashlar', ch=0); B.append(box(x, y, -4.15, w / 2, d / 2, 1.05))  # walls of the boat basin down to its bed
     floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, ZH, HOLES[ZH], lambda x, y: 'concrete', 'whitel'); floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, Z1, HOLES[Z1], 'floor', 'whitel'); s.put(b, 'f', 'fixed', 'concrete', B)
-    b = MB(); B = []; floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, Z2, HOLES[Z2], 'soot', 'greyl'); s.put(b, 'f2', 'fixed', 'concrete', B)
+    b = MB(); B = []; floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, Z2, HOLES[Z2], 'concrete', 'greyl'); s.put(b, 'f2', 'fixed', 'concrete', B)
     # roof: whole up to x = 9, broken away in the north-east corner
     b = MB(); B = []; floor_(b, B, -HX + .4, 9.0, -HY + .4, HY - .4, ZR, HOLES[ZR], 'renderdark', 'soot'); edge0 = raggededge(4.4, 1.15, 5, 6.2); edge = lambda x: min(edge0(x), 3.55 + max(0, abs(x - 15.2) - 1.9) * 2.2); edge.broken = True;  # it hangs from the slab where the slope begins
     slab_(b, B, 9.0, HX - .4, line(-HY + .4), edge, ZR, q, 'renderdark', 1.0, False, SL)
@@ -114,7 +114,7 @@ def cangku():
         G1 = [(u(x) - 1.8, u(x) + 1.8, Z1 + WS[0], Z1 + WS[1]) for x in WINS] if d in 'sn' else [(u(x) - 1.6, u(x) + 1.6, Z1 + WS[0], Z1 + WS[1]) for x in ((8.4,) if d == 'e' else (-8.4, -3.2))]; O1 = [(u(-5.8) - .75, u(-5.8) + .75, Z1, Z1 + 2.2)] if d == 'e' else [(u(7.5) - 1.1, u(7.5) + 1.1, Z1, Z1 + 2.5)] if d == 'o' else []
         wallh(b, B, M, L, Z1 - .02, Z2 - .02, G1 + O1, out(d), two('papers', 'whitel', Z1 + 1.35)); s.put(b, 'w' + d, 'fixed', 'brick', B); G = G + G1
         # second storey: burnt out; its north-east corner is gone
-        b = MB(); B = []; h2 = [(u(x) - 1.8, u(x) + 1.8, Z2 + WS[0], Z2 + WS[1]) for x in WINS] if d in 'sn' else [(u(x) - 1.6, u(x) + 1.6, Z2 + WS[0], Z2 + WS[1]) for x in ((-8.4,) if d == 'e' else (-8.4, 7.8))]; o2 = [(u(2.9) - .75, u(2.9) + .75, Z2, Z2 + 2.2)] if d == 'e' else []; full = ZR + 1.05
+        b = MB(); B = []; h2 = [(u(x) - 1.8, u(x) + 1.8, Z2 + WS[0], Z2 + WS[1]) for x in WINS] if d in 'sn' else [(u(x) - 1.6, u(x) + 1.6, Z2 + WS[0], Z2 + WS[1]) for x in ((-8.4,) if d == 'e' else (-8.4, 7.8))]; o2 = [(u(2.9) - .75, u(2.9) + .75, Z2, Z2 + 2.2)] if d == 'e' else [(u(-4.125) - .75, u(-4.125) + .75, Z2, Z2 + 2.2)] if d == 'o' else []; full = ZR + 1.05
         K = {'n': [(0, Z2 + .7), (2.5, Z2 + .5), (6.5, Z2 + 1.1), (9.5, Z2 + .8), (12.5, Z2 + 2.6), (14.6, full), (L, full)], 'e': [(0, full), (L - 9.5, full), (L - 8.6, ZR - .3), (L - 7, Z2 + 2.9), (L - 4, Z2 + 1.2), (L, Z2 + .7)]}.get(d, [(0, full), (L, full)]); top = knots(K, .3, 3)
         face = lambda sg, mats: (lambda b_, a, e, z, ua, ue: [P and b_.add([(X, sg * TH / 2, Z) for X, Z in (P if sg < 0 else P[::-1])], [tuple(range(len(P)))], [[(X, Z) for X, Z in (P if sg < 0 else P[::-1])]], m, M=M @ T(0, TH / 2)) for m, c0, c1 in mats for P in [band(a, e, z, ua, ue, c0, c1)]])
         wallx(b, B, M @ T(0, TH / 2), 0, L, Z2 - .02, top, h2 + o2, TH, face(-1, [('palob', 0, 99)]), face(1, [('palod', 0, Z2 + 1.35), ('palow', Z2 + 1.35, ZR), ('greyl', ZR, 99)]), cuts=[k * 1.5 for k in range(1, int(L / 1.5))], sill='concrete'); s.put(b, 'v' + d, 'fixed', 'brick', B)
