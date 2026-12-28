@@ -12,8 +12,8 @@ export const SIZE = 640, WATER = -1.35;
 /** Floors that lie over the ground. Written by tests/saline_floors.test.ts. */ export const decks = floorsOf(floors as Floors);
 /** Craters: x, z, radius, depth. */
 export const CRATERS: [number, number, number, number][] = [
-  [-62, -12, 2.4, 0.95], [-30, 4, 2.2, 0.9], [-20, 26, 2.5, 1.0], [-54, 44, 2.0, 0.8], [-26, -14, 1.9, 0.75], [-66, 14, 2.0, 0.8], [-36, 70, 2.2, 0.85], [22, 2, 2.4, 0.95], [20, 26, 2.2, 0.9], [62, -18, 2.4, 0.95], [40, -8, 2.0, 0.8], [72, 26, 2.1, 0.85], [66, 70, 2.2, 0.85],
-  [-110, 6, 2.3, 0.9], [-104, 62, 2.2, 0.85], [-148, 6, 2.0, 0.8], [-140, 58, 2.0, 0.8], [112, 22, 2.3, 0.9], [110, 66, 2.2, 0.85], [150, -16, 2.0, 0.8], [146, 62, 2.0, 0.8], [-18, -60, 2.0, 0.8], [18, -48, 2.2, 0.85], [-112, -48, 2.0, 0.8], [112, -52, 2.0, 0.8],
+  [-62, -12, 2.4, 0.95], [-30, 4, 2.2, 0.9], [-14, 30, 2.3, 0.95], [-54, 44, 2.0, 0.8], [-22, -6, 1.8, 0.7], [-66, 14, 2.0, 0.8], [-36, 70, 2.2, 0.85], [22, 2, 2.4, 0.95], [20, 26, 2.2, 0.9], [62, -18, 2.4, 0.95], [40, -8, 2.0, 0.8], [72, 26, 2.1, 0.85], [66, 70, 2.2, 0.85],
+  [-110, 6, 2.3, 0.9], [-104, 62, 2.2, 0.85], [-148, 6, 2.0, 0.8], [-140, 58, 2.0, 0.8], [112, 22, 2.3, 0.9], [110, 66, 2.2, 0.85], [150, -16, 2.0, 0.8], [146, 62, 2.0, 0.8], [-18, -60, 2.0, 0.8], [18, -48, 2.2, 0.85], [-112, -48, 2.0, 0.8], [106, -48, 2.0, 0.8],
 ];
 /** How far from a wall: metres along it from its northern end and across. */
 export const off = (w: Wall, x: number, z: number): XZ => { const c = Math.cos(w.yaw), s = Math.sin(w.yaw), a = x - w.x, b = z - w.z; return [a * s + b * c, a * c - b * s]; };
@@ -29,8 +29,8 @@ export const dist = (l: readonly XZ[], x: number, z: number) => { let d = 1e9; f
 /** Nearest gravel path: how far outside it. */ export const path = (x: number, z: number) => Math.min(...PATHS.map(([w, ...l]) => dist(l, x, z) - w), dist(RIVERWALK, x, z) - 1.9);
 /** The land without anything on it. */
 export function lie(x: number, z: number) {
-  const out = smoothstep(150, 210, Math.abs(x)), j = 1.5 * noise(x / 23, 3, 1), t = clamp01((HILL.foot + j - z) / (HILL.foot - HILL.top)), up = TOP * (0.35 * t + 0.65 * smoothstep(0, 1, t)), back = Math.max(0, -126 - z) * 0.4, bank = -2.6 * smoothstep(RIVER.bank - 1.5, RIVER.water + 2, z) + 2.4 * smoothstep(RIVER.water + 13, RIVER.water + 22, z);
-  return up + back + bank + (0.10 + 0.7 * out) * noise(x / 31, z / 31, 2) * (1 - t) + 0.05 * noise(x / 6, z / 6, 3) + 0.02 * noise(x / 2.7, z / 2.7, 4);
+  const out = smoothstep(150, 210, Math.abs(x)), j = 1.5 * noise(x / 23, 3, 1), t = clamp01((HILL.foot + j - z) / (HILL.foot - HILL.top)), up = TOP * (0.35 * t + 0.65 * smoothstep(0, 1, t)), back = Math.max(0, -134 - z) * 0.4, bank = -2.6 * smoothstep(RIVER.bank - 1.5, RIVER.water + 2, z) + 2.6 * smoothstep(RIVER.water + 12, RIVER.water + 20, z) + (15 + 5 * noise(x / 46, 9, 5)) * smoothstep(RIVER.water + 22, RIVER.water + 88, z); /* wooded hills on the other side of the river */
+  const ends = (7 + 4 * noise(z / 40, 11, 6)) * smoothstep(212, 262, Math.abs(x)); return up + back + bank + ends * (1 - t) + (0.10 + 0.7 * out) * noise(x / 31, z / 31, 2) * (1 - t) + 0.05 * noise(x / 6, z / 6, 3) + 0.02 * noise(x / 2.7, z / 2.7, 4);
 }
 export interface Works { land: Land; things: Things }
 let made: Works | null = null;

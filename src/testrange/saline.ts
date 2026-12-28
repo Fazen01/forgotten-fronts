@@ -7,7 +7,7 @@ const { us, de } = BASES;
 /** The thorn walls of an old salt works. Where walls, gates and bridges are is decided in maps/salineplan.ts, the ground is made in maps/saline.ts, what stands there in maps/salinedress.ts; here it is put into the world. */
 export const thornWalls: Area = {
   season: 'summer', hedged: true, year: 1944, sides: ['us', 'de'], packs: ['saline45', 'ratapiha44', 'rail', 'bocage44', 'haus_a', 'haus_b', 'scheune', 'forsthaus', 'kirche', 'gutshof', 'eifel4', 'forts', 'village', 'army', 'yard', 'war', 'katu', 'jeep', 'teltta_us'],
-  stuff: ['dorn', 'schiefer', 'eifelkyltit', 'normankyltit', 'lime', 'sora', 'kaluste', 'koti', 'hay', 'signs3', 'canvas', 'cobble', 'lehti', 'wallpaper', 'f_moss', 'f_spruce', 'f_leaves', 'moosbeton', 'shingle'],
+  stuff: ['dorn', 'schiefer', 'eifelkyltit', 'normankyltit', 'lime', 'sora', 'kaluste', 'koti', 'hay', 'signs3', 'canvas', 'cobble', 'lehti', 'wallpaper', 'f_moss', 'f_spruce', 'f_leaves', 'moosbeton', 'shingle', 'clinker'],
   words: NAMES.map(([x, z, w]) => [w, x, z] as [string, number, number]),
   start: { x: us.x, z: us.z, yaw: -Math.PI / 2 }, camps: { us: { ...us, yaw: -Math.PI / 2 }, de: { ...de, yaw: Math.PI / 2 } }, air: SPRING_AFTERNOON, edge: [...EDGE], rim: [...EDGE], decks, tanks: [],
   field: () => saline().land.field(), water: (x, z) => { const { land } = saline(); return land.tide![land.index(x, z)]; }, flow: () => [0.35, 0.02], trees: () => [], plants, flora: 'bocage',
