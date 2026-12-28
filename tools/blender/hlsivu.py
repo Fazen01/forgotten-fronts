@@ -25,12 +25,16 @@ def advert(s, k, x, z, w, h):
 def niche(s, id, x, a, e, w=1.0):
     """A window that was bricked up long ago."""
     b = MB(); ybox(b, x - w / 2, x + w / 2, -.012, .01, a, e, 'hlyel'); ybox(b, x - w / 2 - .12, x + w / 2 + .12, -.10, .02, a - .09, a - .01, 'trimstone'); [b.box((x + c * w / 7, -.014, e + .13), (w / 7 - .015, .05, .24), 'hldark' if c % 2 else 'trimstone', (0, c * 5, 0)) for c in range(-3, 4)]; s.put(b, id, 'panel', 'brick', [box(x, -.01, (a + e) / 2, w / 2, .01, (e - a) / 2)], ghost=True, hp=200)
+def pinned(s):
+    """It hangs on a wall of another house: nothing under it, and still it must not fall."""
+    for p in s.pieces.values(): p['kind'] = 'fixed'
+    return s
 def hl_sivu_a():
     s = town('hl_sivu_a'); win(s, 'w0', -2.6, 1.15, 2.95); win(s, 'w1', 1.6, 1.15, 2.95); win(s, 'w2', -2.6, 4.35, 5.85); win(s, 'w3', 1.6, 4.35, 5.85); iron(s, (-4.4, -.5, 3.6), 3.75); pipe(s, 4.3, 6.2); return s
 def hl_sivu_b():
-    s = town('hl_sivu_b'); advert(s, 'melk', -.4, 4.75, 5.6, 1.4); win(s, 'w0', 2.7, 1.2, 2.7, closed=True, shut='hlox'); niche(s, 'n0', -2.4, 1.2, 2.9); iron(s, (-4.3, .2, 4.2), 3.45); return s
+    s = town('hl_sivu_b'); advert(s, 'melk', -.4, 4.75, 5.6, 1.4); win(s, 'w0', 2.7, 1.2, 2.7, closed=True, shut='hlox'); niche(s, 'n0', -2.4, 1.2, 2.9); iron(s, (-4.3, .2, 4.2), 3.45); return pinned(s)
 def hl_sivu_c():
     s = town('hl_sivu_c'); advert(s, 'kruid', .3, 3.95, 5.6, 1.05); win(s, 'w0', -2.9, 1.2, 2.8, shut='hlblue'); win(s, 'w1', 1.2, 5.0, 6.1, w=.9, shut=None); niche(s, 'n0', 2.8, 1.15, 2.7, .9); pipe(s, -4.5, 6.0); iron(s, (-3.6, 3.9), 3.3); return s
 def hl_sivu_d():
-    s = town('hl_sivu_d'); win(s, 'w0', -1.1, 1.0, 2.35, w=1.0, shut='hlgreen'); iron(s, (-2.4, 1.6), 2.75); return s
+    s = town('hl_sivu_d'); win(s, 'w0', -1.1, 1.0, 2.35, w=1.0, shut='hlgreen'); iron(s, (-2.4, 1.6), 2.75); return pinned(s)
 if __name__ == '__main__': main('hlsivu', [hl_sivu_a, hl_sivu_b, hl_sivu_c, hl_sivu_d])

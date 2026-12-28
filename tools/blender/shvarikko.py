@@ -1,6 +1,7 @@
 """Tram depot in Shanghai: a steel hall with three tracks over pits, workshop and offices along its south side. Run: pk.sh shvarikko shvarikko
 The floor lies at .3; under the hall the ground has to be lowered to -1.2, for the pits."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from heaps import Always
 from shkit import *
 from shvarasto import irons, grate
 F, U, EA, W, D = .3, 4.0, 7.2, 46.0, 29.0; X, Y = W / 2, D / 2; HY = -7.0; TR = (-3.0, 3.6, 10.2); PX = (-9.0, 11.0); RY = (HY + Y) / 2; HALF = (Y - HY) / 2; P_ = 20; RID = EA + HALF * math.tan(rad(P_)); BAYS = 8; BW = W / BAYS
@@ -92,5 +93,5 @@ def sh_varikko():
     for y in TR: r = [(-X - 2.4, y - 2.2, -.02), (-X - o_, y - 2.2, F - .004), (-X - o_, y + 2.2, F - .004), (-X - 2.4, y + 2.2, -.02)]; quad(b, r[::-1] if False else [r[0], r[1], r[2], r[3]], 'concrete', cell=1.2); [b.add([(-X - 2.4, y + g * 2.2, -.3), (-X - o_, y + g * 2.2, -.3), (-X - o_, y + g * 2.2, F - .004), (-X - 2.4, y + g * 2.2, -.02)], [(0, 1, 2, 3) if g < 0 else (3, 2, 1, 0)], [[(0, 0), (2.4, 0), (2.4, .6), (0, .3)]], 'concrete', False) for g in (-1, 1)]; B.append(mbox(T(-X - 1.2, y, F / 2 - .02) @ T(ry=-math.degrees(math.atan2(F, 2.35))), (0, 0, -.1), (1.2, 2.2, .1)))
     def st(M, x, w): ybox(b, x - w / 2 - .2, x + w / 2 + .2, -.4, 0, -.1, F * .52, 'granite', M); B.append(mbox(M, (x, -.2, .03), (w / 2 + .2, .2, F * .4)))
     for M, x, w in ((T(-X, HY, rz=-90), 1.7, 1.4), (E_, 6.0, 1.4), (T(X, HY, rz=90), 7.3, 1.6), (T(X, HY, rz=90), 20.3, 1.4), (N_, BW * 2.5, 2.0), (N_, BW * 6.5, 2.0), (S_, 14.6, 2.8), (S_, 32.0, 1.5)): st(M, x, w)
-    s.put(b, 'base', 'fixed', 'rock', B); rubble(s, 'rub0', -X + BW * 5.5, RY + 6, 4.6, 3.6, .7, ('tin', 'planks', 'brick'), F, 24, 5); return s
+    s.put(b, 'base', 'fixed', 'rock', B); rubble(Always(s), 'rub0', -X + BW * 5.5, RY + 6, 4.6, 3.6, .7, ('tin', 'planks', 'brick'), F, 24, 5); return s
 if __name__ == '__main__': main('shvarikko', [sh_varikko])

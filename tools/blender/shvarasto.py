@@ -1,11 +1,8 @@
 """The great grain warehouse by the creek: concrete, five storeys, three of them and the roof can be walked on. Run: pk.sh shvarasto shvarasto"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from heaps import Always
 from shkit import *
 from palatsikit import sacks, crate
-class Always:
-    """A heap that has lain outside the wall all along, not one that appears when the wall comes down."""
-    def __init__(o, s): o.s = s
-    def put(o, b, id, kind, mat, boxes): o.s.put(b, id, 'fixed', 'stone', boxes)
 def cpanel(s, id, M, x0, x1, z0, top, holes, out, inn, th=.4, **k): k.pop('reveal', 0); k.pop('fine', 0); mpanel(s, id, M, x0, x1, z0, top, holes, out, inn, th=th, reveal='silo', fine=1.5, **k)
 CO, IN = 'silo', 'greyl'; F, H4 = 1.1, 4.3; Z = [F + H4 * i for i in range(6)]
 def mushroom(s, id, x, y, z0, z1):
@@ -81,5 +78,5 @@ def sh_varasto():
             for y in (-3, 3):
                 if (x + y + round(z)) % 2 == 0 or z == Z[0]: bulb(s, x, y, z + 3.0, id=f'lamp{n}', shade='enamel'); n += 1
     for k in range(3): bulb(s, mx, SY + .75, Z[k] + 2.6, id=f'lampst{k}', shade='enamel')
-    b = MB(); B = [foot(b, -X, X, -Y, Y, F, CO, .03, ledge=th + .02)]; s.put(b, 'base', 'fixed', 'concrete', B); rubble(s, 'rub0', -15.5, 0, 4, 9, .6, ('silo', 'brick', 'concrete'), Z[1], 26, 5); rubble(Always(s), 'rub1', -X - 2.2, 0, 4, 9, .9, ('silo', 'brick', 'concrete'), 0, 34, 9); return s
+    b = MB(); B = [foot(b, -X, X, -Y, Y, F, CO, .03, ledge=th + .02)]; s.put(b, 'base', 'fixed', 'concrete', B); rubble(Always(s), 'rub0', -15.5, 0, 4, 9, .6, ('silo', 'brick', 'concrete'), Z[1], 26, 5); rubble(Always(s), 'rub1', -X - 2.2, 0, 4, 9, .9, ('silo', 'brick', 'concrete'), 0, 34, 9); return s
 if __name__ == '__main__': main('shvarasto', [sh_varasto])

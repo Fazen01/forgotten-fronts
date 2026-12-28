@@ -1,11 +1,8 @@
 """Brickworks De Hoop on the river: ring kiln with two vaulted tunnels, tall chimney, drying sheds, stacks of bricks, narrow rails with tip carts, a crane on the quay. Run: pk.sh hltiili hltiili"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from heaps import Always
 from hlkit import *
 K, KD = 'hlkiln', 'hldark'
-class Always:
-    """A heap that lies there all along, not one that appears when something comes down."""
-    def __init__(o, s): o.s = s
-    def put(o, b, id, kind, mat, boxes): o.s.put(b, id, 'fixed', 'stone', boxes)
 def hl_uuni():
     """The kiln: two tunnels along x, joined at both ends; doors on the long sides; on top the floor of the stokers under a wide tiled roof."""
     s = town('hl_uuni'); X, Y = 18.0, 7.5; xi, yo, yi, xe = 12.6, 5.4, 2.0, 16.0; sp, cr, TOP, dh = 2.1, 3.1, 4.2, 2.08; doors = (-10.4, -5.2, 0, 5.2, 10.4); dw = .72; b = MB(); B = []; nA = 8

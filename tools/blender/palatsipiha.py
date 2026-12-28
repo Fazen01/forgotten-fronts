@@ -149,5 +149,5 @@ def pp_raunio():
     for i in range(9): x, y = q.uniform(-2.8, 2.8), q.uniform(-9, -1.5); a = q.uniform(0, 6.28); l = q.uniform(1.0, 2.1); u, w = x + math.cos(a) * l, y + math.sin(a) * l; strut(b, (x, y, f(x, y) + .10), (u, w, f(u, w) + .14), .16, .18, 'wood')
     for i in range(6):
         x, y = q.uniform(-2.8, 2.8), q.uniform(-9.5, -2.0); M = T(x, y, f(x, y) + .16) @ T(rx=-31 + q.uniform(-9, 9), rz=0) @ T(rz=q.uniform(-40, 40)); w, l = q.uniform(.5, .8), q.uniform(.7, 1.3); [quad(b, [(-w, -l, 0), (w, -l, .06), (w, l, 0), (-w, l, .05)][::sg], ROOF, M) for sg in (1, -1)]
-    s.put(b, 'kivet', 'window', 'brick', [box(0, -5, 2.6, 3, 4, .4)], ghost=True, hp=9000); return s
+    s.put(b, 'kivet', 'fixed', 'brick', [box(0, -5, 2.6, 3, 4, .4)], ghost=True, hp=9000); return s
 if __name__ == '__main__': main('palatsipiha', [pp_raunio, pp_kaari, pp_paviljonki, pp_aita, pp_portti, pp_muuri, pp_muurirei, pp_terassi, pp_terassiB, pp_portaat, pp_portaatS, pp_urna, pp_patsas, pp_kello, pp_penkki, pp_allas])

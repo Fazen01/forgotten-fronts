@@ -102,7 +102,7 @@ def laundry(name, L, seed):
     """Bamboo poles from house to house with washing on them; they rest in iron hooks on both walls. Along x."""
     s = town(name); q = random.Random(seed); b = MB(); bx = []
     for k in range(3): y, z = (k - 1) * .95, 3.75 + .38 * (k % 2); b.tube([(-L / 2 - .05, y, z), (L / 2 + .05, y, z)], .028, 'bambu', 6); [b.box((g * (L / 2 + .0), y, z - .05), (.12, .03, .05), 'iron') for g in (-1, 1)]; cloths(b, -L / 2 + .2, L / 2 - .2, y, z - .02, q); bx.append(box(0, y, z - .4, L / 2, .05, .45))
-    s.put(b, 'pyykki', 'window', 'cloth', bx, ghost=True, hp=8); return s
+    s.put(b, 'pyykki', 'fixed', 'cloth', bx, ghost=True, hp=8); return s
 def lo_pyykki(): return laundry('lo_pyykki', 3.3, 2)
 def lo_pyykki2(): return laundry('lo_pyykki2', 3.3, 11)
 def lo_kaivo():

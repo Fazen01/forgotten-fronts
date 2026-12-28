@@ -1,5 +1,6 @@
 """Cinema 'Orient' in Shanghai: foyer, hall with a balcony, projection room, stage with a tower above it. Run: pk.sh shteatteri shteatteri"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from heaps import Always
 from shkit import *
 F, U = .3, 4.5; TOP, HALL, FLY, WING = 9.6, 11.6, 15.2, 4.3
 def sh_teatteri():
@@ -78,7 +79,7 @@ def sh_teatteri():
             seats(s, f'tb{n}', T(6.9 if g > 0 else -1.1, y, F, rz=180), 10 if True else 9, RD); n += 1
     for r, (y, z) in enumerate(((FY + 1.0, U + .36), (FY + 2.1, U + .36), (FY + 3.4, U), (FY + 4.4, U))):
         for g in (-1, 1): seats(s, f'tp{r}{g + 1}', T(6.9 if g > 0 else -1.4, y, z, rz=180), 10, RD)
-    rubble(s, 'rubh', 3.6, 2.9, 4.6, 4.0, .9, ('render', 'planks', 'brick'), F, 36, 5)
+    rubble(Always(s), 'rubh', 3.6, 2.9, 4.6, 4.0, .9, ('render', 'planks', 'brick'), F, 36, 5)
     # foyer: ticket desk, sweets, posters; bar above; projection room
     counter(s, 'kassa', T(-6.8, -9.4, F, rz=90), 3.4, 1.05, .7, 'shbrown', 'marble', on=(('till', .6, 0),)); counter(s, 'makeiset', T(6.8, -9.4, F, rz=-90), 3.4, 1.05, .7, 'shbrown', 'marble'); [column(s, f'fp{i}', x, y, F, U - .12, .22, 'glazeb', GD, 700) for i, (x, y) in enumerate(((-3.6, -10.4), (3.6, -10.4)))]; b = MB(); M = T(0, FY); [painting(b, M, x, F + 1.75, .001 + .9, 1.3, k) if False else (ybox(b, x - .5, x + .5, FY - .06, FY, F + 1.0, F + 2.5, GD), pict(b, k, (x, FY - .068, F + 1.75), .9, 1.36)) for x, k in ((-2.8, 'j2'), (2.8, 'j1'), (-7.6, 'j3'), (7.6, 'j0'))]; [sconce(b, M, x, F + 3.1) for x in (-6.6, -3.7, 3.7, 6.6)]; s.put(b, 'kuvat', 'window', 'wood', [box(x, FY - .05, F + 1.75, .5, .05, .7) for x in (-2.8, 2.8)], inner=True, ghost=True, hp=10); carpet(s, 'matto', 0, -10.4, F, 4.2, 7.6); [sofa(s, f'sf{i}', x, -14.2, F, 180, 1.9, 'kangas') for i, x in enumerate((-8.2, 8.2))]
     counter(s, 'baari', T(-6.2, FY - 1.1, U), 3.4, 1.05, .6, 'shbrown', 'marble', on=(('till', 1.1, 0),)); shelves(s, 'pullot', T(-6.2 - .9, FY - .2, U), 1.4, 2.3, .32, 5, 'purkit', 'shbrown', base=.7); [(cafetable(s, f'ct{i}', x, y, U), chair(s, f'ca{i}', x - .7, y, U, 84), chair(s, f'cb{i}', x + .7, y + .1, U, -95, 88 if i == 2 else 0)) for i, (x, y) in enumerate(((-6.4, -12.6), (-3.2, -13.0), (3.2, -12.8), (6.4, -12.4)))]

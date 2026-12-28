@@ -1,5 +1,6 @@
 """Houses of Veerdam one can enter: coffee house, bakery, merchant's house, a small house; and two that shells have broken. Run: pk.sh hltalot2 hltalot2"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from heaps import Always
 from hlkit import *
 F, U = .2, 3.7; PANES = dict(kind='G')
 def lamps(s, L, shade='enamel'): [bulb(s, *q, id=f'lamp{i}', shade=shade) for i, q in enumerate(L)]
@@ -42,7 +43,7 @@ def hlruin(name, W, D, H, out, inn, seed):
     s = town(name); q = random.Random(seed); M = sides(W, D); th = .38; hole = 2.4
     prof = {'s': lambda x: 5.6 - .5 * x if x < 1.8 else 6.4 + .3 * (x - W) if x > W - 2.0 else (.5 if x < 4.2 else 1.2), 'n': lambda x: 6.2 - 2.6 * abs(math.sin(x * .7)) if x < W * .5 else .6 + .3 * math.sin(x * 3), 'e': lambda x: 7.4 - x * .52 if x < D * .72 else 1.4 + .3 * math.sin(x * 4), 'o': lambda x: 1.2 + 6.0 * max(0, (x - 3) / (D - 3)) ** .8}
     for d, A in zip('seno', M): L = W if d in 'sn' else D; a = 0 if d in 'sn' else th; torn(s, 'r' + d, A @ T(a, 0), L - 2 * a, 0, lambda x, g=prof[d], a=a: (lambda v: 0 if (d == 's' and 2.2 < x < 4.0) or (d == 'n' and W - 3.2 < x < W - 1.7) else v)(g(x + a)), out, inn, th, 8 if L > 10 else 6, seed + ord(d), .4, 420)
-    b = MB(); [strut(b, (W / 2 - th - .05, -D / 2 + 2 + i * 1.5, 3.3), (W / 2 - th - q.uniform(1.2, 3.0), -D / 2 + 2.3 + i * 1.5, q.uniform(1.0, 2.2)), .16, .2, 'planks') for i in range(4)]; s.put(b, 'palkit', 'beam', 'wood', [box(W / 2 - 1.4, 0, 2.6, .8, 2.4, .1)], ghost=True, hp=70); rubble(s, 'kasa0', -W * .10, D * .08, W * .60, D * .5, 1.25, (out, 'brick', 'hltile', 'planks'), 0, 60, seed); rubble(s, 'kasa1', W * .22, -D * .28, W * .4, D * .3, .7, (out, 'brick', 'render'), 0, 30, seed + 4); b = MB(); s.put(b, 'jalka', 'fixed', 'rock', [foot(b, -W / 2, W / 2, -D / 2, D / 2, .08, 'granite', .03, ledge=.4)]); return s
+    b = MB(); [strut(b, (W / 2 - th - .05, -D / 2 + 2 + i * 1.5, 3.3), (W / 2 - th - q.uniform(1.2, 3.0), -D / 2 + 2.3 + i * 1.5, q.uniform(1.0, 2.2)), .16, .2, 'planks') for i in range(4)]; s.put(b, 'palkit', 'beam', 'wood', [box(W / 2 - 1.4, 0, 2.6, .8, 2.4, .1)], ghost=True, hp=70); rubble(Always(s), 'kasa0', -W * .10, D * .08, W * .60, D * .5, 1.25, (out, 'brick', 'hltile', 'planks'), 0, 60, seed); rubble(Always(s), 'kasa1', W * .22, -D * .28, W * .4, D * .3, .7, (out, 'brick', 'render'), 0, 30, seed + 4); b = MB(); s.put(b, 'jalka', 'fixed', 'rock', [foot(b, -W / 2, W / 2, -D / 2, D / 2, .08, 'granite', .03, ledge=.4)]); return s
 def hl_raunio(): return hlruin('hl_raunio', 7.4, 11.4, 7.0, 'hlred', 'greenl', 5)
 def hl_raunio2(): return hlruin('hl_raunio2', 8.4, 10.4, 6.0, 'hlyel', 'papers2', 14)
 if __name__ == '__main__': main('hltalot2', [hl_kahvila, hl_leipomo, hl_porvari, hl_mokki, hl_raunio, hl_raunio2])
