@@ -63,3 +63,16 @@ Floor of the valley 0 m, top of the bank and both camps 7 m, the hill with the c
 ## Landmarks
 
 The bank itself, the chapel with its pointed turret on the hill, the water crane and the signals at the Halt, the locomotive that ran into the breach, the wheel of the mill.
+
+## What the bot battles changed
+
+Four battles of twelve minutes for each round, 18 on each side, two of them with the sides swapped.
+
+| Round | What was seen | What was changed |
+|---|---|---|
+| a | Even (313 Americans' kills to 247 as the map is played, 296 to 262 swapped), but the Sawmill and the Water Mill were taken only once in twelve minutes: they lay too near their own camps. The deep south of the forest was empty. | Sawmill and Mill moved nearer to the middle, the southern edge pulled in, the bank made steeper so that one really has to use the holes. |
+| b | Every flag changed hands two to seven times. All five holes in use, the arch, the passage and the breach most. | Stairs in the houses put where the soldiers find them, hollow places in the walls closed. |
+| c | The Halt changed hands three to seven times. Men died in long rows on the northern field. | The sunken lane made deeper, a wreck of a tank, stone walls and hay as cover on the field, wrecked lorries on the forest road. The rails now hang over the breach. |
+| d | 285 to 271 as the map is played, 315 to 234 swapped. The chapel hill is used as a flank, the forest road and the frozen stream carry the southern fight. | Nothing more in the layout. |
+
+What is still weak: the cattle creep in the east and the deep forest in the south see few men. Bots seldom climb to the chapel; a player with a good rifle will.

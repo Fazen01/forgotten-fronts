@@ -54,6 +54,10 @@ Four battles of twelve minutes for each round, 24 on each side, two of them with
 | a | Ship and works were fought for at once (the ship changed hands 5 to 8 times). But most men died on the open ground between tower, dock heads and works, and only one pontoon was used. | A **timber yard** with stacks one cannot see over north of the works, a **plate yard** with slices of a ship's hull one can walk through south of them, boulders and trees. |
 | b | The lighthouse had become a goal of its own. The views were still long, and the Germans with their machine guns won in all four battles, wherever they began. | Walls and cairns on the pastures, racks and stacks on the piers. The steps into the ship now run along her side, so that one can walk all round her on the floor. |
 | c | Three pontoons, all gates and both culverts in use. 309 Finns and 326 Germans fell in the two battles as the map is played. | Parapets beside the stairs in the docks, wider landings, lighters beside the pontoons as cover on the water, no more pockets under stairs and hull. |
+| d | The Germans reached the ship a little earlier. | Camps moved by eight metres, so that both sides reach her together; a beach and more lighters. |
+| e | 310 Finns' kills to 325 Germans' in the two battles as the map is played. | Nothing more in the layout. |
+
+What is still weak: the Germans are a little stronger on the long views because of their machine guns, and the two home flags are seldom fought for.
 
 ## What the design needed from the game
 

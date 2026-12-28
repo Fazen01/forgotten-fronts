@@ -6,17 +6,17 @@ from telakka import *
 from kit44 import steps as treads
 TOP, BH, ROCK, CAP = 7.0, 4.6, 'bruchstone', 'granite'  # height of the bank, half its width at the top
 def arc(half, sp, rise, n=10): return [(-half * math.cos(math.pi * i / n), sp + rise * math.sin(math.pi * i / n)) for i in range(n + 1)]
-def barrel(o, xc, half, sp, rise, y0, y1, holes=(), mat=ROCK, along=True):
+def barrel(o, xc, half, sp, rise, y0, y1, holes=(), mat=ROCK, thick=.5):
     """Walls and vault of a passage along y. holes: (side, y0, y1, height) = doors in its walls."""
     P = arc(half, sp, rise)
     for sg in (-1, 1):
         hs = sorted((a, e, h) for g, a, e, h in holes if g == sg); cuts = [y0] + [v for a, e, _ in hs for v in (a, e)] + [y1]; x = xc + sg * half
         for a, e in zip(cuts[::2], cuts[1::2]):
-            if e - a > .02: face(o.b, [(x, a, 0), (x, e, 0), (x, e, sp), (x, a, sp)], mat, (-sg, 0, 0), 2.2); block_(o, *sorted((x, x + sg * .5)), a, e, -.4, sp)
+            if e - a > .02: face(o.b, [(x, a, 0), (x, e, 0), (x, e, sp), (x, a, sp)], mat, (-sg, 0, 0), 2.2); block_(o, *sorted((x, x + sg * thick)), a, e, -.4, sp)
         for a, e, h in hs:
             if h < sp - .02: face(o.b, [(x, a, h), (x, e, h), (x, e, sp), (x, a, sp)], mat, (-sg, 0, 0), 2.2); block_(o, *sorted((x, x + sg * .5)), a, e, h, sp)
             [face(o.b, [(x, q, 0), (x + sg * .5, q, 0), (x + sg * .5, q, min(h, sp)), (x, q, min(h, sp))], CAP, (0, n, 0), 1.2) for q, n in ((a, 1), (e, -1))]; face(o.b, [(x, a, min(h, sp)), (x, e, min(h, sp)), (x + sg * .5, e, min(h, sp)), (x + sg * .5, a, min(h, sp))], CAP, (0, 0, -1), 1.2)
-    n = max(1, round((y1 - y0) / 2.4))
+    [block_(o, *sorted((xc + sg * half, xc + sg * (half + thick))), y0, y1, sp, TOP - .3) for sg in (-1, 1)]; n = max(1, round((y1 - y0) / 2.4))
     for (a, za), (e, ze) in zip(P, P[1:]):
         for j in range(n): p, q = y0 + (y1 - y0) * j / n, y0 + (y1 - y0) * (j + 1) / n; face(o.b, [(xc + a, p, za), (xc + e, p, ze), (xc + e, q, ze), (xc + a, q, za)], mat, (-(a + e) / 2, 0, -1), 2.2)
         block_(o, xc + a, xc + e, y0, y1, max(za, ze) - .02 if rise < .5 else (za + ze) / 2, TOP - .3)
@@ -52,7 +52,7 @@ def lid(o, rects, holes, z=TOP + .03, mat='snowcap', th=.3):
 def ground(o, x0, x1, y0, y1, mat='cobble', z=.02): face(o.b, [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], mat, (0, 0, 1), 2.2); block_(o, x0, x1, y0, y1, z - .5, z)
 def small(name, half, sp, rise):
     """A tunnel through the bank, wings at both ends. Origin: middle, floor of the valley."""
-    s = Set(name); s.ground = False; s.sky = lambda p: .22 if abs(p[1]) < BH - .8 and p[2] < TOP - .6 else 1; o = B2(); y = BH; W = 1.3; barrel(o, 0, half, sp, rise, -y + .05, y - .05); ground(o, -half - .3, half + .3, -y - 5.6, y + 5.6)
+    s = Set(name); s.ground = False; s.sky = lambda p: .45 if abs(p[1]) < BH - .8 and p[2] < TOP - .6 else 1; o = B2(); y = BH; W = 1.3; barrel(o, 0, half, sp, rise, -y + .05, y - .05, thick=1.5); ground(o, -half - .3, half + .3, -y - 5.6, y + 5.6)
     for ny in (-1, 1): front(o, 0, half, sp, rise, ny * y, ny, W); wings(o, 0, half, ny * y, ny, 5.4, W)
     o.put(s, 'stein'); o = B2(); lid(o, [(-half - W - .9, half + W + .9, -y + .7, y - .7)], (), TOP + .03, 'snowcap'); o.put(s, 'deckel'); return s
 def pe_kaari():
@@ -69,7 +69,7 @@ def pe_holvi():
     """The passage under the halt: a road tunnel from the fields to the forest, a cellar beside it, a stair up to the platform and one to the goods yard."""
     s = Set('pe_holvi'); s.ground = False; o = B2(); P = (PW, 2.0, 2.0); ew = (EX[1] - 10.2, EX[1]); ww = (WX[0], WX[0] + 10.2)
     well = lambda x, y: (EX[0] + 6.8 < x < EX[1] and EY[0] < y < EY[1]) or (WX[0] < x < WX[1] - 6.4 and WY[0] < y < WY[1])
-    s.sky = lambda p: 1 if p[2] > TOP - .5 or p[1] > HN - .6 or p[1] < HS + .6 or well(p[0], p[1]) else .26
+    s.sky = lambda p: 1 if p[2] > TOP - .5 or p[1] > HN - .6 or p[1] < HS + .6 or well(p[0], p[1]) else .5
     barrel(o, 0, PW, 2.0, 2.0, HS + .05, HN - .05, [(1, EY[0], EY[1], 2.0), (-1, 11.4, 13.35, 2.0)]); ground(o, -PW - .3, PW + .3, HS - 5.8, HN + 5.8); front(o, 0, PW, 2.0, 2.0, HN, 1, 1.4); front(o, 0, PW, 2.0, 2.0, HS, -1, 1.4); wings(o, 0, PW, HN, 1, 5.4, 1.4); wings(o, 0, PW, HS, -1, 5.4, 1.4); o.put(s, 'holvi'); o = B2()
     # the stair to the platform
     x0, x1 = PW + .5, EX[1]; (y0, y1) = EY; ground(o, PW, 4.75, y0, y1, CAP); flight(o, 4.7, 1, y0, y1, 14.9); zc = lambda x: 2.75
@@ -83,7 +83,7 @@ def pe_holvi():
     for y2, y3 in ((p, WY[0]), (WY[1], q)): face(o.b, [(a, y2, 0), (a, y3, 0), (a, y3, hw), (a, y2, hw)], ROCK, (1, 0, 0), 2.2); block_(o, a - .4, a, y2, y3, -.4, TOP - .3)
     for y2, y3 in ((p, 11.4), (13.35, q)): face(o.b, [(-PW - .5, y2, 0), (-PW - .5, y3, 0), (-PW - .5, y3, hw), (-PW - .5, y2, hw)], ROCK, (-1, 0, 0), 2.2)
     face(o.b, [(-PW - .5, 11.4, 2.0), (-PW - .5, 13.35, 2.0), (-PW - .5, 13.35, hw), (-PW - .5, 11.4, hw)], ROCK, (-1, 0, 0), 2.2); face(o.b, [(a, WY[0], 2.45), (a, WY[1], 2.45), (a, WY[1], hw), (a, WY[0], hw)], ROCK, (1, 0, 0), 2.2)
-    face(o.b, [(a, p, hw), (-PW - .5, p, hw), (-PW - .5, q, hw), (a, q, hw)], 'planks', (0, 0, -1), 2.2); block_(o, a, -PW - .5, p, q, hw, hw + .4); [o.b.box(((a - PW - .5) / 2, p + (q - p) * (k + .5) / 6, hw - .12), (-PW - .5 - a, .2, .24), 'balken') for k in range(6)]
+    face(o.b, [(a, p, hw), (-PW - .5, p, hw), (-PW - .5, q, hw), (a, q, hw)], 'planks', (0, 0, -1), 2.2); block_(o, a, -PW - .5, p, q, hw, TOP - .3); [o.b.box(((a - PW - .5) / 2, p + (q - p) * (k + .5) / 6, hw - .12), (-PW - .5 - a, .2, .24), 'balken') for k in range(6)]
     o.b.box((-6.2, 10.6, hw / 2), (.5, .5, hw), CAP, ch=.03); block_(o, -6.45, -5.95, 10.35, 10.85, 0, hw); (y0, y1) = WY; xb = a - .9; ground(o, xb, a, y0, y1, CAP); flight(o, xb, -1, y0, y1, WX[0])
     for y, n in ((y0, 1), (y1, -1)): face(o.b, [(WX[0], y, 0), (a, y, 0), (a, y, TOP), (WX[0], y, TOP)], ROCK, (0, n, 0), 2.2); block_(o, WX[0], a, *sorted((y, y - n * .4)), -.4, TOP)
     xo2 = a - 6.2
@@ -103,7 +103,7 @@ def pe_holvi():
         s.put(b, 'dach' + id, 'fixed', 'wood', B)
     # things to kneel behind: the passage is long
     for i, (x, y, w, d, h) in enumerate(((-1.7, 7.2, 1.5, 1.2, 1.3), (1.75, 15.4, 1.4, 1.2, 1.25), (1.8, 0.2, 1.4, 1.3, 1.3), (-8.2, 14.9, 1.4, 1.2, 1.2), (-4.2, 9.9, 1.3, 1.1, 1.0))): b = MB(); crate_(b, x, y, .02, w, d, h, i); s.put(b, f'ki{i}', 'fixed', 'wood', [box(x, y, h / 2, w / 2, d / 2, h / 2)], inner=True)
-    bulb(s, 0, 8.5, 3.7, 'l1'); bulb(s, 0, 17, 3.7, 'l2'); bulb(s, 0, -1.5, 3.7, 'l3'); bulb(s, -5.2, 13.6, 2.5, 'l4'); bulb(s, 6.4, 4.15, 3.2, 'l5'); return s
+    bulb(s, 0, 8.5, 3.7, 'l1'); bulb(s, 0, 17, 3.7, 'l2'); bulb(s, 0, -1.5, 3.7, 'l3'); bulb(s, -5.2, 13.6, 2.3, 'l4'); bulb(s, -7.4, 11.0, 2.3, 'l6'); bulb(s, 6.4, 4.15, 3.2, 'l5'); return s
 def pe_portaat():
     """Stone steps down the southern slope of the bank, on a wall of their own. Origin: top edge, floor of the valley below; they run to the south."""
     s = Set('pe_portaat'); o = B2(); n = 41; L = 10.3; run, h, w = L / n, TOP / n, .95; o_ = o.b
@@ -131,4 +131,35 @@ def pe_kappeli():
     s.put(b, 'turm', 'fixed', 'wood', [box(xt, 0, (zb + z2) / 2, hw, hw, 1.0)] + [box(xt, 0, z3 + 4.6 * (k + .5) / 4, e * (1 - (k + .5) / 4), e * (1 - (k + .5) / 4), .57) for k in range(4)])
     # inside
     b = MB(); ybox(b, 3.2, 3.9, -.9, .9, F, F + 1.0, ROCK); ybox(b, 3.1, 4.0, -1.0, 1.0, F + 1.0, F + 1.1, CAP); s.put(b, 'altar', 'fixed', 'stone', [box(3.55, 0, F + .55, .45, 1.0, .55)]); [bench(s, f'b{i}', x, sy * 1.45, F, 1.7) for i, (x, sy) in enumerate(((1.6, 1), (.1, 1), (-1.4, 1), (2.1, -1)))]; bulb(s, 0, 0, Z + .2, 'l'); return s
-if __name__ == '__main__': main('penger', [pe_holvi, pe_kaari, pe_rumpu, pe_portaat, pe_kappeli])
+def pe_kiskot():
+    """The rails hang over the breach, with the sleepers that did not fall. Origin: middle of the breach, height of the rails."""
+    s = Set('pe_kiskot'); s.ground = False; b = MB(); H = 17.0; q = random.Random(4); z = lambda x, k: -2.3 * (1 - (x / H) ** 2) ** 1.25 - (.25 * k * math.cos(x * .09) if abs(x) < H - 1 else 0)
+    for k, y in enumerate((-.76, .76)):
+        P = [(x, y + .12 * math.sin(x * .21 + k), .12 + z(x, k)) for x in np.linspace(-H, H, 19)]
+        for a, e in zip(P, P[1:]): strut(b, a, e, .07, .14, 'steel')
+    for i in range(52):
+        x = -H + .4 + i * (2 * H - .8) / 51
+        if q.random() < .45: continue
+        a, e = z(x, 0), z(x, 1); b.box((x, 0, (a + e) / 2 - .03), (.24, 2.5, .15), 'darkwood', (math.degrees(math.atan2(e - a, 1.5)) + q.uniform(-6, 6), math.degrees(math.atan2(z(x - .2, 0) - z(x + .2, 0), .4)), q.uniform(-7, 7)), ch=0)
+    s.put(b, 'a', 'fixed', 'steel', [box(sg * (2 + 4 * i), 0, z(2 + 4 * i, 0) + .05, 2, .9, .1) for sg in (-1, 1) for i in range(4)], ghost=True); return s
+def cap_(b, L, w, z, th, seed, n=9):
+    """Snow lying on a wall, thin at the ends."""
+    R = []
+    for i in range(n + 1): x = -L / 2 + L * i / n; k = .35 if i in (0, n) else 1; h = z(x) if callable(z) else z; q = .5 + .5 * nz(x * 1.3 + seed, 2); R.append([(x, -w, h - .06), (x, -w * .8, h + th * k * .7), (x, 0, h + th * k * (.9 + .3 * q)), (x, w * .8, h + th * k * .7), (x, w, h - .06)][::-1])
+    b.loft(R, 'snowcap', True, False)
+def pe_muuri():
+    """Low wall of field stones with snow on it, four metres. Light, because it stands in long rows on the fields."""
+    s = Set('pe_muuri'); b = MB(); L, t = 4.0, .29; q = random.Random(5); f = lambda x: .92 + .08 * nz(x * 2.1, 3); R = []
+    for i in range(11): x = -L / 2 + L * i / 10; w = .05 * nz(x * 1.7, 1); R.append([(x, -t - .07 + w, -.45), (x, -t + w, f(x) * .5), (x, -t * .75 + w, f(x)), (x, t * .75 + w, f(x)), (x, t + w, f(x) * .5), (x, t + .07 + w, -.45)][::-1])
+    b.loft(R, ROCK, True, True); [rock(b, (-L / 2 + L * (i + q.random()) / 7, (-1) ** i * .2, .25 + .5 * q.random()), q.uniform(.17, .25), i, (1.2, .8, .7), ROCK, 6, 4) for i in range(7)]; cap_(b, L, t * .95, f, .12, 1)
+    s.put(b, 'a', 'panel', 'rock', [box(-L / 4 * sg, 0, .24, L / 4, t, .72) for sg in (-1, 1)]); return s
+def pe_sakit():
+    """Breastwork of sandbags, 3.4 m, light."""
+    s = Set('pe_sakit'); b = MB(); L, q = 3.4, random.Random(3); n = 7
+    for r in range(5):
+        for k in range(n - (r == 4)):
+            x = -L / 2 + L * (k + (.72 if r % 2 else .4)) / n + q.uniform(-.02, .02); l, w, h = .54, .27 - .012 * r, .1; z = .09 + r * .165; M = T(x, q.uniform(-.02, .02), z, rz=q.uniform(-5, 5), ry=q.uniform(-3, 3)); R = []
+            for u, sc in ((-1, .45), (-.8, .92), (0, 1.05), (.8, .92), (1, .45)): R.append([M @ V((u * l / 2, w * sc * math.cos(a), h * sc * (.75 if math.sin(a) < 0 else 1) * math.sin(a))) for a in [math.pi / 3 * j + .5 for j in range(6)]])
+            b.loft(R, 'burlap', True, True)
+    cap_(b, L - .1, .24, 5 * .165, .1, 4); s.put(b, 'a', 'panel', 'sandbag', [box(-L / 4 * sg, 0, .42, L / 4, .26, .44) for sg in (-1, 1)], hp=190); return s
+if __name__ == '__main__': main('penger', [pe_kiskot, pe_muuri, pe_sakit, pe_holvi, pe_kaari, pe_rumpu, pe_portaat, pe_kappeli])

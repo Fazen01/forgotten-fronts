@@ -40,10 +40,13 @@ export const ICE = { n: -0.8, s: -1.5, pond: -0.3 } as const;
 const LANE: Pt[] = [[-50, -58], [-24, -68], [0, -66], [18, -62.5], [32, -56]];
 // ------------------------------------------------------------------ houses: name, x, z, where the front looks, radius of the level ground
 type House = [string, number, number, number, number, number];
+/** Where the stair stands in a house, across its front. A house that stands straight is moved a little, so that its stair lies in the middle of a row of cells of the bots' grid: then they go upstairs. */
+const STAIR: Record<string, number> = { haus_a: -4.29, haus_b: 4.92, scheune: -4.85, muehle: -5.11, saegewerk: -5.11 }, row = (v: number) => Math.round((v - 0.125) / 0.75) * 0.75 + 0.125;
+const snug = (n: string, x: number, z: number, yaw: number): P2 => { const l = STAIR[n], c = Math.cos(yaw), s = Math.sin(yaw); return l === undefined ? [x, z] : abs(s) < 0.01 ? [row(x + l * c) - l * c, z] : abs(c) < 0.01 ? [x, row(z - l * s) + l * s] : [x, z]; };
 export const HOUSES: House[] = [
-  /* the farm */ ['haus_a', -85, -70, 1, 0.35, 8], ['scheune', -66, -79, 0.1, 1, 8], ['haus_b', -58, -62, -1, 0.05, 8], ['woodshed', -77, -81, 0.6, 1, 3], ['outhouse', -94, -62, 1, 0, 2],
-  /* the mill */ ['muehle', 58, -68, -1, 0, 8], ['haus_b', 42, -61, 0.9, -0.2, 8], ['woodshed', 47, -73, 1, 0.4, 3],
-  /* the sawmill */ ['saegewerk', -60, 65, 0.2, -1, 8], ['sawmill', -37, 57, -1, 0.1, 8], ['woodshed', -67, 51, 1, 0.2, 3],
+  /* the farm */ ['haus_a', -85, -70, 1, 0, 8], ['scheune', -66, -79, 0, 1, 8], ['haus_b', -58, -62, -1, 0, 8], ['woodshed', -77, -81, 0.6, 1, 3], ['outhouse', -94, -62, 1, 0, 2],
+  /* the mill */ ['muehle', 58, -68, -1, 0, 8], ['haus_b', 42, -61, 1, 0, 8], ['woodshed', 47, -73, 1, 0.4, 3],
+  /* the sawmill */ ['saegewerk', -60, 65, 0, -1, 8], ['sawmill', -37, 57, -1, 0.1, 8], ['woodshed', -67, 51, 1, 0.2, 3],
   /* the hunting lodge */ ['forsthaus', 78, 66, -1, -0.2, 7], ['woodshed', 80, 54, -1, 0.3, 3], ['unterstand', 58, 72, 0.3, -1, 5], ['unterstand', 92, 60, -1, -0.4, 5], ['unterstand', 54, 52, -1, -0.2, 5],
   /* the chapel on the hill */ ['pe_kappeli', 4, -106, 0, 1, 8],
   /* lonely ones */ ['cabin', -34, 96, 1, -0.4, 6], ['cabin', 104, 84, -1, -0.3, 6],
@@ -57,13 +60,13 @@ export interface MapData { land: Land; things: Things; roads: Record<RoadName, M
 const ROW = (z0: number, z1: number, x: number, step = 4): [number, number][] => { const o: [number, number][] = []; for (let z = z0; z <= z1; z += step) o.push([x, z]); return o; };
 export const dTrail = beside(TRAILS.map(([, ...p]) => curve(p)), 12), dRoad = beside(Object.values(ROADS).map((r) => curve(r.map((q) => [q[0], q[1]] as P2))), 14), dStream = beside([STREAM_N, STREAM_S].map((r) => curve(r.map((q) => [q[0], q[1]] as P2))), 14);
 /** Half size of the big things, so trees and rocks keep clear of them. */
-export const BIG: Record<string, number> = { haus_a: 7.5, haus_b: 7.5, scheune: 7.5, muehle: 8.5, saegewerk: 8.5, sawmill: 8.5, forsthaus: 6.5, unterstand: 5, cabin: 5.5, pe_kappeli: 6, woodshed: 3.4, outhouse: 2.2, umpivaunu: 5, avovaunu: 5, hiilivaunu: 5, veturi: 5, tenderi: 3, logpile: 2.8, lumberstack: 2.6, tent_su: 3, sherman: 3, panzer: 3 };
+export const BIG: Record<string, number> = { haus_a: 7.5, haus_b: 7.5, scheune: 7.5, muehle: 8.5, saegewerk: 8.5, sawmill: 8.5, forsthaus: 6.5, unterstand: 5, cabin: 5.5, pe_kappeli: 6, woodshed: 3.4, outhouse: 2.2, umpivaunu: 5, avovaunu: 5, hiilivaunu: 5, veturi: 5, tenderi: 3, logpile: 2.8, lumberstack: 2.6, tent_su: 3, sherman: 3.4, truck_burnt: 3.2, truck_snowed: 3.4, panzer: 3 };
 let made: MapData | null = null;
 /** Everything about the map that does not need graphics, so tests can walk through it too. */
 export function penger(): MapData {
   if (made) return made; const land = new Land(SIZE), r = new Rng(1945), things = new Things(land, r), T = things.add.bind(things), F = Things.face, put = things.put.bind(things);
   // ---- the valley, its stream, the pond
-  land.each((x, z, i) => { land.h[i] = bare(x, z); }); land.lake(POND, ICE.pond, 7); land.river(STREAM_N, ICE.n); land.river(STREAM_S, ICE.s); land.gully(LANE, 1.45, 2.6, 3.2);
+  land.each((x, z, i) => { land.h[i] = bare(x, z); }); land.lake(POND, ICE.pond, 7); land.river(STREAM_N, ICE.n); land.river(STREAM_S, ICE.s); land.gully(LANE, 1.95, 2.6, 3.4);
   for (const [, x, z, , , q] of HOUSES) land.pad(x, z, q, 0, 0.7); for (const b of Object.values(BASES)) land.pad(b.x, b.z, 15, 0, 0.6); for (const f of FLAGS) if (f.id !== 'halt') land.pad(f.x, f.z, 8, 0, 0.8);
   const roads = {} as Record<RoadName, Mark[]>; roads.north = land.road(ROADS.north, { half: 2.1, banks: 0.35, grade: 0.17, soft: 4, clear: 2.2, surface: 1 }); roads.south = land.road(ROADS.south, { half: 2.1, banks: 0.3, grade: 0.17, soft: 4, clear: 2.2, surface: 1 }); roads.cross = land.road(ROADS.cross, { half: 1.9, banks: 0.2, grade: 0.12, soft: 3, clear: 2, surface: 1 }); roads.ramp = land.road(ROADS.ramp, { half: 1.9, grade: 0.24, soft: 3, clear: 2, surface: 1 });
   for (const c of CRATERS) land.crater(...c); land.soften(); for (const d of DRIFTS) land.bump(...d);
@@ -79,21 +82,23 @@ export function penger(): MapData {
   // ---- what is built into the bank
   T('pe_holvi', 0, 0, 0, { y: 0 }); T('pe_kaari', HOLES.arch, 0, 0, { y: 0 }); for (const x of [HOLES.creepW, HOLES.creepE]) T('pe_rumpu', x, 0, 0, { y: 0 }); T('pe_portaat', STEPS.x, STEPS.z, 0, { y: 0 });
   const yard = { y: TOP }; for (let x = -159; x <= 159; x += 6) if (x < GAP.x0 - GAP.run - 2 || x > GAP.x1 + GAP.run + 2) T('rata', x, 0, 0, { y: TOP - 0.16 });
-  T('haus_a', -7.585, -14.4, 0, yard); T('scheune', 11.4, -14.2, 0, yard); T('umpivaunu', -12.5, 0, 0, yard); T('avovaunu', -22, 0, 0, yard); T('hiilivaunu', 8.6, 0, 0, yard); T('vesikurki', 17.5, -2.6, Math.PI, yard); T('opastin', -28, 3.4, 0, yard); T('opastin', 26.5, -3.4, Math.PI, yard);
-  put('sandbags', [[-1.6, -5.4, 0.2], [5.4, -18.6, 0.05], [21.4, -12, 1.5], [-21.6, -8, 1.6], [16.4, -7.4, 0.3], [-16.6, -7.6, -0.2], [21.6, -3.4, 1.4], [-15.6, 3.6, 0]]); put('crate_supply', [[4.6, -9.4, 0.4], [5.6, -9.2, 1.1], [-15.4, -11.6, 0.3]]); put('drums', [[18.6, -17.6, 0.5]]); put('sleigh', [[-19.4, -17.4, 0.6]]);
-  /* along the top */ T('avovaunu', -57, 0, 0, yard); T('umpivaunu', -97, 0, 0, yard); T('umpivaunu', 69, 0.5, 0.06, yard); T('hiilivaunu', 101, 0, 0, yard); put('sandbags', [[-36, 3.6, 1.5], [-36.4, -3.6, 1.6], [-76, -3.6, 1.55], [-66, 3.6, 1.5], [28, 3.6, 1.5], [62.4, 3.6, 1.5], [80, 3.6, 1.6], [91, -3.6, 1.5], [-89, 3.6, 1.5], [-108, -3.6, 1.6], [110, 3.6, 1.6]]); put('lumberstack', [[-48, 3.2, 0], [-81, 3.2, 0.05], [88, 3.2, 0], [-102, 3.3, 0.02], [76, -3.2, 0.03]]);
+  T('haus_a', ...snug('haus_a', -7.6, -14.4, 0), 0, yard); T('scheune', ...snug('scheune', 11.4, -14.2, 0), 0, yard); T('umpivaunu', -12.5, 0, 0, yard); T('avovaunu', -22, 0, 0, yard); T('hiilivaunu', 8.6, 0, 0, yard); T('vesikurki', 17.5, -2.6, Math.PI, yard); T('opastin', -28, 3.4, 0, yard); T('opastin', 26.5, -3.4, Math.PI, yard);
+  put('pe_sakit', [[-1.6, -5.4, 0.2], [5.4, -18.6, 0.05], [21.4, -12, 1.5], [-21.6, -8, 1.6], [16.4, -7.4, 0.3], [-16.6, -7.6, -0.2], [21.6, -3.4, 1.4], [-15.6, 3.6, 0]]); put('crate_supply', [[4.6, -9.4, 0.4], [5.6, -9.2, 1.1], [-15.4, -11.6, 0.3]]); put('drums', [[18.6, -17.6, 0.5]]); put('sleigh', [[-19.4, -17.4, 0.6]]);
+  /* along the top */ T('avovaunu', -57, 0, 0, yard); T('umpivaunu', -97, 0, 0, yard); T('umpivaunu', 69, 0.5, 0.06, yard); T('hiilivaunu', 101, 0, 0, yard); put('pe_sakit', [[-36, 3.6, 1.5], [-36.4, -3.6, 1.6], [-76, -3.6, 1.55], [-66, 3.6, 1.5], [28, 3.6, 1.5], [62.4, 3.6, 1.5], [80, 3.6, 1.6], [91, -3.6, 1.5], [-89, 3.6, 1.5], [-108, -3.6, 1.6], [110, 3.6, 1.6]]); put('lumberstack', [[-48, 3.2, 0], [-81, 3.2, 0.05], [88, 3.2, 0], [-102, 3.3, 0.02], [76, -3.2, 0.03]]);
   /* the engine that ran into the breach */ T('veturi', 33.6, 0.2, 0.05, { y: 4.4, h: undefined }); { const v = things.items[things.items.length - 1]; v.roll = -0.5; } T('hiilivaunu', 56, -10.5, 1.2, { y: 0.4 });
   // ---- houses, yards
-  for (const [n, x, z, a, b] of HOUSES) T(n, x, z, F(a, b));
-  const wall = (pts: [number, number][], along: number) => pts.forEach(([x, z]) => T('stonewall', x, z, along, { lean: [2, 0.3] }));
+  for (const [n, x, z, a, b] of HOUSES) T(n, ...snug(n, x, z, F(a, b)), F(a, b));
+  const wall = (pts: [number, number][], along: number) => pts.forEach(([x, z]) => T('pe_muuri', x, z, along));
   /* walls across the fields */ wall(ROW(-49, -25, -31), Math.PI / 2); wall(ROW(-50, -30, 33), Math.PI / 2); wall([[-20, -57], [-16, -57], [-12, -57], [10, -55], [14, -54.5]], 0); wall([[-60, -36], [-56, -36], [-52, -36]], 0); wall([[46, -40], [50, -38.5], [54, -37]], 0.35); wall(ROW(-96, -84, -46), Math.PI / 2); wall(ROW(-98, -82, 46), Math.PI / 2);
   /* round the farm yard */ wall([[-66, -48], [-70, -48], [-88, -58], [-92, -56]], 0); wall(ROW(-94, -86, -56), Math.PI / 2);
-  put('haystack', [[-24, -36, 0], [-21.6, -37.4, 1], [-12, -44, 2], [24, -48, 0.4], [26.4, -46.6, 1.4], [35.6, -44, 0], [-52, -44, 1], [-40, -52, 0.6], [-74, -92, 0], [44, -86, 1], [-18, -92, 0], [22, -88, 1.2]]); put('hayrack', [[-14, -30, 0.2], [24, -36, 1.4], [-60, -90, 0.3], [32, -72, 0.6]]); put('well', [[-73, -72, 0.4], [50, -52, 1.8]]); put('sleigh', [[-68, -68, 0.5], [49, -62, 1.2]]); put('woodpile', [[-92, -78, 1.5], [52, -77, 0.2], [84, 72, 1.2]]);
-  put('sandbags', [[-76, -54, 0.1], [-64, -57, 1.4], [-80, -60, 0.4], [48, -48.6, -0.2], [62, -48, 0.6], [44, -53.4, 1.3], [-28, -66, 1.2], [22, -57.6, 0.3], [2, -92, 0.1], [-10, -94, 0.4], [16, -92, -0.4], [-52, 48, 0.1], [-46, 65, 0.4], [64, 52, 0.4], [74, 56, 1.4], [66, 68, 0.2], [-6, 37, 0.2], [8, 37, -0.2], [4, 76, 0.1]]);
+  put('haystack', [[-24, -36, 0], [-21.6, -37.4, 1], [24, -48, 0.4], [26.4, -46.6, 1.4], [35.6, -44, 0], [-52, -44, 1], [-40, -52, 0.6], [-74, -92, 0], [44, -86, 1], [-18, -92, 0], [22, -88, 1.2]]); put('hayrack', [[-14, -30, 0.2], [24, -36, 1.4], [-60, -90, 0.3], [32, -72, 0.6]]); put('well', [[-73, -72, 0.4], [50, -52, 1.8]]); put('sleigh', [[-68, -68, 0.5], [49, -62, 1.2]]); put('woodpile', [[-92, -78, 1.5], [52, -77, 0.2], [84, 72, 1.2]]);
+  put('pe_sakit', [[-76, -54, 0.1], [-64, -57, 1.4], [-80, -60, 0.4], [48, -48.6, -0.2], [62, -48, 0.6], [45, -50.4, 0.7], [-28, -66, 1.2], [22, -57.6, 0.3], [2, -92, 0.1], [-10, -94, 0.4], [16, -92, -0.4], [-52, 48, 0.1], [-46, 65, 0.4], [64, 52, 0.4], [74, 56, 1.4], [66, 68, 0.2], [-6, 37, 0.2], [8, 37, -0.2], [4, 76, 0.1]]);
+  /* what the last days left behind */ T('panzer', -13, -42, 2.2); T('sherman', -57, -29, 1.9); T('sherman', 37.5, -24, -1.2); T('truck_burnt', -24, 29.6, 1.35); T('truck_snowed', 29, 41, -1.9); T('pe_kiskot', (GAP.x0 + GAP.x1) / 2, 0, 0, yard);
   /* the timber place */ put('logpile', [[-52, 72, 0.1], [-46, 72.5, 0.2], [-33, 46, 0.1], [-74, 58, 1.5], [-74, 64, 1.4], [-30, 66, 1.3], [-14, 60, 0.3], [-10, 74, 0.2], [12, 72, 0.4], [20, 82, 1.2], [-22, 88, 0.2], [32, 88, 0.6], [14, 42, 0.4], [-20, 44, 1.2]]); put('lumberstack', [[-58, 48.6, 0.1], [-63, 48.4, 0.05], [-70, 55, 1.5], [-46, 51, 1.5], [-54, 53, 0.1], [-42, 64.6, 0.1]]);
   things.fence([-96, -74], [-100, -84], [-92, -94], [-76, -98]); things.fence([36, -87], [43, -90]); things.fence([49, -95], [53, -104]); things.fence([88, 72], [90, 82], [78, 88], [66, 84]);
   for (const p of trenchParts(TRENCHES)) { T(p.n, p.x, p.z, p.yaw, p.n === 'duckboard' ? {} : { h: top }); if (p.n === 'duckboard') things.items[things.items.length - 1].y += 0.04; }
-  /* camps */ { const { us, de } = BASES; put('tent_su', [[us.x - 9, us.z + 8, 0.6], [us.x - 2, us.z + 13, 0.1], [us.x - 12, us.z - 22, 1.2], [us.x - 3, us.z - 27, 0.2], [de.x + 9, de.z - 8, 3.7], [de.x + 2, de.z - 13, 3.2], [de.x + 12, de.z + 22, 4.3], [de.x + 3, de.z + 27, 3.3]]); put('campfire', [[us.x - 8, us.z + 1, 0], [de.x + 8, de.z - 1, 1]]); put('crate_supply', [[us.x - 5, us.z - 19, 0.3], [de.x + 5, de.z + 19, 0.5]]); put('fueldrum', [[us.x + 4, us.z + 14], [de.x - 4, de.z - 14]]); put('sandbags', [[us.x + 14, us.z - 2, 1.5], [us.x + 13, us.z - 18, 1.7], [de.x - 14, de.z + 2, 1.5], [de.x - 13, de.z + 18, 1.7]]); }
+  /* camps */ { const { us, de } = BASES; put('tent_su', [[us.x - 9, us.z + 8, 0.6], [us.x - 2, us.z + 13, 0.1], [us.x - 12, us.z - 22, 1.2], [us.x - 3, us.z - 27, 0.2], [de.x + 9, de.z - 8, 3.7], [de.x + 2, de.z - 13, 3.2], [de.x + 12, de.z + 22, 4.3], [de.x + 3, de.z + 27, 3.3]]); put('campfire', [[us.x - 8, us.z + 1, 0], [de.x + 8, de.z - 1, 1]]); put('crate_supply', [[us.x - 5, us.z - 19, 0.3], [de.x + 5, de.z + 19, 0.5]]); put('fueldrum', [[us.x + 4, us.z + 14], [de.x - 4, de.z - 14]]); put('pe_sakit', [[us.x + 14, us.z - 2, 1.5], [us.x + 13, us.z - 18, 1.7], [de.x - 14, de.z + 2, 1.5], [de.x - 13, de.z + 18, 1.7]]); }
+  /* the corner between yard and bank, where one would only slide about */ things.stone('rockC', -28.8, -9.6, 1.9, 0.4); things.stone('rockA', -27.2, -10.6, 1.6, 2);
   // ---- telegraph line on the southern edge of the bank
   const poles: P2[][] = [[-136, -106, -74.5, -46.6, -27].map((x) => [x, 4.0] as P2), [66, 96, 124, 142].map((x) => [x, 4.0] as P2)];
   // ---- the trees
@@ -104,7 +109,7 @@ export function penger(): MapData {
   };
   const trees: Tree[] = [], C = 3.4, N = Math.floor(SIZE / C); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     let x = (i + r.range(0.08, 0.92)) * C - SIZE / 2, z = (j + r.range(0.08, 0.92)) * C - SIZE / 2; const a = r.next(), b = r.next(), u = r.next(), s = r.range(0.78, 1.2), t = r.range(0, 6.28); if (max(abs(x), abs(z)) > SIZE / 2 - 4) continue; /* planted in rows, as foresters do */ const rows = (x > -56 && x < -8 && z > 20 && z < 62) || (x > 14 && x < 48 && z > 60 && z < 98); if (rows) { x = (i + 0.5) * C - SIZE / 2 + 0.25 * (b - 0.5); z = (j + 0.5) * C - SIZE / 2 + 0.25 * (a - 0.5); }
-    const far = max(abs(x) - 166, abs(z) - 128); if (a > wood(x, z) * (far > 20 ? 0.4 : rows ? 0.72 : 0.58) || solid(x, z, 1.4)) continue; const field = z < -13, kind: Species = field ? (b < 0.55 ? 'birchA' : u < 0.5 ? 'spruceB' : 'pineA') : rows ? (u < 0.8 ? 'spruceA' : 'spruceB') : b < 0.07 ? 'birchA' : u < 0.42 ? 'spruceA' : u < 0.72 ? 'spruceB' : u < 0.84 ? 'pineA' : 'spruceC';
+    const far = max(abs(x) - 166, abs(z) - 128); if (a > wood(x, z) * (far > 20 ? 0.36 : rows ? 0.86 : 0.76) || solid(x, z, 1.4)) continue; const field = z < -13, kind: Species = field ? (b < 0.55 ? 'birchA' : u < 0.5 ? 'spruceB' : 'pineA') : rows ? (u < 0.8 ? 'spruceA' : 'spruceB') : b < 0.07 ? 'birchA' : u < 0.42 ? 'spruceA' : u < 0.72 ? 'spruceB' : u < 0.84 ? 'pineA' : 'spruceC';
     trees.push({ x, y: land.height(x, z) - 0.08, z, kind, scale: s, rot: t });
   }
   // ---- rocks, logs, stumps

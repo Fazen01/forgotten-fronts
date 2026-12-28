@@ -38,6 +38,16 @@ Mill −1 m, viaduct 0 m (gorge −7 m), hall floor 0 m, balcony 10 m, pass 4 m,
 
 The derrick on the crown, the church tower in the east, the chimney of the mill in the west, the white face of the quarry itself. At least one is in sight from every place outside.
 
+## What the bot battles changed
+
+Four battles of twelve minutes for each round, 24 on each side, two of them with the sides swapped.
+
+- The Marble Hall had too few ways in, and the same doorway decided everything: more ways into the hall were cut.
+- Men died on the open slopes before they reached the mountain: denser walls in village and gardens, fallen blocks on the benches.
+- The stairs were traps: they are wider now and have parapets.
+- The Germans reached the pass and the crown first: their camp was moved back, both flags a little west.
+- Last round, all four battles together: 395 kills of the side that begins in the west, 399 of the side that begins in the east.
+
 ## Check list: what good shooter maps do, and how this one does it
 
 Principles learned from Forgotten Hope 2 and other well-loved games. Nothing is copied from any map.
