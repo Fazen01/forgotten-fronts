@@ -40,4 +40,9 @@ export class Lamps {
 }
 /** Shader: light of the lamps at a spot, seen by a surface that looks along n (both in the world). A surface asks a little way in front of itself: so the side that faces a lamp is bright and the other one dark. h = height above the ground. */
 export const lampGlsl = (half: number) => `
-vec3 lampsAt(vec3 p, vec3 n){ vec2 u = (p.xz + n.xz * 1.1) / ${(half * 2).toFixed(1)} + 0.5; if (u.x <= 0.0 || u.y <= 0.0 || u.x >= 1.0 || u.y >= 1.0) return vec3(0.0); vec4 t = textureLod(uSkyC[0], u, 0.0); float up = t.a * 15.94, h = p.y - uLampY; float v = (h - up) / (up + 1.4); return t.rgb * t.rgb * ${MOST.toFixed(1)} * exp(-v * v * (v > 0.0 ? 1.5 : 0.25)) * (0.62 + 0.38 * n.y); }`;
+#ifdef SKY_GROUND
+#define heightHere(p) 0.0
+#else
+#define heightHere(p) (p.y - texture2D(uSkyB[0], p.xz * uLook[0].y + 0.5).a)
+#endif
+vec3 lampsAt(vec3 p, vec3 n){ vec2 u = (p.xz + n.xz * 1.1) / ${(half * 2).toFixed(1)} + 0.5; if (u.x <= 0.0 || u.y <= 0.0 || u.x >= 1.0 || u.y >= 1.0) return vec3(0.0); vec4 t = textureLod(uSkyC[0], u, 0.0); float up = t.a * 15.94, h = heightHere(p); float v = (h - up) / (up + 1.4); return t.rgb * t.rgb * ${MOST.toFixed(1)} * exp(-v * v * (v > 0.0 ? 1.5 : 0.25)) * (0.62 + 0.38 * n.y); }`;
