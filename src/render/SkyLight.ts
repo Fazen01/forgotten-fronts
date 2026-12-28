@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { landOf } from './ground';
 import { aim } from './Shadows';
 import type { Heightfield } from '../physics/Heightfield';
+import { lampGlsl } from './Lamps';
 /** Numbers every shader in the world shares, so that both looks can be switched while playing. Four at a time:
  *  0 new look (0 or 1), 1 / width of the map, how dark cloud shadows are | 1 how far the clouds have drifted (x, z), 1 / width of a patch of clouds | 2 where the eye is, 1 in a jungle
  *  6 fog sea: height of its surface, how thick, time (only maps that have one) | 7 and 9 driving snow: what the air near the ground and high up is multiplied with, and how much is left of the glow round the sun
@@ -19,7 +20,7 @@ export const CLOUD_EDGE = [0.38, 0.78] as const, CLOUD_N = 16, CLOUD_LOD = Math.
 /** How much cloud there is at a place, 0 to 1, where 1 is as wide as the whole picture. d = the small picture, four numbers for each dot, the first row at the top. */
 export function cloudOver(d: ArrayLike<number>, u: number, v: number) { const n = CLOUD_N, w = (x: number) => ((x % n) + n) % n, a = u * n - 0.5, b = v * n - 0.5, i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, at = (x: number, y: number) => d[((n - 1 - w(y)) * n + w(x)) * 4] / 255, m = (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - g) + (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * g, q = Math.min(1, Math.max(0, (m - CLOUD_EDGE[0]) / (CLOUD_EDGE[1] - CLOUD_EDGE[0]))); return q * q * (3 - 2 * q); }
 /** Teaches three.js' lit materials to ask how much sky a spot sees and whether a cloud is in front of the sun. Call before materials compile. */
-export function installSkyLight(sun: THREE.Vector3, /** Fog in the valleys keeps the sun off whatever stands in it. */ sea = false) {
+export function installSkyLight(sun: THREE.Vector3, /** Fog in the valleys keeps the sun off whatever stands in it. */ sea = false, /** Lamps light up this far from the middle, 0 = none. */ lamps = 0) {
   for (const s of [...Object.values(THREE.ShaderLib) as { uniforms: Record<string, THREE.IUniform> }[], { uniforms: THREE.UniformsLib.fog as Record<string, THREE.IUniform> }]) Object.assign(s.uniforms, shared);
   const C = THREE.ShaderChunk as Record<string, string>, put = (k: string, was: string | null, text: string) => { if (C[k].includes('uSky') || C[k].includes('sunHere')) return; if (was === null) C[k] += text; else if (C[k].includes(was)) C[k] = C[k].replace(was, was + text); else console.warn('three.js changed, no sky light:', k); };
   put('lights_pars_begin', null, `
@@ -49,7 +50,7 @@ float skyHere(){ vec3 p = spotHere(); vec2 u = p.xz * uLook[0].y + 0.5;
   float h = p.y - texture2D(uSkyB[0], u).a; vec4 a = texture2D(uSkyA[0], u); float v = h < 2.0 ? mix(a.r, a.g, clamp((h - 0.3) / 1.7, 0.0, 1.0)) : h < 5.0 ? mix(a.g, a.b, (h - 2.0) / 3.0) : mix(a.b, a.a, clamp((h - 5.0) / 6.0, 0.0, 1.0)); return mix(v, 1.0, smoothstep(11.0, 26.0, h));
 #endif
 }
-`);
+` + (lamps ? lampGlsl(lamps) : ''));
   put('lights_fragment_begin', 'getSunShadow( sunShadowMap[ i ], sunLightShadow, UNROLLED_LOOP_INDEX ) : 1.0;\n\t\t#endif', '\n\t\tdirectLight.color *= sunHere();');
   put('lights_lambert_pars_fragment', 'vec3 irradiance = dotNL * directLight.color;', `
 #ifdef SKY_LEAF
@@ -69,7 +70,10 @@ if (uLook[0].x > 0.5) { float open = skyHere(); /* uSky */
 #endif
   reflectedLight.indirectDiffuse *= mix(dim, vec3(uLook[5].a), open) * uLook[8].rgb; reflectedLight.indirectSpecular *= mix(0.25, 1.0, open); }
 #endif
-`);
+` + (lamps ? `#if defined( RE_IndirectDiffuse )
+{ vec3 lN = inverseTransformDirection( geometryNormal, viewMatrix ); reflectedLight.indirectDiffuse += 1.7 * lampsAt( spotHere(), lN ) * BRDF_Lambert( material.diffuseColor ); }
+#endif
+` : ''));
 }
 type RT = THREE.WebGLRenderTarget;
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', pass = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>, blend: 'add' | 'over' | null = null) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...(blend ? { transparent: true, blending: THREE.CustomBlending, blendSrc: blend === 'add' ? THREE.OneFactor : THREE.ConstantAlphaFactor, blendDst: blend === 'add' ? THREE.OneFactor : THREE.OneMinusConstantAlphaFactor } : {}) });

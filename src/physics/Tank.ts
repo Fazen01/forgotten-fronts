@@ -6,7 +6,7 @@ export const T26: TankDef = { name: 'T-26', mass: 9600, half: { x: 0.86, y: 0.42
 /** Finnish Vickers 6-ton with the 37 mm Bofors gun: lighter and quicker, thinner sides. */
 export const VICKERS: TankDef = { ...T26, name: 'Vickers 6-ton', mass: 8400, topSpeed: 9, power: 64000, traverse: 30 * DEG, box: { back: 0.61, half: { x: 0.27, y: 0.18, z: 0.19 }, y: 0.29 }, tall: 0.52, gunY: 0.29, mount: 0.5, muzzle: 1.71, coax: -0.195, sightX: 0.18, armor: { front: 17, side: 13, rear: 10, top: 8, turret: 15 } };
 /** A row of points and its mirror image. */
-const both = (l: [number, number, number][]): V3[] => l.flatMap(([x, y, z]) => (x ? [{ x, y, z }, { x: -x, y, z }] : [{ x, y, z }])), layer = (l: [number, number][], y: number, k: number) => both(l.map(([x, z]) => [x * k, y, z * k]));
+export const both = (l: [number, number, number][]): V3[] => l.flatMap(([x, y, z]) => (x ? [{ x, y, z }, { x: -x, y, z }] : [{ x, y, z }])), layer = (l: [number, number][], y: number, k: number) => both(l.map(([x, z]) => [x * k, y, z * k]));
 const SHELL34: [number, number][] = [[0.36, -1.1], [0.84, -0.66], [0.98, 0.3], [0.9, 0.8], [0.4, 1.38]];
 /** Soviet medium tank of 1944: fast, sloped armour, 85 mm gun. */
 export const T3485: TankDef = { name: 'T-34-85', mass: 32000, half: { x: 0.9, y: 0.46, z: 2.93 }, gauge: 1.225, shoe: 0.25, wheels: 5, base: 3.72, wheelR: 0.415, rest: 0.34, topSpeed: 11.5, reverse: 3.2, power: 370000, turnRate: 0.7, turret: { x: 0, y: 0.68, z: -0.52 }, ring: 0.86, tall: 0.78, box: { back: 0, half: { x: 0.1, y: 0.1, z: 0.1 }, y: 0 }, gunY: 0.4, mount: 0.9, muzzle: 3.74, traverse: 24 * DEG, elevate: 9 * DEG, gunMin: -5 * DEG, gunMax: 22 * DEG, coax: 0.215, sightX: -0.215, chase: [2.95, 10.5], high: { z: 0.95, front: 1.45, back: 0.7 },

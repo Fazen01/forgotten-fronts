@@ -1,0 +1,23 @@
+import { Rng } from '../core/Rng';
+import type { Heightfield } from '../physics/Heightfield';
+import type { Plant } from '../render/Jungle';
+import { noise } from './Land';
+import { shanghai } from './shanghai';
+import { AV, E, GARDEN, PARK, beside, lots, parkWay, pond } from './shanghaiplan';
+/** Trees and small plants of Shanghai: willows and pines in the garden, scholar trees along the avenue and in the park, ivy on old walls. */
+export function plants(hf: Heightfield): Plant[] {
+  const r = new Rng(371), out: Plant[] = [], taken: { x: number; z: number; r: number }[] = shanghai().things.filter((t) => !lots.some((l) => l.x === t.x && l.z === t.z)).map((t) => ({ x: t.x, z: t.z, r: 0.9 })), free = (x: number, z: number, d: number) => !taken.some((p) => Math.abs(p.x - x) < d + p.r && Math.hypot(p.x - x, p.z - z) < d + p.r * 0.5), house = (x: number, z: number, d: number) => lots.some((h) => Math.abs(h.x - x) < 34 && Math.abs(h.z - z) < 34 && beside(h, x, z) < d);
+  const plant = (kind: string, x: number, z: number, scale = 1, room = 0, y = hf.height(x, z) - 0.04) => { out.push({ kind, x, y, z, scale, rot: r.range(0, 6.28) } as Plant); if (room) taken.push({ x, z, r: room }); };
+  // the avenue: trees in the pavement between the lamps
+  for (const z of [-118, -100, -76, 14, 34, 50, 74]) for (const s of [-1, 1]) { const x = AV + s * 6.3; if (free(x, z, 0.6)) plant('locust', x, z, r.range(0.62, 0.74), 1); }
+  // the garden: willows at the water, garden pines and peaches on the meadow, bushes, flowers
+  const G = GARDEN, wayed = (x: number, z: number) => Math.abs(z - G.pond.z) < 2.2 && Math.abs(x - G.pond.x) > 15; for (let k = 0; k < 900; k++) { const x = r.range(G.x0 + 3, G.x1 - 3), z = r.range(G.z0 + 3, G.z1 - 3), d = pond(x, z); if (d < 1.4 || house(x, z, 3.4) || wayed(x, z) || Math.hypot(x + 200, z - 60) < 5.4 || (Math.abs(x + 170) < 14 && z < 12) || (Math.abs(x + 146.4) < 3.4 && z < 12) || (z < 0 && Math.abs(x + 170) < 24)) continue; const q = r.next(); if (d < 5 && q < 0.3) { if (free(x, z, 7)) plant('willow', x, z, r.range(0.8, 1.0), 3); } else if (q < 0.24) { if (free(x, z, 6)) plant(r.next() < 0.6 ? 'pineC' : 'peach', x, z, r.range(0.85, 1.15), 2.4); } else if (q < 0.5) { if (free(x, z, 2.6)) plant(['hazel', 'vitex', 'jujube', 'oakY', 'pineY'][Math.floor(r.next() * 5)], x, z, r.range(0.8, 1.2), 1.3); } }
+  for (let k = 0; k < 5200; k++) { const x = r.range(G.x0 + 1, G.x1 - 1), z = r.range(G.z0 + 1, G.z1 - 1), d = pond(x, z); if (d < 0.7 || house(x, z, 0.6) || noise(x / 9, z / 9, 61) < -0.02 || !free(x, z, 0.6)) continue; plant(d < 2.4 ? 'green' : (['green', 'wild', 'flowers', 'green'] as const)[Math.floor(r.next() * 4)], x, z, r.range(0.7, 1.2), 0.35); }
+  // the park behind the cinema
+  for (let i = 0; i < 22; i++) { const a = (i / 22) * 6.283 + 0.14, x = PARK.x + (PARK.rx + 4.4) * Math.cos(a), z = PARK.z + (PARK.rz + 4.4) * Math.sin(a); if (house(x, z, 2.4) || Math.abs(x - PARK.x) < 3 || Math.abs(z - PARK.z) < 3 || !free(x, z, 1.4)) continue; plant(i % 3 ? 'locust' : 'poplar', x, z, r.range(0.72, 0.92), 2.4); } for (let k = 0; k < 400; k++) { const x = PARK.x + r.range(-50, 52), z = PARK.z + r.range(-28, 30); if (parkWay(x, z) < 2.8 || Math.abs(x - PARK.x) < 3 || Math.abs(z - PARK.z) < 3 || house(x, z, 1.4)) continue; const q = r.next(); if (q < 0.12) { if (free(x, z, 6)) plant(r.next() < 0.6 ? 'peach' : 'cypress', x, z, r.range(0.8, 1), 2.2); } else if (q < 0.4) { if (free(x, z, 2)) plant(['vitex', 'hazel', 'oakY'][Math.floor(r.next() * 3)], x, z, r.range(0.8, 1.1), 1.2); } else if (free(x, z, 0.8)) plant(r.next() < 0.6 ? 'green' : 'flowers', x, z, r.range(0.8, 1.2), 0.4); }
+  // single trees in yards, by the temple, at the mill
+  for (const [k, x, z, s] of [['locust', -98, -12, 0.86], ['pineC', -86, -12.4, 1], ['pineB', -66, -13, 0.8], ['peach', -54, -14, 1], ['locust', -52, 6, 0.8], ['locust', 14, 6, 0.74], ['peach', 56, 14, 1], ['locust', 78, 7, 0.7], ['locust', -88, 53, 0.8], ['willow', -200, -90, 0.8], ['locust', -164, -74, 0.8], ['locust', 154, -52, 0.86], ['poplar', 218, -84, 0.8], ['poplar', 219, -70, 0.86], ['locust', 192, 70, 0.9], ['locust', 142, 72, 0.8], ['locust', 218, 50, 0.9], ['locust', 54, 73, 0.8], ['peach', -83.0, -58.6, 0.8]] as const) if (!house(x, z, 0.8)) plant(k, x, z, s, 2);
+  // weeds along walls and in the burnt quarter
+  for (let k = 0; k < 2600; k++) { const x = r.range(-228, 228), z = r.range(-122, 84), s = hf.surface(x, z); if (![5, 6, 3, 15].includes(s) || (x < -126 && z > -20) || house(x, z, 0.5) || noise(x / 7, z / 7, 63) < 0.05 || !free(x, z, 0.7)) continue; plant((['wild', 'green', 'silver', 'wild'] as const)[Math.floor(r.next() * 4)], x, z, r.range(0.6, 1.1), 0.4); }
+  void E; return out;
+}

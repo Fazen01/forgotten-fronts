@@ -38,7 +38,7 @@ export class Effects {
   private green = false; private loose: [number, number, number] = [0.9, 0.93, 0.98];
   /** Dug-up ground, stone and plaster on this map. */ private soil: [number, number, number] = [0.3, 0.26, 0.22]; private stone: [number, number, number] = [0.6, 0.6, 0.6]; private sandy = false;
   /** Pale dust over everything: bullets throw up small fountains of it. */
-  desert() { this.sandy = true; this.loose = [0.80, 0.66, 0.50]; this.soil = [0.78, 0.62, 0.46]; this.stone = [0.84, 0.76, 0.64]; }
+  desert(white = false) { this.sandy = true; this.loose = white ? [0.84, 0.77, 0.64] : [0.80, 0.66, 0.50]; this.soil = white ? [0.82, 0.73, 0.59] : [0.78, 0.62, 0.46]; this.stone = white ? [0.90, 0.87, 0.80] : [0.84, 0.76, 0.64]; }
   summer() { this.green = true; this.loose = [0.4, 0.34, 0.25]; const u = (this.snow.material as THREE.ShaderMaterial).uniforms; u.amount.value = 0.035; u.wind.value.set(0.35, -0.03, 0.16); u.tint.value.setRGB(1.05, 0.98, 0.74); this.pmat.color.set('#6d6152'); this.sunC.setRGB(1.5, 1.25, 0.9); this.skyC.setRGB(0.3, 0.36, 0.42); }
   /** Get ready for a storm: from now on flakes are drawn as short lines. */ driving() { const m = this.snow.material as THREE.ShaderMaterial; m.defines.STREAK = 1; m.needsUpdate = true; m.uniforms.tint.value.setRGB(0.98, 0.98, 1); }
   /** The wind of a snowstorm: flakes fly almost level, smoke is torn away. */

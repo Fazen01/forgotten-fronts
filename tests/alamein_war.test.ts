@@ -1,0 +1,15 @@
+import { expect, test } from 'vitest';
+import { warWorld } from './warworld';
+import { FLAGS } from '../src/maps/alamein';
+const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
+/** A real battle at El Alamein with tanks and lorries, three and a half minutes or up to eight when it starts slowly: flags change hands, both sides lose men, the tanks move, nobody falls through the world or hangs somewhere. SEED and MIN (minutes) make it another or a longer one. */
+test('a battle at El Alamein', async () => {
+  const mins = Number(env.MIN ?? 3.5), { war, step, hf, hulls, mines } = await warWorld(24, Number(env.SEED ?? 8), true, {}, 'alamein'), fell = [0, 0], took: string[] = [], lost = new Map<number, number>(), stuck: string[] = [], where = new Map<string, number>(), dead: string[] = [], way = hulls.map(() => 0), last = hulls.map((h) => ({ ...h.v.tank.body.translation() })), arms = new Map<string, number>(); let i = 0, mined = 0;
+  const gone = hulls.map(() => false); mines!.events.on('boom', () => mined++);
+  expect(war.battle.tickets[0]).toBe(war.battle.tickets[1]); war.events.on('died', (e) => { fell[e.who.team]++; const a = String((e as { arm?: string }).arm ?? '?'); arms.set(a, (arms.get(a) ?? 0) + 1); }); war.battle.events.on('taken', (e) => took.push(`${Math.round(i / 60)}s ${JSON.stringify(e).slice(0, 90)}`));
+  for (; i < mins * 3600 || (took.length < 2 && i < 480 * 60); i++) { step(); if (i % 30) continue;
+    hulls.forEach((h, k) => { const p = h.v.tank.body.translation(), q = last[k]; if (h.crew) way[k] += Math.min(20, Math.hypot(p.x - q.x, p.z - q.z)); last[k] = { ...p }; if (h.v.dead && !gone[k]) dead.push(`${Math.round(i / 60)}s ${h.v.def.id} ${p.x.toFixed(0)},${p.z.toFixed(0)} by ${h.arm}`); gone[k] = h.v.dead; });
+    for (const b of war.bots) if (!b.down && !b.ride) { if (b.pos.y < hf.height(b.pos.x, b.pos.z) - 1.5) expect.fail(`${b.name} fell through the ground at ${b.pos.x}, ${b.pos.z}`); lost.set(b.id, b.a.lost > 10 ? (lost.get(b.id) ?? 0) + 1 : 0); if (lost.get(b.id) === 60) stuck.push(`${b.name} at ${b.pos.x.toFixed(1)}, ${b.pos.y.toFixed(1)}, ${b.pos.z.toFixed(1)}${env.MIN ? ` after ${Math.round(i / 60)} s, ${b.a.body.stance} to ${JSON.stringify((b.a as unknown as { goal: unknown }).goal ?? null)} failed ${b.a.failed}, hull ${Math.min(...hulls.map((h) => h.v.tank.gap(b.pos))).toFixed(1)}` : ''}`); if (i % 300 === 0) { const f = FLAGS.map((q) => [Math.hypot(q.x - b.pos.x, q.z - b.pos.z), q.id] as const).sort((p, q) => p[0] - q[0])[0], k = f[0] < 34 ? f[1] : 'between'; where.set(k, (where.get(k) ?? 0) + 1); } } }
+  console.log(JSON.stringify({ seed: env.SEED ?? 8, min: +(i / 3600).toFixed(1), tickets: war.battle.tickets.map(Math.round), fell, stuck, mined, where: Object.fromEntries(where), took, dead, way: hulls.map((h, k) => h.v.def.id + ' ' + Math.round(way[k])), arms: Object.fromEntries(arms) }));
+  expect(stuck).toEqual([]); expect(took.length).toBeGreaterThan(1); expect(fell[0]).toBeGreaterThan(2); expect(fell[1]).toBeGreaterThan(2); expect(way.filter((w) => w > 60).length).toBeGreaterThan(4);
+}, 900000);

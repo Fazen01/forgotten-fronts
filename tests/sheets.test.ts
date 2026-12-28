@@ -10,6 +10,7 @@ import { mapWorld } from './mapworld';
 import { greenWorld } from './greenmap';
 import { cityWorld } from './townworld';
 import { islandWorld } from './islandmap';
+import { newWorld } from './newworld';
 type Sheet = { box: number[]; mark: number; posts: [string, number, number, number][] }; const sheets = SHEETS as unknown as Record<string, Sheet>;
 /** The maps for the M key are photographs. When a map is changed they have to be taken again: tools/look/aerial.js, then tools/gen/sheets.py. */
 const fresh = (id: string, w: { hf: Heightfield; placed: readonly { s: Thing }[] }) => expect(sheets[id].mark, `${id} has changed: photograph it again (tools/look/aerial.js, tools/gen/sheets.py)`).toBe(markOf(w.hf, w.placed.map((p) => p.s)));
@@ -25,3 +26,9 @@ test('the photograph of the steel works is up to date', async () => { const { wo
 test('the photograph of the warehouse is up to date', async () => { const { townWorld } = await import('./townworld'), { creek } = await import('../src/testrange/suzhou'); fresh('suzhou', await townWorld([], creek)); }, 90000);
 test('the photograph of the flower fields is up to date', async () => { const { polderWorld } = await import('./poldermap'); fresh('holland', await polderWorld()); }, 90000);
 test('the photograph of the forest road is up to date', async () => { const { roadWorld } = await import('./roadmap'); fresh('raate', await roadWorld()); }, 90000);
+test('the photograph of El Alamein is up to date', async () => { fresh('alamein', await newWorld('alamein')); }, 90000);
+test('the photograph of Rhodes is up to date', async () => { fresh('rodos', await newWorld('rodos')); }, 90000);
+test('the photograph of the golden hill is up to date', async () => { fresh('burma', await newWorld('burma')); }, 90000);
+test('the photograph of the palace park is up to date', async () => { fresh('palace', await newWorld('palace')); }, 90000);
+test('the photograph of the neon streets is up to date', async () => { fresh('shanghai', await newWorld('shanghai')); }, 90000);
+test('the photograph of the northern island is up to date', async () => { fresh('lofoten', await newWorld('lofoten')); }, 90000);

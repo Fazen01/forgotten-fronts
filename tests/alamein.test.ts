@@ -1,0 +1,10 @@
+import { expect, test } from 'vitest';
+import { newChecks } from './newchecks';
+import { BASES, FLAGS, TRACKS, alamein } from '../src/maps/alamein';
+import { HULKS, lane, mines } from '../src/maps/alameindress';
+import { QUARRY, foot } from '../src/maps/alameinclay';
+/** El Alamein, checked the same way as the other maps. */
+newChecks('alamein', { flags: FLAGS, bases: [BASES.uk, BASES.de], way: 640, even: 170, row: /^(rata|ratarikki|risteys|laituri|laituripaa|veturi|tenderi|umpivaunu|hiilivaunu|vesitorni_al|kuja_|kaide|miinalanka|nauha|lyhtypaalu|kapearaide|sandbags)/, laid: /^(verkko_al|kapearaide|kippivaunu|varjokatos|viitta_al|korsu_al|nosturi_al|lyhtypaalu|nauha)/, houses: /^(pysakki|vaja|vesitorni|louhosmaja|kivitupa|korsu|umpivaunu|hiilivaunu|veturi|tenderi|truck|valetankki|valekuorma|teltta)/, dug: /^(kaidepylvas|veturi|tenderi|umpivaunu|hiilivaunu|rata|ratarikki|risteys|laituri|laituripaa)$/, clay: (x, z) => Math.hypot(x - QUARRY.x, z - QUARRY.z) < 60 && foot(x, z) < 6, bare: 0.3, rim: 24 });
+test('no mine lies on a track or beside a camp, and no wreck blocks one', () => { const M = mines(); expect(M.length).toBeGreaterThan(120); expect(Math.min(...M.map(([x, z]) => lane(x, z)))).toBeGreaterThan(6); for (const [x, z] of M) for (const b of Object.values(BASES)) expect(Math.hypot(b.x - x, b.z - z)).toBeGreaterThan(60); for (const h of HULKS) expect(lane(h.x, h.z), `${h.k} at ${h.x}, ${h.z}`).toBeGreaterThan(3.6); });
+test('the tracks join: a driver can get from every one of them to every other', () => { const L = Object.values(TRACKS), near = (a: readonly (readonly [number, number])[], b: readonly (readonly [number, number])[]) => a.some((p) => b.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 4.5)), seen = new Set([0]); for (let k = 0; k < L.length; k++) for (const i of [...seen]) L.forEach((l, j) => { if (!seen.has(j) && near(L[i], l)) seen.add(j); }); expect(seen.size).toBe(L.length); });
+test('the map is worked out only once', () => { expect(alamein()).toBe(alamein()); });

@@ -139,7 +139,7 @@ def inwall(s, id, M, L, z0, z1, doors=(), a='whitel', c='whitel', th=.16, seed=0
     """Brick wall between rooms with framed doorways (centre, width, height)."""
     wall(s, id, M, L, z0, z1, wins, doors, a, c, th=th, step=step, zs=zs or [z0, z1], corner=(0, 0), trim=None, frames=False, make=mpanel, mat='brick', core='brick', hp=170, seed=seed)
     for j, (x, w, h) in enumerate(doors): doorframe(s, f'{id}f{j}', M, x, w, h, th, z0, trim, .1)
-def deck(s, id, x0, x1, y0, y1, z, mat='floor', nx=4, ny=2, kind='beam', hole=None, ceiling='render', hp=95, th=.12, long=False, cx=(), cy=()):
+def deck(s, id, x0, x1, y0, y1, z, mat='floor', nx=4, ny=2, kind='beam', hole=None, ceiling='render', hp=95, th=.12, long=False, cx=(), cy=(), cell=.62):
     """Floor of a town house: one flat face per section, boards, tiles or parquet, and a plastered ceiling below. Far fewer triangles than single boards."""
     def nodes(a, e, n, at):  # even sections, but with a joint exactly where the floor changes
         N = [a + (e - a) * i / n for i in range(n + 1)]
@@ -152,7 +152,7 @@ def deck(s, id, x0, x1, y0, y1, z, mat='floor', nx=4, ny=2, kind='beam', hole=No
             if hole and hole[0] < e - .01 and hole[1] > a + .01 and hole[2] < d - .01 and hole[3] > c + .01: h = (max(a, hole[0]), min(e, hole[1]), max(c, hole[2]), min(d, hole[3])); R4 = [r for r in ((a, h[0], c, d), (h[1], e, c, d), (h[0], h[1], c, h[2]), (h[0], h[1], h[3], d)) if r[1] - r[0] > .03 and r[3] - r[2] > .03]
             m = mat((a + e) / 2, (c + d) / 2) if callable(mat) else mat
             for p, q, u, w in R4:
-                uv = [(u, p), (u, q), (w, q), (w, p)] if m == 'floor' or (m == 'planks') else [(p, u), (q, u), (q, w), (p, w)]; quad(b, [(p, u, z), (q, u, z), (q, w, z), (p, w, z)], m, None, uv, .62); bx.append(box((p + q) / 2, (u + w) / 2, z - th / 2, (q - p) / 2, (w - u) / 2, th / 2))
+                uv = [(u, p), (u, q), (w, q), (w, p)] if m == 'floor' or (m == 'planks') else [(p, u), (q, u), (q, w), (p, w)]; quad(b, [(p, u, z), (q, u, z), (q, w, z), (p, w, z)], m, None, uv, cell); bx.append(box((p + q) / 2, (u + w) / 2, z - th / 2, (q - p) / 2, (w - u) / 2, th / 2))
                 if kind == 'beam': quad(b, [(p, w, z - th), (q, w, z - th), (q, u, z - th), (p, u, z - th)], ceiling, None, [(p, w), (q, w), (q, u), (p, u)], .8); [quad(b, k, 'wood', None, [(0, 0), (1, 0), (1, th), (0, th)], 9) for k in ([(p, u, z - th), (q, u, z - th), (q, u, z), (p, u, z)], [(q, u, z - th), (q, w, z - th), (q, w, z), (q, u, z)], [(q, w, z - th), (p, w, z - th), (p, w, z), (q, w, z)], [(p, w, z - th), (p, u, z - th), (p, u, z), (p, w, z)])]
             if bx: s.put(b, f'{id}{i}{j}', kind, 'wood' if kind == 'beam' else 'concrete', bx, hp=hp if kind == 'beam' else None)
 def rail(s, id, pts, z, h=.95, mat='iron', hp=30, gap=.14, base=0):
@@ -268,13 +268,15 @@ def mock(s, id, M, L, z0, z1, wins, out, secs=1, rev=None, frame='white', style=
                     k = a + (e - a) * q.uniform(.45, .62); [bb.box((x + q.uniform(-.04, .04), -.045, (u + v) / 2), (w + q.uniform(.12, .22), .02, v - u - .015), m_, (0, q.uniform(-1.2, 1.2), 0), grain=2, M=M) for u, v, m_ in ((a - .02, k, 'oldcut'), (k, e + .04, 'greyv'))]; bb.box((x, -.075, (a + e) / 2), (math.hypot(w, e - a) * .92, .03, .15), 'planks', (0, math.degrees(math.atan2(e - a, w)) * q.choice([-1, 1]), 0), grain=0, M=M); z = e
                 while z < e - .1: hh = q.uniform(.16, .22); bb.box((x + q.uniform(-.03, .03), -.05, z + hh / 2), (w + q.uniform(.16, .36), .03, hh), q.choice(['planks', 'wood', 'planks']), (0, q.uniform(-1.8, 1.8), 0), grain=0, M=M); z += hh + (q.uniform(0, .025) if q.random() < .8 else q.uniform(.05, .14))
                 s.put(bb, f'{id}{i}b{round(x * 10)}', 'window', 'wood', [mbox(M, (x, -.02, (a + e) / 2), (W + .08, .06, (e - a) / 2))], hp=10); continue
-            m = 'dark' if o.get('dark') else 'rooms'; ROOMNO[0] += 1; k = ROOMNO[0]; u, v = k % 29 - 14, (k * 7) % 23 - 11; g = .004; quad(bo, [(x - W, back, a), (x + W, back, a), (x + W, back, e), (x - W, back, e)], m, M, [(u + g, v + g), (u + 1 - g, v + g), (u + 1 - g, v + 1 - g), (u + g, v + 1 - g)] if m == 'rooms' else None, 9)
+            m = 'dark' if o.get('dark') else 'rooms'; ROOMNO[0] += 1; k = ROOMNO[0]; u, v = k % 29 - 14, (k * 7) % 23 - 11; g = .004; lit = o.get('lit')  # lit: number of a picture on 'shpane', a room with the lamp on
+            if lit is not None: i4, j4 = lit % 4, lit // 4 % 4; quad(bo, [(x - W, back, a), (x + W, back, a), (x + W, back, e), (x - W, back, e)], 'shpane', M, [(i4 / 4 + g, 1 - (j4 + 1) / 4 + g), ((i4 + 1) / 4 - g, 1 - (j4 + 1) / 4 + g), ((i4 + 1) / 4 - g, 1 - j4 / 4 - g), (i4 / 4 + g, 1 - j4 / 4 - g)], 9)
+            else: quad(bo, [(x - W, back, a), (x + W, back, a), (x + W, back, e), (x - W, back, e)], m, M, [(u + g, v + g), (u + 1 - g, v + g), (u + 1 - g, v + 1 - g), (u + g, v + 1 - g)] if m == 'rooms' else None, 9)
             t = .06
             for sg in (-1, 1): ybox(bo, x + sg * W, x + sg * (W - t), Y - .03, Y + .03, a, e, fr, M)
             for z in (a + .045, e - t / 2): ybox(bo, x - W, x + W, Y - .029, Y + .03, z - t / 2, z + t / 2, fr, M)
             if o.get('panes'): [ybox(bo, x - W, x + W, Y - .025, Y + .025, a + (e - a) * j / o['panes'][1] - .016, a + (e - a) * j / o['panes'][1] + .016, fr, M) for j in range(1, o['panes'][1])]; [ybox(bo, x - W + w * j / o['panes'][0] - .016, x - W + w * j / o['panes'][0] + .016, Y - .025, Y + .025, a, e, fr, M) for j in range(1, o['panes'][0])]
             else: zt = a + (e - a) * .69; ybox(bo, x - W, x + W, Y - .04, Y + .03, zt - .032, zt + .032, fr, M); ybox(bo, x - .032, x + .032, Y - .034, Y + .03, a, zt, fr, M)
-            if not o.get('open'): cells.append((x - W + t, x + W - t, a + .08, e - t))
+            if not o.get('open') and lit is None: cells.append((x - W + t, x + W - t, a + .08, e - t))
         s.put(ok, f'{id}{i}', 'wall', mat, bx, 'ok' if scar else 'both', hp=hp); scar and s.put(hurt, f'{id}{i}', 'wall', mat, bx, 'hurt', hp=hp); s.put(bo, f'{id}{i}', 'wall', mat, bx, 'both', hp=hp)
         if cells: glasspanes(s, f'{id}g{i}', M, Y, cells)
 def fixedroof(s, id, W, D, z, pitch, ov=.35, cover='tinred', eave='trimstone', hip=True, x=0, y=0, hatch=()):

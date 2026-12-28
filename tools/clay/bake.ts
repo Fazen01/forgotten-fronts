@@ -3,7 +3,7 @@ import { fewer } from './fewer';
 import { net, shine, slope } from './mesh';
 /** From the formula to what the game loads: triangles, sharp and soft edges, light, what it is made of. */
 export interface Baked { key: string; names: string[]; pos: Float32Array; nor: Int8Array; surf: Uint8Array; idx: Uint32Array }
-const WHITE: Record<string, number> = { whitewash: 0.78, opus: 0.5, romanvault: 0.5, forum: 0.6, ashlar: 0.58, clayroom: 0.5, earthfloor: 0.42 };
+const WHITE: Record<string, number> = { whitewash: 0.78, opus: 0.5, romanvault: 0.5, forum: 0.6, ashlar: 0.58, clayroom: 0.5, earthfloor: 0.42, limecut: 0.68, limerock: 0.62, limechips: 0.6, limegravel: 0.45, limemud: 0.5, isleroc: 0.55, islehewn: 0.55, isleyard: 0.5, islestep: 0.6, islecistern: 0.55, islescree: 0.55, templebrick: 0.42, templestucco: 0.62, templefloor: 0.42, templemoss: 0.3, templerubble: 0.42, parkstone: 0.5, ruinmoss: 0.35, grottorock: 0.45, grottofloor: 0.45, grottostep: 0.5 };
 /** How strongly the lamps shine on a spot, 0 to 1 (its square is the light); the shape itself casts the shadows. */
 function glow(c: Clay, p: readonly [number, number, number], n: readonly [number, number, number]) {
   let e = 0; for (const l of c.lamps!) { const v = [l[0] - p[0], l[1] - p[1], l[2] - p[2]], d = Math.hypot(...v); if (d > 11 || d < 0.05) continue; const f = Math.max(0, (v[0] * n[0] + v[1] * n[1] + v[2] * n[2]) / d), w = (0.25 + 0.75 * f) / (1 + (d * d) / 7); if (w < 0.03) continue;

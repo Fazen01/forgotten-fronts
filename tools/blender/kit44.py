@@ -105,11 +105,11 @@ def tile_roof(s, W, D, top, pitch, ov=.5, ovx=.45, nx=4, nj=2, cover='tiles', un
         else: pslope(s, id + d, M, [(a, 0), (e, 0), (e, L), (a, L)], nx, nj, cover, under, (0, 1, 3), eave, hp)
     ridgecap(s, id + 'top', (X0 + .02, 0, zr + .05), (X1 - .02, 0, zr + .05), cover); return zr
 # ------------------------------------------------------------------ stone and brick
-def mpanel(s, id, M, x0, x1, z0, top, holes, out, inn, th=.4, kind='wall', mat='brick', hp=None, ends=(False, False), seed=0, trim=None, core='brick', cell=None, reveal=None, **_):
+def mpanel(s, id, M, x0, x1, z0, top, holes, out, inn, th=.4, kind='wall', mat='brick', hp=None, ends=(False, False), seed=0, trim=None, core='brick', cell=None, reveal=None, fine=.5, **_):
     """Section of a stone or brick wall. The broken version has a hole with toothed edges, and plaster fallen off round it."""
     q = random.Random(seed); f = top if callable(top) else (lambda x: top); h = th / 2; ok, hurt = MB(), MB(); hs = [g for g in holes if g[1] > x0 and g[0] < x1]; bx = []; cw, ch = cell or ((.36, .27) if 'stone' in core else (.25, .16)); face = lambda b, a, e, za, ze, ta, te, mo, mi, k=.7: (quad(b, [(a, -h, za), (e, -h, ze), (e, -h, te), (a, -h, ta)], mo, M, cell=k), quad(b, [(e, h, ze), (a, h, za), (a, h, ta), (e, h, te)], mi, M, cell=k))
     for a, e, za, ze, ta, te in cutrect(x0, x1, z0, f, hs):
-        face(ok, a, e, za, ze, ta, te, out, inn, .5); zt = (ta + te) / 2; bx.append(mbox(M, ((a + e) / 2, 0, (za + zt) / 2), ((e - a) / 2, h, max(.03, (zt - za) / 2))))
+        face(ok, a, e, za, ze, ta, te, out, inn, fine); zt = (ta + te) / 2; bx.append(mbox(M, ((a + e) / 2, 0, (za + zt) / 2), ((e - a) / 2, h, max(.03, (zt - za) / 2))))
         for x, sg in ((a, -1), (e, 1)):
             if abs(x - (x0 if sg < 0 else x1)) < .01 or any(abs(x - (g[1] if sg < 0 else g[0])) < .01 for g in hs): z_, t_ = (za, ta) if sg < 0 else (ze, te); c = [(x, -h, z_), (x, h, z_), (x, h, t_), (x, -h, t_)]; quad(ok, c if sg > 0 else c[::-1], out if (sg < 0 and ends[0] and abs(x - x0) < .01) or (sg > 0 and ends[1] and abs(x - x1) < .01) else reveal or core, M, [(0, z_), (th, z_), (th, t_), (0, t_)] if sg > 0 else [(0, t_), (th, t_), (th, z_), (0, z_)])
         quad(ok, [(a, -h, ta), (e, -h, te), (e, h, te), (a, h, ta)], reveal or core, M, [(a, 0), (e, 0), (e, th), (a, th)]); quad(ok, [(e, -h, ze), (a, -h, za), (a, h, za), (e, h, ze)], reveal or core, M, [(e, 0), (a, 0), (a, th), (e, th)])

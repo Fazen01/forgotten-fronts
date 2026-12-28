@@ -16,7 +16,7 @@ import { AREAS, type Area, type AreaName } from '../src/testrange/areas';
 afterAll(() => { number(picturesOf()); });
 
 test.each(Object.keys(AREAS) as AreaName[])('%s: every surface has a number that fits into a byte', (id) => {
-  const a = AREAS[id] as Area, green = a.season === 'summer', pictures = picturesOf(green, !!a.city, !!a.tropic, a.stuff ?? []), n = number(pictures, green, !!a.city), seen = new Set<number>(); expect(n).toBeGreaterThan(100); expect(n, 'surfaces on one map').toBeLessThanOrEqual(256);
+  const a = AREAS[id] as Area, green = a.season === 'summer', pictures = picturesOf(green, !!a.city, !!a.tropic && !a.sands, a.stuff ?? []), n = number(pictures, green, !!a.city), seen = new Set<number>(); expect(n).toBeGreaterThan(100); expect(n, 'surfaces on one map').toBeLessThanOrEqual(256);
   for (let i = 0; i < n; i++) { expect(surfaceId(surfaceName(i))).toBe(i); seen.add(i); } /* those with a picture each have their own number, the rest none that belongs to another */ expect(seen.size).toBe(n); for (const s of Object.keys(SURF)) if (surfaceId(s) < n) expect(surfaceName(surfaceId(s))).toBe(s);
 });
 

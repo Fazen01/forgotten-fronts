@@ -27,9 +27,9 @@ export function aim(l: THREE.DirectionalLight, sun: THREE.Vector3, box: THREE.Bo
 /** Where the first, sharpest part of the sun shadow ends (same sum as in three.js). */
 export const firstSplit = (near: number, far: number) => (near + (far - near) / 2 + Math.sqrt(near * far)) / 2;
 /** Can the shadow of a ball round c, r wide, fall anywhere in the picture? */
-export type InSight = (c: V3, r: number) => boolean;
+export type InSight = (c: V3, r: number, /** How tall it is, where it is lower than the ball. A low sun makes that count. */ h?: number) => boolean;
 const fr = new THREE.Frustum(), pm = new THREE.Matrix4();
-export function inSight(cam: THREE.Camera, sun: V3, far: number, /** Metres of room around the picture. */ room = 0): InSight { fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const e = cam.matrixWorld.elements, s: Sight = { planes: fr.planes, at: { x: e[12], y: e[13], z: e[14] }, dir: { x: -e[8], y: -e[9], z: -e[10] } }; return (c, r) => shadowInSight(c.x, c.y - r, c.z, r * 2, r + room, sun, s, far) >= 0; }
+export function inSight(cam: THREE.Camera, sun: V3, far: number, /** Metres of room around the picture. */ room = 0): InSight { fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const e = cam.matrixWorld.elements, s: Sight = { planes: fr.planes, at: { x: e[12], y: e[13], z: e[14] }, dir: { x: -e[8], y: -e[9], z: -e[10] } }; return (c, r, h = r * 2) => shadowInSight(c.x, c.y - h / 2, c.z, h, r + room, sun, s, far) >= 0; }
 /** What a camera sees, in the shape the tree test needs: four side planes and the way it looks. */
 export interface Sight { planes: THREE.Plane[]; at: V3; dir: V3 }
 /** Does the shadow of something h tall and r wide fall anywhere the camera looks, up to `far` metres away? Returns the nearest depth, or -1 for no.

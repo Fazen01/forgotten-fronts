@@ -20,6 +20,8 @@ KIT = {
     'uk': dict(bare=True, tone='sun', c=(.330, .250, .130), weave=900, twill=1, stiff=120, long=1.16, twist=6, cuff=dict(at=.050, back=.330, wide=.0560, thick=.0048), seed=11),
     'it': dict(tone='sun', c=(.262, .228, .132), weave=900, twill=1, stiff=130, long=1.21, twist=-11, cuff=dict(at=.044, wide=.0362, thick=.0017, button=(.11, .085, .05)), seed=12),
     'uk45': dict(tone='light', c=(.158, .121, .067), weave=620, twill=1, stiff=190, long=1.18, twist=8, cuff=dict(at=.040, wide=.0364, thick=.0022, button=(.085, .062, .034)), seed=13),  # Holland 1945: rough brown wool
+    # Egypt 1942: olive cotton bleached by the sun
+    'de42': dict(tone='sun', c=(.268, .262, .152), weave=950, twill=1, stiff=125, long=1.21, twist=10, cuff=dict(at=.045, wide=.0362, thick=.0018, button=(.13, .12, .08)), seed=13),
     'us44': dict(tone='light', c=(.120, .124, .066), weave=1000, twill=0, stiff=120, long=1.20, twist=9, cuff=dict(at=.030, wide=.0360, thick=.0015, button=(.060, .052, .030)), seed=9),
 }
 def noise1(a, b, c=0.0): return noise.noise(V((a, b, c)))
