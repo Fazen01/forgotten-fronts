@@ -1,0 +1,3 @@
+import { test } from 'vitest';
+import { uzhok, decks } from '../src/maps/uzhok';
+test('x', () => { const m = uzhok(), L: string[] = []; for (const [x, z] of [[116, -7.4], [-22, -22], [-26, 28], [78, -14]]) L.push(`P ${x},${z} g${m.land.height(x, z).toFixed(2)} d${[-1, 0, 1].map((a) => decks(x + a, z).join('/')).join(' ')} ` + [...m.things.stones.map((s) => [s.n, s.x, s.z, s.s]), ...m.things.items.map((s) => [s.n, s.x, s.z, s.yaw])].filter((s) => Math.hypot((s[1] as number) - x, (s[2] as number) - z) < 6).map((s) => s.map((q) => (typeof q === 'number' ? q.toFixed(1) : q)).join(' ')).join('; ')); throw new Error('\n' + L.join('\n')); });
