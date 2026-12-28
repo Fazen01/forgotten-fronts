@@ -5,7 +5,7 @@ import { Agent } from '../ai/Agent';
 import type { Perception } from '../ai/Perception';
 import type { NavGrid } from '../nav/NavGrid';
 import { dirBit, type CoverMap, type CoverSpot } from '../nav/Cover';
-import { Ballistics, mild, type Ammo } from '../physics/Ballistics';
+import { Ballistics, type Ammo } from '../physics/Ballistics';
 import type { Throwables } from '../physics/Explosions';
 import { Hitboxes, type HitTarget } from '../physics/Hitboxes';
 import { Layer, SOLID, type Physics } from '../physics/Physics';
@@ -81,7 +81,7 @@ export class War {
   /** Would a shot from here pass close to one of our own? */
   friendIn(b: Fighter, o: V3, d: V3, far: number) { for (const f of this.fighters) { if (f === b || f.down || f.out || f.team !== b.team || (f.ride && f.ride === b.ride)) continue; const x = f.pos.x - o.x, y = f.pos.y + (sheltered(f) ? 0.4 : 0.95) - o.y, z = f.pos.z - o.z, k = x * d.x + y * d.y + z * d.z; if (k < 0.4 || k > far + 4) continue; const e = Math.hypot(x - d.x * k, (y - d.y * k) * 0.6, z - d.z * k); if (e < (f.ride ? 2 : 0.5) + k * 0.012) return true; } return false; }
   // ---- shooting and throwing
-  shoot(b: Bot, from: V3, dir: V3) { const g = b.gun.def; b.loud = 1; this.f.shots.fire({ from, dir, ammo: mild(g.ammo), owner: b.hit.id, body: b.a.body.body, spread: g.kind === 'smg' ? 0.006 : 0.0015, arm: g.name }); this.sense.sound({ at: from, radius: g.scope ? 120 : 150, team: b.team, source: b.id }, () => this.rng.next()); this.events.emit('fire', { bot: b, from, dir }); if (!b.gun.rounds) this.loading(b); }
+  shoot(b: Bot, from: V3, dir: V3) { const g = b.gun.def; b.loud = 1; this.f.shots.fire({ from, dir, ammo: g.ammo, owner: b.hit.id, body: b.a.body.body, spread: g.kind === 'smg' ? 0.006 : 0.0015, arm: g.name }); this.sense.sound({ at: from, radius: g.scope ? 120 : 150, team: b.team, source: b.id }, () => this.rng.next()); this.events.emit('fire', { bot: b, from, dir }); if (!b.gun.rounds) this.loading(b); }
   /** Take another weapon in the hands. */
   wield(b: Bot, g: Bot['gun']) { if (b.gun === g) return; b.gun = g; g.cool = Math.max(g.cool, 1.1); this.events.emit('wield', { bot: b }); }
   private loads = new WeakSet<Bot>();
