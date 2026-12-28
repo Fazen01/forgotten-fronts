@@ -13,10 +13,10 @@ export { EDGE, SIZE };
 const { abs, hypot, max } = Math, H = Math.PI / 2;
 export const BASES = { uk: { x: -150, z: 6, yaw: -H }, de: { x: 150, z: -6, yaw: H } } as const;
 export const FLAGS: Post[] = [
-  { id: 'castle', name: 'The Old Castle', x: -46.4, z: -59.4, side: 'uk', r: 15 }, { id: 'farm', name: 'The Vineyard', x: -68, z: 58, side: 'uk', r: 15 },
+  { id: 'castle', name: 'The Old Castle', x: -46.4, z: -59.4, side: 'uk', r: 15, pull: 0.2 }, { id: 'farm', name: 'The Vineyard', x: -68, z: 58, side: 'uk', r: 15 },
   { id: 'arches', name: 'The Arches', x: -2.9, z: 6.4, side: 'none', high: 5.5, r: 15 },
   { id: 'needles', name: 'The Needles', x: 9, z: -65.6, side: 'none', y: Y.mid, low: 5, high: 12, r: 14 }, { id: 'caves', name: 'The Rock Dwellings', x: 9.6, z: 63.6, side: 'none', y: Y.mid, /* it hangs in a room inside the rock */ low: 5, high: 11, r: 12.5 },
-  { id: 'works', name: 'The Ochre Works', x: 68, z: -58, side: 'de', r: 15 }, { id: 'mills', name: 'The Windmills', x: 55, z: 57, side: 'de', r: 15 },
+  { id: 'works', name: 'The Ochre Works', x: 68, z: -58, side: 'de', r: 15 }, { id: 'mills', name: 'The Windmills', x: 55, z: 57, side: 'de', r: 15, pull: 0.3 },
 ];
 // ------------------------------------------------------------------ ways on the ground
 const g = (q: number, p: number) => at(q, p), turn = (l: P2[]): P2[] => l.map(([x, z]) => [-x, -z]);

@@ -70,7 +70,9 @@ Four battles of twelve minutes for each round, 24 on each side, two of them with
 | e | 661 to 707. The dwellings change hands two to six times. Earth lay under the side arches of the aqueduct, so one could walk up to the middle road beside the bridge. | The earth is gone and the three roads are truly apart. Fallen blocks lie there as cover instead. |
 | f, g | 649 to 727, then 684 to 716. The Arches change hands five to seven times, every flag is fought for. | Walls, olives and stacks on the bare slopes in front of the camps, a wall round the stair to the cistern. |
 | h | Eight battles: 1276 to 1435. The camps lay open: from 35 to 95 metres away an enemy saw two thirds of them. | A broken ring of earth banks in front of each camp, open where the roads leave: now he sees a fifth. |
+| k | 689 to 720. No bot ever went to a window: nobody had worked out the firing places in these houses. | The houses of the farm and the works and the two windmills now have six to twelve each, most of them upstairs. |
+| l | The Windmills and the Ochre Works were attacked least. | A little more attraction for the squads: the Windmills change hands 2.8 times per battle (1.6 before), the works 4 times (2.5 before), and in four battles there was no flag that never changed hands. |
 
 Measured in one battle: whoever starts from a camp has an enemy within 60 metres after 21 seconds (half of all men) to 31 seconds (four men in five); only an eighth of the time there is no enemy within 70 metres.
 
-What is still weak: the two heights at home, the Old Castle and the Windmills, change hands least (nought to seven times in twelve minutes). The Germans win slightly more duels (about 53 of 100), wherever they start. Bots seldom use the secret way through the cistern; a player will.
+What is still weak: the two heights at home, the Old Castle and the Windmills, change hands least (two to four times in twelve minutes). The Germans win slightly more duels (about 53 of 100), wherever they start. Bots seldom use the secret way through the cistern; a player will.

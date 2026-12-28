@@ -63,5 +63,6 @@ Marble Mountain, Dockyard Island, Red Gorge and Railway Bank were each fought ov
 - **Nobody should be seen while he is still in his camp.** From 35 to 95 metres away an enemy saw half to two thirds of the camps; bots never used it, a human sniper would. A broken ring of earth banks, 3 metres high and 24 metres from the middle, open where the roads leave, brings that down to a fifth or less.
 - **The floor round a middle flag needs something to kneel behind every 6 to 10 metres.** Bots do not mind 15 to 20 metres of bare floor (a flag changes hands just as often with and without cover), but a player who has to run across it does. Walk every map on foot: the numbers do not show this.
 - **Dead corners cost more than they give.** On the Railway Bank the southern edge was pulled in twice, and only then was the whole width of the forest fought over.
+- **Look whether anybody uses the houses.** New houses need their firing places worked out (`WRITE=1 ONLY=name npx vitest run --dir tests dens`), otherwise bots walk past every window and a village is only scenery.
 - **Fair ground and fair weapons are two things.** Fight every map twice, with the sides swapped: if the same army wins both times it is the weapons; if the same camp wins, it is the map.
 - **Half of all men should have an enemy within 60 metres 20 to 40 seconds after they start.** All four maps do.
