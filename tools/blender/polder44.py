@@ -694,7 +694,7 @@ def kaden():
         quad(b, [(-3, .46, .012), (3, .46, .012), (3, 1.6, .012), (-3, 1.6, .012)], 'klinker', cell=1.5); B.append(box(0, .8, -D / 2, 3, .8, D / 2)); [b.tube([(x + .11 * math.cos(a), -.05, -.62 + .11 * math.sin(a)) for a in np.linspace(0, 6.283, 11)], .018, 'iron', 5, caps=False) for x in ((-1.5, 1.5) if not hole else ())]; b.box((0, -.04, -.98), (6, .1, .14), 'oldcut') if not hole else None
         if hole:
             n = 8; h = 2.0 / n
-            for i in range(n): b.box((-1.7 + i * .44, -.55, -2.0 + (i + 1) * h - .8), (.44, 1.1, 1.6), 'ashlar'); B.append(box(-1.7 + i * .44, -.55, -2.0 + (i + 1) * h - .8, .22, .55, .8))
+            for i in range(n): b.box((-1.7 + i * .44, -.76, -2.0 + (i + 1) * h - .8), (.44, 1.52, 1.6), 'ashlar'); B.append(box(-1.7 + i * .44, -.76, -2.0 + (i + 1) * h - .8, .22, .76, .8))
         [quad(b, P, 'gevel', None, None, 1.6) for P in ([(-3, 1.6, -D), (-3, 0, -D), (-3, 0, .01), (-3, 1.6, .01)], [(3, 0, -D), (3, 1.6, -D), (3, 1.6, .01), (3, 0, .01)])]; s.put(b, 'muur', 'fixed', 'stone', B); out.append(s)
     for name, gap in (('stadsmuur', 0), ('stadsmuur_b', 1)):
         s = Set(name, ground=False); b = MB(); B = []; top = lambda x: 5.0 if not gap else 5.0 - 1.05 * max(0, 1 - abs(x - .6) / 1.5) ** .5; xs = [-3 + k * .5 for k in range(13)]; th = 1.1

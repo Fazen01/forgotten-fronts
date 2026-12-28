@@ -21,7 +21,7 @@ const HILLS = ['h_grass', 'h_path', 'h_litter', 'h_earth', 'h_cliff', 'h_rubble'
 /** Round a steel works: cinders, ballast, slag and broken brick on dry earth. */
 const WORKS = ['h_dry', 'w_ash', 'w_ballast', 'h_earth', 'w_slag', 'w_brick', 'f_bed', 'h_path'];
 /** Holland: spring grass, shell track, needles under the pines of the dunes, mud, brick paving, bulb soil, bed of the ditches, dune sand. */
-const POLDER = ['p_grass', 'p_path', 's_forest', 'p_bulb', 'p_brick', 'p_bulb', 's_bed', 'p_dune'];
+const POLDER = ['p_grass', 'p_path', 's_forest', 'p_bulb', 'p_brick', 'p_bulb', 's_mud', 'p_dune'];
 const WOODS = ['f_grass', 'f_mud', 'f_needles', 's_mud', 'rock', 'f_leaves', 'f_bed', 'f_moss'];
 /** Draws the heightfield in chunks that lose detail with distance, blending snow, packed snow, ice, mud and rock. All chunks share one flat square: the graphics card looks up heights and slopes in a picture, so every detail level is a single draw call however many chunks there are. */
 export class Terrain {

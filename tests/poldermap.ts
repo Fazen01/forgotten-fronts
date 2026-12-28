@@ -18,3 +18,5 @@ export async function polderWorld(trees = true) {
   for (const t of m.things.items) { const q = greenModels.get(base(t.n)); if (!q) throw new Error('no model ' + t.n); placed.push({ s: d.add(q.def, { x: t.x, y: t.y, z: t.z }, t.yaw, t.pitch, t.roll), n: base(t.n), x: t.x, z: t.z, yaw: t.yaw, y: t.y }); }
   ph.refresh(); return { m, hf, ph, d, placed, boxes, wild, timber };
 }
+/** Earth under the yard behind the town wall, beside the passage: hollow in the model, but nobody gets in. */
+export const shut = (x: number, y: number, z: number) => x > 66 && x < 69.5 && y < 3.7 && Math.abs(z - 36.5) > 1.4 && z > 29.2 && z < 40.6;
