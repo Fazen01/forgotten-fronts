@@ -5,7 +5,7 @@ import type { Area } from './areas';
 const { uk, de } = BASES;
 /** The flower fields behind the dikes. What stands where is decided in maps/holland.ts; here it is put into the world. */
 export const polder: Area = {
-  season: 'summer', polder: true, year: 1944, sides: ['uk', 'de'], packs: ['yard', 'war', 'village', 'army', 'forts', 'wrecks'],
+  season: 'summer', polder: true, year: 1944, sides: ['uk', 'de'], packs: ['yard', 'war', 'village', 'army', 'forts', 'wrecks', 'molen', 'bollenschuur', 'loopbrug', 'kas_a', 'kas_b', 'panden', 'cafe', 'hoekhuis'], stuff: ['clinker', 'wallbrick', 'lehti', 'lime', 'ashlar', 'checker', 'kaluste', 'koti', 'sora', 'schiefer', 'punos', 'papers', 'signs3'],
   start: { x: uk.x, z: uk.z, yaw: uk.yaw }, camps: { uk: { ...uk }, de: { ...de } }, air: SPRING_AFTERNOON, edge: EDGE, tanks: [],
   words: [['Ring canal', -120, -88], ['Sleeper dike', 8, -44], ['Drowned land', 52, 100], ['Dunes', -160, 30]],
   field: () => holland().land.field(), tulips: () => holland().tulips, water: (x, z) => { const { land } = holland(); return land.tide![land.index(x, z)]; }, flow: () => [0.02, 0.01], trees: () => [], plants: () => [], flora: 'polder',

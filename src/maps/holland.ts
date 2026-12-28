@@ -13,9 +13,9 @@ export const canalZ = (x: number) => -86 + 5 * Math.sin((x + 60) / 58) * smooths
 export const sleeperX = (z: number) => 4 + 6 * Math.sin(z / 45); export const GAP = { z0: -19, z1: 19 } as const;
 /** The low bank between the dry fields and the drowned ones. */
 export const bankZ = (x: number) => 57 + 2.5 * Math.sin(x / 38);
-export const FARM = { x: -9, z: 94, r: 19 } as const, SHED = { x: 4, z: 3 } as const, MILL = { x: -38, z: -67 } as const, GRACHT = { x: 104, half: 4.5, z0: -79, z1: -15 } as const, TOWN = { x0: 64, x1: 150, z0: -72, z1: 48 } as const, LOCK = { x0: 133, x1: 157, z: -86, half: 4 } as const;
+export const FARM = { x: -9, z: 94, r: 19 } as const, SHED = { x: 5.3, z: 3 } as const, MILL = { x: -38, z: -62 } as const, GRACHT = { x: 104, half: 4.5, z0: -79, z1: -15 } as const, TOWN = { x0: 64, x1: 150, z0: -72, z1: 48 } as const, LOCK = { x0: 133, x1: 157, z: -86, half: 4 } as const;
 export const FLAGS: Post[] = [
-  { id: 'glass', name: 'The Glasshouses', x: -100, z: 15, side: 'uk' }, { id: 'mill', name: 'The Mill', x: MILL.x + 9, z: MILL.z + 1, side: 'none' }, { id: 'shed', name: 'The Bulb Shed', x: SHED.x, z: SHED.z, side: 'none' },
+  { id: 'glass', name: 'The Glasshouses', x: -100, z: 15, side: 'uk' }, { id: 'mill', name: 'The Mill', x: MILL.x + 11, z: MILL.z - 7, side: 'none' }, { id: 'shed', name: 'The Bulb Shed', x: SHED.x, z: SHED.z, side: 'none' },
   { id: 'farm', name: 'The Drowned Farm', x: FARM.x + 2, z: FARM.z - 12, side: 'none' }, { id: 'market', name: 'The Market', x: 104, z: 8, side: 'de' }, { id: 'lock', name: 'The Lock', x: 145, z: -73, side: 'none' },
 ];
 export const BASES = { uk: { x: -152, z: -26, yaw: E }, de: { x: 143, z: 66, yaw: W } } as const;
@@ -60,6 +60,7 @@ function shape(): Land {
     land.h[i] = y; land.surf[i] = s; tide[i] = w;
   });
   /* the farm on its mound */ land.around(FARM.x, FARM.z, FARM.r + 8, (i, d) => { land.h[i] = Math.max(land.h[i], lerp(0.45, -1.1, smoothstep(FARM.r, FARM.r + 6.5, d))); });
+  /* a round shoulder of the dike for the mill */ land.around(MILL.x, MILL.z, 15.5, (i, d) => { land.h[i] = Math.max(land.h[i], Y.crest * smoothstep(15.5, 8.6, d)); });
   /* ditches, the one to creep along and the small ones */ const dams = DAMS.map(([x, z, r]) => ({ x, z, r })), dig = (p: Pt[], floor: number, half: number, soft: number) => land.each((x, z, i) => { if (x < -132 || x > 66 || z < -62 || z > 60) return; const d = line(p, x, z) + 0.18 * noise(x / 3, z / 3, 12); if (d > half + soft) return; for (const m of dams) if (Math.hypot(x - m.x, z - m.z) < m.r + 0.4) return; const y = lerp(floor, land.h[i], smoothstep(half, half + soft, d)); if (y < land.h[i]) land.h[i] = y; if (d < half + soft * 0.85) tide[i] = Math.max(tide[i], Y.ditch); if (d < half + 0.6) land.surf[i] = 9; });
   for (const p of DITCHES) dig(p, -1.42, 0.45, 1.7); dig(MAIN, -1.55, 1.0, 1.9);
   /* fields: level, and nothing but flowers on them */ for (const [x0, z0, x1, z1] of FIELDS) land.each((x, z, i) => { const d = box(x, z, x0, z0, x1, z1); if (d < 1.2 && land.h[i] > -0.4 && land.h[i] < 0.5) { land.h[i] = lerp(land.h[i], 0.04, smoothstep(1.2, 0, d)); if (d === 0) land.surf[i] = 8; } });
@@ -81,6 +82,21 @@ function flowers(land: Land): Tulips {
       data[o] = clamp((stray ? 246 : cr) * v, 0, 255); data[o + 1] = clamp((stray ? 180 : cg) * v, 0, 255); data[o + 2] = clamp((stray ? 40 : cb) * v, 0, 255); const inside = px > x0 && px < x1 && pz > z0 && pz < z1 && land.surf[land.index(px, pz)] === 8, thin = noise(px / 3.1, pz / 3.1, 32) > 0.80; data[o + 3] = !inside || thin ? 0 : k === '.' ? 128 : 255; void along; }
   } return { x, z, w, d, data, turn };
 }
+/** How wide the houses of the rows are, along the street. */
+export const WIDE: Record<string, number> = { pand_a: 6.2, pand_b: 5.2, pand_c: 6.6, pand_d: 5.4, pand_e: 7.0, pand_f: 5.6, pand_g: 6.0, cafe: 7.4, hoekhuis: 7.0 };
+type Put = (n: string, x: number, z: number, yaw?: number, y?: number) => void;
+/** The little town behind its canal: rows of narrow houses, wall to wall. */
+function town(put: Put) {
+  const FE = Math.PI / 2, FW = -Math.PI / 2, row = (names: string, line: number, from: number, yaw: number) => { let p = from; for (const n of names.split(' ')) { if (+n) { p += +n; continue; } const k = n.length === 1 ? 'pand_' + n : n, w = WIDE[k]; if (Math.abs(Math.sin(yaw)) > 0.5) put(k, line, p + w / 2, yaw, Y.town); else put(k, p + w / 2, line, yaw, Y.town); p += w + 0.02; } };
+  row('c a e b 3 d g f', 90.2, -62, FE); row('f b c a 3.4 e d g', 117.8, -62, FW); /* along the canal of the town */
+  row('cafe', 86, -12.6, FE); row('g d b', 86.5, 7.2, FE); row('c a e', 125.5, -5, FW); row('b e 3.2 a d c', 32.4, 90.6, N); /* round the market */
+  put('hoekhuis', 74.5, -6, FW, Y.town); put('pand_e', 74.5, 10.5, FW, Y.town);
+}
 export function holland(): Holland {
-  if (made) return made; const land = shape(), things = new Things(land, new Rng(1945)); return (made = { land, things, tulips: flowers(land) });
+  if (made) return made; const land = shape(), things = new Things(land, new Rng(1945)), put = (n: string, x: number, z: number, yaw = S, y = land.height(x, z)) => things.add(n, x, z, yaw, { y });
+  put('molen', MILL.x, MILL.z, S, Y.crest);
+  town(put);
+  put('bollenschuur', SHED.x, SHED.z, S, 0.02); put('loopbrug', SHED.x + 1.75, SHED.z + 7 + 0.02, S, 0.02);
+  put('kas_a', -112, 16, S, 0.02); put('kas_b', -92, 23, S, 0.02); put('kas_a', -92, 1, N, 0.02);
+  return (made = { land, things, tulips: flowers(land) });
 }
