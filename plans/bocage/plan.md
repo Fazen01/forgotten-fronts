@@ -29,7 +29,7 @@ No other map of the game is made of rooms outdoors. All the others give one a la
 | The Glider Field | The arena. A big open field with a broken glider in the middle; everybody round it can look in through the hedges, whoever stands in it sees only hedges |
 | The Crossroads | An inn, a smithy, a small house and a ruin where road and lanes meet; the crest of the road is here, so nobody sees over it from one end to the other |
 | The Dug-in Field | The opposite of the glider field: trench and dugout inside the hedge look out on all sides. Strong, but it has six doors |
-| The Church | On the only hill (ten metres). From its broken tower one sees over the hedges; a hollow path leads up on the blind side |
+| The Church | On the only hill (ten metres). The flag stands inside, in the nave without a roof: tower door, side door and torn walls. From the broken tower one sees over the hedges; a hollow path leads up on the blind side |
 | The Cider Orchard | Low crowns: standing one sees leaves, lying one sees 60 metres |
 
 The flags stand in the order two, three, two, so that from each camp two flags are near and three more are the next choice; the crossroads is one of three in the middle and not the only one.
@@ -60,7 +60,8 @@ Four battles of eight minutes for each step, two of them with the sides exchange
 | 2 | Empty corner fields; Americans win 502 to 365 because of their quick rifles | Two corner fields cut away, map made smaller; both armies weighted a little |
 | 3, 4 | The orchard never changed hands, the church hardly: too easy for the east | American camp nearer to the middle; the orchard belongs to nobody at the start; hollow path up the blind side of the church hill |
 | 5, 6 | Dug-in field too easy to run over | Real trench round it, dugout |
-| 7 (now) | Ends 429 to 441. Every flag is taken two to six times in every battle. 34 of 51 windows are used. Nobody gets lost | |
+| 7 | Ends 429 to 441. Every flag is taken two to six times in every battle. 34 of 51 windows are used. Nobody gets lost. But the two fields behind the church stay empty, in one battle the church never falls, and the square at the crossroads, the hottest place of all, is bare | The flag of the church moved from the yard into the ruined nave, so that all four sides count; two wrecked lorries, a trough and firewood on the square |
+| 8 (now) | Ends 501 to 491. Every flag falls two to eight times in every battle, the church too. Fewer men fall in the lanes (43 instead of 49 of 100) | |
 
 ## Wishes for the session that works on the bots (nothing was changed there)
 
