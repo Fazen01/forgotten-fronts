@@ -1,9 +1,13 @@
+import { floorsOf, type Floors } from './floors';
+import floors from './shanghai_floors.json';
 import { noise } from './Land';
 import type { Post } from './honkajarvi';
 import { Town, type P2, type Square, type Street } from './Town';
 /** Shanghai, October 1937, the last light of an evening after rain. A great warehouse stands with its feet in the Suzhou Creek and closes the way along the water: whoever wants to pass goes through it, over it, below it by the boats, or behind it by the godown road. In the north-west lie the lanes with their stone gates, in the north what fire has left of more lanes, in the west a bank, in the east a tea house and the bridge. Across the creek begins another city that nobody can reach. x = east, z = south; the streets lie at height 0. */
 export const SIZE = 320;
 export const EDGE = [-72, -68, 72, 41] as const;
+/** The bots' map ends here: on the creek side already at the outermost boats, except on the bridge. */
+export const RIM = [-70, -62.5, 70, 38] as const;
 /** Heights: water, landing, cellar, street, hall, first and second storey, roof. */
 export const Y = { water: -3.6, boat: -2.9, cellar: -2.8, hall: 1.0, one: 5.8, two: 9.8, roof: 13.8 } as const;
 /** Middle of the warehouse and half its size. */
@@ -17,11 +21,11 @@ export interface Put { n: string; x: number; z: number; yaw: number; y?: number;
 /** Middle of the bank. */
 export const BANK = { x: -44, z: 3.5 } as const;
 /** Middle of the tea house. */
-export const TEA = { x: 50, z: 10.5 } as const;
+export const TEA = { x: 49.9, z: 10.5 } as const;
 /** Yaw for a front that looks north, east, south, west. */
 export const N = Math.PI, E = Math.PI / 2, S = 0, W = -Math.PI / 2;
 /** Rows of lane houses: model, middle, which way their gates look. */
-export const ROWS: [n: string, x: number, z: number, yaw: number][] = [['lilong_b', -56, -44.75, N], ['lilong_c', -58.5, -30.25, S], ['lilong_a', -56, -15.75, N], ['lilong_r', -32, -44.75, N], ['lilong_a', -32, -30.25, S], ['lilong_b', -32, -15.75, N], ['lilong_x', -6, -45, N], ['lilong_r', -6, -30.5, S], ['lilong_x', -6, -16.5, N], ['lilong_r', 16, -44, S], ['lilong_x', 16, -28, N]];
+export const ROWS: [n: string, x: number, z: number, yaw: number][] = [['lilong_b', -56, -44.85, N], ['lilong_c', -58.5, -30.35, S], ['lilong_a', -56, -15.75, N], ['lilong_r', -32, -44.85, N], ['lilong_a', -32, -30.35, S], ['lilong_b', -32, -15.75, N], ['lilong_x', -6, -44.9, N], ['lilong_r', -6, -30.5, S], ['lilong_x', -6, -16.5, N], ['lilong_r', 16, -44, S], ['lilong_x', 16, -28, N]];
 const { x: hx, z: hz, hw, hd } = HOUSE, QUAY = hz + hd;
 /** The pit of the alley stair that leads down to the cellar door. */
 const PIT = { x0: hx - hw - 2.9, z0: 1.4, z1: 8.4 } as const;
@@ -46,13 +50,13 @@ const STORE: [n: string, u: number, v: number, y: number, yaw: number][] = [
 /** Boats that lie side by side along the quay, bow to the wall: one walks across them from the bank's steps to the landing and on to the eastern quay. */
 export const BOATS: [x: number, z: number, kind: 'a' | 'b'][] = [[-34.7, 32.0, 'b'], [-32.6, 32.3, 'a'], [-30.5, 32.0, 'b'], [-28.4, 32.4, 'a'], [-26.3, 32.1, 'b'], [-24.2, 32.3, 'b'], [-22.1, 32.4, 'a'], [-20.0, 32.3, 'b'], [-17.9, 32.6, 'a'], [-15.8, 32.3, 'b'], [-13.7, 32.5, 'a'], [-11.6, 32.4, 'b'], [31.3, 32.0, 'b'], [33.4, 32.2, 'a'], [35.5, 32.0, 'b'], [37.6, 32.2, 'b']];
 /** Closed houses all round: model, middle, yaw. Nobody gets past them. */
-const RIM: [n: string, x: number, z: number, yaw: number][] = [['tausta_c', -62, -66, S], ['tausta_a', -42, -66, S], ['tausta_c', -22, -66, S], ['tausta_a', -2, -66, S], ['tausta_c', 16, -66, S], ['tausta_b', 45, -66, S], ['tausta_d', 65, -66, S], ['tausta_b', 73, -52, W], ['tausta_d', 73, -32, W], ['tausta_a', 73, -12, W], ['tausta_b', 73, 7, W], ['tausta_a', -73, -52, E], ['tausta_a', -73, -32, E], ['tausta_c', -73, -12, E], ['tausta_b', -73, 5, E]];
+const BACKS: [n: string, x: number, z: number, yaw: number][] = [['tausta_c', -62, -66, S], ['tausta_a', -42, -66, S], ['tausta_c', -22, -66, S], ['tausta_a', -2, -66, S], ['tausta_c', 16, -66, S], ['tausta_b', 45, -66, S], ['tausta_d', 65, -66, S], ['tausta_b', 73, -52, W], ['tausta_d', 73, -32, W], ['tausta_a', 73, -12, W], ['tausta_b', 73, 7, W], ['tausta_a', -73, -52, E], ['tausta_a', -73, -32, E], ['tausta_c', -73, -12, E], ['tausta_b', -73, 5, E]];
 export interface ShanghaiMap { town: Town; things: Put[] }
 let made: ShanghaiMap | null = null;
 export function shanghai(): ShanghaiMap {
   if (made) return made; const town = plan(), things: Put[] = [], T = (n: string, x: number, z: number, yaw = 0, y?: number, pitch = 0, roll = 0) => { things.push({ n, x, z, yaw, y, pitch, roll }); };
   T('cangku', hx, hz, S, 0); T('cangku_ulko', hx, hz, S, 0); T('vesisailio', 14.5, 20.5, 0.3, Y.roof); T('kattokyltti', -14.6, 5.2, N, Y.roof); T('yinhang', BANK.x, BANK.z, S, 0); T('chalou', TEA.x, TEA.z, S, 0);
-  for (const [n, x, z, yaw] of ROWS) T(n, x, z, yaw, 0); for (const [n, x, z, yaw] of RIM) T(n, x, z, yaw, 0); for (const [n, u, v, y, yaw] of STORE) T(n, hx + u, hz - v, yaw, y);
+  for (const [n, x, z, yaw] of ROWS) T(n, x, z, yaw, 0); for (const [n, x, z, yaw] of BACKS) T(n, x, z, yaw, 0); for (const [n, u, v, y, yaw] of STORE) T(n, hx + u, hz - v, yaw, y);
   /* stairs down to the water, the boats, the bridge */ T('kellariporras', hx - hw, 7, S, 0); T('laituriporras', -41, QUAY, S, 0); T('laituriporras', 32, QUAY, S, 0); T('lotja', 22.4, 32.7, S, Y.water); T('terassilta', 64, QUAY, S, 0); BOATS.forEach(([x, z, k], i) => T(`sampan_${k}`, x, z, (i % 3 ? 1 : -1) * E + ((i * 7) % 5 - 2) * 0.012, Y.water)); T('sampan_a', -3.2, 27.55, 0.02, Y.water); T('sampan_b', -3.1, 21.9, E, Y.water);
   for (const [x, z, k, yaw] of [[-52, 62.6, 'a', 0.1], [-43, 62.9, 'a', -0.1], [-20, 62.4, 'b', 0.05], [6, 62.8, 'a', 0.02], [27, 62.3, 'a', -0.06], [48, 62.7, 'b', 0.1], [-31, 55, 'a', 0.5], [40, 51, 'a', -0.7]] as const) T(`sampan_${k}`, x, z, yaw, Y.water);
   /* mouths of the lanes */ T('longtang', -44, -10.3, S, 0); T('longtang_b', -44, -50.2, S, 0);
@@ -67,6 +71,4 @@ export function shanghai(): ShanghaiMap {
   return (made = { town, things });
 }
 /** Heights of all floors over the ground at a spot. */
-export function decks(x: number, z: number): number[] {
-  const o: number[] = [], u = x - hx, v = hz - z; /* the coordinates of the model: v to the north */ if (Math.abs(u) < hw - 0.3 && Math.abs(v) < hd - 0.3) o.push(Y.cellar, Y.hall, Y.one, Y.two, Y.roof); return o;
-}
+export const decks = floorsOf(floors as Floors);

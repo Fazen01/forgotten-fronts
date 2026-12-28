@@ -75,14 +75,14 @@ def cangku_ulko():
         [b.lathe([(.17, -.13), (.26, -.1), (.26, .1), (.17, .13), (.17, -.13)], 'rubber', 12, M=T(x, a - .06, ZB - .1) @ T(rx=90)) for x in (np.arange(x0 + 1.5, x1 - 1, 3.4) if wx else ())]
     s.put(b, 'stage', 'fixed', 'wood', B)
     # ---- fire escape
-    treads(s, 'f1', 24.2, 25.3, 2.2, -4.9, 0, Z1, 29); treads(s, 'f2', 25.5, 26.6, -4.9, .0, Z1, Z2, 20)
+    treads(s, 'f1', 24.2, 25.3, 2.2, -4.9, 0, Z1, 29); treads(s, 'f2', 25.45, 26.85, -4.9, .0, Z1, Z2, 20)
     b = MB(); B = []
     for a, e, z in ((-6.7, -4.9, Z1), (.0, 3.7, Z2)):
-        for i in range(int((e - a) / .15) + 1): y = min(e, a + i * .15); b.box((25.38, y, z - .02), (2.56, .06, .035), 'iron', ch=0)
-        for x in (24.1, 25.4, 26.66): strut(b, (x, a, z - .1), (x, e, z - .1), .06, .14, 'rust')
-        B.append(box(25.38, (a + e) / 2, z - .05, 1.28, (e - a) / 2, .05)); [strut(b, (24.05, y, z - 1.9), (26.6, y, z - .12), .07, .07, 'rust') for y in (a + .1, e - .1)]
-    [b.tube([(26.66, y, 0), (26.66, y, z)], .06, 'rust', 7) for y, z in ((-6.6, Z1), (3.6, Z2))]; [B.append(box(26.66, y, z / 2, .06, .06, z / 2)) for y, z in ((-6.6, Z1), (3.6, Z2))]; s.put(b, 'fe', 'fixed', 'steel', B)
-    ck.railing(s, 'fer', [[(24.15, -6.68, Z1), (26.66, -6.68, Z1), (26.66, -4.9, Z1)], [(25.4, -4.88, Z1), (25.4, -4.88, Z1 + .01)], [(25.4, .02, Z2), (24.15, .02, Z2)], [(26.66, .0, Z2), (26.66, 3.68, Z2), (24.15, 3.68, Z2)]])
+        for i in range(int((e - a) / .15) + 1): y = min(e, a + i * .15); b.box((25.5, y, z - .02), (2.8, .06, .035), 'iron', ch=0)
+        for x in (24.1, 25.4, 26.9): strut(b, (x, a, z - .1), (x, e, z - .1), .06, .14, 'rust')
+        B.append(box(25.5, (a + e) / 2, z - .05, 1.4, (e - a) / 2, .05)); [strut(b, (24.05, y, z - 1.9), (26.84, y, z - .12), .07, .07, 'rust') for y in (a + .1, e - .1)]
+    [b.tube([(26.9, y, 0), (26.9, y, z)], .06, 'rust', 7) for y, z in ((-6.6, Z1), (3.6, Z2))]; [B.append(box(26.9, y, z / 2, .06, .06, z / 2)) for y, z in ((-6.6, Z1), (3.6, Z2))]; s.put(b, 'fe', 'fixed', 'steel', B)
+    ck.railing(s, 'fer', [[(24.15, -6.68, Z1), (26.9, -6.68, Z1), (26.9, -4.9, Z1)], [(25.4, -4.88, Z1), (25.4, -4.88, Z1 + .01)], [(25.4, .02, Z2), (24.15, .02, Z2)], [(26.9, .0, Z2), (26.9, 3.68, Z2), (24.15, 3.68, Z2)]])
     # ---- gangway from the first storey to the bank, its sides boarded up to the chest
     b = MB(); B = []; y0, y1 = 6.4, 8.6; X0, X1 = -32.1, -HX + .02; boards(b, X0, X1, y0, y1, Z1, .23, q, 'oldcut', .05, .02); B.append(box((X0 + X1) / 2, 7.5, Z1 - .08, (X1 - X0) / 2, 1.1, .08))
     for y in (y0, y1):
@@ -303,15 +303,15 @@ def rivi(name, plan, seed=0, ends='gg', holes=(), stair=True):
         # rear wall of the main house, with doors to the kitchen and out on the terrace
         b = MB(); B = []; U = lambda v: w / 2 - v; hol = [(U(1.8) - .46, U(1.8) + .46, LF, LF + 2.1), (U(-1.6) - .46, U(-1.6) + .46, LZ, LZ + 2.05), (U(.6) - .5, U(.6) + .5, LZ + .95, LZ + 2.05)] if c == 'o' else [(U(-1.6) - .46, U(-1.6) + .46, LZ, LZ + 2.05), (U(.6) - .5, U(.6) + .5, LZ + .95, LZ + 2.05)]; ck.wallh(b, B, T(x + w / 2, YR + .11, rz=180), w, LF, LE, hol, BR, 'papers', .22, 1.5, 'whitel')
         # floor of the upper storey, terrace over the kitchen
-        ck.floor_(b, B, x - w / 2 - .02, x + w / 2 + .02, YM + .07, YR - .1, LZ, [(x - .95, x + 1.35, 1.2, YR - .1)] if c == 'o' else [], 'floor', 'planks', .16, 1.3); s.put(b, f'rw{i}', 'fixed', 'brick', B)
+        ck.floor_(b, B, x - w / 2 - .02, x + w / 2 + .02, YM + .07, YR - .1, LZ, [(x - .9, x + 1.65, 1.05, YR - .1)] if c == 'o' else [], 'floor', 'planks', .16, 1.3); s.put(b, f'rw{i}', 'fixed', 'brick', B)
         b = MB(); B = []; ck.floor_(b, B, a - (.0 if i else -.28), e - (0 if i < n - 1 else .28), YR + .1, YB - .22, LZ, [], 'paving', 'whitel', .18, 1.3); s.put(b, f'te{i}', 'fixed', 'concrete', B)
         if c == 'o':
-            b = MB(); B = []; k = 15; r, h = 3.6 / k, (LZ - LF) / k
-            for j in range(k): b.box((x - 2.3 + r * (j + .5), 1.7, LF + h * (j + 1) - .02), (r + .03, .92, .04), 'darkwood', ch=0, grain=1); B.append(box(x - 2.3 + r * (j + .5), 1.7, LF + h * (j + 1) - .11, r / 2 + .01, .46, .11))
-            [strut(b, (x - 2.3, yy_, LF + .1), (x + 1.3, yy_, LZ - .05), .05, .24, 'darkwood') for yy_ in (1.23, 2.16)]; s.put(b, f'st{i}', 'fixed', 'wood', B)
-            rail(s, f'ra{i}', [(x + 1.32, 1.16), (x - .98, 1.16), (x - .98, YR - .12)], LZ, .9, 'darkwood')
+            b = MB(); B = []; k = 15; r, h = 3.0 / k, (LZ - LF) / k
+            for j in range(k): b.box((x - 1.4 + r * (j + .5), 1.62, LF + h * (j + 1) - .02), (r + .03, 1.12, .04), 'darkwood', ch=0, grain=1); B.append(box(x - 1.4 + r * (j + .5), 1.62, LF + h * (j + 1) - .11, r / 2 + .01, .57, .11))
+            [strut(b, (x - 1.4, yy_, LF + .1), (x + 1.6, yy_, LZ - .05), .05, .24, 'darkwood') for yy_ in (1.05, 2.17)]; s.put(b, f'st{i}', 'fixed', 'wood', B)
+            rail(s, f'ra{i}', [(x + .9, .97), (x - .93, .97), (x - .93, YR - .12)], LZ, .9, 'darkwood')
             # what stands in the rooms
-            v = (seed + i) % 3; table8(s, f'ta{i}', x + (-.9 if v else .8), -1.4 + .4 * v, LF, 6 + 30 * v); bench(s, f'be{i}', x + (-.9 if v else .8), -2.1 + .4 * v, LF, 1.1, 6 + 30 * v, 'lack'); zao(s, f'zo{i}', x + 1.35 - (1.0 if v == 1 else 0) - 2.6 * (v == 2), YB - .72, LF, 0); b = MB(); [jar(b, x - 2.0 + .62 * j, YB - .62 - .1 * j, LF, .26, .6) for j in range(2 if v == 2 else 0)]; jar(b, x - 1.95, YF + .75, LF, .36, .8); jar(b, x + 2.0, YM - .5, LF, .3, .5); s.put(b, f'ja{i}', 'panel', 'stone', [box(x - 1.95, YF + .75, LF + .4, .3, .3, .4), box(x + 2.0, YM - .5, LF + .25, .25, .25, .25)], hp=30)
+            v = (seed + i) % 3; table8(s, f'ta{i}', x + (-.9 if v else .8), -1.45 + .1 * v, LF, 6 + 30 * v); bench(s, f'be{i}', x + (-.9 if v else .8), -2.15 + .1 * v, LF, 1.1, 6 + 30 * v, 'lack'); zao(s, f'zo{i}', x + 1.35 - (1.0 if v == 1 else 0) - 2.6 * (v == 2), YB - .72, LF, 0); b = MB(); [jar(b, x - 2.0 + .62 * j, YB - .62 - .1 * j, LF, .26, .6) for j in range(2 if v == 2 else 0)]; jar(b, x - 1.95, YF + .75, LF, .36, .8); jar(b, x + 2.0, YM - .5, LF, .3, .5); s.put(b, f'ja{i}', 'panel', 'stone', [box(x - 1.95, YF + .75, LF + .4, .3, .3, .4), box(x + 2.0, YM - .5, LF + .25, .25, .25, .25)], hp=30)
             bed(s, f'bd{i}', x + 1.5, -1.45, LZ, 0, 'lack'); scroll(s, f'sc{i}', T(x - w / 2 + .03, -1.0, 0, rz=90), 0, LZ + 1.45, 'fu' if v else 'shou')
             lantern(s, x, -1.0, LF + 2.35, f'lamp{i}'); (v != 1) and lantern(s, x - .6, 0, LZ + 1.9, f'lampy{i}')
         # roof
