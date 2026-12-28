@@ -18,7 +18,7 @@ Three flags lie near each side, the hall lies between them.
 
 ## Fairness
 
-Six full battles after the ways had been laid down: three won by the Soviets (110 to 1, 55 to 3, 34 to 3), three by the Germans (99 to 3, 21 to 1, 43 to 2). They last ten to fifteen minutes. Kills over the last three: 625 to 569.
+Six full battles after the ways had been laid down: three won by the Soviets (110 to 1, 55 to 3, 34 to 3), three by the Germans (99 to 3, 21 to 1, 43 to 2). They last ten to fifteen minutes. Kills over the last three: 625 to 569. Twelve more were played at the very end, 24 against 24: seven to five, kills 2290 to 2091.
 
 ## What the battles showed, and what was changed
 

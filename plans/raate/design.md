@@ -18,7 +18,7 @@ Each side has two flags that lie nearer to it, and they are worth the same.
 
 ## Fairness
 
-Nine battles of eight to eleven minutes: the Finns led in five, the Soviets in three, one stood 135 to 134. Kills over all nine: 971 to 992. A flag changes hands about twice a minute.
+Nine battles of eight to eleven minutes: the Finns led in five, the Soviets in three, one stood 135 to 134. Kills over all nine: 971 to 992. Twelve more were played at the very end, 24 against 24: seven to five, kills 1996 to 2116. A flag changes hands about twice a minute.
 
 ## What the battles showed, and what was changed
 
