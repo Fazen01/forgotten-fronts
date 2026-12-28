@@ -3,6 +3,10 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hlkit import *
 from kitcity import Poly
 def lancet(c, w=1.5, a=2.5, e=6.6): return (c, w, a, e, dict(kind='G', frame='greypaint', deep=.16, sill='trimstone'))
+class Always:
+    """A heap that has lain outside the wall all along, not one that appears when the wall comes down."""
+    def __init__(o, s): o.s = s
+    def put(o, b, id, kind, mat, boxes): o.s.put(b, id, 'fixed', 'stone', boxes)
 def hl_kerk():
     """The church lies along x, the tower in the west (-x), the square in the south. One can walk in through the tower, by the south door, and through a hole a shell has made in the north wall."""
     s = town('hl_kerk'); L, W, Z, F, th = 26.0, 11.6, 8.2, .2, .55; X0, X1 = -L / 2, L / 2; out, inn = 'hlred', 'whitel'; S_ = T(X0, -W / 2); N_ = T(X1, W / 2, rz=180); cs = [2.6, 7.4, 12.2, 17.0, 21.8]
@@ -44,7 +48,7 @@ def hl_kerk():
     b = MB(); x = X0 + .15; [b.lathe([(.02, .3), (r, .8), (r, .8 + h)], 'chromep' if False else 'tinwhite', 8, M=T(x + .55, y, F + 3.9)) for y, r, h in [(k * .27, .11, 1.9 - abs(k) * .13) for k in range(-7, 8)]]; ybox(b, x, x + 1.0, -2.4, 2.4, F + 3.4, F + 4.6, 'brown', ch=.03); ybox(b, x, x + .4, -2.4, 2.4, F + 4.6, F + 6.9, 'brown'); [ybox(b, x, x + 1.05, y - .16, y + .16, F + 3.4, F + 7.1, 'brown', ch=.03) for y in (-2.4, 2.4)]; [ybox(b, x + .2, x + .5, y - .12, y + .12, F, F + 3.4, 'brown', ch=.02) for y in (-2.2, 2.2)]; s.put(b, 'urut', 'fixed', 'wood', [box(x + .5, 0, F + 5.1, .5, 2.4, 1.8), *[box(x + .35, y, F + 1.7, .15, .12, 1.7) for y in (-2.2, 2.2)]], inner=True)
     for i, x in enumerate((X0 + 6.8, X0 + 15.6)):
         b = MB(); z = F + 3.7; C = T(x, 0, z); b.tube([(x, 0, z + .5), (x, 0, Z - .05)], .018, 'iron', 5); b.lathe([(0, -.35), (.16, -.28), (.2, -.12), (.07, .0), (.1, .2), (.04, .5)], 'brass', 12, M=C); [(b.tube([(math.cos(a) * .06, math.sin(a) * .06, .05), (math.cos(a) * .45, math.sin(a) * .45, -.12), (math.cos(a) * .72, math.sin(a) * .72, .08)], .018, 'brass', 5, M=C), b.lathe([(.05, .08), (.06, .1), (.018, .12), (.018, .3), (0, .31)], 'cream', 6, M=C @ T(math.cos(a) * .72, math.sin(a) * .72, 0))) for a in np.linspace(0, 6.283, 9)[:-1]]; s.put(b, f'kruunu{i}', 'window', 'steel', [box(x, 0, z, .6, .6, .3)], ghost=True, inner=True, hp=20); s.mark('lamp', x, 0, z + .3)
-    table(s, 'alttari', X1 + 1.8, 0, F, 2.0, .9, 90, h=.95, cloth='cloth', on=(('books', 0, .1, 3),)); rubble(s, 'kasa', X1 - 5.6, W / 2 - 1.6, 4.0, 3.4, .55, (out, 'brick', 'whitel', 'planks'), F, 34, 5); rubble(s, 'kasa2', X1 - 5.6, W / 2 + 1.7, 3.6, 2.6, .5, (out, 'brick'), .0, 26, 8); return s
+    table(s, 'alttari', X1 + 1.8, 0, F, 2.0, .9, 90, h=.95, cloth='cloth', on=(('books', 0, .1, 3),)); rubble(s, 'kasa', X1 - 5.6, W / 2 - 1.6, 4.0, 3.4, .55, (out, 'brick', 'whitel', 'planks'), F, 34, 5); rubble(Always(s), 'kasa2', X1 - 5.6, W / 2 + 1.7, 3.6, 2.6, .5, (out, 'brick'), .0, 26, 8); return s
 def hl_waag():
     """Weigh house on the square: open arches below on all sides, scales between them, one room above that a stair in the open leads to."""
     s = town('hl_waag'); W, D, F, U, Z, th = 9.6, 8.8, .16, 3.9, 7.0, .42; x0, x1, y0, y1 = -W / 2 + th, W / 2 - th, -D / 2 + th, D / 2 - th; M = sides(W, D); out = 'hlred'

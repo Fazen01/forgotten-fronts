@@ -2,6 +2,10 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hlkit import *
 K, KD = 'hlkiln', 'hldark'
+class Always:
+    """A heap that lies there all along, not one that appears when something comes down."""
+    def __init__(o, s): o.s = s
+    def put(o, b, id, kind, mat, boxes): o.s.put(b, id, 'fixed', 'stone', boxes)
 def hl_uuni():
     """The kiln: two tunnels along x, joined at both ends; doors on the long sides; on top the floor of the stokers under a wide tiled roof."""
     s = town('hl_uuni'); X, Y = 18.0, 7.5; xi, yo, yi, xe = 12.6, 5.4, 2.0, 16.0; sp, cr, TOP, dh = 2.1, 3.1, 4.2, 2.08; doors = (-10.4, -5.2, 0, 5.2, 10.4); dw = .72; b = MB(); B = []; nA = 8
@@ -66,7 +70,7 @@ def hl_uuni():
     for sg in (-1, 1): n = 22; run = .28; A = T(sg * (X + .72), -sg * 7.9 + sg * .0, 0, rz=0 if sg > 0 else 180); L = n * run; flight(s, f'st{sg + 1}', A, 1.2, TOP, n, run, 1, 'planks', 'hltar'); ye = -sg * 7.9 + sg * L; b = MB(); a, e = sorted((ye, ye + sg * 1.6)); x_ = sorted((sg * X, sg * (X + 1.35))); ybox(b, *x_, a, e, TOP - .16, TOP, 'planks'); [ybox(b, sg * (X + 1.2) - .1, sg * (X + 1.2) + .1, y - .1, y + .1, 0, TOP - .16, 'hltar') for y in (a + .15, e - .15)]; s.put(b, f'taso{sg + 1}', 'fixed', 'wood', [box(sum(x_) / 2, (a + e) / 2, TOP - .08, .68, .8, .08), *[box(sg * (X + 1.2), y, TOP / 2, .1, .1, TOP / 2) for y in (a + .15, e - .15)]]); rail(s, f'rl{sg + 1}', [(sg * (X + 1.3), ye), (sg * (X + 1.3), ye + sg * 1.55), (sg * (X + .05), ye + sg * 1.55)], TOP, mat='hltar')
     nameb = MB(); hsign(nameb, 'steen', (0, -Y - .56, 3.62), 7.4, .78); ybox(nameb, -3.8, 3.8, -Y - .55, -Y, 3.18, 4.06, 'hlcream'); s.put(nameb, 'nimi', 'panel', 'wood', [box(0, -Y - .3, 3.62, 3.8, .28, .44)], hp=60)
     # coal, barrows of bricks, a wall of green bricks left in one tunnel
-    rubble(s, 'hiili', -9, 0, 5, 3.4, .8, ('kohle' if False else 'coal', 'coal'), TOP, 34, 3); rubble(s, 'hiili2', 7, -1, 4, 3, .6, ('coal', 'coal'), TOP, 24, 5); rubble(s, 'tiilet', 1.5, 3.7, 3.0, 2.2, .5, (K, K, 'hlred'), .03, 26, 7)
+    rubble(Always(s), 'hiili', -9, 0, 5, 3.4, .8, ('kohle' if False else 'coal', 'coal'), TOP, 34, 3); rubble(Always(s), 'hiili2', 7, -1, 4, 3, .6, ('coal', 'coal'), TOP, 24, 5); rubble(Always(s), 'tiilet', 1.5, 3.7, 3.0, 2.2, .5, (K, K, 'hlred'), .03, 26, 7)
     for i, (x, y, w) in enumerate(((-9.0, 4.6, 2.4), (6.8, -4.5, 2.0), (-14.6, -4.4, 1.6))): b = MB(); stackb(b, x, y, .03, w, 1.2, 1.45, i); s.put(b, f'pino{i}', 'fixed', 'brick', [box(x, y, .74, w / 2, .6, .72)])
     [(bulb(s, x, y, 2.35 if abs(x) < 12 else 2.7, id=f'l{i}')) for i, (x, y) in enumerate(((-7.8, 3.7), (7.8, 3.7), (-7.8, -3.7), (7.8, -3.7), (-14.3, 0), (14.3, 0)))]; [bulb(s, x, 0, TOP + 2.1, id=f'm{i}') for i, x in enumerate((-10, 0, 10))]; return s
 def stackb(b, x, y, z, w, d, h, seed=0, mat=K, M=None):
