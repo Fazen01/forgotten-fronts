@@ -22,7 +22,7 @@ export function rib(x: number, z: number) {
 }
 /** The bog and its islands without anything that men have made. */
 export function lie(x: number, z: number) {
-  const main = mainland(x, z), wet = noise(x / 15, z / 15, 45), r = rib(x, z); let y = 0.13 + 0.1 * noise(x / 13, z / 13, 46) + 0.05 * noise(x / 3.3, z / 3.3, 47) + (lerp(0.86, 0.96, smoothstep(-20, 20, x)) + 0.4 * smoothstep(-0.25, 0.25, noise(x / 19, z / 19, 57))) * r - 0.34 * smoothstep(0.05, 0.42, wet) * (1 - r);
+  const main = mainland(x, z), wet = noise(x / 15, z / 15, 45), r = rib(x, z); let y = 0.13 + 0.1 * noise(x / 13, z / 13, 46) + 0.05 * noise(x / 3.3, z / 3.3, 47) + (lerp(0.87, 0.95, smoothstep(-20, 20, x)) + 0.4 * smoothstep(-0.25, 0.25, noise(x / 19, z / 19, 57))) * r - 0.34 * smoothstep(0.05, 0.42, wet) * (1 - r);
   for (const i of ISLES) { const d = inland(i, x, z), k = smoothstep(-(i.soft ?? 5), i.soft ?? 5, d); if (k > 0) y = lerp(y, i.h + 0.4 * noise(x / 11, z / 11, 48) + 0.1 * noise(x / 4, z / 4, 49), k); }
   /* the ridge of sand */ { const { d, k, f } = to(CREST, x, z), h = lerp(CREST[k][2], CREST[k + 1][2], f); if (d < 24) y = Math.max(y, lerp(y, h + 0.25 * noise(x / 6, z / 6, 50), smoothstep(18.5, 2.2, d))); }
   /* the mound of the tar pit */ { const d = Math.hypot(x - PIT.x, z - PIT.z); if (d < PIT.foot + 4) { const up = lerp(PIT.high, 1.2, smoothstep(PIT.rim + 0.4, PIT.foot + 2, d)), inn = lerp(PIT.low, PIT.high, smoothstep(PIT.bowl, PIT.rim - 0.4, d)); y = Math.max(y, Math.min(up, inn) + 0.08 * noise(x / 3, z / 3, 51)); if (d < PIT.rim) y = inn; } }
@@ -50,7 +50,7 @@ export function suosaaret(): Bog {
   /* what grows on it decides what the ground is made of */
   land.each((x, z, i) => { const g = noise(x / 6, z / 6, 54), f = noise(x / 2.6, z / 2.6, 55), main = mainland(x, z), r = rib(x, z), isle = Math.max(...ISLES.map((q) => inland(q, x, z))); let s: SurfaceId;
     if (main > 0.4) s = g > 0.3 ? 5 : 7; else if (isle > 1.5) { const id = ISLES.reduce((a, b) => (inland(b, x, z) > inland(a, x, z) ? b : a)).id; s = id === 'barns' ? (g > 0.5 ? 5 : 10) : id === 'croft' ? (g > 0.25 ? 10 : 5) : id === 'tar' ? (f > 0.1 ? 7 : 6) : id === 'ridge' ? (g > 0.2 ? 5 : 7) : g > 0.1 ? 5 : 7; } else s = r > 0.45 ? (f > 0.25 ? 5 : 7) : g + 0.3 * f > 0.34 ? 5 : 10; land.surf[i] = s; });
-  /* black pools in the hollows */ land.each((x, z, i) => { if (mainland(x, z) < 0.3 && land.h[i] < POOLS + 0.1 && Math.max(...ISLES.map((q) => inland(q, x, z))) < -1) { land.tide![i] = POOLS; if (land.h[i] < POOLS - 0.05) land.surf[i] = 9; } });
+  /* black pools in the hollows */ land.each((x, z, i) => { if (mainland(x, z) < 0.3 && land.h[i] < POOLS + 0.1 && Math.max(...ISLES.map((q) => inland(q, x, z))) < -1) { land.tide![i] = POOLS; if (land.h[i] < POOLS - 0.05) land.surf[i] = 3; } });
   const tram = land.road(pt(TRAM, 1.5), { half: 1.5, soft: 2.6, grade: 0.12, surface: 6 }), road = land.road(pt(ROAD, 1.9), { half: 1.9, soft: 2.4, grade: 0.16, surface: 1 });
   line = land.brook(BROOK.map(([x, z]): Pt => [x, z, { w: 2.1, b: 2.4 }]), () => LEVEL, () => 0.6);
   /* under the duckboards the ridges of moss are trodden flat */ for (const l of BOARDS) for (let q = 0; q + 1 < l.length; q++) { const [a, b] = l[q], [c, e] = l[q + 1], n = Math.ceil(Math.hypot(c - a, e - b)); for (let k = 0; k <= n; k++) land.around(lerp(a, c, k / n), lerp(b, e, k / n), 2.6, (i, d) => { if (land.h[i] > 0.16 && land.h[i] < 1 && land.surf[i] !== 1 && land.surf[i] !== 6) land.h[i] = lerp(land.h[i], 0.16, smoothstep(2.6, 0.9, d)); }); }

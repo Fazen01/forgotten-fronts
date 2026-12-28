@@ -7,6 +7,8 @@ C = {5: (150, 168, 104), 7: (128, 134, 88), 10: (196, 186, 122), 1: (168, 138, 9
 for k in np.unique(Q): col[Q == k] = C.get(int(k), (200, 0, 200))
 col = np.stack([big(col[..., i]) for i in range(3)], -1); col = col * (1 + np.clip(HB, 0, 9)[..., None] * .035); img = col * sh[..., None]; wet = big(np.where(W_ < -50, -50, W_).astype(np.float32), Image.NEAREST) > HB; img[wet] = np.array((64, 88, 104)) * .8 + img[wet] * .2; im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); X = lambda x: (x - x0) * K; Z = lambda z: (z - z0) * K
 F = lambda k, b='': ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif%s.ttf' % b, k); line = lambda p, c, k: d.line([(X(q[0]), Z(q[1])) for q in p], fill=c, width=k, joint='curve')
+import math
+for x, z, a, b, t in P['thickets']: line([(x + a * math.cos(q) * math.cos(t) + b * math.sin(q) * math.sin(t), z - a * math.cos(q) * math.sin(t) + b * math.sin(q) * math.cos(t)) for q in [i * math.pi / 18 for i in range(37)]], (34, 74, 30), 5)
 line(P['road'], (122, 82, 46), 9); line(P['tram'], (70, 62, 56), 5); [line(q, (236, 226, 196), 3) for q in P['boards']]; [line(q, (60, 74, 84), 3) for q in P['ditches']]; [line(q, (92, 58, 36), 5) for q in P['trench']]
 SZ = {'pirtti': (13, 9), 'navetta': (27, 9), 'aitta': (8, 5), 'lato': (6.4, 5.4), 'savusauna': (7, 5), 'sauna': (6, 4), 'torppa': (8.6, 7), 'tsasouna': (10, 5), 'korsu': (8, 6.6), 'woodshed': (5, 3.6), 'kellari': (9, 4)}
 def box(x, z, a, b, yaw, c): u, v = math.cos(yaw), -math.sin(yaw); d.polygon([(X(x + p * a / 2 * u - q * b / 2 * v), Z(z + p * a / 2 * v + q * b / 2 * u)) for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill=c, outline=(20, 16, 12))
