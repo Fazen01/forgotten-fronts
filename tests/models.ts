@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { StructureModel } from '../src/render/Breakables';
 /** Every packed model, read the same way the game reads them. */
 export const models = new Map<string, StructureModel>(); /** The same things without snow, for green maps. */ export const greenModels = new Map<string, StructureModel>();
-for (const f of readdirSync('public/assets/models') as string[]) if (f.endsWith('.ffm') && !f.includes('_try') && !/^(jungle|forest|summer|hills|oasis|greatwall|clay_)/.test(f) /* plants, the Great Wall and clay, another kind of file */) { const b = readFileSync('public/assets/models/' + f); for (const [k, m] of StructureModel.read(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)) (f.endsWith('_s.ffm') ? greenModels : models).set(k, m); }
+for (const f of readdirSync('public/assets/models') as string[]) if (f.endsWith('.ffm') && !f.includes('_try') && !/^(jungle|forest|summer|hills|oasis|monsoon|greatwall|clay_)/.test(f) /* plants, the Great Wall and clay, another kind of file */) { const b = readFileSync('public/assets/models/' + f); for (const [k, m] of StructureModel.read(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)) (f.endsWith('_s.ffm') ? greenModels : models).set(k, m); }
 export interface Foot { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number }
 /** Space a model takes up, from its solid boxes. low = only what is lower than this. */
 export function foot(name: string, low = 1e9, from = models): Foot {
