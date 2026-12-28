@@ -22,7 +22,7 @@ export function rib(x: number, z: number) {
 }
 /** The bog and its islands without anything that men have made. */
 export function lie(x: number, z: number) {
-  const main = mainland(x, z), wet = noise(x / 15, z / 15, 45), r = rib(x, z); let y = 0.13 + 0.1 * noise(x / 13, z / 13, 46) + 0.05 * noise(x / 3.3, z / 3.3, 47) + 0.8 * r - 0.34 * smoothstep(0.05, 0.42, wet) * (1 - r);
+  const main = mainland(x, z), wet = noise(x / 15, z / 15, 45), r = rib(x, z); let y = 0.13 + 0.1 * noise(x / 13, z / 13, 46) + 0.05 * noise(x / 3.3, z / 3.3, 47) + (lerp(0.86, 0.96, smoothstep(-20, 20, x)) + 0.4 * smoothstep(-0.25, 0.25, noise(x / 19, z / 19, 57))) * r - 0.34 * smoothstep(0.05, 0.42, wet) * (1 - r);
   for (const i of ISLES) { const d = inland(i, x, z), k = smoothstep(-(i.soft ?? 5), i.soft ?? 5, d); if (k > 0) y = lerp(y, i.h + 0.4 * noise(x / 11, z / 11, 48) + 0.1 * noise(x / 4, z / 4, 49), k); }
   /* the ridge of sand */ { const { d, k, f } = to(CREST, x, z), h = lerp(CREST[k][2], CREST[k + 1][2], f); if (d < 24) y = Math.max(y, lerp(y, h + 0.25 * noise(x / 6, z / 6, 50), smoothstep(18.5, 2.2, d))); }
   /* the mound of the tar pit */ { const d = Math.hypot(x - PIT.x, z - PIT.z); if (d < PIT.foot + 4) { const up = lerp(PIT.high, 1.2, smoothstep(PIT.rim + 0.4, PIT.foot + 2, d)), inn = lerp(PIT.low, PIT.high, smoothstep(PIT.bowl, PIT.rim - 0.4, d)); y = Math.max(y, Math.min(up, inn) + 0.08 * noise(x / 3, z / 3, 51)); if (d < PIT.rim) y = inn; } }
