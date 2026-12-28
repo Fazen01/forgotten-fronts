@@ -120,13 +120,14 @@ def hl_sulku():
     for sg in (-1, 1):
         for y in (-8.6, 8.8): x = sg * (X + .7); z = top(y); b.lathe([(.16, 0), (.12, .1), (.1, .9), (.14, .95), (0, .98)], 'iron', 10, M=T(x, y, z)); b.tube([(x + math.cos(t) * .42, y, z + .85 + math.sin(t) * .42) for t in np.linspace(0, 6.283, 17)], .022, 'iron', 6); [b.tube([(x, y, z + .85), (x + math.cos(t) * .42, y, z + .85 + math.sin(t) * .42)], .014, 'iron', 5) for t in (0, 1.57, 3.14, 4.71)]; bx.append(box(x, y, z + .6, .2, .12, .6))
     s.put(b, 'vintturit', 'fixed', 'steel', bx); return s
+def bar_(p, q, w=.07, d=.08): L = math.dist(p, q) / 2; return mbox(along(p, q), (L, 0, 0), (L, w, d))
 def hl_terassilta():
     """One span of the road bridge over the river, 48 m: two trusses with a bent top, cross beams, a broken road between them."""
     s = Set('hl_terassilta'); L = 24.0; W = 3.6; n = 10; h = lambda x: 2.6 + 4.6 * (1 - (x / L) ** 2); xs = [-L + 2 * L * i / n for i in range(n + 1)]; m = 'rust'; b = MB(); B = []
     for sg in (-1, 1):
         y = sg * W; ybox(b, -L, L, y - .16, y + .16, -.5, -.1, m); ybox(b, -L, L, y - .24, y + .24, -.12, -.06, m)
-        for i, (a, e) in enumerate(zip(xs, xs[1:])): strut(b, (a, y, h(a)), (e, y, h(e)), .38, .34, m); strut(b, (a, y, -.3), (a, y, h(a)), .2, .24, m); (strut(b, (a, y, -.2), (e, y, h(e)), .12, .16, m) if i < n / 2 else strut(b, (a, y, h(a)), (e, y, -.2), .12, .16, m)); B.append(mbox(I4, ((a + e) / 2, y, 1.6), ((e - a) / 2 if False else .12, .15, 1.9)))
-        strut(b, (L, y, -.3), (L, y, h(L)), .2, .24, m); B.append(box(0, y, -.3, L, .2, .22)); B += [mbox(along((a, y, h(a)), (e, y, h(e))), (math.dist((a, h(a)), (e, h(e))) / 2, 0, 0), (math.dist((a, h(a)), (e, h(e))) / 2, .17, .19)) for a, e in zip(xs, xs[1:])] if True else []
+        for i, (a, e) in enumerate(zip(xs, xs[1:])): strut(b, (a, y, h(a)), (e, y, h(e)), .38, .34, m); strut(b, (a, y, -.3), (a, y, h(a)), .2, .24, m); (strut(b, (a, y, -.2), (e, y, h(e)), .12, .16, m) if i < n / 2 else strut(b, (a, y, h(a)), (e, y, -.2), .12, .16, m)); B += [box(a, y, h(a) / 2 - .15, .1, .12, h(a) / 2 + .15), bar_((a, y, -.2), (e, y, h(e))) if i < n / 2 else bar_((a, y, h(a)), (e, y, -.2))]
+        strut(b, (L, y, -.3), (L, y, h(L)), .2, .24, m); B += [box(L, y, h(L) / 2 - .15, .1, .12, h(L) / 2 + .15), box(0, y, -.3, L, .2, .22)]; B += [mbox(along((a, y, h(a)), (e, y, h(e))), (math.dist((a, h(a)), (e, h(e))) / 2, 0, 0), (math.dist((a, h(a)), (e, h(e))) / 2, .17, .19)) for a, e in zip(xs, xs[1:])] if True else []
     [strut(b, (x, -W, h(x)), (x, W, h(x)), .18, .2, m) for x in xs[2:-2]]; [strut(b, (a, -W * sg, h(a)), (e, W * sg, h(e)), .08, .1, m) for a, e in zip(xs[2:-2], xs[3:-2]) for sg in (-1, 1)]; [ybox(b, x - .12, x + .12, -W, W, -.62, -.2, m) for x in np.linspace(-L + .2, L - .2, 21)]; s.put(b, 'ristikko', 'fixed', 'steel', B)
     b = MB(); q = random.Random(2); [ybox(b, -L + .8 * i + .01, -L + .8 * (i + 1) - .01, -W + .3 + (q.uniform(0, 2.4) if 34 < i < 44 else 0), W - .3 - (q.uniform(0, 2.4) if 34 < i < 44 else 0), -.2, -.1, 'planks') for i in range(60) if not (36 < i < 42 and q.random() < .7)]; s.put(b, 'tie', 'fixed', 'wood', [box(-2.4, 0, -.15, 21.6, W - .2, .06)]); return s
 def hl_pilari():
