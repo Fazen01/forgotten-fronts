@@ -70,16 +70,17 @@ def ladder_(s, id, x, y, z0, z1, face=-1, w=.46):
     b = MB(); [b.tube([(x + k * w / 2, y, z0), (x + k * w / 2, y, z1 + 1.0)], .022, 'iron', 5) for k in (-1, 1)]; n = int((z1 + .9 - z0) / .3); [b.tube([(x - w / 2, y, z0 + .3 * (i + 1)), (x + w / 2, y, z0 + .3 * (i + 1))], .014, 'iron', 5, caps=False) for i in range(n)]; s.put(b, id + 'ladder', 'fixed', 'steel', [box(x, y, (z0 + z1 + 1.0) / 2, w / 2, .04, (z1 + 1.0 - z0) / 2)])
 WINS = [-21, -15, -9, -3, 3, 9, 15, 21]
 def cangku():
-    s = Set('cangku', ground=False); s.sky = .55; q = random.Random(37); Mw = dict(zip('seno', sides(W, D))); Mw['e'] = Mw['e'] @ T(TH, 0); Mw['o'] = Mw['o'] @ T(TH, 0); LEN = {'s': W, 'n': W, 'e': D - 2 * TH, 'o': D - 2 * TH}
+    s = Set('cangku', ground=False); s.sky = .72; q = random.Random(37); Mw = dict(zip('seno', sides(W, D))); Mw['e'] = Mw['e'] @ T(TH, 0); Mw['o'] = Mw['o'] @ T(TH, 0); LEN = {'s': W, 'n': W, 'e': D - 2 * TH, 'o': D - 2 * TH}
     U = {'s': lambda p: p + HX, 'n': lambda p: HX - p, 'e': lambda p: p + HY - TH, 'o': lambda p: HY - TH - p}
     out = lambda d: lambda c, e: [('brick', c, e)]
     # ---- floors
     b = MB(); B = []
-    floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, ZC, [(-5.4, -.6, -HY + .3, -1.2)], 'renderdark', None, .3, 1.25)
+    floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, ZC, [(-5.4, -.6, -HY + .3, -1.5)], 'renderdark', None, .3, 1.25)
+    for x, y, w, d in ((-5.55, -6.6, .3, 10.8), (-.45, -6.6, .3, 10.8), (-3.0, -1.35, 5.4, .3)): b.box((x, y, -4.15), (w, d, 2.1), 'ashlar', ch=0); B.append(box(x, y, -4.15, w / 2, d / 2, 1.05))  # walls of the boat basin down to its bed
     floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, ZH, HOLES[ZH], lambda x, y: 'concrete', 'whitel'); floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, Z1, HOLES[Z1], 'floor', 'whitel'); s.put(b, 'f', 'fixed', 'concrete', B)
-    b = MB(); B = []; floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, Z2, HOLES[Z2], 'palod2', 'palow'); s.put(b, 'f2', 'fixed', 'concrete', B)
+    b = MB(); B = []; floor_(b, B, -HX + .4, HX - .4, -HY + .4, HY - .4, Z2, HOLES[Z2], 'soot', 'greyl'); s.put(b, 'f2', 'fixed', 'concrete', B)
     # roof: whole up to x = 9, broken away in the north-east corner
-    b = MB(); B = []; floor_(b, B, -HX + .4, 9.0, -HY + .4, HY - .4, ZR, HOLES[ZR], 'renderdark', 'palow'); edge0 = raggededge(4.4, 1.15, 5, 6.2); edge = lambda x: min(edge0(x), 3.55 + max(0, abs(x - 15.2) - 1.9) * 2.2); edge.broken = True;  # it hangs from the slab where the slope begins
+    b = MB(); B = []; floor_(b, B, -HX + .4, 9.0, -HY + .4, HY - .4, ZR, HOLES[ZR], 'renderdark', 'soot'); edge0 = raggededge(4.4, 1.15, 5, 6.2); edge = lambda x: min(edge0(x), 3.55 + max(0, abs(x - 15.2) - 1.9) * 2.2); edge.broken = True;  # it hangs from the slab where the slope begins
     slab_(b, B, 9.0, HX - .4, line(-HY + .4), edge, ZR, q, 'renderdark', 1.0, False, SL)
     for k in range(26): x = 9.3 + k * .54; y = edge(x); l = q.uniform(.3, 1.3); b.tube([(x, y - .1, ZR - .16), (x + q.uniform(-.08, .08), y + l * .5, ZR - .18 - l * .1), (x + q.uniform(-.2, .2), y + l, ZR - .2 - l * q.uniform(.25, .8))], .012, 'rust', 4, caps=False)
     v = [(9.0, edge(9.0), ZR - SL), (9.0, HY - .4, ZR - SL), (9.0, HY - .4, ZR), (9.0, edge(9.0), ZR)]; b.add(v, [(0, 1, 2, 3)], [[(p[1], p[2]) for p in v]], 'concrete'); s.put(b, 'f3', 'fixed', 'concrete', B)
@@ -138,7 +139,7 @@ def cangku():
     # ---- stairs
     b = MB(); B = []; steps(b, B, -23.45, -21.5, -3.2, 3.61, ZH, Z1, 24); steps(b, B, 21.5, 23.45, 3.0, -2.71, Z1, Z2, 20); steps(b, B, -23.45, -21.5, 3.0, -2.71, Z2, ZR, 20); steps(b, B, 20.55, 22.5, -3.0, 2.41, ZC, ZH, 19); s.put(b, 'st', 'fixed', 'concrete', B)
     r = 1.0; railing(s, 'r1', [[(-21.45, -2.9, ZH + .2), (-21.45, 3.4, Z1)], [(-21.25, 3.5, Z1), (-21.25, -1.25, Z1), (-23.4, -1.25, Z1)], [(21.45, 2.7, Z1 + .2), (21.45, -2.5, Z2)], [(21.25, -2.6, Z2), (21.25, 1.65, Z2), (23.4, 1.65, Z2)], [(-21.45, 2.7, Z2 + .2), (-21.45, -2.5, ZR)], [(22.65, -1.45, ZH), (20.35, -1.45, ZH), (20.35, 2.3, ZH)], [(20.5, -2.7, ZC + .2), (20.5, 2.2, ZH)]])
-    w = WELL; ring = lambda z: [(w[0] - .1, w[2] - .1, z), (w[1] + .1, w[2] - .1, z), (w[1] + .1, w[3] + .1, z), (w[0] - .1, w[3] + .1, z), (w[0] - .1, w[2] - .1, z)]; railing(s, 'r2', [ring(Z1)]); railing(s, 'r3', [ring(Z2)[2:5], [(w[0] - .1, w[2] - .1, Z2), (1.0, w[2] - .1, Z2)]]); railing(s, 'r4', [[(4.3, -11.0, Z1), (4.3, -7.0, Z1), (11.6, -7.0, Z1)]]); railing(s, 'r5', [[(-5.5, -1.1, ZC), (-.5, -1.1, ZC), (-.5, -5.0, ZC)], [(-5.5, -1.1, ZC), (-5.5, -9.0, ZC)]])
+    w = WELL; ring = lambda z: [(w[0] - .1, w[2] - .1, z), (w[1] + .1, w[2] - .1, z), (w[1] + .1, w[3] + .1, z), (w[0] - .1, w[3] + .1, z), (w[0] - .1, w[2] - .1, z)]; railing(s, 'r2', [ring(Z1)]); railing(s, 'r3', [ring(Z2)[2:5], [(w[0] - .1, w[2] - .1, Z2), (1.0, w[2] - .1, Z2)]]); railing(s, 'r4', [[(4.3, -11.0, Z1), (4.3, -7.0, Z1), (11.6, -7.0, Z1)]]); railing(s, 'r5', [[(-1.7, -1.4, ZC), (-.5, -1.4, ZC), (-.5, -5.0, ZC)], [(-4.3, -1.4, ZC), (-5.5, -1.4, ZC), (-5.5, -9.0, ZC)]])
     # ---- hoist: hatches one above the other, a ladder through all of them
     [ladder_(s, f'l{i}', -9.0, 9.62, a, e) for i, (a, e) in enumerate(((ZC, ZH), (ZH, Z1), (Z1, Z2), (Z2, ZR)))]
     # ---- house over the stair on the roof, hut of the hoist
@@ -163,7 +164,7 @@ def cangku():
     for x in (-12, 12): wallh(b, B, T(x + .15, -HY + TH, rz=90), D - 2 * TH, ZC, ZH - SL, [(2.0, 4.4, ZC, ZC + 2.3), (14.6, 17.0, ZC, ZC + 2.3)], two('renderdark', 'whitel', ZC + 1.1), two('renderdark', 'whitel', ZC + 1.1), .3, 1.4, 'brick')
     s.put(b, 'kw', 'fixed', 'brick', B)
     # ---- light
-    [bulb(s, x, y, z + 2.95, f'lamp{i}') for i, (x, y, z) in enumerate(((-15, 3, ZH), (-15, -9, ZH), (-13.5, 9, ZH), (15, 9, ZH), (3, -4, ZH), (15, -3, ZH)))]; [bulb(s, x, y, Z1 + 2.55, f'lampy{i}') for i, (x, y) in enumerate(((-19, 9), (-9, -3), (10, 8), (19, -4)))]; [bulb(s, x, y, ZC + 2.55, f'lampk{i}') for i, (x, y) in enumerate(((-20, 7), (-17, -3), (-7.5, 3), (3.5, -4), (9, -9), (18.5, 3), (17, -8)))]; bulb(s, -19.6, 1, Z2 + 2.5, 'lampz')
+    [bulb(s, x, y, z + 2.95, f'lamp{i}') for i, (x, y, z) in enumerate(((-15, 3, ZH), (-15, -9, ZH), (-13.5, 9, ZH), (15, 9, ZH), (3, -4, ZH), (15, -3, ZH), (-3, 9, ZH), (3, 9, ZH), (-9, -3, ZH), (21, 3.5, ZH), (-3, -9, ZH), (9, 3, ZH)))]; [bulb(s, x, y, Z1 + 2.55, f'lampy{i}') for i, (x, y) in enumerate(((-19, 9), (-9, -3), (10, 8), (19, -4), (-15, -9), (-3, 9), (9, 3), (3, -4), (15, -9), (19, 5)))]; [bulb(s, x, y, ZC + 2.55, f'lampk{i}') for i, (x, y) in enumerate(((-20, 7), (-17, -3), (-7.5, 3), (3.5, -4), (9, -9), (18.5, 3), (17, -8)))]; [bulb(s, x, y, Z2 + 2.5, f'lampz{i}') for i, (x, y) in enumerate(((-19.6, 1), (-9, -9), (3, 9), (9, -3), (-15, 8.5)))]
     s.smoke = soot; return s
 def soot(p, n):
     """How black the burnt storey is there: worst near the broken corner, over the windows and under the ceiling."""
