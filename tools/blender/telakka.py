@@ -231,7 +231,7 @@ def keelplate(b, B, X0, X1):
     for i in range(n):
         a, e = X0 + (X1 - X0) * i / n, X0 + (X1 - X0) * (i + 1) / n; wa, we = beam(a, 0), beam(e, 0)
         if max(wa, we) < .1: continue
-        b.add([(a, -wa, 0), (e, -we, 0), (e, we, 0), (a, wa, 0)], [(3, 2, 1, 0)], [[(a, wa), (e, we), (e, -we), (a, -wa)]], 'laivap'); m = max(wa, we) if i % 2 == 0 or True else 0; B.append(box((a + e) / 2, 0, .1, (e - a) / 2, (wa + we) / 2, .1))
+        b.add([(a, -wa, 0), (e, -we, 0), (e, we, 0), (a, wa, 0)], [(3, 2, 1, 0)], [[(a, wa), (e, we), (e, -we), (a, -wa)]], 'laivap'); B.append(box((a + e) / 2, 0, .2, (e - a) / 2, (wa + we) / 2, .2)); w2 = (beam(a, .55) + beam(e, .55)) / 2; B.append(box((a + e) / 2, 0, .74, (e - a) / 2, w2, .34))  # solid up to the floor of the holds: nobody crawls about in there
 def deckof(s, b, B, X0, X1, z, holes, mat='laivah', w=None):
     """Deck between the sides with holes (X0, X1, y0, y1)."""
     W = w or (lambda X: max(.0, beam(X, z) - .03)); xs = sorted({X0 + (X1 - X0) * i / max(1, round((X1 - X0) / 2.2)) for i in range(max(1, round((X1 - X0) / 2.2)) + 1)} | {h[k] for h in holes for k in (0, 1) if X0 < h[k] < X1})
@@ -396,16 +396,18 @@ def tk_sukellusvene():
         with s.at(M @ T(-.74, 0, 0, rz=90), f'ps{g}'): rail(s, '', [(.6, 0), (D_ - .6, 0)], .02, .9, hp=40)
     return s
 def tk_ponttoni():
-    """Pontoon bridge across the flooded dock: rafts on iron tanks, 23 m along y, with a ramp up to the quay at both ends. Origin: middle of the dock, sea level."""
+    """Pontoon bridge across the flooded dock: rafts on iron tanks, 23 m along y, with a ramp as wide as itself up to the quay at both ends. Origin: middle of the dock, sea level."""
     s = Set('tk_ponttoni'); s.ground = False; b = MB(); B = []; W, Z = 2.3, .62
     for k in range(5): y = -6 + k * 3.0; [b.tube([(sx * 1.25 - .9, y, -.02), (sx * 1.25 + .9, y, -.02)], .56, 'rust', 12) for sx in (-1, 1)]
     for x in (-1.7, -.6, .6, 1.7): ybox(b, x - .09, x + .09, -7.3, 7.3, Z - .22, Z - .05, 'oldcut')
     n = 56; q = random.Random(5); [b.box((0, -7.3 + (i + .5) * 14.6 / n, Z - .025), (2 * W + q.uniform(-.08, .08), 14.6 / n - .02, .05), 'planks', grain=0) for i in range(n)]; B.append(box(0, 0, Z - .3, W, 7.35, .3)); s.put(b, 'raft', 'fixed', 'wood', B)
     for g in (-1, 1):
-        L = 5.0; dz = Q - Z + .04; D_ = math.hypot(L, dz); an = math.degrees(math.atan2(dz, L)); M = T(0, g * 7.1, Z + .01, rz=0 if g > 0 else 180) @ T(rx=an); b = MB(); [b.box((-.88 + k * .352, D_ / 2, 0), (.33, D_, .06), 'planks', M=M, grain=1) for k in range(6)]; [b.box((0, .25 + k * .5, .045), (2.0, .05, .035), 'oldcut', M=M) for k in range(10)]; o = B2(); o.b = b; ya, ye = g * 7.36, g * (7.1 + L)  # a crib of timber fills the space below: nobody swims in under it
-        for x in (-1.0, 1.0): face(b, [(x, ya, -1.7), (x, ye, -1.7), (x, ye, Q - .06), (x, ya, Z - .02)], 'oldcut', (x, 0, 0), 1.3); [ybox(b, x - .07, x + .07, min(y, y + g * .14), max(y, y + g * .14), -1.7, Z + (Q - Z) * (abs(y) - 7.1) / L - .02, 'creosote') for y in (g * 8.4, g * 10.0, g * 11.6)]
-        under(o, ya, Z, ye, Q, -1.02, 1.02, -1.9, False, 6); s.put(b, f'ramp{g}', 'fixed', 'wood', [mbox(M, (0, D_ / 2, -.05), (1.05, D_ / 2 + .12, .08))] + o.B)
+        L = 5.0; dz = Q - Z + .04; D_ = math.hypot(L, dz); an = math.degrees(math.atan2(dz, L)); M = T(0, g * 7.1, Z + .01, rz=0 if g > 0 else 180) @ T(rx=an); b = MB(); [b.box((-2.112 + k * .352, D_ / 2, 0), (.33, D_, .06), 'planks', M=M, grain=1) for k in range(13)]; [b.box((0, .25 + k * .5, .045), (4.4, .05, .035), 'oldcut', M=M) for k in range(10)]; o = B2(); o.b = b; ya, ye = g * 7.36, g * (7.1 + L)  # a crib of timber fills the space below: nobody swims in under it
+        for x in (-2.24, 2.24): face(b, [(x, ya, -1.7), (x, ye, -1.7), (x, ye, Q - .06), (x, ya, Z - .02)], 'oldcut', (x, 0, 0), 1.3); [ybox(b, x - .07, x + .07, min(y, y + g * .14), max(y, y + g * .14), -1.7, Z + (Q - Z) * (abs(y) - 7.1) / L - .02, 'creosote') for y in (g * 8.4, g * 10.0, g * 11.6)]
+        under(o, ya, Z, ye, Q, -2.26, 2.26, -1.9, False, 6); s.put(b, f'ramp{g}', 'fixed', 'wood', [mbox(M, (0, D_ / 2, -.05), (2.29, D_ / 2 + .12, .08))] + o.B)
     for i, (x, y, w, d, h) in enumerate(((-1.4, -3.6, 1.2, 1.5, 1.0), (1.5, .4, 1.1, 1.6, 1.15), (-1.5, 4.0, 1.1, 1.2, .95))): b = MB(); crate_(b, x, y, Z, w, d, h, i); s.put(b, f'cr{i}', 'fixed', 'wood', [box(x, y, Z + h / 2, w / 2, d / 2, h / 2)])
+    # on one side a landing of boards slopes down into the water: whoever fell in climbs out here
+    X, L, y0, an = W - .04, 3.1, -4.2, 35.5; D_ = L / math.cos(math.radians(an)); M = T(X, y0, Z - .02) @ T(ry=an); b = MB(); [b.box((D_ / 2, -1.19 + k * .34, 0), (D_, .32, .06), 'planks', M=M, grain=0) for k in range(8)]; [b.box((.3 + k * .46, 0, .045), (.05, 2.6, .035), 'oldcut', M=M) for k in range(8)]; [b.box((D_ / 2, y, -.1), (D_, .12, .16), 'creosote', M=M) for y in (-1.1, 1.1)]; s.put(b, 'landing', 'fixed', 'wood', [mbox(M, (D_ / 2, 0, -.05), (D_ / 2 + .06, 1.36, .08))])
     return s
 def tk_lotja():
     """Iron lighter made fast beside a pontoon: flat deck, upright sides, an open hold with crates to climb out over. 14.6 m along y like the pontoon. Origin: sea level."""

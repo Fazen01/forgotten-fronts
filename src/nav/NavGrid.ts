@@ -1,7 +1,7 @@
 import { clamp, type V3 } from '../core/math';
 import { Layer, SOLID, type Physics } from '../physics/Physics';
 import { SURFACE, type Heightfield } from '../physics/Heightfield';
-import { RADIUS } from '../physics/Character';
+import { RADIUS, SWIM } from '../physics/Character';
 import type { Region } from '../physics/Destruction';
 import type { Ladder } from '../physics/Ladder';
 import type { Den } from '../battle/Dens';
@@ -67,11 +67,13 @@ export class NavGrid {
   private measure(ph: Physics, i: number, touched: boolean, doors = true) {
     const t = this.t, x = this.x(i), z = this.z(i); let y = t.height(x, z); this.floor[i] = y; this.shift[i] = 0; if (!t.inside(x, z, this.margin) || this.shut?.[i]) { this.cost[i] = 0; return; } const ny = t.normal(x, z).y; let c = this.going(x, z) * (1 + (1 - ny) * 7); let ok = ny > 0.62 && c > 0;
     if (touched) { const up = t.water ? Math.max(1.4, t.level(x, z) - y + (t.top || t.swim ? 2.9 : 1.5)) : 1.4 /* over water: look for a bridge, in a town as high as the quays, on the island as high as the banks */, h0 = ph.cast({ x, y: y + up, z }, { x: 0, y: -1, z: 0 }, up + 0.2, SOLID & ~Layer.Vehicle), h1 = ph.cast({ x: x + 0.11, y: y + up, z: z + 0.09 }, { x: 0, y: -1, z: 0 }, up + 0.2, SOLID & ~Layer.Vehicle), h = h1 && h1.point.y > (h0?.point.y ?? -1e9) && h1.point.y < y + up - 0.7 && h1.dist > 0.02 && h1.normal.y > 0.7 ? h1 : h0; /* the second ray keeps narrow gaps between boards and steps from counting as holes */ if (h && h.point.y > y + 0.02) { if (h.dist < 0.02 || h.normal.y < 0.7) ok = false; else { y = this.floor[i] = h.point.y; c = 1; ok = true; } } if (ok && !this.room(ph, x, y, z, 0.045)) ok = false; if (!ok && doors) { const k = this.doorway(ph, x, z, y); if (k) { this.shift[i] = k; c = 1.2; ok = true; } } if (ok && this.buried?.(x, y + 1, z)) ok = false; }
+    if (ok && t.sea && y < t.level(x, z) - SWIM - 0.1) { /* out of his depth: he swims over what lies below */ y = this.floor[i] = t.level(x, z) - SWIM; c = 9; if (touched && !this.room(ph, x, y, z, 0.045)) ok = false; }
     this.cost[i] = ok ? clamp(Math.round(c * 16), 16, 255) : 0;
   }
   /** The same for a floor above the ground: it is looked for where the map says it is. */
   private measureUp(ph: Physics, e: number) {
     const x = this.x(e), z = this.z(e), w = this.want[e - this.ground], g = this.under[e - this.ground], ray = (a: number, b: number) => ph.cast({ x: x + a, y: w + 1.4, z: z + b }, { x: 0, y: -1, z: 0 }, 2.3, SOLID & ~Layer.Vehicle); let h = ray(0, 0); /* the front of a step is steep, the step beside it is not */ if (h && h.normal.y <= 0.7) for (const [a, b] of [[0.16, 0], [-0.16, 0], [0, 0.16], [0, -0.16]]) { const q = ray(a, b); if (q && q.dist > 0.02 && q.normal.y > 0.7 && Math.abs(q.point.y - h.point.y) < 0.3) { h = q; break; } } this.shift[e] = 0; this.floor[e] = w; let ok = this.t.inside(x, z, this.margin) && !!h && h.dist > 0.02 && h.normal.y > 0.7, c = 1; if (h && ok) { this.floor[e] = h.point.y; c += Math.max(0, 0.86 - h.normal.y) * 14; /* steep rubble: rather go round it */ ok = this.room(ph, x, h.point.y, z, 0.045); }
+    if (this.t.sea && this.t.level(x, z) - this.floor[e] > SWIM + 0.1) { /* nobody walks about under water */ this.cost[e] = 0; return; }
     if (!ok && h) { const k = this.doorway(ph, x, z, w, w); if (k) { this.shift[e] = k; c = 1.2; ok = true; } } /* the same floor was already found from the ground */ if (ok && this.cost[g] && Math.abs(this.floor[g] - this.floor[e]) < 1.2) ok = false; this.cost[e] = ok ? Math.round(c * 16) : 0;
   }
   /** Can someone stand here? Anything low enough to step over (42 cm) does not count. */

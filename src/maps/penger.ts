@@ -14,6 +14,7 @@ export const FLAGS: Post[] = [
   { id: 'farm', name: 'The White Farm', x: -72, z: -62, side: 'us' }, { id: 'saw', name: 'The Sawmill', x: -50, z: 57, side: 'none' },
   { id: 'halt', name: 'The Halt', x: 2.5, z: -7.6, side: 'none', y: TOP, low: 4.5, r: 15 },
   { id: 'mill', name: 'The Water Mill', x: 54, z: -56, side: 'none' }, { id: 'hunt', name: 'The Hunting Lodge', x: 70, z: 60, side: 'de' },
+  { id: 'chapel', name: 'The Chapel', x: 7.5, z: -95, side: 'none', r: 15 },
 ];
 // ------------------------------------------------------------------ ways on the ground
 const G0 = 0.02;
@@ -29,7 +30,7 @@ export const TRAILS: [number, ...P2[]][] = [
   /* up its sides */ [4, [-46, -28], [-50, -14], [-60, -9], [-69, -5.4], [-72, 0]], [4, [50, -26], [56, -14], [66, -9], [75, -5.4], [78, 0]], [4, [-84, 22], [-77, 13], [-66, 9], [-58, 5.4], [-55, 0]], [4, [84, 22], [81, 13], [71, 9], [62, 5.4], [60, 0]], [4, [10, 31], [10.1, 17]],
   /* along the top */ [5, [-140, 3], [-110, 2.6], [-86, 2.8], [-60, 2.8], [-40, 2.8], [-24, 2.8]], [5, [140, -3], [112, -2.6], [86, -2.8], [70, -2.6], [62, -2.6]],
   /* on the fields */ [4, [-60, -76], [-34, -88], [-10, -98], [4, -100], [26, -92], [40, -80], [47, -66]], [3, [0, -66], [2, -84], [4, -98]], [3, [-118, -36], [-108, -62], [-94, -78], [-78, -88], [-60, -86], [-34, -88]], [3, [118, -36], [110, -62], [96, -80], [80, -74], [66, -62]], [3, [-96, -48], [-84, -34], [-62, -30], [-44, -30]], [3, [98, -42], [84, -28], [62, -30], [43, -30]],
-  /* through the forest */ [4, [0, 31], [4, 52], [2, 72], [4, 92], [2, 112]], [4, [-44, 66], [-34, 76], [-14, 80], [4, 80], [28, 74], [52, 68]], [3, [-118, 36], [-110, 62], [-96, 82], [-74, 94], [-44, 98], [-18, 102], [4, 98], [28, 100], [54, 96], [76, 88], [98, 78], [112, 58], [118, 36]], [3, [-40, 38], [-30, 56], [-14, 80]], [3, [44, 42], [32, 58], [28, 74]],
+  /* through the forest */ [4, [0, 31], [4, 52], [2, 72], [4, 86], [2, 100]], [4, [-44, 66], [-34, 76], [-14, 80], [4, 80], [28, 74], [52, 68]], [3, [-118, 36], [-110, 60], [-96, 76], [-74, 84], [-44, 87], [-18, 89], [4, 86], [28, 88], [54, 87], [76, 82], [98, 72], [112, 56], [118, 36]], [3, [-40, 38], [-30, 56], [-14, 80]], [3, [44, 42], [32, 58], [28, 74]],
 ];
 /** The mill stream comes from the pond, runs through the breach and past the sawmill. */
 const STREAM_N: Pt[] = [[69, -80, { w: 2.4, b: 3 }], [68, -68, { w: 1.7, b: 2.5 }], [66, -54, { w: 1.7, b: 2.5 }], [58, -38, { w: 1.7, b: 3 }], [49, -22, { w: 1.8, b: 3 }], [45, -8, { w: 1.8, b: 3 }], [44.6, 2, { w: 1.8, b: 3 }]];
@@ -49,7 +50,7 @@ export const HOUSES: House[] = [
   /* the sawmill */ ['saegewerk', -60, 65, 0, -1, 8], ['sawmill', -37, 57, -1, 0.1, 8], ['woodshed', -67, 51, 1, 0.2, 3],
   /* the hunting lodge */ ['forsthaus', 78, 66, -1, -0.2, 7], ['woodshed', 80, 54, -1, 0.3, 3], ['unterstand', 58, 72, 0.3, -1, 5], ['unterstand', 92, 60, -1, -0.4, 5], ['unterstand', 54, 52, -1, -0.2, 5],
   /* the chapel on the hill */ ['pe_kappeli', 4, -106, 0, 1, 8],
-  /* lonely ones */ ['cabin', -34, 96, 1, -0.4, 6], ['cabin', 104, 84, -1, -0.3, 6],
+  /* lonely ones */ ['cabin', -34, 93, 1, -0.4, 6], ['cabin', 104, 80, -1, -0.3, 6],
 ];
 /** German trenches round the hunting lodge, with open ends. */
 export const TRENCHES: P2[][] = [[[46, 60], [50, 64], [48, 70], [53, 77], [60, 80], [68, 78]], [[60, 40], [66, 37.5], [72, 40], [78, 38], [86, 40]]];
@@ -67,7 +68,7 @@ export function penger(): MapData {
   if (made) return made; const land = new Land(SIZE), r = new Rng(1945), things = new Things(land, r), T = things.add.bind(things), F = Things.face, put = things.put.bind(things);
   // ---- the valley, its stream, the pond
   land.each((x, z, i) => { land.h[i] = bare(x, z); }); land.lake(POND, ICE.pond, 7); land.river(STREAM_N, ICE.n); land.river(STREAM_S, ICE.s); land.gully(LANE, 1.95, 2.6, 3.4);
-  for (const [, x, z, , , q] of HOUSES) land.pad(x, z, q, 0, 0.7); for (const b of Object.values(BASES)) land.pad(b.x, b.z, 15, 0, 0.6); for (const f of FLAGS) if (f.id !== 'halt') land.pad(f.x, f.z, 8, 0, 0.8);
+  land.pad(8, -93.5, 4, 0, 0.7); for (const [, x, z, , , q] of HOUSES) land.pad(x, z, q, 0, 0.7); for (const b of Object.values(BASES)) land.pad(b.x, b.z, 15, 0, 0.6); for (const f of FLAGS) if (f.id !== 'halt' && f.id !== 'chapel') land.pad(f.x, f.z, 8, 0, 0.8);
   const roads = {} as Record<RoadName, Mark[]>; roads.north = land.road(ROADS.north, { half: 2.1, banks: 0.35, grade: 0.17, soft: 4, clear: 2.2, surface: 1 }); roads.south = land.road(ROADS.south, { half: 2.1, banks: 0.3, grade: 0.17, soft: 4, clear: 2.2, surface: 1 }); roads.cross = land.road(ROADS.cross, { half: 1.9, banks: 0.2, grade: 0.12, soft: 3, clear: 2, surface: 1 }); roads.ramp = land.road(ROADS.ramp, { half: 1.9, grade: 0.24, soft: 3, clear: 2, surface: 1 });
   for (const c of CRATERS) land.crater(...c); land.soften(); for (const d of DRIFTS) land.bump(...d);
   // ---- the bank
@@ -90,6 +91,8 @@ export function penger(): MapData {
   for (const [n, x, z, a, b] of HOUSES) T(n, ...snug(n, x, z, F(a, b)), F(a, b));
   const wall = (pts: [number, number][], along: number) => pts.forEach(([x, z]) => T('pe_muuri', x, z, along));
   /* walls across the fields */ wall(ROW(-49, -25, -31), Math.PI / 2); wall(ROW(-50, -30, 33), Math.PI / 2); wall([[-20, -57], [-16, -57], [-12, -57], [10, -55], [14, -54.5]], 0); wall([[-60, -36], [-56, -36], [-52, -36]], 0); wall([[46, -40], [50, -38.5], [54, -37]], 0.35); wall(ROW(-96, -84, -46), Math.PI / 2); wall(ROW(-98, -82, 46), Math.PI / 2);
+  /* round the churchyard, open in front and at its corners */ wall([[-11, -84.6], [-7, -84], [17, -84], [21, -84.6]], 0); wall(ROW(-101, -93, -16), Math.PI / 2); wall(ROW(-101, -93, 27), Math.PI / 2);
+  /* the graves: two rows to the left of the path to the door, two to the right */ for (const [i, x] of [-9.4, -6.8, -4.1, -1.6, 13.2, 15.9, 18.5].entries()) for (const [j, z] of [-98.4, -91.2].entries()) if ((i + j * 3) % 5 !== 3) T(['grave_stone', 'grave_iron', 'grave_stone', 'grave_wood'][(i + j * 2) % 4], x + 0.5 * ((i * 7 + j * 3) % 3) - 0.5, z + 0.35 * ((i * 5 + j) % 3), 0.05 * ((i * 3 + j) % 3) - 0.05);
   /* round the farm yard */ wall([[-66, -48], [-70, -48], [-88, -58], [-92, -56]], 0); wall(ROW(-94, -86, -56), Math.PI / 2);
   put('haystack', [[-24, -36, 0], [-21.6, -37.4, 1], [24, -48, 0.4], [26.4, -46.6, 1.4], [35.6, -44, 0], [-52, -44, 1], [-40, -52, 0.6], [-74, -92, 0], [44, -86, 1], [-18, -92, 0], [22, -88, 1.2]]); put('hayrack', [[-14, -30, 0.2], [24, -36, 1.4], [-60, -90, 0.3], [32, -72, 0.6]]); put('well', [[-73, -72, 0.4], [50, -52, 1.8]]); put('sleigh', [[-68, -68, 0.5], [49, -62, 1.2]]); put('woodpile', [[-92, -78, 1.5], [52, -77, 0.2], [84, 72, 1.2]]);
   put('pe_sakit', [[-76, -54, 0.1], [-64, -57, 1.4], [-80, -60, 0.4], [48, -48.6, -0.2], [62, -48, 0.6], [45, -50.4, 0.7], [-28, -66, 1.2], [22, -57.6, 0.3], [2, -92, 0.1], [-10, -94, 0.4], [16, -92, -0.4], [-52, 48, 0.1], [-46, 65, 0.4], [64, 52, 0.4], [74, 56, 1.4], [66, 68, 0.2], [-6, 37, 0.2], [8, 37, -0.2], [4, 76, 0.1]]);
@@ -127,7 +130,8 @@ export const WAYS: Way[] = [
   /* the halt: along the rails, up the road, up the steps, through the passage, out of the breach */
   ['halt', 1.1, [-90, 2.8, TOP], [-40, 2.8, TOP], [-24, -5, TOP]], ['halt', 1.1, [90, -2.8, TOP], [62, -2.6, TOP], [45, 0], [28, 3, TOP]], ['halt', 1.2, [20, -62], [19, -40], [19, -20, TOP]], ['halt', 1.2, [10, 31], [10.1, 17], [10.1, 4, TOP]], ['halt', 1.1, [0, -40], [0, -18, 0.02], [6, -4.1, 0.9], [16, -4.1, TOP]], ['halt', 1.1, [0, 30], [0, 2, 0.02], [0, -10, 0.02], [-6, -12.4, 0.02], [-21, -12.4, TOP]],
   /* the farm */ ['farm', 1.1, [-84, 26], [-84, 0, 0.02], [-84, -36]], ['farm', 1.1, [-44, 24], [-44, 0, 0.02], [-44, -30], [-56, -48]], ['farm', 1.1, [0, -66], [-30, -66], [-54, -56]], ['farm', 1, [0, -98], [-34, -88], [-60, -80]], ['farm', 1, [-60, 2.8, TOP], [-69, -5, TOP], [-52, -14], [-58, -44]],
-  /* the sawmill */ ['saw', 1.1, [-84, -30], [-84, 0, 0.02], [-82, 28], [-62, 48]], ['saw', 1.1, [-44, -26], [-44, 0, 0.02], [-43, 36], [-47, 46]], ['saw', 1.1, [4, 80], [-34, 76], [-44, 66]], ['saw', 1, [0, 31], [-34, 37], [-44, 48]], ['saw', 1, [-18, 102], [-60, 97], [-70, 72], [-66, 58]],
+  /* the chapel: from the farm and from the mill along the foot of the hill, straight up from the lane, round behind it */ ['chapel', 1.2, [-56, -78], [-34, -88], [-14, -97]], ['chapel', 1.2, [47, -66], [40, -80], [26, -92]], ['chapel', 1.1, [0, -66], [2, -82]], ['chapel', 1, [-92, -78], [-60, -87], [-24, -108], [-6, -110]], ['chapel', 1, [96, -80], [54, -108], [22, -108]],
+  /* the sawmill */ ['saw', 1.1, [-84, -30], [-84, 0, 0.02], [-82, 28], [-62, 48]], ['saw', 1.1, [-44, -26], [-44, 0, 0.02], [-43, 36], [-47, 46]], ['saw', 1.1, [4, 80], [-34, 76], [-44, 66]], ['saw', 1, [0, 31], [-34, 37], [-44, 48]], ['saw', 1, [-18, 89], [-60, 86], [-70, 72], [-66, 58]],
   /* the water mill */ ['mill', 1.1, [84, 26], [84, 0, 0.02], [84, -28], [66, -46]], ['mill', 1.1, [44, 24], [45, 0], [41, -34], [48, -46]], ['mill', 1.1, [0, -66], [30, -57], [46, -50]], ['mill', 1, [4, -98], [40, -80], [47, -66]], ['mill', 1, [78, 0, TOP], [75, -5, TOP], [57, -14], [56, -40]],
-  /* the hunting lodge */ ['hunt', 1.1, [84, -30], [84, 0, 0.02], [84, 28], [78, 48]], ['hunt', 1.1, [44, -26], [45, 0], [40, 28], [52, 44]], ['hunt', 1.1, [4, 80], [28, 74], [52, 68]], ['hunt', 1, [0, 31], [44, 42], [58, 50]], ['hunt', 1, [28, 100], [76, 88], [74, 74]],
+  /* the hunting lodge */ ['hunt', 1.1, [84, -30], [84, 0, 0.02], [84, 28], [78, 48]], ['hunt', 1.1, [44, -26], [45, 0], [40, 28], [52, 44]], ['hunt', 1.1, [4, 80], [28, 74], [52, 68]], ['hunt', 1, [0, 31], [44, 42], [58, 50]], ['hunt', 1, [28, 88], [76, 82], [74, 74]],
 ];

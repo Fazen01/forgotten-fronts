@@ -1,6 +1,6 @@
 # The Railway Bank (`penger`)
 
-Ardennes, January 1945. United States (west) against Germany (east). **Made for 18 on each side**, 5 flags.
+Ardennes, January 1945. United States (west) against Germany (east). **Made for 18 on each side**, 6 flags.
 
 ![Plan](plan.png)
 
@@ -28,17 +28,18 @@ On nearly every map the big obstacle lies **across** the way: a river, a ridge, 
 | **C. A net of ravines under a high plain.** | Hidden ways everywhere. | Too much like the Marble Mountain: fighting above and below in the same place. |
 | **D. A bank that runs lengthwise.** **Chosen.** | Two very different halves on one small map, surprise from the side everywhere, a clear landmark that always tells one where one is. | The two halves could fall apart into two small maps. So there are five ways through, one of them wide, and the middle flag lies on the bank itself. |
 
-## The five flags, each its own kind of fight
+## The six flags, each its own kind of fight
 
 | Flag | What it is | How one fights there |
 |---|---|---|
 | **The White Farm** (north-west, home of the Americans) | Two farmhouses and a barn round a yard, walls of field stones | From windows over the open fields; long views |
 | **The Water Mill** (north, towards the east) | A mill by its stream and a house beside the road | A strong stone house that looks along the fields; the breach in the bank is its back door |
+| **The Chapel** (north, on its hill) | A small stone chapel in a walled churchyard, 7 m above the fields | The only high ground outside the bank. Whoever holds it looks down on the lane between farm and mill, but the churchyard is open at its corners and in front, and one can come round behind it |
 | **The Halt** (middle, on top) | A small station: house, goods shed, wagons on the rails, over a tunnel with a cellar | Close and high; one comes along the rails, up a road, up stone steps, or out of the ground by two stairs |
 | **The Sawmill** (south, towards the west) | Sheds and stacks of timber in a clearing | Between stacks at close range; the arch in the bank is its back door |
 | **The Hunting Lodge** (south-east, home of the Germans) | A house of slate with dugouts and trenches in the forest | Trenches with open ends, dugouts, dense trees |
 
-Farm and Lodge lie crosswise, Mill and Sawmill lie crosswise too: each side has one half in which it is strong and one in which it is not.
+The Chapel belongs to nobody and lies between Farm and Mill, so the fields have three flags to fight for, the bank one, and the forest two. Farm and Lodge lie crosswise, Mill and Sawmill lie crosswise too: each side has one half in which it is strong and one in which it is not.
 
 ## The ways between the halves, from west to east
 
@@ -73,6 +74,7 @@ Four battles of twelve minutes for each round, 18 on each side, two of them with
 | a | Even (313 Americans' kills to 247 as the map is played, 296 to 262 swapped), but the Sawmill and the Water Mill were taken only once in twelve minutes: they lay too near their own camps. The deep south of the forest was empty. | Sawmill and Mill moved nearer to the middle, the southern edge pulled in, the bank made steeper so that one really has to use the holes. |
 | b | Every flag changed hands two to seven times. All five holes in use, the arch, the passage and the breach most. | Stairs in the houses put where the soldiers find them, hollow places in the walls closed. |
 | c | The Halt changed hands three to seven times. Men died in long rows on the northern field. | The sunken lane made deeper, a wreck of a tank, stone walls and hay as cover on the field, wrecked lorries on the forest road. The rails now hang over the breach. |
-| d | 285 to 271 as the map is played, 315 to 234 swapped. The chapel hill is used as a flank, the forest road and the frozen stream carry the southern fight. | Nothing more in the layout. |
+| d | 285 to 271 as the map is played, 315 to 234 swapped. The chapel hill is used as a flank, the forest road and the frozen stream carry the southern fight. | Nothing more in the layout at first. A picture of where men walk and die then showed two empty places: the chapel hill and the deep forest in the south. |
+| e | 263 to 239 as the map is played, 303 to 289 swapped: closer to even than before. The chapel changed hands two or three times in every battle, and men now fight over the whole width of the forest. | The chapel became a flag, with a wall round its churchyard and five ways up (the graves came afterwards); the southern edge was pulled in by 12 m. |
 
-What is still weak: the cattle creep in the east and the deep forest in the south see few men. Bots seldom climb to the chapel; a player with a good rifle will.
+What is still weak: the two cattle creeps at the ends see fewer men than the three holes in the middle. The Germans held the chapel more often than the Americans, because the mill is nearer to it than the farm.

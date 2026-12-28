@@ -2,7 +2,7 @@ import { clamp01, lerp, smoothstep } from '../core/math';
 import { noise } from './Land';
 /** The Railway Bank: a high railway bank runs lengthwise from camp to camp. North of it lie open fields, south of it a deep forest. tools/blender/penger.py uses the same numbers. x = east, z = south. */
 export const { abs, hypot, max, min } = Math;
-export const SIZE = 416, EDGE = [-166, -126, 166, 116] as const;
+export const SIZE = 416, EDGE = [-166, -126, 166, 104] as const;
 export const BASES = { us: { x: -146, z: 9, yaw: -Math.PI / 2 }, de: { x: 146, z: -9, yaw: Math.PI / 2 } } as const;
 /** Height of the rails over the valley, half the width of the bank at its top, how far its sides reach out. */
 export const TOP = 7, HALF = 4.6, RUN = 4.6;
@@ -26,7 +26,7 @@ const valley = (x: number, z: number) => smoothstep(126, 94, abs(x) + 3.5 * nois
 export const bare = (x: number, z: number) => {
   const v = valley(x, z), n = 0.5 * noise(x / 23, z / 23, 862) + 0.16 * noise(x / 7, z / 7, 863); let y = z < 0 ? 0.25 : -0.25;
   y += 7.2 * smoothstep(-74, -108, z) * smoothstep(50, 14, abs(x - 4)) + 3.4 * smoothstep(-92, -124, z) * smoothstep(20, 60, abs(x - 4)); /* the rise with the chapel */
-  y += 7.5 * smoothstep(92, 120, z + 0.14 * x) * (0.75 + 0.35 * noise(x / 30, 3.3, 864)); /* the wooded ridge in the south */
+  y += 7.5 * smoothstep(80, 108, z + 0.10 * x) * (0.75 + 0.35 * noise(x / 30, 3.3, 864)); /* the wooded ridge in the south */
   y += 1.5 * smoothstep(20, 40, z) * noise(x / 15, z / 15, 865); y = lerp(TOP + 0.5 * smoothstep(20, 90, abs(z)) * noise(x / 22, z / 22, 866), y, v); return y + n * smoothstep(6, 16, abs(z));
 };
 /** Height of the bank at a spot, or a very low number beside it. */
