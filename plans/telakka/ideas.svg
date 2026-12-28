@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 400" font-family="sans-serif" font-size="13"><rect width="1240" height="400" fill="#f4f1ea"/>
+<text x="20" y="24" font-weight="bold" font-size="15">A  Two ends of one long quay</text><text x="20" y="352">A street of cranes and sheds, flags in a row.</text><text x="20" y="372">Not taken: one line, one way, no reason to turn off it.</text>
+<rect x="20" y="60" width="80" height="260" fill="#9fc3d4"/><rect x="100" y="60" width="60" height="260" fill="#cfc8bb"/><path d="M130 65 L130 315" stroke="#7a5a30" stroke-width="4"/>
+<circle cx="130" cy="70" r="8" fill="#3c6fd1" stroke="#222"/>
+<circle cx="130" cy="150" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="130" cy="200" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="130" cy="250" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="130" cy="312" r="8" fill="#c23b30" stroke="#222"/>
+<text x="330" y="24" font-weight="bold" font-size="15">B  A harbour basin in the middle</text><text x="330" y="352">A ring of quays round the water, boats between.</text><text x="330" y="372">Not taken: nobody fights in the middle, one shoots across.</text>
+<rect x="390" y="110" width="160" height="150" fill="#9fc3d4"/><rect x="352" y="72" width="236" height="226" fill="none" stroke="#7a5a30" stroke-width="4"/>
+<circle cx="352" cy="185" r="8" fill="#3c6fd1" stroke="#222"/>
+<circle cx="588" cy="185" r="8" fill="#c23b30" stroke="#222"/>
+<circle cx="470" cy="72" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="470" cy="298" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="588" cy="72" r="8" fill="#ffffff" stroke="#222"/>
+<text x="640" y="24" font-weight="bold" font-size="15">C  One great dock as a trench</text><text x="640" y="352">Two armies on the two edges, a ship between.</text><text x="640" y="372">Good for ten minutes: then the edge is the only place.</text>
+<rect x="660" y="160" width="230" height="56" fill="#8c8a86"/><path d="M680 188 Q700 170 760 172 L850 172 Q875 188 850 204 L760 204 Q700 206 680 188Z" fill="#a4463a"/><path d="M700 100 L700 280 M780 100 L780 280 M905 100 L905 280" stroke="#7a5a30" stroke-width="3"/>
+<circle cx="780" cy="75" r="8" fill="#3c6fd1" stroke="#222"/>
+<circle cx="780" cy="300" r="8" fill="#c23b30" stroke="#222"/>
+<circle cx="780" cy="188" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="700" cy="110" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="850" cy="262" r="8" fill="#ffffff" stroke="#222"/>
+<text x="950" y="24" font-weight="bold" font-size="15">D  Three docks like a comb   (chosen)</text><text x="950" y="352">Three lines to cross, each crossed in another way,</text><text x="950" y="372">round the heads through the works, over the ridge.</text>
+<rect x="945" y="60" width="45" height="260" fill="#9fc3d4"/>
+<rect x="990" y="110" width="110" height="32" fill="#8c8a86"/>
+<rect x="990" y="172" width="110" height="32" fill="#8c8a86"/>
+<rect x="990" y="236" width="110" height="32" fill="#9fc3d4"/>
+<path d="M998 188 Q1010 178 1040 178 L1085 178 Q1096 188 1085 198 L1040 198 Q1010 198 998 188Z" fill="#a4463a"/><rect x="1125" y="172" width="50" height="34" fill="#cdb88d" stroke="#777"/><path d="M1200 80 Q1222 190 1200 300" fill="none" stroke="#8a8f7a" stroke-width="16"/>
+<path d="M985 80 L985 300" fill="none" stroke="#7a5a30" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M1060 90 L1060 290" fill="none" stroke="#7a5a30" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M1112 80 L1112 300" fill="none" stroke="#7a5a30" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M1200 90 L1200 295" fill="none" stroke="#7a5a30" stroke-width="3" stroke-dasharray="6 5"/>
+<circle cx="1005" cy="82" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="1175" cy="82" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="1045" cy="188" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="1150" cy="188" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="1005" cy="300" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="1175" cy="300" r="8" fill="#ffffff" stroke="#222"/>
+<circle cx="1090" cy="58" r="8" fill="#3c6fd1" stroke="#222"/>
+<circle cx="1090" cy="322" r="8" fill="#c23b30" stroke="#222"/>
+</svg>

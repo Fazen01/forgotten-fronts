@@ -5,12 +5,12 @@ import type { Post } from './honkajarvi';
 import { Land, Things, noise, type Mark } from './Land';
 import { floorsOf, type Floors } from './floors';
 import floors from './telakka_floors.json';
-import { DOCKS, EDGE, SIZE, WEST, Y, abs, bare, dock, hollow, hypot, inland, max } from './telakkaplan';
+import { DOCKS, EDGE, SIZE, WEST, Y, abs, bare, dock, hollow, hypot, inland, max, min } from './telakkaplan';
 import { beside, curve, type P2 } from './shapes';
 /** Dockyard Island, Gulf of Finland, September 1944: the land and everything that stands on it. Shape of the island and measures of the docks are in telakkaplan.ts, the thoughts behind it in plans/telakka/plan.md. */
 export { EDGE, SIZE };
 const H = Math.PI / 2;
-export const BASES = { fi: { x: 10, z: -174, yaw: Math.PI }, de: { x: -10, z: 174, yaw: 0 } } as const;
+export const BASES = { fi: { x: 10, z: -170, yaw: Math.PI }, de: { x: -10, z: 178, yaw: 0 } } as const;
 /** Three rows of two flags; the docks lie between the rows. */
 export const FLAGS: Post[] = [
   { id: 'harbour', name: 'The Fishing Village', x: -70, z: -112, side: 'fi' }, { id: 'tower', name: 'The Old Tower', x: 97, z: -106, side: 'none' },
@@ -82,14 +82,16 @@ export function telakka(): Telakka {
     const yard = (abs(z) < 72 + 3 * n && x < 50 + 2 * n) || (x > 46 && x < 100 + 2 * n && z > -36 + 2 * n && z < 38 + 2 * n);
     if (e < 2.4 + n && y < 1.0) s = 9; else if (dRoad(x, z) < 1.9 + 0.35 * m || dPath(x, z) < 0.8 + 0.35 * m) s = 6; else if (yard) s = n > 0.42 && m > -0.2 ? 5 : n < -0.55 ? 10 : 6; else if (steep > 0.62 + 0.12 * m || (y > 6 && 0.6 * n + 0.5 * m > 0.36)) s = 4; else if (wood(x, z) > 0.35) s = 7; else if (n > 0.4 || y > 9) s = 10; land.surf[i] = s;
   });
+  /* nothing grows inside the hall */ land.each((x, z, i) => { if (abs(x - WORKS.x) < WORKS.bays * 5 + 0.4 && abs(z - WORKS.z) < 14.4) land.surf[i] = 6; });
   /* under the docks the ground gives way */ land.each((x, z, i) => { if (hollow(x, z)) { land.h[i] = Y.floor - 1.4; land.open[i] = 1; land.surf[i] = 4; } else if (abs(z) < 75.5 && x < WEST + 0.5) land.h[i] = Math.min(land.h[i], Y.bed); });
+  /* beside the quays the shore is a flat beach: whoever fell into the water walks out here */ land.each((x, z, i) => { const az = abs(z); if (x < WEST + 0.5 && x > WEST - 26 && az > 66 && az < 90) land.h[i] = Math.min(land.h[i], lerp(-3.4 + (az - 66) * 0.29, land.h[i], smoothstep(80, 90, az))), land.h[i] = Math.max(land.h[i], az < 80 ? min(-3.4 + (az - 66) * 0.29, 1.4) : -99); });
   // ---- the docks, the ship, the hall
   for (const [k, z0] of [[1, -51.5], [2, 0], [3, 51.5]] as const) for (const [w, x] of [['w', -52], ['e', 12.4]] as const) T(`tk_${k}${w}`, x, z0, 0, { y: 0 }); T('tk_laiva_a', -41, 0, 0, { y: 0 }); T('tk_laiva_f', 5, 0, 0, { y: 0 });
   for (const [x, sg] of GANGWAYS) T('tk_silta', x, sg * DOCKS[1].top, sg < 0 ? Math.PI : 0, { y: Y.quay });
-  { const { x, z, bays } = WORKS, o = { y: Y.quay }, at = (n: string, i: number, turn = 0) => T(n, x + (i - (bays - 1) / 2) * 10, z, turn, o), S = Math.PI; T('teras_paaty', x - bays * 5, z, H, o); T('teras_paaty_b', x + bays * 5, z, H, o); for (let i = 0; i < bays - 1; i++) T('teras_kehys', x + (i + 1 - bays / 2) * 10, z, 0, o); for (let i = 0; i < bays; i++) at('teras_rata' + ['', '_p', '', '_b'][i], i);
+  { const { x, z, bays } = WORKS, o = { y: Y.quay }, at = (n: string, i: number, turn = 0) => T(n, x + (i - (bays - 1) / 2) * 10, z, turn, o), S = Math.PI; T('tk_lattia', x, z, 0, o); T('teras_paaty', x - bays * 5, z, H, o); T('teras_paaty_b', x + bays * 5, z, H, o); for (let i = 0; i < bays - 1; i++) T('teras_kehys', x + (i + 1 - bays / 2) * 10, z, 0, o); for (let i = 0; i < bays; i++) at('teras_rata' + ['', '_p', '', '_b'][i], i);
     ['a', 'b', 'a', 'c'].forEach((k, i) => at('teras_katto_' + k, i)); ['_ovi', '', '_auk', '_ovi'].forEach((k, i) => at('teras_seina' + k, i)); ['_auk', '_ovi', '', '_rik'].forEach((k, i) => at('teras_seina' + k, i, S)); ['', '_b', '', '_c'].forEach((k, i) => at('teras_lava' + k, i)); for (const i of [0, 1, 2, 3]) at('teras_reuna', i); at('teras_uuni', 1); at('teras_uuni', 3); T('teras_nosturi', x + 4, z, 0, o); at('teras_rappu', 2); T('teras_porras', x - 8.6, z, 0, o); T('teras_ramppi', x - bays * 5, z - 7.8, 0, o); T('teras_ramppi', x + bays * 5, z - 7.8, S, o); }
   /* landmarks */ T('pyoreatorni', 97, -106, F(-1, 0.2)); T('tk_majakka', -88, 113.25, H); T('tk_runko', 83, 111, F(1, -0.15)); T('tk_nosturi', -72, 28, 0, { y: Y.quay }); T('piippu', 88, 24.6, 0); T('vesitorni', 77.8, -63.4, F(-1, 0)); T('tk_pumppu', -43.3, -26.3, 0, { y: Y.quay }); T('tk_pumppu', 1.3, 30.5, 0, { y: Y.quay }); T('tk_sukellusvene', -34, -52, 0, { y: 0 });
-  /* the flooded dock: pontoons one can cross on, with a barge made fast to two of them: her open hold is cover in the middle of the water */ for (const x of [-30, -8, -82.4]) T('tk_ponttoni', x, DOCKS[2].z, 0, { y: 0 }); T('tk_lotja', -34.55, DOCKS[2].z, 0, { y: 0 }); T('tk_lotja', -3.45, DOCKS[2].z, 0, { y: 0 });
+  /* the flooded dock: pontoons one can cross on, with a barge made fast to two of them: her open hold is cover in the middle of the water */ for (const x of [-30, -8, -82.4]) T('tk_ponttoni', x, DOCKS[2].z, 0, { y: 0 }); T('tk_lotja', -34.55, DOCKS[2].z, 0, { y: 0 }); T('tk_lotja', -3.45, DOCKS[2].z, 0, { y: 0 }); T('tk_lotja', -86.95, DOCKS[2].z, 0, { y: 0 });
   for (const [n, x, z, a, b] of HOUSES) T(n, x, z, F(a, b)); for (const [n, x, z, yaw, y] of BITS) T(n, x, z, yaw, y === undefined ? {} : { y }); for (const [n, x, z, yaw] of YARDS) T(n, x, z, yaw);
   /* boulders: along the shore, on the ridge, at the edge of the woods */ { const solid = (x: number, z: number, d: number) => things.items.some((t) => hypot(t.x - x, t.z - z) < d + (t.n.length > 5 && HOUSES.some((h) => h[0] === t.n) ? 6 : 2.6)), sow = (n: string[], count: number, size: [number, number], gap: number, where: (x: number, z: number) => number) => { for (let k = 0, t = 0; t < count * 60 && k < count; t++) { const x = r.range(-126, 170), z = r.range(-204, 204); if ((abs(z) < 77 && x < 48) || (x > 46 && x < 104 && abs(z) < 79) || r.next() > where(x, z) || dRoad(x, z) < 3.4 || dPath(x, z) < 2.4 || solid(x, z, size[1]) || [...FLAGS, ...Object.values(BASES)].some((q) => hypot(q.x - x, q.z - z) < 9) || things.stones.some((s) => hypot(s.x - x, s.z - z) < gap)) continue; things.stone(r.pick(n), x, z, r.range(...size)); k++; } };
     sow(['rockA', 'rockB', 'rockC'], 60, [1, 2], 5, (x, z) => { const e = inland(x, z); return e > -3 && e < 7 ? 1 : 0; }); sow(['rockA', 'rockB', 'rockC'], 34, [1.3, 2.4], 8, (x, z) => (land.height(x, z) > 7 && inland(x, z) > 8 ? 0.8 : 0)); sow(['rockA', 'rockB', 'rockC'], 60, [0.9, 1.8], 7, (x, z) => (inland(x, z) > 8 ? 0.3 : 0)); }

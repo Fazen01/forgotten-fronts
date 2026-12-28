@@ -3,4 +3,4 @@
 So that nobody else picks the same ones. Each gets its own folder with a drawn plan.
 
 1. **A marble mountain in Italy** (`plans/marmo`, map id `marmo`), April 1945, United States against Germany. *Structure:* a full middle. One mountain stands in the centre and is fought for inside and on top at the same time: two flags above each other, joined by a shaft, and the armies meet over it, through it and round it. In work now.
-2. **A dockyard with dry docks** (`plans/telakka`, map id `telakka`). *Structure:* a comb. Deep stepped docks lie side by side; each one is crossed on the gate, over the ship that stands in it, or down on its floor. Next.
+2. **A dockyard on a rocky island in the Gulf of Finland** (`plans/telakka`, map id `telakka`), September 1944, Finland against Germany. *Structure:* a comb. Three deep dry docks lie side by side between the armies; each is crossed over its gate, along its floor and through culverts, over the ship that stands in it, on pontoons, or round its head

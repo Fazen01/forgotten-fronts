@@ -402,7 +402,9 @@ def tk_ponttoni():
     for x in (-1.7, -.6, .6, 1.7): ybox(b, x - .09, x + .09, -7.3, 7.3, Z - .22, Z - .05, 'oldcut')
     n = 56; q = random.Random(5); [b.box((0, -7.3 + (i + .5) * 14.6 / n, Z - .025), (2 * W + q.uniform(-.08, .08), 14.6 / n - .02, .05), 'planks', grain=0) for i in range(n)]; B.append(box(0, 0, Z - .3, W, 7.35, .3)); s.put(b, 'raft', 'fixed', 'wood', B)
     for g in (-1, 1):
-        L = 5.0; dz = Q - Z + .04; D_ = math.hypot(L, dz); an = math.degrees(math.atan2(dz, L)); M = T(0, g * 7.1, Z + .01, rz=0 if g > 0 else 180) @ T(rx=an); b = MB(); [b.box((-.88 + k * .352, D_ / 2, 0), (.33, D_, .06), 'planks', M=M, grain=1) for k in range(6)]; [b.box((0, .25 + k * .5, .045), (2.0, .05, .035), 'oldcut', M=M) for k in range(10)]; s.put(b, f'ramp{g}', 'fixed', 'wood', [mbox(M, (0, D_ / 2, -.05), (1.05, D_ / 2 + .12, .08))])
+        L = 5.0; dz = Q - Z + .04; D_ = math.hypot(L, dz); an = math.degrees(math.atan2(dz, L)); M = T(0, g * 7.1, Z + .01, rz=0 if g > 0 else 180) @ T(rx=an); b = MB(); [b.box((-.88 + k * .352, D_ / 2, 0), (.33, D_, .06), 'planks', M=M, grain=1) for k in range(6)]; [b.box((0, .25 + k * .5, .045), (2.0, .05, .035), 'oldcut', M=M) for k in range(10)]; o = B2(); o.b = b; ya, ye = g * 7.36, g * (7.1 + L)  # a crib of timber fills the space below: nobody swims in under it
+        for x in (-1.0, 1.0): face(b, [(x, ya, -1.7), (x, ye, -1.7), (x, ye, Q - .06), (x, ya, Z - .02)], 'oldcut', (x, 0, 0), 1.3); [ybox(b, x - .07, x + .07, min(y, y + g * .14), max(y, y + g * .14), -1.7, Z + (Q - Z) * (abs(y) - 7.1) / L - .02, 'creosote') for y in (g * 8.4, g * 10.0, g * 11.6)]
+        under(o, ya, Z, ye, Q, -1.02, 1.02, -1.9, False, 6); s.put(b, f'ramp{g}', 'fixed', 'wood', [mbox(M, (0, D_ / 2, -.05), (1.05, D_ / 2 + .12, .08))] + o.B)
     for i, (x, y, w, d, h) in enumerate(((-1.4, -3.6, 1.2, 1.5, 1.0), (1.5, .4, 1.1, 1.6, 1.15), (-1.5, 4.0, 1.1, 1.2, .95))): b = MB(); crate_(b, x, y, Z, w, d, h, i); s.put(b, f'cr{i}', 'fixed', 'wood', [box(x, y, Z + h / 2, w / 2, d / 2, h / 2)])
     return s
 def tk_lotja():
@@ -418,6 +420,17 @@ def tk_lotja():
     for x, y, w, d, h in ((-.6, .9, 1.2, 1.3, 1.5), (.7, -1.3, 1.1, 1.0, 1.1)): crate_(b, x, y, zf, w, d, h, 1); B.append(box(x, y, zf + h / 2, w / 2, d / 2, h / 2))
     for g in (-1, 1): b.lathe([(.1, 0), (.1, .4), (.16, .42), (.16, .5), (0, .5)], 'iron', 10, M=T(-1.6, g * 6.3, Z)); B.append(box(-1.6, g * 6.3, Z + .25, .12, .12, .25))
     s.put(b, 'hold', 'fixed', 'wood', B); return s
+def tk_lattia():
+    """The floor of the works hall: a street of clinker down the middle, slabs of concrete on both sides, some broken or gone. 39.4 m along x, 27.2 m along y. Origin: the quay."""
+    s = Set('tk_lattia'); s.ground = False; b = MB(); q = random.Random(12); X, Y, z = 19.7, 13.6, .05; nx, ny = 14, 4; c0, c1 = -1.7, 1.7
+    face(b, [(-X, c0, z), (X, c0, z), (X, c1, z), (-X, c1, z)], 'clinker', (0, 0, 1), 1)
+    for a, e in ((-Y, c0), (c1, Y)):
+        for i in range(nx):
+            for j in range(ny):
+                if q.random() < .10: continue
+                x0, x1 = -X + 2 * X * i / nx + .03, -X + 2 * X * (i + 1) / nx - .03; y0, y1 = a + (e - a) * j / ny + .03, a + (e - a) * (j + 1) / ny - .03; h = z + q.uniform(-.012, .012); face(b, [(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], 'concrete', (0, 0, 1), 2.4)
+    for y in (c0, c1): ybox(b, -X, X, y - .08, y + .08, -.1, z + .02, 'granite')
+    s.put(b, 'floor', 'fixed', 'stone', [box(0, 0, -.1, X, Y, z + .09)]); return s
 def tk_pumppu():
     """Pump house of brick over a stair shaft: 14.6 m along y, the door in the southern end. Origin: level of the quay."""
     s = Set('tk_pumppu'); s.ground = False; s.sky = lambda p: .62; b = MB(); B = []; w, y0, y1, h = 1.42, -7.3, 7.3, 2.6; win = lambda *c: [(a - .35, a + .35, 1.2, 2.0) for a in c]
@@ -443,7 +456,7 @@ def tk_nosturi():
     strut(b, (-1.6, 0, z + 3), (-1.6, 0, z + 7.4), .24, .24, 'girder'); wire(b, (-1.6, 0, z + 7.4), tip, .3, .025); wire(b, (-1.6, 0, z + 7.4), (-6.2, 0, z + 1.2), .1, .025); wire(b, tip, (tip[0], 0, z - 3.0), 0, .02); b.lathe([(0, 0), (.22, .1), (.24, .5), (.08, .7)], 'iron', 10, M=T(tip[0], 0, z - 3.7)); B.append(mbox(along((1.8, 0, z + .3), tip), (12.3, 0, 0), (12.3, .5, .12))); s.put(b, 'arm', 'fixed', 'steel', B); return s
 def tk_majakka():
     """The lighthouse: a square house of stone with a stair along its walls, a terrace with a wall round it, and on that the round tower with the lamp. Front = -y (blender). Origin: ground."""
-    s = Set('tk_majakka'); s.sky = lambda p: .8; W, t, F1, F2 = 3.9, .45, 3.1, 6.2; i_ = W - t; mat, inn = 'w_lime', 'lime'; b = MB(); B = []; win = lambda *c: [(a - .42, a + .42, z + .95, z + 2.1) for a in c for z in (0, F1)]; hd = t / 2
+    s = Set('tk_majakka'); s.sky = lambda p: .8; W, t, F1, F2 = 3.9, .45, 3.1, 6.2; i_ = W - t; mat, inn = 'kalkki', 'kalkki'; b = MB(); B = []; win = lambda *c: [(a - .42, a + .42, z + .95, z + 2.1) for a in c for z in (0, F1)]; hd = t / 2
     swall(b, B, (-W + hd, -W + hd), (W - hd, -W + hd), -.6, F2 + .95, [(2.75, 4.15, 0, 2.2), (3.0, 3.9, F1 + .95, F1 + 2.1), (1.0, 1.7, F1 + .95, F1 + 2.1)], mat, inn, t, 2.2); swall(b, B, (W - hd, -W + hd), (W - hd, W - hd), -.6, F2 + .95, [(3.2, 4.0, F1 + .95, F1 + 2.1), (1.4, 2.2, .95, 2.1)], mat, inn, t, 2.2)
     swall(b, B, (W - hd, W - hd), (-W + hd, W - hd), -.6, F2 + .95, [(3.0, 4.3, 0, 2.2), (3.2, 4.0, F1 + .95, F1 + 2.1)], mat, inn, t, 2.2); swall(b, B, (-W + hd, W - hd), (-W + hd, -W + hd), -.6, F2 + .95, [(3.2, 4.0, F1 + .95, F1 + 2.1), (5.0, 5.8, .95, 2.1)], mat, inn, t, 2.2); s.put(b, 'walls', 'fixed', 'stone', B)
     b = MB(); [ybox(b, sx * W - .06, sx * W + .06, sy * W - .4, sy * W + .4, -.6, F2 + .9, 'granite') for sx in (-1, 1) for sy in (-1, 1)]; [ybox(b, sx * W - .4, sx * W + .4, sy * W - .06, sy * W + .06, -.6, F2 + .9, 'granite') for sx in (-1, 1) for sy in (-1, 1)]
@@ -462,7 +475,7 @@ def tk_majakka():
     e = .06; rail(s, 'r1', [(h1[1] + e, h1[3] - .6), (h1[1] + e, h1[2] - e), (h1[0] + .1, h1[2] - e)], F1, .95, hp=90); rail(s, 'r2', [(h2[0] - e, h2[2] + .6), (h2[0] - e, h2[3] + e), (h2[1] - .1, h2[3] + e)], F2, .95, hp=90)
     # the round tower with the lamp
     b = MB(); z = F2; rr = lambda q: 1.55 - .035 * (q - z); zs = [z, z + 2.2, z + 4.4, z + 6.6, z + 8.2]
-    for i, (a, e) in enumerate(zip(zs, zs[1:])): b.lathe([(rr(a), a), (rr(e), e)], 'punatiili' if i % 2 else 'w_lime', 20)
+    for i, (a, e) in enumerate(zip(zs, zs[1:])): b.lathe([(rr(a), a), (rr(e), e)], 'punatiili' if i % 2 else 'kalkki', 20)
     t = zs[-1]; b.lathe([(rr(t), t - .3), (2.05, t), (2.05, t + .14), (0, t + .14)], 'granite', 20); [b.tube([(math.cos(a) * 1.95, math.sin(a) * 1.95, t + .14), (math.cos(a) * 1.95, math.sin(a) * 1.95, t + 1.1)], .025, 'iron', 5) for a in np.arange(12) * math.pi / 6]; [b.tube([(math.cos(a) * 1.95, math.sin(a) * 1.95, t + q) for a in np.linspace(0, 6.2832, 25)], .025, 'iron', 5) for q in (.62, 1.1)]
     b.lathe([(1.0, t + .14), (1.0, t + .6)], 'laivah', 12); b.lathe([(.4, t + .6), (.5, t + 1.2), (.4, t + 1.9)], 'brass', 12); [b.tube([(math.cos(a) * 1.0, math.sin(a) * 1.0, t + .6), (math.cos(a) * 1.0, math.sin(a) * 1.0, t + 2.1)], .035, 'iron', 5) for a in np.arange(8) * math.pi / 4]; b.lathe([(1.25, t + 2.1), (.9, t + 2.6), (.2, t + 3.0), (.18, t + 3.3), (0, t + 3.4)], 'punatiili', 16); s.put(b, 'lamp', 'fixed', 'stone', [box(0, 0, z + 4, 1.1, 1.1, 4), box(0, 0, z + 4, 1.45, .6, 4), box(0, 0, z + 4, .6, 1.45, 4), box(0, 0, t + .07, 1.6, 1.6, .1), box(0, 0, t + 1.6, .8, .8, 1.6)]); return s
 def tri(b, p, mat, n, sc=.8):
@@ -521,4 +534,4 @@ def tk_levyt():
         for i in range(n): M = T((x0 + x1) / 2 + q.uniform(-.12, .12), y0 + i * .1, .24, rx=q.uniform(-1.5, 1.5)); ybox(b, -(x1 - x0) / 2, (x1 - x0) / 2, -.014, .014, 0, h - q.uniform(0, .4), 'rust' if (i + n) % 2 else 'laivap', M)
         B.append(box((x0 + x1) / 2, y0 + n * .05, .24 + (h - .2) / 2, (x1 - x0) / 2, n * .05, (h - .2) / 2))
     s.put(b, 'rack', 'fixed', 'steel', B); return s
-if __name__ == '__main__': main('telakka', [tk_1w, tk_1e, tk_2w, tk_2e, tk_3w, tk_3e, tk_laiva_a, tk_laiva_f, tk_silta, tk_sukellusvene, tk_ponttoni, tk_pumppu, tk_nosturi, tk_majakka, tk_runko, tk_tapuli_a, tk_tapuli_b, tk_lohko, tk_levyt, tk_lotja])
+if __name__ == '__main__': main('telakka', [tk_1w, tk_1e, tk_2w, tk_2e, tk_3w, tk_3e, tk_laiva_a, tk_laiva_f, tk_silta, tk_sukellusvene, tk_ponttoni, tk_pumppu, tk_nosturi, tk_majakka, tk_runko, tk_tapuli_a, tk_tapuli_b, tk_lohko, tk_levyt, tk_lotja, tk_lattia])
