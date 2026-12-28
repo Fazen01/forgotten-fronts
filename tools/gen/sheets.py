@@ -30,6 +30,7 @@ LOOK = { # gain: takes the blue of the sky out of the photograph; road, water (s
     'huertgen': dict(gain=(1.0, 0.95, 0.88), exposure=6.6, sat=0.92, road=('#a98a63', 0.55), water=('#7fa0a6', '#3f6470', 0.85), roof=('#6b3426', 0.55), line='#4a3a22', shade=(0.62, 0.70, 0.80), plain=5),
     'greatwall': dict(gain=(1.0, 0.95, 0.86), exposure=4.7, sat=0.90, road=('#c9a878', 0.45), water=('#7fa0a6', '#3f6470', 0.85), roof=('#54585c', 0.45), line='#4a3a22', shade=(0.60, 0.68, 0.80), plain=5, under=(-21.4, -12.6, 21.4, 12.6)),
     'wadi': dict(gain=(1.0, 0.885, 0.60), exposure=4.6, sat=1.0, road=('#f3dcb0', 0.62), water=('#6fb0a8', '#2c6f7c', 0.85), roof=('#efe6d4', 0.35), line='#6a4424', shade=(0.64, 0.64, 0.72), plain=(16, 17, 10, 18, 0, 3), mound=(-126, -32, -50, 32)),
+    'holland': dict(gain=(1.0, 0.95, 0.84), exposure=4.6, sat=0.95, road=('#d9c39a', 0.35), water=('#7fa4ae', '#3f6a7c', 0.85), roof=('#6b3426', 0.0), line='#4a3a22', shade=(0.62, 0.70, 0.80), thin=True, wade=True),
     'guadalcanal': dict(gain=(1.0, 0.95, 0.85), exposure=6.5, sat=0.82, road=('#b08a60', 0.45), water=('#6fb0b4', '#2b6c86', 0.35), roof=('#6b3426', 0.0), line='#3a3a1c', shade=(0.60, 0.72, 0.78)),
 }
 LIKE = dict(range='front', village='front', meadow='ruiskoski', summer='ruiskoski', hamlet='ruiskoski', kortteli='viipuri', jungle='guadalcanal', laiva='guadalcanal', saari='guadalcanal')
@@ -56,7 +57,7 @@ def paint(name):
     # --- roads and water get their own colour, so that they can be read at a glance
     town, green = I['town'], I['summer']; road = at(G(np.isin(surf, (11, 13) if town else (6 if green else 1,)).astype(np.float32), 0.8)); wet = at(G((wg > 0).astype(np.float32) if green else (surf == 2).astype(np.float32), L.get('even', 0.8)))
     r = step(0.4, 0.62, road); rim = step(0.2, 0.45, road) * (1 - r); c = mix(c, rgb(L['road'][0]) , r * L['road'][1]); c = c * (1 - 0.35 * rim[..., None])
-    w = step(0.42, 0.56, wet); inner = step(0.5, 1.0, at(G((wet_mask(wg, surf, green)).astype(np.float32), 3.0))); col = rgb(L['water'][0]) + (rgb(L['water'][1]) - rgb(L['water'][0])) * inner[..., None]; ripple = c / np.maximum(G(c.mean(-1), 6), 1e-3)[..., None]; bare = w * (1 - step(0.25, 0.6, top - ground - 0.2)); c = mix(c, col * (0.6 + 0.4 * ripple), bare * L['water'][2])
+    w = step(0.42, 0.56, wet); inner = step(0.5, 1.0, at(G((wet_mask(wg, surf, green)).astype(np.float32), 3.0))); wade = step(0.1, 0.95, at(G(wg, 0.8))) if L.get('wade') else 1; inner = inner * wade; col = rgb(L['water'][0]) + (rgb(L['water'][1]) - rgb(L['water'][0])) * inner[..., None]; ripple = c / np.maximum(G(c.mean(-1), 6), 1e-3)[..., None]; bare = w * (1 - step(0.25, 0.6, top - ground - 0.2)); c = mix(c, col * (0.6 + 0.4 * ripple), bare * L['water'][2] * (0.3 + 0.7 * wade))  # wade: how deep it is can be seen, where one can walk through it
     # --- roofs
     hs = step(0.3, 0.7, houses); lum = c.mean(-1); c = mix(c, rgb(L['roof'][0]) * (0.35 + 0.65 * (lum / max(1e-3, np.median(lum[hs > 0.5]) if hs.any() else 1)))[..., None], hs * L['roof'][1])
     c = c * (shade + (1 - shade) * (1 - dark)[..., None]) * np.maximum(light, 0.30)[..., None]

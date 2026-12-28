@@ -12,5 +12,5 @@ export const polder: Area = {
   words: [['Ring canal', -120, -88], ['Sleeper dike', 8, -44], ['Drowned land', 52, 100], ['Dunes', -160, 30]],
   field: () => holland().land.field(), tulips: () => holland().tulips, water: (x, z) => { const { land } = holland(); return land.tide![land.index(x, z)]; }, flow: () => [0.02, 0.01], trees: () => [], plants, flora: 'polder',
   war: { flags: FLAGS, rules: { tickets: 200, limit: 30 * 60 }, approaches: (): Approach[] => WAYS.map(([to, want, ...p]) => ({ to, want, way: p.map(([x, z, y]) => ({ x, y: y ?? holland().land.height(x, z), z })) })), roads: () => [] },
-  build(g) { const m = holland(); for (const t of m.things.items) { const s = g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); if (s && t.hurt) g.broken.wreck(s, { x: 0, z: 5 }); } g.scatter.add(m.things.stones); for (const f of FLAGS) g.flag(f.x, f.z, f.side, f.name); void DRY; },
+  build(g) { const m = holland(); for (const t of m.things.items) { const s = g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); if (s && t.hurt) g.broken.wreck(s, { x: 0, z: 5 }); } g.scatter.add(m.things.stones); for (const f of FLAGS) g.flag(f.x, f.z, f.side, f.name); g.flag(uk.x - 5, uk.z - 6, 'uk', 'British camp'); g.flag(de.x + 1, de.z - 6, 'de', 'German camp'); void DRY; },
 };
