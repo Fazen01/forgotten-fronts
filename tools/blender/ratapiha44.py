@@ -284,6 +284,12 @@ def rp_polkyt():
     s = Set('rp_polkyt'); b = MB(); q = random.Random(7)
     for k in range(7): [b.box(((-1.0 + i * .5 if k % 2 == 0 else 0) + q.uniform(-.03, .03), (0 if k % 2 == 0 else -1.0 + i * .5), .08 + k * .165), (.25, 2.5, .16) if k % 2 == 0 else (2.5, .25, .16), 'creosote', (0, 0, q.uniform(-2, 2)), grain=1 if k % 2 == 0 else 0) for i in range(5) if k < 6 or i in (1, 2)]
     s.put(b, 'a', 'fixed', 'log', [box(0, 0, .5, 1.25, 1.25, .5), box(0, -.25, 1.07, 1.25, .4, .08)]); return s
+def rp_valli():
+    """A breastwork of old sleepers between stakes, as high as sandbags."""
+    s = Set('rp_valli'); b = MB(); q = random.Random(17)
+    for k in range(5): [b.box((x + (.18 if k % 2 else -.12) + q.uniform(-.05, .05), y + q.uniform(-.02, .02), .09 + k * .172), (2.55 if k % 2 else 2.8, .25, .165), 'creosote', (0, 0, q.uniform(-1, 1)), grain=0) for x, y in ((0, -.14), (.1, .14))]
+    [b.box((x, y, .52), (.1, .1, 1.04), 'oldlog', (q.uniform(-3, 3), 0, 0), grain=2) for x in (-1.1, 1.05) for y in (-.32, .32)]
+    s.put(b, 'a', 'fixed', 'log', [box(0, 0, .44, 1.5, .27, .44)]); return s
 def rp_kiskot():
     """Rails in a low heap on two sleepers: enough for a man who lies down."""
     s = Set('rp_kiskot'); b = MB(); q = random.Random(9); [b.box((x, 0, .08), (.25, 2.0, .16), 'creosote', grain=1) for x in (-2, 2)]; [b.box((q.uniform(-.2, .2), -.6 + i * .3 + k * .15, .24 + k * .15), (7.0, .08, .14), 'rust', (0, 0, q.uniform(-.6, .6)), grain=0) for k in range(4) for i in range(5 - k)]; s.put(b, 'a', 'fixed', 'steel', [box(0, 0, .35, 3.5, .7, .35)]); return s
@@ -295,7 +301,7 @@ def rp_tynnyrit():
 def rp_hiili():
     """Small heap of coal."""
     s = Set('rp_hiili'); b = MB(); h = lambda x, y: max(-.12, 1.15 * (1 - (x / 1.9) ** 2 - (y / 1.35) ** 2) * (1 + .1 * wave(x * 2, y * 2)) + .05 * wave(x * 5, y * 6)); grid(b, -2.0, 2.0, -1.45, 1.45, h, 'coal', 12, 9); s.put(b, 'a', 'fixed', 'rock', [box(0, 0, .3, 1.35, .95, .3), box(0, 0, .72, .85, .55, .16)]); return s
-ALL = [rp_kori, rp_tavara, rp_tavara_h, rp_auki, rp_auki_h, rp_lava, rp_avo, rp_palo, rp_veturi, rp_tenderi, rp_juna_mies, rp_juna_tykki, rp_juna_veturi, rp_juna_vaunu, rp_poyta, rp_keha, rp_keha_p, rp_talli_a, rp_talli_b, rp_talli_c, rp_talli_d, rp_talli_e, rp_talli_m, rp_halli, rp_hiililava, rp_rata, rp_rata_n, rp_akselit, rp_polkyt, rp_kiskot, rp_tynnyrit, rp_hiili]
+ALL = [rp_kori, rp_tavara, rp_tavara_h, rp_auki, rp_auki_h, rp_lava, rp_avo, rp_palo, rp_veturi, rp_tenderi, rp_juna_mies, rp_juna_tykki, rp_juna_veturi, rp_juna_vaunu, rp_poyta, rp_keha, rp_keha_p, rp_talli_a, rp_talli_b, rp_talli_c, rp_talli_d, rp_talli_e, rp_talli_m, rp_halli, rp_hiililava, rp_rata, rp_rata_n, rp_akselit, rp_polkyt, rp_valli, rp_kiskot, rp_tynnyrit, rp_hiili]
 def whole(f):
     """Parts nobody can bump into still need a place in the list of solid parts."""
     def g():

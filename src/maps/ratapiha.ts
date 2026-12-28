@@ -5,7 +5,7 @@ import { floorsOf, type Floors } from './floors';
 import floors from './ratapiha_floors.json';
 import { Land, Things, noise } from './Land';
 import { dress } from './ratapihadress';
-import { BASES, HEAPS, HUB, PIT, SHED, SPOKES, TUNNEL, main1, main2, polar, street, toPolar } from './ratapihaplan';
+import { BASES, HEAPS, HOUSES, HUB, PIT, SHED, SIDINGS, SPOKES, TUNNEL, main1, main2, polar, street, toPolar } from './ratapihaplan';
 export * from './ratapihaplan';
 /** The railway depot of Daugavpils, July 1944: the ground and everything on it. The shape of the fan is decided in ratapihaplan.ts, what lies in the lanes in ratapihadress.ts. The Germans come from the west, the Red Army from the east. Made up: the town had such yards, but no building here is a copy. */
 export const SIZE = 640, N = Math.PI, S = 0, E = Math.PI / 2, W = -Math.PI / 2;
@@ -15,14 +15,14 @@ export const SIZE = 640, N = Math.PI, S = 0, E = Math.PI / 2, W = -Math.PI / 2;
 export const apron = (x: number, z: number) => { const [a, r] = toPolar(x, z), t = Math.abs(a), shed = smoothstep(96, 99, t) * smoothstep(SHED.r2 + 4.5, SHED.r2 + 1.5, r); return Math.max(smoothstep(27, 23.6, r), shed); };
 /** Craters: x, z, radius, depth. */
 export const CRATERS: [number, number, number, number][] = [
-  [-60, -36, 2.6, 1.05], [-74, -52, 2.3, 0.95], [-98, -44, 2.4, 0.95], [-126, -20, 2.2, 0.85], [-52, -58, 2.2, 0.9], [-140, 10, 2.4, 0.9], [-128, 62, 2.4, 0.9], [-104, 66, 2.0, 0.8], [-150, -60, 2.3, 0.9], [-36, -56, 2.0, 0.85], [-22, -106, 2.4, 0.95], [-112, -104, 2.0, 0.8], [-6, -118, 2.1, 0.8],
-  [58, -40, 2.6, 1.05], [76, -56, 2.3, 0.95], [100, -40, 2.4, 0.95], [124, -14, 2.2, 0.85], [50, -62, 2.2, 0.9], [142, 14, 2.4, 0.9], [130, 60, 2.4, 0.9], [106, 66, 2.0, 0.8], [150, -58, 2.3, 0.9], [36, -58, 2.0, 0.85], [20, -108, 2.4, 0.95], [120, -100, 2.1, 0.8], [92, -112, 2.0, 0.8],
+  [-60, -36, 2.6, 1.05], [-74, -52, 2.3, 0.95], [-98, -40, 2.4, 0.95], [-126, -20, 2.2, 0.85], [-52, -58, 2.2, 0.9], [-140, 10, 2.4, 0.9], [-128, 62, 2.4, 0.9], [-104, 66, 2.0, 0.8], [-150, -60, 2.3, 0.9], [-36, -56, 2.0, 0.85], [-22, -106, 2.4, 0.95], [-112, -104, 2.0, 0.8], [-6, -118, 2.1, 0.8],
+  [58, -40, 2.6, 1.05], [76, -56, 2.3, 0.95], [100, -42, 2.4, 0.95], [124, -14, 2.2, 0.85], [50, -62, 2.2, 0.9], [142, 14, 2.4, 0.9], [130, 60, 2.4, 0.9], [106, 66, 2.0, 0.8], [150, -58, 2.3, 0.9], [36, -58, 2.0, 0.85], [20, -108, 2.4, 0.95], [120, -100, 2.1, 0.8], [92, -112, 2.0, 0.8],
   [-6, 118, 2.0, 0.8], [40, 112, 2.2, 0.85], [-44, 110, 2.2, 0.85],
 ];
 /** The land without anything on it: a yard as flat as rails need it, higher ground round about. */
 export function lie(x: number, z: number) { const out = Math.max(smoothstep(140, 200, Math.abs(x)), smoothstep(108, 150, z), smoothstep(-124, -160, z)); return 1.5 * out + (0.05 + 0.4 * out) * noise(x / 34, z / 34, 1) + (0.02 + 0.14 * out) * noise(x / 11, z / 11, 2); }
 /** How far from the middle of the nearest track. */
-export function rails(x: number, z: number) { let d = Math.min(Math.abs(z - main1(x)), Math.abs(z - main2(x))); if (Math.abs(x) < 9 && z < HUB.z && z > -80) d = Math.min(d, Math.abs(x)); const [a, r] = toPolar(x, z); for (const s of SPOKES) if (r < s.to + 2) d = Math.min(d, Math.abs(r * Math.sin(((a - s.a) * Math.PI) / 180)) + (Math.abs(a - s.a) > 90 ? 99 : 0)); return d; }
+export function rails(x: number, z: number) { let d = Math.min(Math.abs(z - main1(x)), Math.abs(z - main2(x))); if (Math.abs(x) < 9 && z < HUB.z && z > -80) d = Math.min(d, Math.abs(x)); for (const { from: [a, b], to: [c, e] } of SIDINGS) { const l = Math.hypot(c - a, e - b), t = clamp(((x - a) * (c - a) + (z - b) * (e - b)) / l / l, 0, 1); d = Math.min(d, Math.hypot(x - a - t * (c - a), z - b - t * (e - b))); } const [a, r] = toPolar(x, z); for (const s of SPOKES) if (r < s.to + 2) d = Math.min(d, Math.abs(r * Math.sin(((a - s.a) * Math.PI) / 180)) + (Math.abs(a - s.a) > 90 ? 99 : 0)); return d; }
 export interface Depot { land: Land; things: Things }
 let made: Depot | null = null;
 export function ratapiha(): Depot {
@@ -36,6 +36,7 @@ export function ratapiha(): Depot {
   const path = (p: [number, number][], half: number, k: SurfaceId = 10) => { for (let q = 0; q + 1 < p.length; q++) { const l = Math.hypot(p[q + 1][0] - p[q][0], p[q + 1][1] - p[q][1]); for (let t = 0; t <= l; t++) land.around(lerp(p[q][0], p[q + 1][0], t / l), lerp(p[q][1], p[q + 1][1], t / l), half + 1, (i, d) => { if (d < half + 0.35 * noise(i / 7, i / 1300, 13) && land.surf[i] !== 7) land.surf[i] = k; }); } };
   for (const s of [-1, 1]) { path([[s * 190, 26], [s * 160, 24], [s * 128, 14]], 2.2); path([[s * 184, 10], [s * 166, -40], [s * 158, -96], [s * 150, -116]], 1.9); path([[s * 184, 40], [s * 150, 72], [s * 110, 84], [s * 66, 88]], 1.6); path([[s * 66, 88], [s * 40, 106], [0, 114]], 1.6, 6); }
   path([[-84, -104], [-84, -120]], 5); path([[-64, -92], [-66, -118]], 2.4); path([[68, -98], [68, -118]], 6);
+  /* the floor of the wagon works */ { const [, wx, wz, wy] = HOUSES.find((h) => h[0] === 'rp_halli')!, c = Math.cos(wy), q = Math.sin(wy); land.around(wx, wz, 32, (i, _d, dx, dz) => { const u = dx * c - dz * q, v = dx * q + dz * c; if (Math.abs(u) < 24 && Math.abs(v) < 7.4 + (Math.abs(u) > 17 ? -2 : 0)) land.surf[i] = 6; }); }
   /* vegetable plots */ for (const [x0, z0, w, d] of PLOTS) land.each((x, z, i) => { const u = x - x0, v = z - z0; if (Math.abs(u) < w && Math.abs(v) < d && land.surf[i] === 5) land.surf[i] = 3; });
   for (const [x, z, r, d] of CRATERS) if (rails(x, z) > r + 2.4) land.crater(x, z, r, d);
   /* the pit of the turntable */ land.around(HUB.x, HUB.z, 15, (i, d) => { if (d < 11.5) { land.h[i] = -PIT.deep; land.surf[i] = 6; } else if (d < 14.5) land.h[i] = Math.min(land.h[i], APRON - 0.06 * smoothstep(14.4, 12.6, d)); });

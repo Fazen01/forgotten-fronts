@@ -26,3 +26,4 @@ test('the photograph of the warehouse is up to date', async () => { const { town
 test('the photograph of the flower fields is up to date', async () => { const { polderWorld } = await import('./poldermap'); fresh('holland', await polderWorld()); }, 90000);
 test('the photograph of the forest road is up to date', async () => { const { roadWorld } = await import('./roadmap'); fresh('raate', await roadWorld()); }, 90000);
 test('the photograph of the hedge country is up to date', async () => { const { anyWorld } = await import('./anyworld'), { hedgeland } = await import('../src/testrange/bocage'); fresh('bocage', await anyWorld(hedgeland, false)); }, 90000);
+test('the photograph of the railway depot is up to date', async () => { const { anyWorld } = await import('./anyworld'), { turntable } = await import('../src/testrange/ratapiha'); fresh('ratapiha', await anyWorld(turntable, false)); }, 90000);
