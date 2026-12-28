@@ -43,7 +43,7 @@ def portal(b, B, x, sx, r, zs, w, z0, z1, d=.7, mat=STONE, seg=8):
     for k in range(seg): t = math.pi * (k + .5) / seg; b.box((e + .02, -(r + .3) * math.cos(t), zs + (r + .3) * math.sin(t)), (.16, 2 * r * math.pi / seg / 2 + .1, .6), CAP, (90 - math.degrees(t), 0, 0), M=M, ch=.03)
 def uz_tunneli():
     """Forty-two metres of tunnel with a way out through its southern wall, seven metres west of the middle."""
-    s = Set('uz_tunneli', ground=False); s.sky = .3; L, R, ZS = 42.0, 2.75, 2.9; D = (-8.1, -5.9, 2.35); b = MB(); B = []; X = L / 2
+    s = Set('uz_tunneli', ground=False); s.sky = .55; L, R, ZS = 42.0, 2.75, 2.9; D = (-8.1, -5.9, 2.35); b = MB(); B = []; X = L / 2
     for sy in (-1, 1):
         for x0, x1, z0 in (((-X, D[0], -.3), (D[0], D[1], D[2]), (D[1], X, -.3)) if sy < 0 else ((-X, X, -.3),)): p = [(x0, sy * R, z0), (x1, sy * R, z0), (x1, sy * R, ZS), (x0, sy * R, ZS)]; flat(b, p if sy > 0 else p[::-1], STONE); p = p[::-1] if sy > 0 else p; B.append(box((x0 + x1) / 2, sy * (R + .22), (z0 + ZS + .4) / 2, (x1 - x0) / 2, .22, (ZS + .4 - z0) / 2))
     a = arch(0, R, ZS, 8); n = 7

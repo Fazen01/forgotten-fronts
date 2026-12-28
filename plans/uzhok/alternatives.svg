@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" font-family="Georgia, serif" font-size="13"><rect width="960" height="290" fill="#e6e2cc"/>
+<g transform="translate(0,0)"><text x="20" y="26" font-weight="bold">A. One shelf</text><text x="20" y="250" font-size="11.5">A corridor in the mountain. Three flags in a</text><text x="20" y="266" font-size="11.5">row, and nobody can go round anybody.</text><rect x="20" y="40" width="280" height="190" fill="#c9cda2"/>
+<path d="M20 214 Q90 200 160 210 T300 212" stroke="#7aa0b0" stroke-width="12" fill="none"/>
+<path d="M20 88 H300" stroke="#5a4a3c" stroke-width="7" fill="none" stroke-dasharray="3 3"/>
+<path d="M20 172 H300" stroke="#5a4a3c" stroke-width="7" fill="none" stroke-dasharray="3 3"/>
+<path d="M20 130 H300" stroke="#8a5a33" stroke-width="3" fill="none"/>
+<circle cx="80" cy="130" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="160" cy="130" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="240" cy="130" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+</g>
+<g transform="translate(320,0)"><text x="20" y="26" font-weight="bold">B. A road that climbs in bends</text><text x="20" y="250" font-size="11.5">Up or down, one bend after the other. Whoever</text><text x="20" y="266" font-size="11.5">is higher sees everything and wins.</text><rect x="20" y="40" width="280" height="190" fill="#c9cda2"/>
+<path d="M20 214 Q90 200 160 210 T300 212" stroke="#7aa0b0" stroke-width="12" fill="none"/>
+<path d="M40 206 L280 182 L40 150 L280 118 L40 86 L280 56" stroke="#8a5a33" stroke-width="3" fill="none"/>
+<path d="M70 156 L250 178" stroke="#5a4a3c" stroke-width="7" fill="none" stroke-dasharray="3 3"/>
+<path d="M70 146 L250 124" stroke="#5a4a3c" stroke-width="7" fill="none" stroke-dasharray="3 3"/>
+<path d="M70 92 L250 114" stroke="#5a4a3c" stroke-width="7" fill="none" stroke-dasharray="3 3"/>
+<circle cx="160" cy="194" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="160" cy="134" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="160" cy="71" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+</g>
+<g transform="translate(640,0)"><text x="20" y="26" font-weight="bold">C. Three shelves with few ways between. Chosen</text><text x="20" y="250" font-size="11.5">Close together at the ends, far apart in the middle.</text><text x="20" y="266" font-size="11.5">One chooses a floor and pays for changing it.</text><rect x="20" y="40" width="280" height="190" fill="#c9cda2"/>
+<path d="M20 214 Q90 200 160 210 T300 212" stroke="#7aa0b0" stroke-width="12" fill="none"/>
+<path d="M60 128 Q110 92 160 90 T262 128" stroke="#5a4a3c" stroke-width="7" fill="none" stroke-dasharray="3 3"/>
+<path d="M60 150 Q110 160 160 160 T262 150" stroke="#5a4a3c" stroke-width="7" fill="none" stroke-dasharray="3 3"/>
+<path d="M20 124 Q80 66 160 62 T300 124" stroke="#8a5a33" stroke-width="3" fill="none"/>
+<path d="M20 134 Q90 124 160 124 T300 134" stroke="#333" stroke-width="2.4" fill="none"/>
+<path d="M20 146 Q90 186 160 186 T300 146" stroke="#a9794c" stroke-width="3" fill="none"/>
+<line x1="110" y1="76" x2="92" y2="118" stroke="#d06a28" stroke-width="3"/>
+<line x1="150" y1="66" x2="160" y2="186" stroke="#d06a28" stroke-width="3"/>
+<line x1="208" y1="70" x2="214" y2="120" stroke="#d06a28" stroke-width="3"/>
+<line x1="94" y1="128" x2="82" y2="172" stroke="#d06a28" stroke-width="3"/>
+<line x1="220" y1="128" x2="240" y2="172" stroke="#d06a28" stroke-width="3"/>
+<circle cx="86" cy="126" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="116" cy="70" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="112" cy="182" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="160" cy="140" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="206" cy="180" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="208" cy="70" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="244" cy="128" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+</g>
+</svg>

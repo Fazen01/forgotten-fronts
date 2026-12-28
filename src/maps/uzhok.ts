@@ -5,7 +5,7 @@ import { floorsOf, type Floors } from './floors';
 import floors from './uzhok_floors.json';
 import { Land, Things, noise, type Mark, type Pt } from './Land';
 import { dress } from './uzhokdress';
-import { ADIT, FOOT, GALLERY as G, HOUSES, PATH, RAIL, RAIL_BACK, RAIL_LIP, RAIL_Y, RAVINE, RIVER, ROAD, ROAD_BACK, ROAD_LIP, ROAD_Y, RUNGS, SHORE_Y, SPUR, TUNNEL, VIADUCT, at, type Line } from './uzhokplan';
+import { ADIT, FOOT, FORDS, GALLERY as G, HOUSES, PATH, RAIL, RAIL_BACK, RAIL_LIP, RAIL_Y, RAVINE, RIVER, ROAD, ROAD_BACK, ROAD_LIP, ROAD_Y, RUNGS, SHORE_Y, SPUR, TUNNEL, VIADUCT, at, type Line } from './uzhokplan';
 export * from './uzhokplan';
 /** The pass of Uzhok: the ground and everything on it. Where shelves, ways and rock lie is decided in uzhokplan.ts. The Germans come from the west, the Red Army from the east. Made up after the railway over the Carpathians between Sianki and Volosianka, with its tunnels and viaducts, October 1944; no real place. */
 export const SIZE = 640;
@@ -40,10 +40,10 @@ let made: Pass | null = null;
 export function uzhok(): Pass {
   if (made) return made; const land = new Land(SIZE, true); land.tide = new Float32Array(land.n * land.n).fill(DRY); land.each((x, z, i) => { land.h[i] = lie(x, z); });
   /* the side valley cuts through all shelves */ land.each((x, z, i) => { if (Math.abs(x - 9) > 60 || z < -100 || z > 60) return; const { d, k, f } = to(RAVINE, x, z), w = lerp(RAVINE[k][3], RAVINE[k + 1][3], f) + 1.4 * noise(x / 7, z / 7, 81), y = lerp(RAVINE[k][2], RAVINE[k + 1][2], f) + 0.3 * noise(x / 4, z / 4, 82); land.h[i] = Math.min(land.h[i], y + 0.05 * d + Math.max(0, d - w) * 1.45); });
-  line = land.brook([...RIVER].reverse().map(([x, z]): Pt => [x, z, { w: 6.2, b: 5 }]), () => RIVER_Y, (x) => 0.42 + 0.5 * smoothstep(0.2, 0.7, noise(x / 17, 3, 83)));
+  line = land.brook([...RIVER].reverse().map(([x, z]): Pt => [x, z, { w: 6.2, b: 5 }]), () => RIVER_Y, (x) => lerp(0.12, 0.42 + 0.5 * smoothstep(0.2, 0.7, noise(x / 17, 3, 83)), smoothstep(3, 9, Math.min(...FORDS.map((f) => Math.abs(x - f))))));
   const pts = (l: Line, y: Line, x0: number, x1: number): Pt[] => { const o: Pt[] = []; const xs = [x0, ...l.map((p) => p[0]).filter((x) => x > x0 + 5 && x < x1 - 5), x1]; for (const x of xs) o.push([x, at(l, x), { y: at(y, x), w: 2.6 }]); return o; };
-  const rail: [Mark[], Mark[]] = [land.road(pts(RAIL, RAIL_Y, -240, VIADUCT.x0), { half: 2.5, soft: 2.2, grade: 0.09, surface: 4, steep: 0.6 }), land.road(pts(RAIL, RAIL_Y, VIADUCT.x1, 240), { half: 2.5, soft: 2.2, grade: 0.09, surface: 4, steep: 0.6 })];
-  const road = land.road(pts(ROAD, ROAD_Y, -240, 240), { half: 3, soft: 2.4, grade: 0.26, surface: 6, steep: 0.6 }), path = land.road(PATH.map(([x, z]): Pt => [x, z, { w: 1.5, y: at(SHORE_Y, x) - 0.1 }]), { half: 1.4, soft: 3, grade: 0.2, surface: 6 });
+  const rail: [Mark[], Mark[]] = [land.road(pts(RAIL, RAIL_Y, -240, VIADUCT.x0), { half: 2.5, soft: 2.2, grade: 0.09, surface: 6, steep: 0.6 }), land.road(pts(RAIL, RAIL_Y, VIADUCT.x1, 240), { half: 2.5, soft: 2.2, grade: 0.09, surface: 6, steep: 0.6 })];
+  const road = land.road(pts(ROAD, ROAD_Y, -240, 240), { half: 3, soft: 2.4, grade: 0.26, surface: 6, steep: 0.6 }), path = land.road(PATH.map(([x, z]): Pt => [x, z, { w: 1.5, y: at(SHORE_Y, x) - 0.1 }]), { half: 1.4, soft: 3, grade: 0.2, surface: 6 }); for (const f of FORDS) for (const s of [-1, 1]) { const z = at(RL, f); land.road([[f + 2, s < 0 ? 36 : z + 20], [f, z + s * 5.6]], { half: 1.2, soft: 3, grade: 0.35, surface: 6 }); }
   /* the spur of rock that the railway goes through */ { const P = SPUR; land.each((x, z, i) => { if (Math.abs(x - P.x) > 40 || z < -62 || z > 24) return; const j = 1.1 * noise(x / 5, z / 5, 78) + 0.6 * noise(x / 2.4, z / 2.4, 79), s = Math.max(Math.abs(x - P.x) - (P.a - 2), z - (P.z + P.b - 1)) + j; if (z < at(ROAD_LIP, x) + 2) return; land.h[i] = Math.max(land.h[i], P.y - Math.max(0, s) * 2.1 + 0.25 * noise(x / 6, z / 6, 80)); }); }
   /* stones that came down lie behind the gallery, up to its roof */ land.each((x, z, i) => { const r = at(RAIL, x) - 4; if (z > r || z < r - 16 || x < G.x0 - 7 || x > G.x1 + 7) return; const e = Math.max(G.x0 - x, x - G.x1, 0) + 0.8 * noise(x / 3, z / 3, 86); land.h[i] = Math.max(land.h[i], 18.55 + (r - z) * 0.1 - Math.max(0, e) * 0.8); });
   for (const [, x, z, , r] of HOUSES) land.pad(x, z, r, 0, 0.45);
@@ -53,6 +53,6 @@ export function uzhok(): Pass {
   even(land);
   /* what the ground is made of */ land.each((x, z, i) => {
     if (land.paved(i) || land.surf[i] === 4 || land.wet[i]) return; const n = noise(x / 6, z / 6, 84), m = noise(x / 2.7, z / 2.7, 85), dx = land.height(x + 1, z) - land.height(x - 1, z), dz = land.height(x, z + 1) - land.height(x, z - 1), steep = Math.hypot(dx, dz) / 2, y = land.h[i]; let s: SurfaceId;
-    if (steep > 0.95) s = 4; else if (steep > 0.72 && m > -0.2) s = 4; else if (y < RIVER_Y + 0.55 + 0.25 * n) s = 9; else if (z < at(ROAD_BACK, x) - 4 || z > southBank(x) + 24) s = n > 0.35 ? 10 : 7; else s = n > 0.42 ? 14 : n < -0.5 ? 10 : 5; land.surf[i] = s; });
+    const veg = noise(x / 9, z / 5, 88) + 0.55 * noise(x / 3.6, z / 2.6, 89) + 0.35 * smoothstep(1.6, 0.9, steep); if (steep > 0.95 || (steep > 0.72 && m > -0.2)) s = veg > 0.52 ? 10 : veg > 0.34 ? 7 : 4; else if (y < RIVER_Y + 0.55 + 0.25 * n) s = 9; else if (z < at(ROAD_BACK, x) - 4 || z > southBank(x) + 24) s = n > 0.35 ? 10 : 7; else s = n > 0.42 ? 14 : n < -0.5 ? 10 : 5; land.surf[i] = s; });
   const things = new Things(land, new Rng(61)); dress(things, land, { road, rail, path }); return (made = { land, things, road, rail, path });
 }
