@@ -125,7 +125,7 @@ def paaty(name, broken, seed):
     for k, (a, e) in enumerate(wx): P([(xs[-1], h2), (a, h2), (a, w1), (xs[-1], w1)]); solid(xs[-1], a, h2, w1); P([(a, h2), (e, h2), (e, w0), (a, w0)]); xs.append(e)
     P([(xs[-1], h2), (HW, h2), (HW, w1), (xs[-1], w1)]); solid(xs[-1], HW, h2, w1)
     if broken: P([(-HW, w1), (3.0, w1), *ragged(q, (3.0, w1), (-1.4, top(-1.4)), 6, .3), (-1.4, top(-1.4)), (-HW, top(-HW))]); solid(-HW, 1.5, w1, 14.6)
-    else: P([(-HW, w1), (HW, w1), (HW, top(HW)), (0, top(0)), (-HW, top(-HW))]); solid(-HW, HW, w1, top(HW)); solid(-7, 7, top(HW), top(7))
+    else: P([(-HW, w1), (HW, w1), (HW, top(HW)), (0, top(0)), (-HW, top(-HW))]); solid(-HW, HW, w1, top(HW)); [solid(sx * (k + .5) * HW / 7 - HW / 14, sx * (k + .5) * HW / 7 + HW / 14, top(HW), top((k + .5) * HW / 7)) for k in range(7) for sx in (-1, 1)]
     [b.box(((a + e) / 2, 0, h + .12), (e - a + .9, .62, .34), 'concrete', ch=.02) for (a, e), h in ((g1, h1), (g2, h2))]; s.put(b, 'w', 'fixed', 'brick', B); b = MB(); [pane(b, a, e, w0, w1, 4, 5, q, .15 if broken else .45) for a, e in wx]; s.put(b, 'g', 'window', 'glass', [box((a + e) / 2, 0, (w0 + w1) / 2, (e - a) / 2, .03, (w1 - w0) / 2) for a, e in wx], ghost=True); return s
 # ------------------------------------------------------------------ charging floor with the chambers under it
 def lava(name, kind):
@@ -151,7 +151,7 @@ def ramppi():
     """Ramp of concrete up to the charging floor, 14 m long, 5 m wide; it climbs toward +x."""
     s = Set('teras_ramppi'); b = MB(); L = 14.0; w = 2.6; ang = math.atan2(DECK, L); v = [(-L, -w, -.1), (-L, w, -.1), (0, w, DECK), (0, -w, DECK), (0, -w, 0), (0, w, 0)]; U = lambda *k: [[(v[i][0] * .7, (v[i][1] + v[i][2]) * .7) for i in k]]
     b.add(v, [(0, 3, 2, 1)], [[(v[i][0] * .7, v[i][1] * .7) for i in (0, 3, 2, 1)]], 'concrete'); b.add(v, [(0, 4, 3)], U(0, 4, 3), 'clinker'); b.add(v, [(1, 2, 5)], U(1, 2, 5), 'clinker'); [strut(b, (-L, sy * (w - .08), .02), (0, sy * (w - .08), DECK + .1), .16, .2, 'concrete') for sy in (-1, 1)]; [strut(b, (-L, y, -.07), (0, y, DECK + .03), .07, .06, 'steel') for y in (-.75, .75)]
-    s.put(b, 'r', 'fixed', 'concrete', [mbox(T(0, 0, DECK) @ T(ry=-math.degrees(ang)), (-L / 2 / math.cos(ang) - .02, 0, -.6), (L / 2 / math.cos(ang), w, .6))]); return s
+    s.put(b, 'r', 'fixed', 'concrete', [mbox(T(0, 0, DECK) @ T(ry=-math.degrees(ang)), (-L / 2 / math.cos(ang) - .02, 0, -.3), (L / 2 / math.cos(ang), w, .3))] + [box(-(i + .5) * 1.2, 0, (DECK * (1 - (i + 1) * 1.2 / L) - .2) / 2, .6, w, (DECK * (1 - (i + 1) * 1.2 / L) - .2) / 2) for i in range(9)]); return s
 def uuni():
     """Open-hearth furnace on the charging floor: brick held together by iron, three doors toward the back wall and a spout over the casting side."""
     s = Set('teras_uuni'); b = MB(); X, Y0, Y1, Z = 4.1, 3.1, 7.3, DECK + 3.0; prof = [(Y0, DECK), (Y1, DECK), (Y1, DECK + 2.1), (Y1 - .6, DECK + 2.7), ((Y0 + Y1) / 2, Z + .25), (Y0 + .6, DECK + 2.7), (Y0, DECK + 2.1)]
