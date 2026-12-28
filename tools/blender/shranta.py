@@ -8,7 +8,7 @@ def hull(b, L, W, H, sheer=.5, mat='junk', bow=.25, stern=.6, draft=.35, n=10, i
     for i in range(n + 1):
         t = i / n; x = -L / 2 + L * t; w = W / 2 * (stern + (1 - stern) * min(1, t / .35) ** .7 if t < .35 else 1 if t < .6 else bow + (1 - bow) * (1 - ((t - .6) / .4) ** 2)); z = H + sheer * (abs(t - .45) / .55) ** 2.4; k = -draft + (.55 * sheer + draft * .7) * max(0, (abs(t - .5) - .32) / .18) ** 1.5
         sec.append([(x, -w, z), (x, -w * .93, (z + k) / 2), (x, -w * .62, k), (x, 0, k - .05), (x, w * .62, k), (x, w * .93, (z + k) / 2), (x, w, z)]); I.append([(x, w - .07, z), (x, w * .9 - .07, (z + k) / 2 + .02), (x, w * .55, k + .1), (x, 0, k + .06), (x, -w * .55, k + .1), (x, -w * .9 + .07, (z + k) / 2 + .02), (x, -w + .07, z)])
-    b.loft(sec[::-1], mat, True, False, closed=False); inner_ and b.loft(I[::-1], mat, True, False, closed=False)
+    b.loft(sec, mat, True, False, closed=False); inner_ and b.loft(I, mat, True, False, closed=False)
     for i in range(n):
         for g in (0, 1): p, q = sec[i], sec[i + 1]; u, v = I[i], I[i + 1]; f = [p[0], q[0], v[6], u[6]] if g == 0 else [p[6], u[0], v[0], q[6]]; quad(b, f, mat, cell=9); a, e = (p[0], q[0]) if g == 0 else (p[6], q[6]); strut(b, a, e, .07, .09, 'planks')
     for k, r in ((0, 1), (n, -1)): c = sec[k]; f = [c[j] for j in range(7)]; b.add(f, [tuple(range(7))[::-r]], [[(p[1], p[2]) for p in f[::-r]]], mat, False); g = [(p[0] + (.07 if k == 0 else -.07), p[1] * .97, p[2]) for p in f]; b.add(g, [tuple(range(7))[::r]], [[(p[1], p[2]) for p in g[::r]]], mat, False)
@@ -25,7 +25,7 @@ def sh_sampan(): return sampan('sh_sampan')
 def sh_sampan2(): return sampan('sh_sampan2', False, 3)
 def sh_dzonkki():
     """Cargo junk lying at the quay, two masts, one sail half up. One can walk over its deck."""
-    s = town('sh_dzonkki'); L, W, H = 21.0, 5.4, 1.15; b = MB(); sec = hull(b, L, W, H, 1.5, 'junk', .42, .72, .7, 14, False); DZ = .95; hw = lambda x: next((abs(p[0][1]) + (abs(q[0][1]) - abs(p[0][1])) * (x - p[0][0]) / (q[0][0] - p[0][0])) for p, q in zip(sec, sec[1:]) if p[0][0] <= x <= q[0][0] + 1e-6)
+    s = town('sh_dzonkki'); L, W, H = 21.0, 5.4, 1.15; b = MB(); sec = hull(b, L, W, H, 1.5, 'junk', .42, .72, .7, 14); DZ = .95; hw = lambda x: next((abs(p[0][1]) + (abs(q[0][1]) - abs(p[0][1])) * (x - p[0][0]) / (q[0][0] - p[0][0])) for p, q in zip(sec, sec[1:]) if p[0][0] <= x <= q[0][0] + 1e-6)
     xs = np.linspace(-L / 2 + .3, L / 2 - .3, 15)
     for a, e in zip(xs, xs[1:]): quad(b, [(a, -hw(a) + .02, DZ), (e, -hw(e) + .02, DZ), (e, hw(e) - .02, DZ), (a, hw(a) - .02, DZ)], 'planks', cell=1)
     for p, q in zip(sec, sec[1:]):
