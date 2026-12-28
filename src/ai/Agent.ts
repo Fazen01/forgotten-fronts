@@ -12,6 +12,11 @@ export class Agent {
   constructor(private ph: Physics, private nav: NavGrid, at: V3, readonly id: number) { this.body = new Character(ph, at, this); this.body.thrift = true; this.side = id % 2 ? 1 : -1; }
   get arrived() { return !this.goal; } get waiting() { return !!this.job; }
   moveTo(p: V3, opts: PathOpts = {}) { this.nest = null; this.after = null; if (this.den) { this.travel(p, this.den.leave(this.node), [], opts); return; } this.goal = { ...p }; this.opts = opts; this.failed = false; if (this.job) this.job.cancelled = true; this.job = this.nav.request(this.body.pos, p, (path) => { this.job = null; if (!path) { if (this.back(p)) return; this.goal = null; this.failed = true; return; } this.path = path; this.i = Math.min(1, path.length - 1); this.lastDist = Infinity; this.stuck = 0; }, opts); }
+  /** Walk along a way that is known already, without looking for one. The first point is where he stands. */
+  follow(way: V3[], opts: PathOpts = {}) { const e = way[way.length - 1]; if (this.den || way.length < 2) { this.moveTo(e, opts); return; } this.nest = null; this.after = null; if (this.job) this.job.cancelled = true; this.job = null; this.goal = { ...e }; this.opts = opts; this.failed = false; this.path = way; this.i = 1; this.lastDist = Infinity; this.stuck = 0; }
+  /** The next corner of his way. */ get ahead(): V3 | null { return this.path[this.i] ?? null; }
+  /** Metres left to walk. */ get left() { if (!this.goal) return 0; if (this.job || !this.path.length) return 1e3; let a = this.body.pos as V3, l = 0; for (let k = this.i; k < this.path.length; k++) { l += Math.hypot(this.path[k].x - a.x, this.path[k].z - a.z); a = this.path[k]; } return l; }
+  /** Where the open begins for him: here, or at the door of the house he is up in. */ get start(): V3 { const l = this.den?.leave(this.node); return l?.[l.length - 1] ?? this.body.pos; }
   /** Go to a window, a loft or a tower: to the door as always, and from there the way that is known for that house. */
   visit(n: Nest, opts: PathOpts = {}) {
     if (this.nest !== n) this.fails = 0; const inside = this.den === n.den ? n.den.way(this.node, n.node) : null; if (inside) { if (this.job) this.job.cancelled = true; this.job = null; this.nest = n; this.goal = { ...n.pos }; this.opts = opts; this.failed = false; this.path = [{ ...this.body.pos }, ...inside]; this.i = 1; this.lastDist = Infinity; this.stuck = 0; return; }
@@ -28,7 +33,7 @@ export class Agent {
   halt() { this.nest = null; this.goal = null; this.path = []; if (this.job) this.job.cancelled = true; this.job = null; }
   /** The map changed in this region: find a new way if ours is blocked or a shorter one may have opened. */
   reroute(r: Region) { if (!this.goal || this.job || !this.path.length) return; let a = this.body.pos, blocked = false, near = false; for (let k = this.i; k < this.path.length; k++) { const b = this.path[k]; if ((b as Way).den) { if (this.den) return; break; } if (!this.nav.open(a, b)) blocked = true; if (Math.min(a.x, b.x) < r.x1 + 9 && Math.max(a.x, b.x) > r.x0 - 9 && Math.min(a.z, b.z) < r.z1 + 9 && Math.max(a.z, b.z) > r.z0 - 9) near = true; a = b; } if (blocked || near) this.again(); }
-  lookAt(p: V3 | null) { this.face = p; }
+  lookAt(p: V3 | null) { this.face = p; }  /** Does he look at something, or just where he walks? */ get looking() { return !!this.face; }
   step(dt: number, others: readonly Agent[]) {
     const b = this.body, p = b.pos, m: MoveIntent = { x: 0, z: 0, sprint: this.sprint, jump: false, stance: this.stance, slow: this.pace };
     if (Math.hypot(p.x - this.spot.x, p.z - this.spot.z) > 1.6) { this.spot = { ...p }; this.held = 0; } else if (this.goal || this.failed) this.held += dt;

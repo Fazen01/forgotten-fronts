@@ -1,8 +1,8 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 // @ts-expect-error tests run in Node, which the game code itself never needs
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { ALL, FLAG, FRONTS, LANDS, TESTS, frontOf } from '../src/ui/fronts';
-import { SETTINGS, onSetting, sizesOf, store } from '../src/ui/settings';
+import { BOTS, SETTINGS, onSetting, sizesOf, store } from '../src/ui/settings';
 import { AREAS, type Area, type AreaName } from '../src/testrange/areas';
 import { NATIONS } from '../src/weapons/defs';
 test('the menu offers every place of the game exactly once, and says what is true about it', () => {
@@ -19,4 +19,8 @@ test('choosing a map loads nothing: the menu never reaches the code of the game'
 test('settings are remembered, tell who listens, and start with something that can be chosen', () => {
   const heard: string[] = [], stop = onSetting((k) => heard.push(k)); store.set('quality', 1); expect(store.get('quality', 2)).toBe(1); store.setWord('place', 'viipuri'); expect(store.word('place', '')).toBe('viipuri'); stop(); store.set('quality', 2); expect(heard).toEqual(['quality', 'place']); expect(store.get('nothing', 7)).toBe(7);
   const rows = SETTINGS.flatMap((g) => g.rows); expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length); for (const r of rows) if ('options' in r) expect(r.options.map(([v]) => v), r.key).toContain(r.d); else expect(r.d >= r.min && r.d <= r.max).toBe(true);
+});
+test('two kinds of soldiers, Classic first, one sentence about them, and whoever had the old ones gets Classic', async () => {
+  expect(BOTS.options).toEqual([[0, 'Classic'], [2, 'Realistic']]); expect(BOTS.d).toBe(0); expect(BOTS.about!.split('.').filter(Boolean)).toHaveLength(1);
+  for (const [had, gets] of [[null, 0], ['0', 0], ['1', 0], ['2', 2]] as const) { const box = new Map<string, string>(had === null ? [] : [['ff.bots', had]]); vi.stubGlobal('localStorage', { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => { box.set(k, v); } }); vi.resetModules(); const again = await import('../src/ui/settings'); expect(again.store.get('bots', 0), `had ${had}`).toBe(gets); } vi.unstubAllGlobals();
 });

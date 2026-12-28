@@ -7,13 +7,15 @@ export const store = {
   word(k: string, d: string) { return read(k) ?? d; }, setWord(k: string, v: string) { write(k, v); },
 };
 if (store.get('quality', 2) > 2) store.set('quality', 2); // for one afternoon "Smart" was a fourth choice here
+if (store.get('bots', 0) === 1) store.set('bots', 0); // the "Old" bots are gone: whoever had them gets the classic ones
 /** Called with the name of every setting that changes. */
 export const onSetting = (f: (key: string) => void) => { ears.add(f); return () => { ears.delete(f); }; };
 export interface Choice { key: string; label: string; about?: string; /** What it is when nobody has chosen. */ d: number; options: readonly (readonly [value: number, text: string])[] }
 export interface Slider { key: string; label: string; d: number; min: number; max: number; step: number; text(v: number): string }
 const pct = (v: number) => (v ? `${v}%` : 'Off');
 export const LEVEL: Choice = { key: 'level', label: 'Enemy', d: 1, options: [[0, 'Easy'], [1, 'Normal'], [2, 'Hard']] };
-export const BOTS: Choice = { key: 'bots', label: 'Bots', about: 'Mixed: everyone fights in their own way. Old: all of them the same.', d: 0, options: [[0, 'Mixed'], [1, 'Old']] };
+/** 1 was "Old", which is gone; so Realistic is 2, and nobody finds himself among other soldiers than he chose. */
+export const BOTS: Choice = { key: 'bots', label: 'Bots', about: 'Classic soldiers run for the flag, realistic ones go from cover to cover.', d: 0, options: [[0, 'Classic'], [2, 'Realistic']] };
 /** How a battle is played. Chosen before it, on the page with the maps. */
 export const MODE: Choice = { key: 'mode', label: 'Mode', about: 'One life: if you fall, the battle is lost.', d: 0, options: [[0, 'Battle'], [1, 'One life']] };
 export const SIZES = [8, 12, 16, 18] as const;

@@ -3,6 +3,7 @@ import hedges from './leaves_bocage.json';
 import table from './leaves.json';
 interface Kind { /** Rows = height, columns = distance from the trunk: how much of the view a metre takes away. */ m: number[][]; r: number; h: number; dense: boolean }
 export interface Plant { /** Name of the model. */ n: string; x: number; y: number; z: number; s: number; /** The tree it belongs to, if it can fall. */ i?: number }
+/** The size of the steps in the table: out from the trunk, and up. */ export const LEAF = { dr: table.dr, hz: table.hz };
 /** The crown of a tree that lies on the ground, as a row of small bushy ones. h = height of the tree. */
 export const lyingCrown = (t: { x: number; y: number; z: number; scale: number; lies?: { x: number; z: number; cut: number; angle: number } }, h: number): Plant[] => { const l = t.lies, o: Plant[] = []; if (l) for (let s = h * 0.24; s < h * 0.9; s += 1.1) { const k = Math.sin(l.angle) * s; o.push({ n: 'spruceC', x: t.x + l.x * k, y: t.y + l.cut + Math.cos(l.angle) * s - 0.9, z: t.z + l.z * k, s: 0.9 * (1.15 - s / h) }); } return o; };
 const CELL = 6, { dr, hz } = table, KINDS = { winter: read(table.winter), summer: read({ ...table.summer, ...table.tropic }), woods: read(table.woods), grove: read({ ...table.summer, ...table.grove }), oasis: read(table.oasis), hills: read(table.hills), polder: read(table.polder), bocage: read(hedges), monsoon: read(table.monsoon), autumn: read(table.autumn), apuan: read(table.apuan) };
