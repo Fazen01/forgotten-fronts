@@ -1,5 +1,5 @@
 """Pictures for the warehouse on the Suzhou Creek: marble with veins, and one sheet of signs. All writing is drawn from our own strokes (src/render/strokes.json), no font is used.
-python3 tools/gen/shanghai.py [marmori shkyltit]"""
+python3 tools/gen/suzhou.py [marmori shkyltit]"""
 import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from textures import *
 from PIL import Image, ImageDraw

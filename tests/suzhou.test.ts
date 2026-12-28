@@ -6,8 +6,8 @@ import { reach } from './floorscan';
 import { base } from './greenmap';
 import { corners as box, overlap } from './mapworld';
 import { foot, greenModels } from './models';
-import { BASES, EDGE, FLAGS, HOUSE, RIM, WAYS, Y, decks, shanghai } from '../src/maps/shanghai';
-import { creek } from '../src/testrange/shanghai';
+import { BASES, EDGE, FLAGS, HOUSE, RIM, WAYS, Y, decks, suzhou } from '../src/maps/suzhou';
+import { creek } from '../src/testrange/suzhou';
 import { SURF, picturesOf } from '../src/render/Surfaces';
 import { NavGrid } from '../src/nav/NavGrid';
 import { closeHouses } from '../src/nav/closed';
@@ -17,7 +17,7 @@ import { SOLID } from '../src/physics/Physics';
 import { DT, idle } from './world';
 /** The warehouse on the Suzhou Creek, checked the same way as the other maps, and whether the small map really feels big. */
 let w: Awaited<ReturnType<typeof townWorld>>, nav: NavGrid, cover: CoverMap; beforeAll(async () => { w = await townWorld([], creek); nav = new NavGrid(w.hf, 0.75, decks); closeHouses(nav, w.d.structures, RIM); nav.build(w.ph, 40); cover = new CoverMap(w.ph, nav); cover.build(); }, 90000);
-type Spot = { x: number; z: number; y?: number }; const T = () => shanghai().things, where = (i: { n: string; x: number; z: number; y?: number }) => `${i.n} (${i.x.toFixed(1)}, ${i.z.toFixed(1)}${i.y ? ', ' + i.y.toFixed(1) : ''})`, at = (p: Spot) => ({ x: p.x, y: p.y ?? w.hf.height(p.x, p.z), z: p.z });
+type Spot = { x: number; z: number; y?: number }; const T = () => suzhou().things, where = (i: { n: string; x: number; z: number; y?: number }) => `${i.n} (${i.x.toFixed(1)}, ${i.z.toFixed(1)}${i.y ? ', ' + i.y.toFixed(1) : ''})`, at = (p: Spot) => ({ x: p.x, y: p.y ?? w.hf.height(p.x, p.z), z: p.z });
 const path = (a: Spot, b: Spot) => { const r = nav.find(at(a), at(b)); return r ? r.reduce((l, p, i) => l + (i ? Math.hypot(p.x - r[i - 1].x, p.y - r[i - 1].y, p.z - r[i - 1].z) : 0), 0) + Math.hypot(r[r.length - 1].x - b.x, r[r.length - 1].z - b.z) : Infinity; };
 /** Pieces that belong together or stand on, in and under each other on purpose. */
 const part = /^(cangku|cangku_ulko|yinhang|laituriporras|kellariporras|lankku|sampan|lotja|terassilta|lautta|skyltti|qiang|yuemen|menlou|longtang|tausta|katot|kattokyltti|vesisailio|silta_puisto)/, loose = /^(sakit|paalit|teet|karry|ruukut|kasa|barrikadi)/;

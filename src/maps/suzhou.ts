@@ -1,5 +1,5 @@
 import { floorsOf, type Floors } from './floors';
-import floors from './shanghai_floors.json';
+import floors from './suzhou_floors.json';
 import { noise } from './Land';
 import type { Post } from './honkajarvi';
 import { Town, type P2, type Square, type Street } from './Town';
@@ -57,9 +57,9 @@ const RAFTS: [x: number, z: number, yaw: number][] = [[-8.6, 28.25, 0.03], [2.4,
 const QUARTER: [n: string, x: number, z: number, yaw: number][] = [['katot_a', -48, -91, 0], ['katot_b', 2, -91, S], ['katot_c', 58, -91, N], ['katot_c', -100, -130, 0], ['katot_b', -48, -130, N], ['katot_a', 2, -130, N], ['katot_b', 58, -130, 0], ['katot_a', 110, -130, N], ['katot_b', -99, -9, E], ['katot_c', -99, -59, -E], ['katot_a', -138, -9, -E], ['katot_b', -138, -59, E], ['katot_c', 99, -9, E], ['katot_a', 99, -59, E], ['katot_b', 138, -9, -E], ['katot_c', 138, -59, -E]];
 /** Closed houses all round: model, middle, yaw. Nobody gets past them. */
 const BACKS: [n: string, x: number, z: number, yaw: number][] = [['tausta_c', -62, -66, S], ['tausta_a', -42, -66, S], ['tausta_c', -22, -66, S], ['tausta_a', -2, -66, S], ['tausta_c', 16, -66, S], ['tausta_b', 45, -66, S], ['tausta_d', 65, -66, S], ['tausta_b', 73, -52, W], ['tausta_d', 73, -32, W], ['tausta_a', 73, -12, W], ['tausta_b', 73, 7, W], ['tausta_a', -73, -52, E], ['tausta_a', -73, -32, E], ['tausta_c', -73, -12, E], ['tausta_b', -73, 5, E]];
-export interface ShanghaiMap { town: Town; things: Put[] }
-let made: ShanghaiMap | null = null;
-export function shanghai(): ShanghaiMap {
+export interface SuzhouMap { town: Town; things: Put[] }
+let made: SuzhouMap | null = null;
+export function suzhou(): SuzhouMap {
   if (made) return made; const town = plan(), things: Put[] = [], T = (n: string, x: number, z: number, yaw = 0, y?: number, pitch = 0, roll = 0) => { things.push({ n, x, z, yaw, y, pitch, roll }); };
   T('cangku', hx, hz, S, 0); T('cangku_ulko', hx, hz, S, 0); T('vesisailio', 14.5, 20.5, 0.3, Y.roof); T('kattokyltti', -14.6, 5.2, N, Y.roof); T('yinhang', BANK.x, BANK.z, S, 0); T('chalou', TEA.x, TEA.z, S, 0);
   for (const [n, x, z, yaw] of ROWS) T(n, x, z, yaw, 0); for (const [n, x, z, yaw] of [...BACKS, ...QUARTER]) T(n, x, z, yaw, 0); for (const [n, u, v, y, yaw] of STORE) T(n, hx + u, hz - v, yaw, y);

@@ -1,12 +1,12 @@
-"""British infantry in Holland in the spring of 1945 (uk44): battledress of rough brown wool, a short blouse with a waistband and wide trousers, canvas gaiters, the dish-shaped helmet under a net with strips of cloth; the sniper in a camouflaged smock with a face veil round his neck.
-blender -b --factory-startup -P tools/blender/men49.py -- uk44 body|bake [class|all]"""
+"""British infantry in Holland in the spring of 1945 (uk45): battledress of rough brown wool, a short blouse with a waistband and wide trousers, canvas gaiters, the dish-shaped helmet under a net with strips of cloth; the sniper in a camouflaged smock with a face veil round his neck.
+blender -b --factory-startup -P tools/blender/men50.py -- uk45 body|bake [class|all]"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(__file__))
 import men48; from men48 import *
 SERGE = (.150, .114, .062); SERGEP = (.205, .162, .096); WEBG = (.196, .182, .098); VEIL = (.105, .110, .056); BLACKB = (.032, .026, .021)
 men48.BLANCO = WEBG; men48.DISH = (.082, .092, .046)  # the same webbing and helmet as in the desert, but green
-heads.kind('uk44', **heads.KIND['uk']); HAIR.update(uk44=heads.KIND['uk']['hair'])
+heads.kind('uk45', **heads.KIND['uk']); HAIR.update(uk45=heads.KIND['uk']['hair'])
 T_BD = [(1.545, .063, .065, -.018), (1.50, .090, .080, -.018), (1.465, .142, .099, -.014), (1.42, .181, .119, -.010), (1.36, .196, .135, -.004), (1.27, .198, .144, .000), (1.17, .192, .142, .003), (1.08, .186, .139, .004), (1.025, .168, .128, .004), (.985, .166, .127, .003), (.93, .164, .124, .000)]
-RS.update(uk44=[(0, .066), (.05, .072), (.15, .071), (.285, .067), (.40, .060), (.470, .0545), (.492, .0480), (.498, .0500), (.540, .0485), (.548, .0455)]); ROWS.update(uk44=T_BD)
+RS.update(uk45=[(0, .066), (.05, .072), (.15, .071), (.285, .067), (.40, .060), (.470, .0545), (.492, .0480), (.498, .0500), (.540, .0485), (.548, .0455)]); ROWS.update(uk45=T_BD)
 def denison(Q):
     """Hand-painted smock: broad strokes of brown and green on sand-green."""
     x, y, z = Q; a = np.where(np.abs(x) > .24, z * .8 + np.abs(x) * .9, z); k = tone(Q, (.215, .205, .110), .10, low=.95, dirt=(.13, .10, .06)); br = noise(x * 34, y * 34, a * 34, 503) * .10; n1 = noise(x * 8.5 + a * 5.0, y * 8.5, a * 12 - x * 3.8, 505) + br; n2 = noise(x * 8.0 - a * 4.8, y * 8.0, a * 11 + x * 4.4, 507) + br; g = ss(.10, .15, n1)[:, None]; b = ss(.17, .22, n2)[:, None]; k = k * (1 - g) + np.array((.066, .092, .040), np.float32) * g; return k * (1 - b) + np.array((.096, .050, .026), np.float32) * b
@@ -19,7 +19,7 @@ def dressing(m):
 def strips(m): leaves(m, 'twigs', ring_spots(1.758, .108, .126, -.012, 15, 21, 4, .75, .10) + ring_spots(1.795, .072, .086, -.012, 9, 23, 4, .72, .5) + [((0, -.01, 1.822), (0, .1, 1), 3, .6)], 'head', 25, cols=((.082, .100, .040), (.150, .112, .058), (.060, .066, .030), (.112, .124, .056)), L=.062, W=.0130)
 def rolled(m): haversack(As(m, {'sack': 'sack'}, lambda Q: (lambda k, r, s: np.where(r[:, None], tone(Q, (.120, .108, .056), .2), np.where(s[:, None], np.array(WEBG, np.float32) * 1.12, k)))(tone(Q, WEBG, .16, dirt=(.15, .12, .07)), np.hypot(Q[1] + .190, Q[2] - 1.415) < .0475, np.abs(np.abs(Q[0]) - .066) < .010)))
 B9 = ['collar', 'legs', 'mappocket', 'leggings', 'boots', 'belt', 'face', 'handR', 'handL', 'pouches', 'yoke']; C9 = ['coat', 'boards'] + B9
-WEAR['uk44'] = {'rifle': C9 + ['helmet', 'chin', 'twigs', 'sack', 'flask'], 'smg': C9 + ['helmet', 'chin', 'scarf', 'bag', 'flask'], 'mg': C9 + ['helmet', 'chin', 'twigs', 'satchel', 'bag'], 'sniper': ['camo'] + B9 + ['helmet', 'chin', 'twigs', 'scarf', 'bag', 'flask']}
+WEAR['uk45'] = {'rifle': C9 + ['helmet', 'chin', 'twigs', 'sack', 'flask'], 'smg': C9 + ['helmet', 'chin', 'scarf', 'bag', 'flask'], 'mg': C9 + ['helmet', 'chin', 'twigs', 'satchel', 'bag'], 'sniper': ['camo'] + B9 + ['helmet', 'chin', 'twigs', 'scarf', 'bag', 'flask']}
 OVER.update({'mappocket'})
 def sculpt49(side, only_=None):
     m = Man(side); want = lambda *n: only_ is None or any(x in only_ for x in n); rows = ROWS[side]; d_ = (.13, .10, .06)

@@ -10,7 +10,7 @@ What was measured and changed after the first version stood. Battles are played 
 | Floor above or below the ground (storeys, roof, terraces, cellar, boats) | much | 35 of every 100 square metres one can stand on |
 | Part of the map one sees from a flag | less than a quarter | 0 to 8 percent |
 
-`tests/shanghai.test.ts` measures all three every time.
+`tests/suzhou.test.ts` measures all three every time.
 
 ## Distances on foot (metres along the way a man really walks)
 
@@ -31,7 +31,7 @@ The gate stays nearly always Japanese and the tea house Chinese, the bank mostly
 
 ## What the battles showed, and what was changed
 
-- **Everybody stayed on the street.** Ways of attack were laid down (`WAYS` in `src/maps/shanghai.ts`): through the cellar, over the boats, over the terraces of the lanes, up the iron stairs, over the gangway from the bank, up the slope of sacks. Every stop is checked by a test. As the ways here wind far more than on other maps, a map may now say how long a good way may be (`bend`).
+- **Everybody stayed on the street.** Ways of attack were laid down (`WAYS` in `src/maps/suzhou.ts`): through the cellar, over the boats, over the terraces of the lanes, up the iron stairs, over the gangway from the bank, up the slope of sacks. Every stop is checked by a test. As the ways here wind far more than on other maps, a map may now say how long a good way may be (`bend`).
 - **The Japanese could hardly win the roof.** Their only good way up led through the whole house. An iron stair now climbs the west wall from the gangway of the bank to the second storey.
 - **Guards stood only beside their flags.** They also use the galleries of the bank and the tea house now, the first storey round the light well, and the terraces by the gate.
 - **Whoever fell into the creek could stay there.** Boats, landing and basin had pockets without a way out. They have rafts, planks and boarded sides now; a test puts men into the water everywhere and waits until each of them is out.
