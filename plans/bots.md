@@ -178,4 +178,17 @@ Speed, milliseconds for one step (60 in a second), bots, paths, cover and sight 
 | longest step, 18 a side | 58.7 | 61.6 | |
 | longest step, 24 a side | 20.1 | 16.2 | |
 
+The battles with 18 a side were fought before the two long pieces of work were spread out (round 13), those with 24 after it. Measured once more with the finished version (wadi, kholm, viipuri, huertgen, ruiskoski, holland; 18 a side, 5 minutes): 1.495 and 1.568 ms (+5 %), longest step 41.5 and 43.1.
+
+Realistic against Classic, the same six maps, each kind once on each side: Realistic ahead in 7 of 12 battles, reinforcements left 2049 and 2048, fallen 471 and 595, flags taken 39 and 46.
+
+Classic is unchanged: the same battle in the version before this work and in this one, 100 seconds on six maps, gives exactly the same positions, wounds and shots.
+
 The four remaining big maps (raate, bigkholm, bigwadi, bigwall; one battle of each kind): the same picture, 1.29 and 1.37 ms.
+
+## Still weak
+
+- They come from two sides about as often as Classic, not more often.
+- They need some eight seconds longer to the fighting, and take a few flags less. On Stalingrad flags change hands clearly less often than with Classic.
+- Tanks near an enemy flag are still often without infantry (46 % of that time, Classic 40 %; few tanks, so the number jumps).
+- On Suzhou some guards still have a wall in front of them for part of the time.
