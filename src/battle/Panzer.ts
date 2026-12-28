@@ -3,7 +3,7 @@ import type { Hull } from './Bot';
 import type { Point } from './rules';
 import { Soldier, WALK } from './Soldier';
 import { Tanker } from './Tanker';
-const flat = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+const flat = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
 /** How near the infantry has to be, and from how far before a flag it matters. */
 const CLOSE = 34, SHORT = 95;
 /** The realistic tank crews: they go where their own infantry goes and fight together with it. Before a place that the enemy holds they stop and shoot from there until some of their own are with them or in front of them, and they never outrun them by much. All the rest comes from Tanker. */
