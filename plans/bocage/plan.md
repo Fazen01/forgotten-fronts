@@ -64,7 +64,8 @@ Four battles of eight minutes for each step, two of them with the sides exchange
 | 8 | Ends 501 to 491. Every flag falls two to eight times in every battle, the church too. Fewer men fall in the lanes (43 instead of 49 of 100) | |
 | 9 | **Whole matches** (15 to 19 minutes) instead of the first eight minutes: the Americans with their quick rifles win eight of ten, the last four all by about 100 points of 360. Steadier hands for the Germans alone did not help | Both camps moved: the German one eight metres nearer to the middle, the American one four metres further away |
 | 10 | Four whole matches: two won by each side (33, 73, 101 and 127 points left). Every flag falls four to fourteen times | The bots may choose longer ways round (`bend` 2.2 in the data of the map) |
-| 11 (now) | Four whole matches: two won by each side again (35, 28, 163 and 118 points left). Every flag falls four to thirteen times, the crossroads ten to thirteen | |
+| 11 | Four whole matches: two won by each side again (35, 28, 163 and 118 points left). Every flag falls four to thirteen times, the crossroads ten to thirteen | |
+| 12 (now) | Walked through once more: at every gate one looked at the bare dark inside of the hedges. A thorn bush stands at each open end now. Four more matches after it: three for the Americans, one for the Germans (166, 97, 153 and 113 points left) | |
 
 ## Wishes for the session that works on the bots (nothing was changed there)
 
