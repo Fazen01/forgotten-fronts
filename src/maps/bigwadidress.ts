@@ -1,0 +1,73 @@
+import { Rng } from '../core/Rng';
+import { AQUEDUCT, BASINS, BREACHES, DYERS, GATES, GIANT, PALMERY, PAN, SABATS, TOMBS, TOWERS, TOWN, atGiant, inTown, toBigWadi } from './bigwadi';
+import { Things, type Land } from './Land';
+import type { P2 } from './shapes';
+import { storeys } from './wadidress';
+/** Everything in the new parts of the big desert map that is not land or plant: the white town with its wall, the plane on the salt, the aqueduct, the gardens and the farms. */
+const N = Math.PI / 2, H = Math.PI, F = Things.face;
+/** Breastworks of loose stones: x, z, which way they look. */
+export const BIG_SANGARS: readonly (readonly [number, number, number])[] = [[-62, -132, 0.3], [-86, -150, -1.2], [48, -132, -0.2], [84, -146, 1.3], [-108, -178, -1.4], [118, -168, 1.4], [6, -128, 0], [-66, 150, 1.5], [-88, 108, 0.5], [84, 118, -0.6], [80, 164, -1.6], [-34, 112, 0.1], [30, 113, 0], [-72, 206, 1.9], [65.6, 204, -1.6], [-130, 132, 1.5], [138, 134, -1.4], [-96, 176, 1.5], [106.6, 176.6, -1.5], [-6, 219, 3.1]];
+/** Walls of drums filled with sand on the salt: kind, x, z, turn. They break the long view. */
+const DRUMS: readonly (readonly [string, number, number, number])[] = [['tynnyrit_a', -21, -158, 1.2], ['tynnyrit_b', -24, -153, 0.5], ['tynnyrit_a', -31, -174, 1.7], ['tynnyrit_b', -29, -181, 1.1], ['tynnyrit_a', -47, -166, 1.4], ['tynnyrit_a', 28, -148, 1.9], ['tynnyrit_b', 33, -152, 2.6], ['tynnyrit_a', 38, -168, 1.5], ['tynnyrit_b', 36, -176, 1.2], ['tynnyrit_a', 54, -160, 1.7], ['tynnyrit_a', 21, -196, 0.4], ['tynnyrit_a', 26, -200, 1.9], ['tynnyrit_b', 17, -203, 0.2], ['tynnyrit_a', 30, -194, 2.6], ['tynnyrit_b', 8, -190, 0.6], ['tynnyrit_a', -16, -178, 0.9], ['tynnyrit_b', -3, -148.5, 0.2], ['tynnyrit_b', 20, -140, 0.1], ['tynnyrit_a', -40, -190, 0.8], ['tynnyrit_b', 52, -190, 2.4]];
+/** Heaps of raked salt. */
+const HEAPS: readonly (readonly [string, number, number, number])[] = [['suola_a', -75, -170, 0], ['suola_a', -75.5, -163, 1], ['suola_a', -74.6, -156, 2], ['suola_b', -69, -148.6, 0.5], ['suola_a', -52.6, -148.8, 2.4], ['suola_b', -45.6, -148.4, 1], ['suola_a', -51.6, -171.4, 0.7], ['suola_b', -50.8, -177.4, 1.6], ['suola_a', -62, -181, 1.9], ['suola_b', -70, -180, 0.2], ['suola_a', -84, -178, 1.2], ['suola_a', 62, -176, 0.4], ['suola_a', 63.6, -183.6, 1.7], ['suola_b', 58, -170, 2.2], ['suola_a', 46, -184, 0.9], ['suola_b', 70, -166, 0.3], ['suola_a', 44, -199, 2.1], ['suola_b', 4, -205, 1.1], ['suola_a', -8, -208, 0.3], ['suola_b', -54, -196, 1.4], ['suola_a', -60, -199, 2.8], ['suola_b', 80, -186, 0.8], ['suola_a', 78, -160, 1.5]];
+export function dressBig(land: Land, things: Things) {
+  const T = (n: string, x: number, z: number, yaw = 0, y?: number) => things.add(n, x, z, yaw, y === undefined ? {} : { y }), at = (u: number, v: number, n: string, turn = 0, y?: number) => T(n, ...atGiant(u, v), GIANT.yaw + turn, y);
+  const row = (n: string, p: P2, q: P2, last?: string, half = n.replace(/_a$/, '_b')) => { const dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz), yaw = Math.atan2(-dz, dx); let a = 0; while (a < L - 0.9) { const w = L - a > 3 ? 4 : 2, m = Math.min(a + w / 2, L - w / 2); T(last && a + w >= L - 0.9 ? last : w === 4 ? n : half, p[0] + (dx / L) * m, p[1] + (dz / L) * m, yaw); a += w; } };
+  // ---- the houses
+  for (const [n, x, z, a, b] of TOWN) T(n, x, z, F(a, b)); for (const [x, z, yaw] of SABATS) T('sabat', x, z, yaw);
+  // ---- the town wall: lengths of eight and four metres between towers; `from`, `to`: how much of the end a tower or a gate covers
+  const tower = (x: number, z: number, yaw = 0) => T('kaupunkitorni', x, z, yaw), town = (p: P2, q: P2) => { const dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz), k = Math.max(1, Math.round((L - 1.4) / 4)), yaw = Math.atan2(-dz, dx); let a = (L - k * 4) / 2; for (let i = 0; i < k; ) { const w = k - i >= 2 ? 8 : 4, m = a + w / 2; T(w === 8 ? 'kaupunkimuuri_a' : 'kaupunkimuuri_b', p[0] + (dx / L) * m, p[1] + (dz / L) * m, yaw); a += w; i += w / 4; } };
+  { const [nw, n1, n2, ne, e, se, s3, s2, s1, sw, w1, q1] = TOWERS; for (const p of TOWERS) tower(...p);
+    town([-1.6, 124], n1); town(n1, nw); town(nw, [-50, 143]); town([-50, 143], [-50, 158.6]); town([-50, 169.4], w1); town(w1, sw); town(sw, q1); town(q1, [-17, 207.2]); town([-9, 207.3], s1); town(s1, s2); town(s2, s3); town(se, e); town(e, [55, 148.4]); town([55, 137.6], ne); town(ne, n2); town(n2, [9.6, 124]);
+    T('kaupunkimuuri_c', ...BREACHES[0], 0); const [bx, bz] = BREACHES[1], yaw = Math.atan2(-(se[1] - s3[1]), se[0] - s3[0]), c = Math.cos(yaw), s = Math.sin(yaw); T('kaupunkimuuri_c', bx, bz, yaw); for (const u of [-6, 6]) T('kaupunkimuuri_b', bx + u * c, bz - u * s, yaw); }
+  // ---- the square before the inn: market stalls, a well, carts
+  T('wadikaivo', 1.2, 147.6, 0.3); T('koju', -7.4, 143.4, 0.1); T('koju', 12.6, 148.2, -N + 0.1); T('koju', -8.6, 151.4, N); T('koju', 9.4, 142.6, 0.2); T('aasikarry', 6.8, 152.4, 1.9); T('aasikarry', -3.6, 138.6, 0.5); T('penkka', -4.2, 154.6, 0); T('penkka', 5.4, 154.6, 0); T('sakit', 13.2, 152.6, 0.6); T('mattonaru', -13.4, 147.0, N + 0.1);
+  for (const [x, z, a] of [[-10.4, 146.6, 0], [15.2, 142.2, 1.1], [3.8, 139.4, 2], [-1.6, 151.8, 0.6], [23.6, 167.6, 2], [-15.8, 170.6, 0.4], [-17.2, 183.0, 1.4], [6.2, 181.2, 2.6], [-43.8, 189.8, 0.9], [-30.2, 139.8, 1.9], [36.6, 141.0, 0.2], [50.6, 146.2, 1.7], [26.6, 184.0, 2.4], [-42.6, 170.6, 2.2]] as const) T('wadiruukut', x, z, a);
+  // ---- cloth over the lanes, carpets hung out, ovens, benches
+  T('varjo_a', 4.2, 131.2, 0); T('varjo_b', 33.4, 143.6, N); T('varjo_a', 22.4, 143.8, N); T('varjo_b', 14.8, 159.4, 0.04); T('varjo_a', -15.4, 158.4, 0); T('varjo_b', -15.6, 172.6, 0.05); T('varjo_a', -45.6, 179.4, 0); T('varjo_b', -37.4, 188.6, N); T('varjo_a', -36.0, 140.6, N); T('varjo_b', 5.4, 182.6, N); T('varjo_a', -13.2, 193.4, 0); T('varjo_a', 48.8, 153.2, 0);
+  T('mattonaru', -18.8, 185.0, 0.1); T('mattonaru', 24.6, 141.0, 0.1); T('tabuna', -46.6, 152.8, 0.6); T('tabuna', 34.4, 188.4, 2.2); T('tabuna', -4.6, 202.6, 1.0); T('penkka', -28.6, 171.4, H); T('penkka', 47.4, 140.0, 0); T('penkka', -46.9, 134.8, N); T('aasikarry', -33.0, 202.2, 0.9); T('aasikarry', 49.4, 134.4, 2.4); T('sakit', -21.4, 170.6, 0.4); T('sakit', 44.8, 145.8, 1.4); T('koju', -20.6, 157.4, H); T('koju', 40.8, 141.4, 0);
+  // ---- the yard of the dyers: vats, lengths of cloth to dry
+  { const cx = (DYERS.x0 + DYERS.x1) / 2; T('varit', cx - 1.6, 165.4, 0.06); T('varit', cx + 1.0, 170.6, 0.06); T('kankaat_b', cx - 3.4, 161.4, 0.1); T('kankaat_a', cx + 4.2, 162.4, -0.3); T('kankaat_b', cx - 1.4, 176.0, 0.35); T('kankaat_a', cx + 5.4, 174.4, 1.1); T('kankaat_a', cx - 5.6, 171.6, N + 0.1); T('kankaat_b', cx + 1.6, 181.0, -0.2); T('wadikaivo', cx + 6.4, 168.2, 0.4); T('wadiruukut', cx - 4.6, 174.6, 0.7); T('sakit', cx + 4.2, 178.2, 0.5); }
+  // ---- small yards behind the houses in the south of the town: low walls of clay, room to run through
+  row('savi_a', [-17.6, 202.6], [-17.8, 199], 'savi_c'); row('savi_a', [20.4, 196.4], [20.6, 203.6], 'savi_c'); row('savi_a', [26.2, 190.4], [35.0, 190.0], 'savi_c'); row('savi_a', [45.6, 130.0], [45.8, 137.8], 'savi_c');
+  // ---- the plane: both halves, its wing, engines and load
+  at(0, 0, 'gigant', 0, PAN.y); at(-14.6, 0.3, 'gigant_b', 0.07, PAN.y); at(-1.4, 22.4, 'gigant_c', 0.5, PAN.y - 0.03); at(12.4, 15.2, 'gigant_m', 1.1, PAN.y + 0.74); at(-25.6, 9.4, 'gigant_m', 2.5, PAN.y + 0.70);
+  at(-9.9, 3.6, 'lasti_a', 0.4, PAN.y); at(-12.0, -3.4, 'lasti_b', 1.9, PAN.y); at(16.6, 5.0, 'lasti_a', 1.2, PAN.y); at(19.6, -4.6, 'lasti_b', 0.3, PAN.y); at(-16.4, 6.8, 'lasti_b', 2.6, PAN.y); at(-6.4, 9.0, 'lasti_a', 1.7, PAN.y); at(6.0, -8.6, 'lasti_b', 1.0, PAN.y); at(-19.6, -6.4, 'lasti_a', 0.7, PAN.y); at(-5.4, -10.6, 'varasto_uk', 0.4); at(-9.2, -6.6, 'varasto_it', 1.9);
+  for (const [n, x, z, a] of DRUMS) T(n, x, z, a); for (const [n, x, z, a] of HEAPS) T(n, x, z, a); for (const [x, z, a, b] of BASINS) T('penkka', x + a + 1.4, z + b - 1, N); T('aasikarry', -57.0, -149.2, 0.4); T('sakit', -70.4, -153.2, 0.9);
+  T('truck_burnt', 43.6, -156.4, 0.8); T('truck_shot', -34.6, -146.8, 1.1); T('jeep', -22.6, -166.4, 0.4); T('truck_burnt', 12.0, -214.0, 2.0); T('panzer_d', 70.4, -140.8, 1.9); T('sherman_d', -92.4, -158.6, 1.3); T('bensakanat', 22.8, -198.0, 0.4); T('bensakanat', 27.6, -196.2, 1.8);
+  // ---- the aqueduct: where a pier is missing its stones lie on the ground
+  { const [[ax, az], [bx, bz]] = AQUEDUCT, L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L, yaw = Math.atan2(-dz, dx), on = (n: string, s: number, turn = 0, off = 0, spread = 3) => { const X = ax + dx * s - dz * off, Z = az + dz * s + dx * off, y = Math.min(...[-spread, 0, spread].map((u) => land.height(X + dx * u, Z + dz * u))); T(n, X, Z, yaw + turn, y + 0.04); };
+    on('akvedukti_a', 8, 0, 0, 6.2); on('akvedukti_a', 26.6, 0, 0, 6.2); on('akvedukti_b', 42.1); on('akvedukti_c', 51.4, 0, 0, 0); on('lohkareet', 53.6, 0.7, 2.6, 1); on('akvedukti_c', 57.6, 0, 0, 0); on('akvedukti_a', 70, 0, 0, 6.2); on('akvedukti_b', 85.5, 0, 0); on('lohkareet', 92.6, 2.1, -1.4, 1); on('akvedukti_c', 97.9, 0, 0, 0); on('akvedukti_b', 107.2, H); on('lohkareet', 101.6, 1.2, 1.6, 1); on('akvedukti_c', 116.5, 0, 0, 0); on('lohkareet', 122.4, 0.2, 0.4, 1); on('akvedukti_c', 128.9, 0, 0, 0); }
+  // ---- the palm gardens: walls of clay with a way in on every side, wells between them
+  PALMERY.forEach(([x, z, a, b], i) => { if (toBigWadi(x, z) < 11) return; const w = a + 0.7, l = b + 0.7; row('savi_a', [x - w, z - l], [x + w - (i % 2 ? 3 : 0), z - l], i % 3 ? undefined : 'savi_c'); row('savi_a', [x - w + (i % 2 ? 0 : 3), z + l], [x + w, z + l], i % 3 === 1 ? 'savi_c' : undefined); row('savi_a', [x - w, z + l - 2.4], [x - w, z - l]); row('savi_a', [x + w, z - l + (i % 2 ? 0 : 2.6)], [x + w, z + l - (i % 2 ? 2.6 : 0)], 'savi_c'); });
+  T('wadikaivo', 121.4, 164.6, 0.2); T('aasikarry', 122.6, 174.4, 1.0); T('tabuna', 124.6, 184.8, 2.0); T('wadikaivo', 100.6, 186.8, 1.2); T('truck_shot', 128.2, 126.6, 2.2); T('wadiruukut', 121.8, 180.2, 0.5); T('mattonaru', 134.6, 172.6, 0.8);
+  // ---- the cactus country: a farm with its threshing floor and well, a sheepfold, what the fighting left
+  T('wadikaivo', -112.6, 128.4, 0.4); T('tabuna', -98.4, 138.8, 2.6); T('aasikarry', -110.8, 150.2, 1.6); T('wadiruukut', -100.2, 131.6, 0.3); T('mattonaru', -112.8, 134.2, 0.7); T('wadikaivo', -121.2, 189.6, 0.9); T('aasikarry', -119.8, 200.8, 2.8); T('truck_burnt', -78.0, 144.4, 0.9); T('truck_shot', -141.6, 129.4, 2.4); T('sherman_d', -88.0, 172.0, 0.6); T('panzer_d', 116.0, 217.4, 2.8);
+  row('kiviaita_a', [-142, 192], [-132, 206]); row('kiviaita_a', [-120, 210], [-108, 206]); row('kiviaita_a', [-96, 160], [-90, 162]); row('kiviaita_a', [108, 142], [116, 140]); row('kiviaita_a', [146, 122], [156, 130]); row('kiviaita_a', [-146, 168], [-138, 166]);
+  // ---- graves of the town under the southern wall: two small white tombs
+  TOMBS.forEach(([x, z], i) => T('kubba', x, z, 0.3 - 0.7 * i));
+  // ---- breastworks, ammunition
+  for (const [x, z, to] of BIG_SANGARS) T('sangar', x, z, to); T('varasto_uk', -10.6, 154.2, 0.2); T('varasto_it', 10.4, 154.6, -0.2); T('varasto_it', 51.0, 139.0, 1.3); T('varasto_uk', -45.6, 168.8, 1.4);
+  // ---- loose rock on the plain, thicker where little else stands
+  { const r = new Rng(78), near = (x: number, z: number, d: number) => things.items.some((t) => Math.abs(t.x - x) < 14 && Math.hypot(t.x - x, t.z - z) < d + (/^(funduq|gigant|hammam|bab)/.test(t.n) ? 10 : 0)); for (let k = 0; k < 1100; k++) { const x = r.range(-170, 170), z = (r.next() < 0.5 ? -1 : 1) * r.range(110, 222), a = r.next(), n = Math.floor(r.range(1, 4)), s = land.surf[land.index(x, z)]; if (a > (Math.hypot((x - PAN.x) / PAN.rx, (z - PAN.z) / PAN.rz) < 1.04 ? 0 : 0.42) || s === 9 || s === 6 || s === 5 || s === 3 || s === 18 || land.wet[land.index(x, z)] || inTown(x, z) || GATES.some(([u, v]) => Math.hypot(u - x, v - z) < 12) || near(x, z, 5)) continue; for (let i = 0; i < n; i++) things.stone(i ? 'rockB' : 'rockC', x + r.range(-1.6, 1.6) * i, z + r.range(-1.6, 1.6) * i, i ? r.range(0.6, 1.2) : r.range(0.9, 1.35)); } }
+}
+
+// ------------------------------------------------------------------ floors over the ground
+/** A floor, in the measures of tools/blender/medina.py: x0, x1, y0, y1, height; stairs climb from `base` at y0 (or x0 with `ax`) in n steps. `out`: a hole x0, x1, y0, y1. */
+interface Level { x0: number; x1: number; y0: number; y1: number; z: number; base?: number; n?: number; ax?: true; out?: readonly [number, number, number, number] }
+/** Storey by storey: of each the first floor that fits counts. */
+const HOLD = { x0: -7.9, x1: 8.2, y0: -1.7, y1: 1.7, z: 0.3 }, COURT = [-5.4, 5.4, -4.5, 4.5] as const;
+const LEVELS: Record<string, Level[][]> = {
+  funduq: [
+    [{ x0: -11.55, x1: -10.12, y0: -5.6, y1: -1.4, z: 3.3, base: 0.15, n: 15 }, { x0: 10.12, x1: 11.55, y0: 5.6, y1: 1.4, z: 3.3, base: 0.15, n: 15 }, { x0: -11.55, x1: 11.55, y0: -10.05, y1: 10.05, z: 3.3, out: COURT }],
+    [{ x0: -11.55, x1: -10.12, y0: 1.0, y1: 4.92, z: 6.3, base: 3.3, n: 14 }, { x0: 10.12, x1: 11.55, y0: -1.0, y1: -4.92, z: 6.3, base: 3.3, n: 14 }, { x0: -11.55, x1: 11.55, y0: -10.05, y1: 10.05, z: 6.3, out: COURT }],
+  ],
+  bab: [[{ x0: 9.55, x1: 4.15, y0: 2.5, y1: 3.74, z: 4.5, n: 20, ax: true }, { x0: -9.55, x1: -4.15, y0: 2.5, y1: 3.74, z: 4.5, n: 20, ax: true }, { x0: -4.15, x1: -2.85, y0: 2.5, y1: 3.74, z: 4.5 }, { x0: 2.85, x1: 4.15, y0: 2.5, y1: 3.74, z: 4.5 }, { x0: -4.7, x1: 4.7, y0: -2.2, y1: 2.5, z: 4.5 }]],
+  riad: [[{ x0: 4.5, x1: 6.0, y0: -3.75, y1: 0.3, z: 3.05, n: 15 }, { x0: 4.5, x1: 6.0, y0: 0.3, y1: 1.8, z: 3.05 }, { x0: -4.2, x1: 4.5, y0: -3.8, y1: 3.8, z: 3.05 }]],
+  gigant: [[HOLD]],
+};
+export function floorsOf(houses: readonly { n: string; x: number; y: number; z: number; yaw: number }[], x: number, z: number): number[] {
+  const out = storeys(houses, x, z); for (const t of houses) { const l = LEVELS[t.n], dx = x - t.x, dz = z - t.z; if (!l || dx * dx + dz * dz > 260) continue; const c = Math.cos(t.yaw), s = Math.sin(t.yaw), a = dx * c - dz * s, b = -(dx * s + dz * c); for (const f of l) for (const q of f) { const u = (a - q.x0) / (q.x1 - q.x0), v = (b - q.y0) / (q.y1 - q.y0); if (u < 0 || u > 1 || v < 0 || v > 1) continue; if (q.out && a > q.out[0] && a < q.out[1] && b > q.out[2] && b < q.out[3]) continue; const w = q.ax ? u : v, base = q.base ?? 0, h = q.n ? base + (Math.ceil(w * q.n) / q.n) * (q.z - base) : q.z; if (h > 0.1) out.push(t.y + h); break; } }
+  return out;
+}

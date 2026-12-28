@@ -36,7 +36,7 @@ export function bigChecks(c: Checks) {
   test('an explosion makes the bots look again only at the ground close by', () => { const f = flags[1]; nav.patch({ x0: f.x - 4, z0: f.z - 4, x1: f.x + 4, z1: f.z + 4 }); let worst = 0; for (let i = 0; i < 900 && (i < 40 || nav.patching); i++) { const t = performance.now(); nav.fixed(DT); worst = Math.max(worst, performance.now() - t); } console.log('longest step', worst.toFixed(1), 'ms'); expect(nav.patching).toBe(0); expect(worst).toBeLessThan(60); });
 }
 /** A real battle with 24 on each side: flags change hands, both sides lose men, nobody falls through the world or hangs somewhere, and every flag is visited. SEED and MIN (minutes) make it another or a longer one. */
-export function bigBattle(map: 'bigwall' | 'bigwood' | 'bigkholm', flags: readonly { id: string; x: number; z: number }[]) {
+export function bigBattle(map: 'bigwall' | 'bigwood' | 'bigkholm' | 'bigwadi', flags: readonly { id: string; x: number; z: number }[]) {
   const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
   test('a battle with 24 on each side', async () => {
     const mins = Number(env.MIN ?? 5), { war, step, hf } = await warWorld(24, Number(env.SEED ?? 8), false, {}, map), fell = [0, 0], took: string[] = [], lost = new Map<number, number>(), stuck: string[] = [], where = new Map<string, number>(); let i = 0;
