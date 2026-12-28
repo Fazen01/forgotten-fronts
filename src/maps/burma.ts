@@ -3,7 +3,10 @@ import { clamp01, lerp, smoothstep } from '../core/math';
 import { DRY, type SurfaceId } from '../physics/Heightfield';
 import { Land, Things, noise } from './Land';
 import { beside, curve, seg, type P2 } from './shapes';
-import { FLIGHT, HILL, LAKE, MONASTERY, SIZE, TEMPLES, outward, stairAt } from './burmaplan';
+import { FLIGHT, HILL, LAKE, SIZE, TEMPLES, YARD, outward, stairAt } from './burmaplan';
+import { hillside } from './burmahill';
+import { SMALL } from './burmaclay';
+import { mill, monastery, village } from './burmasites';
 /** The golden hill, central Burma, January 1945. A wooded hill with a golden pagoda in the middle; round it, like places on the rim of a wheel, a teak monastery, a village in a lake, brick temples in the forest and a rice mill among flooded fields. The plan behind it is in plans/burma. */
 export * from './burmaplan';
 // ------------------------------------------------------------------ the shape of the land
@@ -13,6 +16,8 @@ export const inland = (x: number, z: number) => { for (let i = 0; i + 1 < SHORE.
 /** The rice fields in the east: an even slope, before it was built into steps. */
 export const EVEN = (x: number, z: number) => 0.85 + 0.0262 * Math.max(0, 101 - z) + 0.9 * noise(x / 62, z / 62, 921) + 0.25 * noise(x / 24, z / 24, 922);
 export const MILLYARD = { x0: 118, x1: 186, z0: 12, z1: 62, y: 2.6 } as const;
+/** Hills of rice husks behind the mill: middle, how wide, how high. */
+export const HUSKS = [[157, 22.5, 5.6, 2.9], [148.5, 19.5, 5.0, 2.2], [166.5, 17.5, 4.6, 1.7], [139.5, 24, 3.6, 1.3]] as const;
 const box = (b: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1));
 /** 1 = rice fields. */
 export const rice = (x: number, z: number) => smoothstep(88, 96, x + 4 * noise(z / 20, 3.1, 923)) * smoothstep(-72, -60, z + 7 * noise(x / 26, 5.2, 924)) * smoothstep(5, 12, inland(x, z)) * smoothstep(5, 9, box(MILLYARD, x, z)) * smoothstep(312, 300, x) * smoothstep(56, 62, outward(x, z)) * smoothstep(13, 19, Math.hypot(x - 250, z + 12));
@@ -26,7 +31,7 @@ const wild = (x: number, z: number) => {
 };
 /** The hill: a wall round the court, a wooded slope, the ring path, another slope. */
 const hill = (e: number, h: number, n: number) => {
-  const { top, ring, foot } = HILL; if (e <= 0.55) return top; if (e < HILL.in) return lerp(ring, top - 3.5, clamp01((HILL.in - e) / (HILL.in - 1)) ** 1.12) + n * smoothstep(1, 5, e) * smoothstep(HILL.in, HILL.in - 5, e) * 0.9; if (e < HILL.out) return ring;
+  const { top, ring, foot } = HILL; if (e <= 0.55) return top - 0.16; if (e < HILL.in) return lerp(ring, top - 3.5, clamp01((HILL.in - e) / (HILL.in - 1)) ** 1.12) + n * smoothstep(1, 5, e) * smoothstep(HILL.in, HILL.in - 5, e) * 0.9; if (e < HILL.out) return ring;
   const t = clamp01((e - HILL.out) / 26), y = lerp(ring, foot, t ** 0.86) + n * smoothstep(HILL.out, HILL.out + 5, e); return e > 46 ? lerp(y, h, smoothstep(46, 60, e)) : Math.max(y, Math.min(h, y + 1));
 };
 /** How far the four stairways reach to the side: half their width with their walls. */
@@ -55,12 +60,12 @@ function fields(land: Land, tide: Float32Array) {
 // ------------------------------------------------------------------ ways
 const way = (p: P2[]) => curve(p, 6);
 export const TRACKS = {
-  /* from the British camp to the monastery, and on to the western stairway */ camp: way([[-246, 14], [-222, 4], [-198, -14], [-178, -32], [-168, -36]]), avenue: way([[-124, -36], [-106, -28], [-92, -14], [-82, -8]]),
+  /* from the British camp to the monastery, and on to the western stairway */ camp: way([[-246, 14], [-222, 6], [-202, -10], [-186, -26], [-172, -28], [-145, -29]]), avenue: way([[-145, -29], [-122, -28], [-110, -26], [-94, -14], [-82, -8]]),
   /* the rim of the wheel, all round the foot of the hill */ rim: way([[-82, -8], [-83, 20], [-74, 48], [-52, 65], [-24, 71], [0, 72], [28, 71], [56, 62], [76, 44], [83, 18], [82, -8], [82, -36], [70, -64], [46, -84], [20, -91], [-6, -92], [-34, -88], [-62, -72], [-80, -44], [-82, -8]]),
-  /* the bamboo path in the north */ bamboo: way([[-146, -62], [-134, -84], [-106, -98], [-70, -106], [-36, -112], [-2, -113], [8, -113]]), grass: way([[246, -12], [232, -42], [200, -68], [156, -88], [108, -104], [72, -112], [52, -114]]),
-  /* the fields */ mill: way([[82, -8], [98, -2], [114, 14], [124, 30], [132, 38]]), east: way([[176, 32], [198, 12], [222, -6], [246, -12]]), quay: way([[152, 60], [154, 78], [150, 92], [148, 101]]), long: way([[246, -12], [250, 24], [236, 58], [206, 82], [172, 88], [150, 92]]),
-  /* the west shore */ shore: way([[-246, 14], [-238, 42], [-214, 74], [-178, 88], [-140, 78], [-104, 72], [-74, 71], [-52, 65]]), garden: way([[-146, -16], [-142, 10], [-130, 40], [-114, 62], [-104, 72]]),
-  /* up from the temples to the little gate in the north */ climb: way([[14, -91], [22, -80], [30, -70], [26, -62]]), cleft: way([[14, -61.5], [6, -57], [-3, -52], [-9, -46], [-9, -38]]),
+  /* the bamboo path in the north */ bamboo: way([[-149, -62], [-147, -72], [-134, -88], [-106, -98], [-70, -106], [-36, -112], [-2, -113], [8, -113]]), grass: way([[246, -12], [232, -42], [200, -68], [156, -88], [108, -104], [72, -112], [52, -114]]),
+  /* the fields */ mill: way([[82, -8], [98, -2], [114, 14], [126, 32], [135, 36.7]]), east: way([[178, 37], [198, 12], [222, -6], [246, -12]]), quay: way([[153, 58], [154, 72], [150.6, 84]]), long: way([[246, -12], [250, 24], [236, 58], [206, 82], [176, 78], [154, 76]]),
+  /* the west shore */ shore: way([[-246, 14], [-238, 42], [-214, 74], [-178, 88], [-140, 78], [-104, 72], [-74, 71], [-52, 65]]), garden: way([[-145, -29], [-145, -8], [-142, 12], [-130, 40], [-114, 62], [-104, 72]]),
+  /* up from the temples to the little gate in the north */ climb: way([[14, -91], [22, -80], [30, -70], [26, -62]]), cleft: way([[14, -61.5], [6, -57], [-4, -53], [-10, -47], [-10, -37.4]]),
 } as const;
 export const onWay = beside(Object.values(TRACKS), 12);
 /** The sunken ox road: a second way through the forest, deep enough to hide in. */
@@ -82,18 +87,18 @@ function paint(land: Land, tide: Float32Array) {
     if (n2 + 0.4 * n > 0.18) s = S_.dry; if (wood(x, z) > 0.42 + 0.15 * n) s = S_.floor; if (elephant(x, z) > 0.4) s = S_.dry; if (e < 58 && e > 1 && s !== S_.floor && n > -0.1) s = S_.floor;
     if (e > 1 && e < HILL.in - 1 && n + 0.6 * n2 > 0.22) s = S_.rock; if (d < 5 + 2 * n) s = S_.bed;
     const r = rice(x, z); if (r > 0.6) { const [k, c, q] = plotAt(x, z), crop = cropOf(k, c); s = q < 1.1 + 0.2 * n ? S_.grass : crop === 'ripe' ? S_.field : crop === 'stubble' ? S_.dry : S_.mud; }
-    if (box(MILLYARD, x, z) < 2 + 2 * n) s = S_.road; if (box({ x0: MONASTERY.x - 22, x1: MONASTERY.x + 22, z0: MONASTERY.z - 22, z1: MONASTERY.z + 22 }, x, z) < 1 + 2 * n) s = S_.road; if (box({ x0: TEMPLES.x - 22, x1: TEMPLES.x + 22, z0: TEMPLES.z - 18, z1: TEMPLES.z + 18 }, x, z) < 2 && n > -0.2) s = S_.grass;
-    if (e > HILL.in + 0.3 && e < HILL.out - 0.3) s = S_.road; if (w < 1.75 + 0.35 * n && d > 0) s = S_.road; if (d < 0) s = S_.bed; if (e < 1) s = S_.rock; surf[i] = s as SurfaceId; void tide; void h;
+    if (box(MILLYARD, x, z) < 2 + 2 * n) s = S_.road; if (box(YARD, x, z) < 0.2 && w > 1.9 + 0.4 * n) s = n2 + 0.6 * n > 0.12 ? S_.grass : S_.road; if (box({ x0: TEMPLES.x - 22, x1: TEMPLES.x + 22, z0: TEMPLES.z - 18, z1: TEMPLES.z + 18 }, x, z) < 2 && n > -0.2) s = S_.grass;
+    if (e > HILL.in + 0.3 && e < HILL.out - 0.3) s = S_.road; if (w < 1.75 + 0.35 * n && d > 0) s = S_.road; if (d < 0) s = S_.bed; if (e < 1) s = S_.rock; for (const [a, b, q] of HUSKS) if (Math.hypot(x - a, z - b) < q * 0.8 + 0.4 * n) s = S_.dry; surf[i] = s as SurfaceId; void tide; void h;
   });
 }
 export interface Burma { land: Land; things: Things }
 let made: Burma | null = null;
 export function burma(): Burma {
   if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1945), things = new Things(land, rng); shape(land); const tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY));
-  land.flat(MONASTERY.x - 21, MONASTERY.z - 20, MONASTERY.x + 21, MONASTERY.z + 20, 4.4, 12); land.flat(TEMPLES.x - 21, TEMPLES.z - 18, TEMPLES.x + 21, TEMPLES.z + 18, 4.8, 10); fields(land, tide); land.flat(MILLYARD.x0, MILLYARD.z0, MILLYARD.x1, MILLYARD.z1, MILLYARD.y, 7);
+  land.flat(YARD.x0 - 2, YARD.z0 - 2, YARD.x1 + 2, YARD.z1 + 2, YARD.y, 9); land.flat(TEMPLES.x - 21, TEMPLES.z - 18, TEMPLES.x + 21, TEMPLES.z + 18, 4.8, 10); fields(land, tide); land.flat(MILLYARD.x0, MILLYARD.z0, MILLYARD.x1, MILLYARD.z1, MILLYARD.y, 7); for (const s of SMALL) land.flat(s.x - 3.6, s.z - 3.6, s.x + 3.6, s.z + 3.6, s.y, 5); for (const [x, z, r, h] of HUSKS) land.bump(x, z, r, r * 0.92, h, x);
   for (const k of ['camp', 'avenue', 'bamboo', 'grass', 'mill', 'east', 'quay', 'long', 'shore', 'garden'] as const) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: 1.9, soft: 3.2, grade: 0.14, clear: 1.6 }); for (const k of ['climb', 'cleft'] as const) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: 1.5, soft: 2.4, grade: 0.42, clear: 1.2 });
   land.gully(OXROAD, 1.35, 1.6, 2.6); land.gully(DITCH, 1.2, 1.2, 2.2); land.each((x, z, i) => { if (inland(x, z) < 9 && land.h[i] < 0.5 && z > 40) tide[i] = LAKE; else if (tide[i] > DRY && (onWay(x, z) < 3.4 || seg(x, z, DITCH)[0] < 4.5)) tide[i] = DRY; });
-  paint(land, tide); made = { land, things }; return made;
+  paint(land, tide); made = { land, things }; hillside(made); monastery(made); village(made); mill(made); return made;
 }
 /** Height of the land beyond the edge of the map: the lake goes on in the south to blue mountains, forested hills stand in the north and west, flat fields lie in the east. */
 export const beyond = (x: number, z: number) => {

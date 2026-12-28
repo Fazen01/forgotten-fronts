@@ -7,7 +7,7 @@ const { uk, jp } = BASES;
 const GROUND = ['bu_grass', 'bu_road', 'bu_floor', 'bu_mud', 'bu_rock', 'bu_field', 'bu_bed', 'bu_dry'];
 /** The golden hill in Burma. What stands where is decided in maps/burma.ts and its helpers; here it is put into the world. */
 export const golden: Area = {
-  season: 'summer', tropic: true, lake: true, sands: GROUND, year: 1944, sides: ['uk', 'jp'], packs: ['forts', 'village', 'army'], stuff: [],
+  season: 'summer', tropic: true, lake: true, sands: GROUND, year: 1944, sides: ['uk', 'jp'], packs: ['forts', 'village', 'army', 'burma', 'burmaluostari', 'burmakyla', 'burmamylly'], clay: ['temples'], stuff: ['bu_rock', 'bu_floor', 'bu_gold', 'bu_carve', 'bu_teak', 'bu_lacquer', 'bu_tile', 'bu_brick', 'limewash', 'lehti', 'punos', 'aalto', 'j_bamboo', 'palmwood'],
   start: { x: uk.x, z: uk.z, yaw: uk.yaw }, camps: { uk: { ...uk }, jp: { ...jp } }, air: BURMA_MORNING, edge: EDGE,
   ranges: { high: 150, reach: 2600, seed: 31, isle: beyond, lush: true },
   field: () => burma().land.field(), water: (x, z) => { const { land } = burma(); return land.tide?.[land.index(x, z)] ?? DRY; }, surf: () => false, flow: (x, z) => (inland(x, z) < 9 ? [0.03, 0.01] : [0, 0]), trees: () => [],

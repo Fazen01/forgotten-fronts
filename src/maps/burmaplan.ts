@@ -11,7 +11,9 @@ export const FLIGHT = { run: 6, rise: 3, up: 4, down: 3, start: 29, land: 4 } as
 /** Height of a stairway, metres from the middle of the hill along its axis. */
 export const stairAt = (s: number) => { const a = FLIGHT.start, b = a + FLIGHT.up * 6, c = b + FLIGHT.land, d = c + FLIGHT.down * 6; return s < a ? HILL.top : s < b ? HILL.top - (s - a) / 2 : s < c ? HILL.ring : s < d ? HILL.ring - (s - c) / 2 : HILL.foot; };
 export const BASES = { uk: { x: -246, z: 14, yaw: -Math.PI / 2 }, jp: { x: 246, z: -12, yaw: Math.PI / 2 } } as const;
-export const MONASTERY = { x: -146, z: -40 }, VILLAGE = { x: -24, z: 104 }, TEMPLES = { x: 28, z: -114 }, MILL = { x: 150, z: 38 };
+export const MONASTERY = { x: -145, z: -35 }, VILLAGE = { x: -24, z: 104 }, TEMPLES = { x: 28, z: -114 }, MILL = { x: 150, z: 38 };
+/** The walled yard of the monastery, and the ground every other place stands on. */
+export const YARD = { x0: -179, x1: -115, z0: -66, z1: -14, y: 4.4 } as const;
 /** The long teak bridge over the bay: both ends, and the height of its planks. */
-export const BRIDGE = { a: [34, 112] as P2, b: [148, 101] as P2, y: 2.5 } as const;
-export const FLAGS: Post[] = [{ id: 'monastery', name: 'The Teak Monastery', x: MONASTERY.x, z: MONASTERY.z, side: 'uk' }, { id: 'village', name: 'The Lake Village', x: VILLAGE.x, z: VILLAGE.z, side: 'none' }, { id: 'pagoda', name: 'The Golden Pagoda', x: 0, z: 13, side: 'none', y: HILL.top, low: HILL.top - 2 }, { id: 'temples', name: 'The Brick Temples', x: TEMPLES.x, z: TEMPLES.z, side: 'none' }, { id: 'mill', name: 'The Rice Mill', x: MILL.x, z: MILL.z, side: 'jp' }];
+export const BRIDGE = { a: [35.5, 104] as P2, b: [150, 88] as P2, y: 2.5 } as const;
+export const FLAGS: Post[] = [{ id: 'monastery', name: 'The Teak Monastery', x: MONASTERY.x, z: MONASTERY.z, side: 'uk' }, { id: 'village', name: 'The Lake Village', x: VILLAGE.x, z: VILLAGE.z, side: 'none', y: 1.6 }, { id: 'pagoda', name: 'The Golden Pagoda', x: 0, z: 13, side: 'none', y: HILL.top, low: HILL.top - 2 }, { id: 'temples', name: 'The Brick Temples', x: TEMPLES.x, z: TEMPLES.z, side: 'none' }, { id: 'mill', name: 'The Rice Mill', x: 150, z: 52, side: 'jp' }];
