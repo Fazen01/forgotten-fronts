@@ -23,6 +23,7 @@ test('the photograph of the city is up to date', async () => { fresh('viipuri', 
 test('the photograph of the jungle map is up to date', async () => { fresh('guadalcanal', await islandWorld(false)); }, 90000);
 test('the photograph of the steel works is up to date', async () => { const { worksWorld } = await import('./worksmap'); fresh('stalingrad', await worksWorld()); }, 90000);
 test('the photograph of the warehouse is up to date', async () => { const { townWorld } = await import('./townworld'), { creek } = await import('../src/testrange/suzhou'); fresh('suzhou', await townWorld([], creek)); }, 90000);
+test('the photograph of the dockyard island is up to date', async () => { const { telakkaWorld } = await import('./telakkamap'); fresh('telakka', await telakkaWorld()); }, 90000);
 test('the photograph of the marble mountain is up to date', async () => { const { marmoWorld } = await import('./marmomap'); fresh('marmo', await marmoWorld()); }, 90000);
 test('the photograph of the flower fields is up to date', async () => { const { polderWorld } = await import('./poldermap'); fresh('holland', await polderWorld()); }, 90000);
 test('the photograph of the forest road is up to date', async () => { const { roadWorld } = await import('./roadmap'); fresh('raate', await roadWorld()); }, 90000);

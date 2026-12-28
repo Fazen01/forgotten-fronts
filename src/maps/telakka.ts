@@ -84,7 +84,7 @@ export function telakka(): Telakka {
   });
   /* nothing grows inside the hall */ land.each((x, z, i) => { if (abs(x - WORKS.x) < WORKS.bays * 5 + 0.4 && abs(z - WORKS.z) < 14.4) land.surf[i] = 6; });
   /* under the docks the ground gives way */ land.each((x, z, i) => { if (hollow(x, z)) { land.h[i] = Y.floor - 1.4; land.open[i] = 1; land.surf[i] = 4; } else if (abs(z) < 75.5 && x < WEST + 0.5) land.h[i] = Math.min(land.h[i], Y.bed); });
-  /* beside the quays the shore is a flat beach: whoever fell into the water walks out here */ land.each((x, z, i) => { const az = abs(z); if (x < WEST + 0.5 && x > WEST - 26 && az > 66 && az < 90) land.h[i] = Math.min(land.h[i], lerp(-3.4 + (az - 66) * 0.29, land.h[i], smoothstep(80, 90, az))), land.h[i] = Math.max(land.h[i], az < 80 ? min(-3.4 + (az - 66) * 0.29, 1.4) : -99); });
+  /* beside the quays the shore is a flat beach: whoever fell into the water walks out here */ land.each((x, z, i) => { const az = abs(z), off = WEST - x; if (off < -0.5 || off > 34 || az < 54 || az > 92) return; const n = 2.6 * noise(x / 7, z / 7, 843), k = smoothstep(33, 17, off + n), y = -7.2 + (az + n * smoothstep(1, 8, off) - 54) * 0.3, old = land.h[i], w = smoothstep(79, 91, az); land.h[i] = lerp(old, lerp(min(max(old, y), max(y, -0.4)), old, w), k); });
   // ---- the docks, the ship, the hall
   for (const [k, z0] of [[1, -51.5], [2, 0], [3, 51.5]] as const) for (const [w, x] of [['w', -52], ['e', 12.4]] as const) T(`tk_${k}${w}`, x, z0, 0, { y: 0 }); T('tk_laiva_a', -41, 0, 0, { y: 0 }); T('tk_laiva_f', 5, 0, 0, { y: 0 });
   for (const [x, sg] of GANGWAYS) T('tk_silta', x, sg * DOCKS[1].top, sg < 0 ? Math.PI : 0, { y: Y.quay });
