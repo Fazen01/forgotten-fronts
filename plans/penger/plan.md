@@ -78,4 +78,6 @@ Four battles of twelve minutes for each round, 18 on each side, two of them with
 | e | 263 to 239 as the map is played, 303 to 289 swapped: closer to even than before. The chapel changed hands two or three times in every battle, and men now fight over the whole width of the forest. | The chapel became a flag, with a wall round its churchyard and five ways up (the graves came afterwards); the southern edge was pulled in by 12 m. |
 | f | 304 to 246 as the map is played, 306 to 243 swapped: the place is fair, the Americans' quick rifles win 54 of 100 duels. All five holes in use; the western cattle creep saw three times as many men as before. | Squads choose the two cattle creeps more often. |
 
+Measured in one battle: whoever starts from a camp has an enemy within 60 metres after 24 seconds (half of all men) to 38 seconds (four in five).
+
 What is still weak: the Germans held the chapel more often than the Americans, because the mill is nearer to it than the farm.

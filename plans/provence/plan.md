@@ -69,5 +69,8 @@ Four battles of twelve minutes for each round, 24 on each side, two of them with
 | c, d | 693 to 735, then 690 to 747. With the flag inside the rock men really fought from room to room, but the side with the Windmills kept it more than nine tenths of the time, because its stair led straight in. | That stair was turned away and made longer, and the valley got its own stair right up into the middle of the rooms. |
 | e | 661 to 707. The dwellings change hands two to six times. Earth lay under the side arches of the aqueduct, so one could walk up to the middle road beside the bridge. | The earth is gone and the three roads are truly apart. Fallen blocks lie there as cover instead. |
 | f, g | 649 to 727, then 684 to 716. The Arches change hands five to seven times, every flag is fought for. | Walls, olives and stacks on the bare slopes in front of the camps, a wall round the stair to the cistern. |
+| h | Eight battles: 1276 to 1435. The camps lay open: from 35 to 95 metres away an enemy saw two thirds of them. | A broken ring of earth banks in front of each camp, open where the roads leave: now he sees a fifth. |
 
-What is still weak: the two heights at home, the Old Castle and the Windmills, change hands least (nought to seven times in twelve minutes). The Germans win slightly more duels (about 52 of 100). Bots seldom use the secret way through the cistern; a player will.
+Measured in one battle: whoever starts from a camp has an enemy within 60 metres after 21 seconds (half of all men) to 31 seconds (four men in five); only an eighth of the time there is no enemy within 70 metres.
+
+What is still weak: the two heights at home, the Old Castle and the Windmills, change hands least (nought to seven times in twelve minutes). The Germans win slightly more duels (about 53 of 100), wherever they start. Bots seldom use the secret way through the cistern; a player will.

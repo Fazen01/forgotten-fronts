@@ -63,6 +63,8 @@ Four battles of twelve minutes for each round, 24 on each side, two of them with
 | h | 333 Finns' kills to 350 Germans' as the map is played, 324 to 335 swapped: the most even round of all. Nobody hangs anywhere any more. But in one battle fifteen men fell in the Finnish camp, shot from the slope of the Old Tower, and hardly anybody ever attacked the Fishing Village (it changed hands 0.9 times in a battle). | Humps of granite shelter both camps: from 35 to 95 metres away an enemy used to see 46 of 100 parts of them, now 9 to 16. The flag of the submarine stands in the southern lane of her dock, so that it is not only the north's. The village and the boatyard pull more attackers. |
 | i, j | One man in four battles fell in a camp. The village changes hands 2.5 times in a battle, the submarine 4.2 times, the ship 5. 599 Finns' kills to 692 Germans'. | A boulder that made a narrow place beside the tower is gone. |
 
+Measured in one battle: whoever starts from a camp has an enemy within 60 metres after 37 seconds (half of all men) to 47 seconds (four in five).
+
 What is still weak: the Germans win about 53 of 100 duels, wherever they start, because of their machine guns.
 
 ## What the design needed from the game

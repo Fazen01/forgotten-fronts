@@ -2,7 +2,7 @@ import { clamp01, lerp, smoothstep } from '../core/math';
 import { noise } from './Land';
 import { beside, curve, grid, type P2 } from './shapes';
 /** The Marble Mountain: where everything lies. One mountain stands in the middle; it is fought for inside (a hall cut out of the marble) and on top (the open quarry above it), and the armies meet over it, through it and round it at both ends. x = east, z = south, y = up, metres. The drawn plan is in plans/marmo/plan.md. */
-export const SIZE = 448, EDGE = [-206, -148, 206, 146] as const;
+export const SIZE = 448, EDGE = [-206, -148, 206, 131] as const;
 export type P3 = [x: number, y: number, z: number];
 /** Levels cut into the mountain: the yard in front of it and the floor of the hall, the two benches, the quarry on top. */
 export const Y = { yard: 3, low: 10, high: 17, top: 25 } as const;
