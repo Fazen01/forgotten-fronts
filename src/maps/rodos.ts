@@ -74,13 +74,13 @@ const S_ = { reg: 0, earth: 3, rock: 4, soil: 5, track: 6, bed: 9, sand: 16, pav
 function paint(land: Land) {
   const { surf, h } = land, k = (v: number) => v as SurfaceId;
   land.each((x, z, i) => {
-    const d = inside(x, z), g = steep(x, z), [r, a] = toBay(x, z), w = onWay(x, z), n = noise(x / 9, z / 9, 841); let s: number = S_.reg;
+    const d = inside(x, z), g = steep(x, z), [r, a] = toBay(x, z), w = onWay(x, z), n = noise(x / 9, z / 9, 841), /* frayed edges between one ground and the next */ fx = 2.6 * noise(x / 3.4, z / 3.4, 846), fz = 2.6 * noise(x / 3.4, z / 3.4, 847); let s: number = S_.reg;
     if (h[i] < 0.9 && d < 14) s = g < 0.2 ? S_.sand : S_.bed; else if (d < 7 + 3 * n) s = g < 0.2 ? S_.sand : g > 0.6 ? S_.rock : S_.bed;
     if (h[i] < 0.1) s = g < 0.2 || d > -30 ? S_.sand : S_.bed;
     if (r < BAY.r + 1) s = r > 30 + 5 * n ? S_.bed : S_.sand;
-    const gr = grove(x, z); if (gr > 0.4 && s === 0) s = S_.soil; if (s === 0 && seg(x, z, VALLEY)[0] < 24 + 5 * n && x < -6 && x > -168) s = S_.soil; if (s === 0 && x > 112 && x < 168 && z > 14 && z < 66 && w > 2) s = S_.earth;
-    if (s === 0 && tilled(LIE, x + 1.4 * n, z) > 0.5) { const q = kindOf(...plotAt(x + 0.5 * n, z)); s = q === 'stubble' ? S_.earth : q === 'fallow' ? S_.reg : S_.soil; }
-    if (s === 0 && n + 0.4 * noise(x / 31, z / 31, 842) > 0.62) s = S_.rock; /* the hill of the windmills: old threshing ground, red earth and bare stone in turn */ if (s === 0 && x < -168) { const q = noise(x / 13, z / 13, 843) + 0.35 * noise(x / 4, z / 4, 844); s = q > 0.34 ? S_.earth : q < -0.42 ? S_.soil : s; }
+    const gr = grove(x + fx, z + fz); if (gr > 0.4 && s === 0) s = S_.soil; if (s === 0 && seg(x, z, VALLEY)[0] < 24 + 5 * n && x < -6 && x > -168) s = S_.soil; if (s === 0 && x > 112 && x < 168 && z > 14 && z < 66 && w > 2) s = S_.earth;
+    if (s === 0 && tilled(LIE, x + 1.4 * n + fx, z + fz) > 0.5) { const q = kindOf(...plotAt(x + 0.5 * n + fx, z + fz)); s = q === 'stubble' ? S_.earth : q === 'fallow' ? S_.reg : S_.soil; }
+    if (s === 0 && n + 0.4 * noise(x / 31, z / 31, 842) + 0.11 * fx > 0.62) s = S_.rock; /* the hill of the windmills: old threshing ground, red earth and bare stone in turn */ if (s === 0 && x < -168) { const q = noise(x / 13, z / 13, 843) + 0.5 * noise(x / 3.6, z / 3.6, 844); s = q > 0.34 ? S_.earth : q < -0.42 ? S_.soil : s; }
     if (w < 1.7 + 0.3 * n) s = S_.track;
     if (stepped(r, a) > 0.55 && r > BAY.r + 1 && r < 109) s = S_.pave;
     surf[i] = k(s);
@@ -106,7 +106,7 @@ export function rodos(): Rodos {
 }
 /** Height of the land beyond the edge of the map: open sea in the south and east, the mountains of the island in the north-west, and far away in the north-east the coast of the mainland. */
 export const beyond = (x: number, z: number) => {
-  const s = 319 / Math.max(Math.abs(x), Math.abs(z)), r = Math.hypot(x, z), { land } = rodos(), e = land.height(x * s, z * s), out = r - r * s, n = noise(x / 190, z / 190, 851) + 0.5 * noise(x / 80, z / 80, 852);
-  if (e > 0.4) { const w = smoothstep(0.6, -0.9, (x / r) * 0.6 + (z / r) * 0.55); return lerp(e, 26 + 150 * w * smoothstep(0, 700, out) * (0.75 + 0.35 * n) + 14 * n, smoothstep(0, 260, out) * smoothstep(0, 10, e)) ; }
+  const s = 319 / Math.max(Math.abs(x), Math.abs(z)), r = Math.hypot(x, z), { land } = rodos(), e = land.height(x * s, z * s), out = r - r * s, n = noise(x / 190, z / 190, 851) + 0.5 * noise(x / 80, z / 80, 852), /* ravines that run down between sharp backs */ cut = (1 - 2 * Math.abs(noise(x / 230 + 0.3 * n, z / 230, 855))) * 0.6 + (1 - 2 * Math.abs(noise(x / 96, z / 96, 856))) * 0.4;
+  if (e > 0.4) { const w = smoothstep(0.6, -0.9, (x / r) * 0.6 + (z / r) * 0.55); return lerp(e, 26 + 150 * w * smoothstep(0, 700, out) * (0.62 + 0.30 * n + 0.42 * cut) + 14 * n + 9 * cut, smoothstep(0, 260, out) * smoothstep(0, 10, e)) ; }
   const t = Math.atan2(x, -z), far = smoothstep(1500, 2100, r) * smoothstep(0.1, 0.45, t) * smoothstep(1.75, 1.1, t); return -6 + far * (90 + 120 * (0.55 + 0.45 * noise(t * 7, 3.3, 853)) + 40 * noise(t * 23, 1.7, 854));
 };
