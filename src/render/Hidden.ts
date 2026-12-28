@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 /** A town hides most of itself: from a street one sees two rows of houses, not the forty streets behind them. The graphics card would still work out every corner of those, so this finds out which things are completely behind closed houses, and they are not drawn.
  *  Round the eye lies a ring of narrow slices. In every slice each closed house leaves a mark: how far away it is and how high its top reaches. A thing is hidden only if in every slice it touches some house stands nearer and reaches higher. When in doubt it is drawn. */
-export interface Block { /** Middle, and half its size along its own front and depth. */ x: number; z: number; hx: number; hz: number; cos: number; sin: number; top: number; /** Still standing? */ up?: () => boolean }
+export interface Block { /** Middle, and half its size along its own front and depth. */ x: number; z: number; hx: number; hz: number; cos: number; sin: number; top: number; /** One can go in: from nearer than this one sees through its windows, so it hides nothing. */ open?: number; /** Still standing? */ up?: () => boolean }
 const BINS = 720, DEEP = 4, STEP = (2 * Math.PI) / BINS, FAR = 1e9;
 export class Hidden {
   /** Off: everything is drawn, to compare. */ on = true; readonly blocks: Block[] = []; private dist = new Float32Array(BINS * DEEP); private rise = new Float32Array(BINS * DEEP); private used = new Uint8Array(BINS); private eye = new THREE.Vector3(FAR, FAR, FAR); private y = 0;
@@ -12,7 +12,7 @@ export class Hidden {
     if (!this.on || !this.blocks.length || this.eye.distanceToSquared(eye) < 1e-4) return false; this.eye.copy(eye); this.y = eye.y; this.used.fill(0); for (const b of this.blocks) if (!b.up || b.up()) this.mark(b); return true;
   }
   private mark(b: Block) {
-    const dx = this.eye.x - b.x, dz = this.eye.z - b.z, ox = dx * b.cos - dz * b.sin, oz = dx * b.sin + dz * b.cos; if (Math.abs(ox) < b.hx + 0.3 && Math.abs(oz) < b.hz + 0.3) return;
+    const dx = this.eye.x - b.x, dz = this.eye.z - b.z, ox = dx * b.cos - dz * b.sin, oz = dx * b.sin + dz * b.cos; const o = b.open ?? 0.3; if (Math.abs(ox) < b.hx + o && Math.abs(oz) < b.hz + o) return;
     // the angle it covers, seen from the eye
     const mid = Math.atan2(-dz, -dx); let lo = 0, hi = 0; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = b.x + sx * b.hx * b.cos + sz * b.hz * b.sin - this.eye.x, z = b.z - sx * b.hx * b.sin + sz * b.hz * b.cos - this.eye.z; let a = Math.atan2(z, x) - mid; if (a > Math.PI) a -= 2 * Math.PI; else if (a < -Math.PI) a += 2 * Math.PI; lo = Math.min(lo, a); hi = Math.max(hi, a); }
     const first = Math.ceil((mid + lo) / STEP), last = Math.floor((mid + hi) / STEP); if (last <= first) return; const h = b.top - this.y; let [a0, a1] = this.cut(b, ox, oz, first * STEP);
