@@ -82,3 +82,5 @@ Everything was fought with 24 against 24, nine minutes at a time.
 - The two outer flags (halt and gallery) are close to their camps and change hands least often.
 - The tunnel is dark. That is meant so, but on a dim screen it may be too dark; the light is one number (`s.sky` in `tools/blender/uzhok44.py`).
 - The forest above the road is only scenery: nobody can climb up there.
+- The western side still wins a little more often (three of the last four matches, two of them narrowly).
+- The pieces of rail near the camps follow the ground piece by piece; their ends do not quite meet. For the later beauty pass.

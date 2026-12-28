@@ -90,3 +90,4 @@ Where the soldiers are, in shares of all steps: bog 40 %, sand ridge 11 %, bould
 - The three quiet islets (smoke sauna, two lean-tos) are used by very few bots.
 - In the south, below the tramway, little happens. It is meant as the long way round.
 - The drain into the tar pit is for people: bots take it, but seldom.
+- The Soviets still win five of eight whole matches: over open ground their machine gun with the big magazine counts most.

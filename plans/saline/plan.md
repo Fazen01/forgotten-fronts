@@ -75,3 +75,4 @@ Everything was fought with 24 against 24, nine minutes at a time.
 ## Still weak
 
 - The bots still like the ground better than the walk on the walls: three steps in a hundred are made on top, in the towers and on the bridges. For a player that means a quiet way with a wide view. If it turns out to be too good, the railings can be opened toward one more side.
+- Battles are lucky or unlucky by a wide margin. Four or eight matches show only a rough picture of the balance; the Americans may still have a small advantage.
