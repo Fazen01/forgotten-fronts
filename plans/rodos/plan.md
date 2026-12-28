@@ -64,3 +64,5 @@ The rows of houses and the bowl break most views. The view from the castle over 
 - **Work for the graphics card:** 132 to 300 draw calls and 1.0 to 1.67 million triangles in all measured views; Ruiskoski: 222 to 429 calls and 1.55 to 1.99 million.
 - **Both sides:** the battles end about even: over the last three together 552 tickets left for the Italians, 573 for the Germans.
 - **The sea** is real water in the tests too: soldiers wade near the shore and nobody plans a way through the deep.
+- **Fields** end in ragged edges, not in straight lines; the castle yard and the hill of the mills have their own plants.
+- **Far mountains** wear cover that is drawn for every pixel (`src/render/FarGrain.ts`): bushes and bare rock, with ravines between the ridges. No extra triangles.

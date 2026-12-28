@@ -41,3 +41,4 @@ The dyke cuts the map from west to east, the town from north to south; poplar ro
 - **Water:** the canal, the harbour and the moat mirror the gables beside them, also when the water itself lies in the evening shade.
 - **Work for the graphics card:** 28 views, also the worst ones: 106 to 381 draw calls and 0.64 to 1.65 million triangles; Ruiskoski: 222 to 429 calls and 1.55 to 1.99 million. Rows of closed houses and the dyke hide everything behind them; the brown water is drawn with coarse blocks where nobody sees the bottom.
 - **Reed** grows only within a few steps of the water, so one can see from far away where a ditch is.
+- **Ruins, church and kiln** have their heaps of bricks, coal and tiles from the start; one can climb them.

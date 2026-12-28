@@ -58,3 +58,5 @@ Cabins stand close and hide each other; the spur of the mountain cuts the map in
 - **The battery** is cut into parts by shell bays and short walls: one man on a rock can no longer hold all of it.
 - **The rock wall** is built of beds with snow on the ledges. From far away its picture is drawn four times as big, so that nobody sees it repeat.
 - **Deep sea** is drawn with coarse blocks: 50,000 cells instead of 176,000.
+- **The oil works** are white inside, so one can see who stands there.
+- **Far mountains** wear cover that is drawn for every pixel (`src/render/FarGrain.ts`): rock with ledges and snow on them. No extra triangles.
