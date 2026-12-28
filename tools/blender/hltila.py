@@ -20,9 +20,12 @@ def hl_hoeve():
     gable2(s, 'gn', N_ @ T(0, .1), BW, H, P, 'hltar', 'planks', .1, 6, [], [(BW / 2, 1.5, H + 1.6, H + 3.4)], 'hlcream', 7, mat='wood', core='planks', make=panel); gable2(s, 'gs', T(-X, yb + .12), BW, H, P, 'hltar', 'planks', .1, 6, [], [], 'hlcream', 9, mat='wood', core='planks', make=panel)
     with s.at(T(0, ym, 0, rz=90), 'k'): zr = tile_roof(s, L, BW, H, P, .75, .35, 6, 2, 'hlreed', 'planks', 'hlreed', 260)
     b = MB(); bx = []; pz = H + (X - 3.1) * math.tan(rad(P)) - .25; ys = [yb + 2.0 + i * (L - 4.0) / 4 for i in range(5)]
-    for y in ys:
-        for g in (-1, 1): ybox(b, g * 3.1 - .15, g * 3.1 + .15, y - .15, y + .15, F, pz, 'planks', ch=.02); bx.append(box(g * 3.1, y, (F + pz) / 2, .15, .15, (pz - F) / 2)); strut(b, (g * 3.1, y, pz - 1.5), (g * 1.7, y, pz - .5), .18, .16, 'planks')
-        ybox(b, -3.4, 3.4, y - .13, y + .13, pz - .55, pz - .27, 'planks', ch=.02)
+    for i, y in enumerate(ys):
+        for g in (-1, 1):
+            b = MB(); ybox(b, g * 3.1 - .15, g * 3.1 + .15, y - .15, y + .15, F, pz, 'planks', ch=.02); strut(b, (g * 3.1, y, pz - 1.5), (g * 1.7, y, pz - .5), .18, .16, 'planks')
+            if g > 0: ybox(b, -3.4, 3.4, y - .13, y + .13, pz - .55, pz - .27, 'planks', ch=.02)
+            s.put(b, f'gebint{i}{"lr"[g > 0]}', 'fixed', 'wood', [box(g * 3.1, y, (F + pz) / 2, .15, .15, (pz - F) / 2)])
+    b = MB(); bx = [box(g * 3.1, ym, pz + .04, .11, L / 2 - .3, .1) for g in (-1, 1)]
     [ybox(b, g * 3.1 - .11, g * 3.1 + .11, yb + .3, y2 - .3, pz - .06, pz + .14, 'planks') for g in (-1, 1)]; s.put(b, 'gebint', 'fixed', 'wood', bx); b = MB(); quad(b, [(-X + .25, yb + .02, F), (X - .25, yb + .02, F), (X - .25, y2 - .28, F), (-X + .25, y2 - .28, F)], 'hlpave', cell=1.2); s.put(b, 'blattia', 'fixed', 'concrete', [box(0, ym, F / 2 - .2, X, L / 2, F / 2 + .2)]); b = MB(); s.put(b, 'bbase', 'fixed', 'rock', [foot(b, -X, X, yb + .1, y2, F, 'granite', .05, ledge=.4)])
     # stalls in the west aisle, hay loft at the back with a stair, hay
     for i, y in enumerate(np.linspace(yb + 1.4, y2 - 5.6, 6)): b = MB(); [ybox(b, -X + .5, -X + 2.3, y - .025, y + .025, F + z, F + z + .26, 'planks') for z in (.15, .45, .75)]; ybox(b, -X + 2.25, -X + 2.37, y - .06, y + .06, F, F + 1.3, 'hltar'); s.put(b, f'pilttuu{i}', 'panel', 'wood', [box(-X + 1.4, y, F + .55, .95, .04, .52)], inner=True, hp=40)
@@ -78,8 +81,8 @@ def hl_liitokone():
         n = 9; ch = lambda x: 3.2 - 1.5 * max(0, (abs(x) - 5) / 8) ** 1.3; prof = lambda x: [(-.35 * ch(x), .0), (-.30 * ch(x), .17), (-.05 * ch(x), .30), (.30 * ch(x), .17), (.65 * ch(x), .02), (.1 * ch(x), -.03), (-.28 * ch(x), -.06)]; xs = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
         for a, e in zip(xs, xs[1:]):
             P, Q = prof(a), prof(e); mid = (abs(a) + abs(e)) / 2; k0 = int((mid - 5.0) / .62) if 5.0 < mid < 8.1 and stripes else -1; mt = 'plane' if k0 < 0 else ('hlcream' if k0 % 2 == 0 else 'hltar')
-            for k in range(7): j = (k + 1) % 7; v = [(a, *P[k]), (a, *P[j]), (e, *Q[j]), (e, *Q[k])]; v = v if x1 > x0 else v[::-1]; b.add(v, [(0, 1, 2, 3)], [[(q_[0], q_[1]) for q_ in v]], mt if mt != 'plane' else ('greyl' if k in (4, 5, 6) else m), False, A)
-        for x, fl in ((x0, x1 > x0), (x1, x1 < x0)): v = [(x, *p) for p in prof(x)]; v = v[::-1] if fl else v; b.add(v, [tuple(range(7))], [[(p[1], p[2]) for p in v]], m, False, A)
+            for k in range(7): j = (k + 1) % 7; v = [(a, *P[k]), (a, *P[j]), (e, *Q[j]), (e, *Q[k])]; v = v if x1 < x0 else v[::-1]; b.add(v, [(0, 1, 2, 3)], [[(q_[0], q_[1]) for q_ in v]], mt if mt != 'plane' else ('greyl' if k in (4, 5, 6) else m), False, A)
+        for x, fl in ((x0, x1 < x0), (x1, x1 > x0)): v = [(x, *p) for p in prof(x)]; v = v[::-1] if fl else v; b.add(v, [tuple(range(7))], [[(p[1], p[2]) for p in v]], m, False, A)
     b = MB(); A = T(0, -.4, 2.36) @ T(ry=4); wing(b, A, 1.4, -12.6, True); s.put(b, 'siipi', 'fixed', 'steel', [mbox(A, (-6.6, .3, .1), (5.9, 1.3, .13))]); b = MB(); [strut(b, (-w, -.2, .5), (-5.6, -.2, 1.98 + .4), .1, .16, m) for _ in (0,)]; s.put(b, 'tuki', 'fixed', 'steel', [mbox(along((-w, -.2, .5), (-5.6, -.2, 2.38)), (2.4, 0, 0), (2.4, .08, .08))])
     b = MB(); A2 = T(3.4, -1.0, .62) @ T(rz=-24) @ T(ry=5.2); wing(b, A2, 0, 9.6, True); star(b, A2 @ T(rx=-90 + 5) @ T(4.0, 0, 0) @ T(0, -.30, 0), (0, 0), .62); s.put(b, 'siipi2', 'fixed', 'steel', [mbox(A2, (4.8, .3, .1), (4.7, 1.2, .14))])
     b = MB(); ybox(b, -.05, .05, 8.2, 10.0, 1.8, 3.9, m, ch=.02); wing_ = [(-2.6, 8.9), (2.6, 8.9), (2.2, 10.0), (-2.2, 10.0)]; [b.add([(x, y, z) for x, y in (wing_ if up else wing_[::-1])], [(0, 1, 2, 3)], [[p for p in wing_]], m, False) for z, up in ((1.9, 1), (1.82, 0))]; [star(b, T(sx * w * 1.0 if False else sx * (w * .74), 3.9, 1.5, rz=90 * sx) @ T(rz=0) @ T(0, -.02, 0), (0, 0), .0001) for sx in ()]
