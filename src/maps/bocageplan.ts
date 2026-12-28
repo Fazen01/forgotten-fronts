@@ -39,9 +39,9 @@ export interface Flag { id: string; name: string; x: number; z: number; side: 'u
 export const FLAGS: Flag[] = [
   { id: 'farm', name: 'The Walled Farm', x: -108, z: -46, side: 'us' }, { id: 'mill', name: 'The Mill', x: -90, z: 93, side: 'none' },
   { id: 'glider', name: 'The Glider Field', x: -4, z: -104, side: 'none' }, { id: 'cross', name: 'The Crossroads', x: 2, z: 10, side: 'none' }, { id: 'clos', name: 'The Dug-in Field', x: 11, z: 98, side: 'none' },
-  { id: 'church', name: 'The Church', x: 108, z: -71, side: 'none' }, { id: 'press', name: 'The Cider Orchard', x: 98, z: 80, side: 'de' },
+  { id: 'church', name: 'The Church', x: 108, z: -71, side: 'de' }, { id: 'press', name: 'The Cider Orchard', x: 98, z: 80, side: 'none' },
 ];
-export const BASES = { us: { x: -198, z: 8 }, de: { x: 198, z: -4 } } as const;
+export const BASES = { us: { x: -191, z: 8 }, de: { x: 198, z: -4 } } as const;
 /** Openings in the walls: x, z, kind. Each is put into the nearest wall. gate = wide and level, gap = torn by a tank, breach = a narrow rough one, stile = a man at a time, behind a tree, window = a notch to shoot through; one can climb out of it, slowly and seen by everybody. */
 export const HOLES: [number, number, Hole][] = [
   /* the camps */ [-180, -4, 'gate'], [-180, 20, 'gate'], [-182, 50, 'gap'], [183, -42, 'gap'], [181, -14, 'gate'], [181, 2, 'gate'], [183, 34, 'gap'],
