@@ -385,7 +385,10 @@ def torn(s, id, M, L, z, height, out, inn, th=.5, secs=9, seed=0, step=.34, hp=2
             for x, o, sg in ((a, k - 1, -1), (e, k + 1, 1)):
                 lo = H[o] if o in ks else 0
                 if h > lo: c = [(x, 0, z + lo), (x, th, z + lo), (x, th, z + h), (x, 0, z + h)]; quad(b, c if sg > 0 else c[::-1], 'brick', M, cell=9)
-        m = sum(H[k] for k in ks) / len(ks); s.put(b, f'{id}{i}', 'wall', 'brick', [mbox(M, ((ks[0] + ks[-1] + 1) / 2 * w, th / 2, z + max(.08, m) / 2), (len(ks) / 2 * w, th / 2, max(.08, m) / 2))], hp=hp)
+        # the body follows the broken edge: a new box wherever it jumps
+        G = [[ks[0]]]
+        for k in ks[1:]: g = G[-1]; G.append([k]) if abs(H[k] - sum(H[o] for o in g) / len(g)) > .42 else g.append(k)
+        B = [(g, sum(H[o] for o in g) / len(g)) for g in G]; B = [(g, m) for g, m in B if m > .06] or [(ks, .08)]; s.put(b, f'{id}{i}', 'wall', 'brick', [mbox(M, ((g[0] + g[-1] + 1) / 2 * w, th / 2, z + m / 2), (len(g) / 2 * w, th / 2, m / 2)) for g, m in B], hp=hp)
 def simpledeck(s, id, sh, z, m, nx, ny, **k): x0, x1, y0, y1 = -sh.W / 2 + sh.th, sh.W / 2 - sh.th, -sh.D / 2 + sh.th, sh.D / 2 - sh.th; g = 0 if k.get('kind') == 'fixed' else .1; deck(s, id, x0 - g, x1 + g, y0 - g, y1 + g, z, m, nx, ny, **k)
 def clocks(s, id, W, D, z, r, on='seno', orn='trimstone'):
     """Clock faces on the walls of a tower."""
