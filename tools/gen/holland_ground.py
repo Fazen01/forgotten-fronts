@@ -27,7 +27,14 @@ def grit():
 def field():
     """Garden and arable land: dark crumbly river earth, stubble, straw, small weeds."""
     n1, n2, n3 = norm01(fnoise(N, 2.0, 8061)), norm01(fnoise(N, 1.2, 8062, lo=16)), norm01(fnoise(N, .7, 8063, lo=70)); h = norm01(.35 * n1 + .45 * n2 + .25 * n3); c = bed(8064, mix(C(54, 42, 31), C(112, 90, 66), np.clip(h * .9 + .05, 0, 1)), h); stones(c, 420, (5, 17), ('clod', 'clod', 'river stone'), (.65, 1.15), .5); crumbs(c, 420, (8, 24), ('hay', 'hay', 'dead'), (.65, 1.15)); tufts(c, 420, (12, 26), (1.9, 3.2), ('polder', 'polder pale', 'hay'), None, (.6, 1.05), (.2, .8), .5, 4); cover(c, 'hl_field', h, .85, 7, 1.0)
+def cobble():
+    """Quays and market: river cobbles as big as a child's head, set close in sand, polished by carts, grass in some joints. The picture covers six metres."""
+    from scipy.spatial import cKDTree; from street import granite
+    r = np.random.default_rng(8071); q, m = 38, 36; P = np.array([((i + .5 * (j % 2) + r.uniform(.22, .78)) / m, (j + r.uniform(.26, .74)) / q) for j in range(q) for i in range(m)]) % 1 * N; big = r.uniform(-3.4, 3.4, len(P)); w = fnoise(N, 2.2, 8072) * 1.2
+    d, ix = cKDTree(np.concatenate([P + np.array([a, b]) * N for a in (-1, 0, 1) for b in (-1, 0, 1)])).query(np.stack([(XX + w).ravel(), (YY + np.roll(w, 99, 1)).ravel()], 1), k=4); ix = ix % len(P); dd = d - big[ix]; o = np.argsort(dd, 1); dd = np.take_along_axis(dd, o, 1); near = np.take_along_axis(ix, o, 1)[:, 0].reshape(N, N); e = (dd[:, 1] - dd[:, 0]).reshape(N, N); rn = r.random((len(P), 4))[near]
+    st = smooth(2.2, 6.4, e); dome = 1 - (1 - smooth(1.5, 25, e)) ** 1.7; c, grain, spot = granite(rn, 8073, (C(122, 118, 114), C(172, 164, 152), C(158, 128, 112), C(92, 92, 97))); n1, n2, n3 = norm01(fnoise(N, 2.2, 8074)), norm01(fnoise(N, 1.3, 8075, lo=20)), norm01(fnoise(N, 2.3, 8076, lo=2)); c = c * (.66 + .40 * dome)[..., None] * (.88 + .24 * n1)[..., None]
+    sand = mix(C(70, 62, 50), C(124, 112, 90), n2); sand = mix(sand, C(66, 88, 36), smooth(.56, .76, n3) * .8); col = mix(sand, c, st); h = norm01(st * (.4 + .6 * dome) + (rn[..., 0] - .5) * .2 * st + .05 * grain); k = bed(8077, np.clip(col, 0, 1), h); crumbs(k, 60, (5, 13), ('hay', 'polder leaf'), (.75, 1.1)); tufts(k, 60, (7, 15), (1.6, 2.6), ('polder',), tuft=4); cover(k, 'hl_cobble', h, .8, 7, 1.0, .45)
 PAL.update({'brick chip': (C3(.230, .075, .035), C3(.620, .260, .130), C3(.5, .3, .2)), 'brick pale': (C3(.380, .220, .130), C3(.720, .500, .330), C3(.6, .45, .3)), 'slag': (C3(.035, .032, .032), C3(.150, .140, .135), C3(.1, .1, .1)), 'clod': (C3(.060, .040, .024), C3(.210, .150, .095), C3(.2, .15, .1))})
 if __name__ == '__main__':
-    G = {'grass': grass, 'road': road, 'clay': clay, 'grit': grit, 'field': field}
+    G = {'grass': grass, 'road': road, 'clay': clay, 'grit': grit, 'field': field, 'cobble': cobble}
     for k in sys.argv[1:] or G: G[k]()
