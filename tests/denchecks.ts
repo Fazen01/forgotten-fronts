@@ -28,6 +28,8 @@ export const WALL: [string, string][] = ['tang', 'xiang', 'dian', 'chezhan'].map
 export const DESERT: [string, string][] = ['menzel', 'souk', 'dar', 'ghorfa', 'kubba', 'temppeli'].map((n) => ['summer', n]);
 /** What the big maps have besides: the trading rows, the fire brigade and the flax mill of Kholm, the inn and the houses on the dam, the houses of the coal pit and the monastery, the inn, the gates and the houses of the white town. */
 export const BIGS: [string, string][] = [...['ryady', 'ryady_b', 'kalancha', 'dom_a', 'dom_b', 'lnozavod', 'kotelnaya'].map((n) => ['winter', n] as [string, string]), ...['gasthaus', 'waerterhaus', 'konehuone', 'paahalli', 'nostotorni', 'funduq', 'bab', 'riad'].map((n) => ['summer', n] as [string, string])];
+/** The railway depot: the wagon works with its gallery, the coal stage, the armoured train, the bays of the round shed and the footbridge. */
+export const DEPOT: [string, string][] = ['rp_halli', 'rp_hiililava', 'rp_juna_mies', 'rp_talli_a', 'rp_talli_b', 'rp_talli_c', 'rp_talli_d', 'rp_talli_e'].map((n) => ['summer', n]);
 export const FILE = 'src/battle/dens.json'; const DT = 1 / 60;
 /** The hall of the castle stands on a step: the yard behind it lies 2.5 m higher than the shore in front. */
 const step = (yaw: number) => (x: number, z: number) => (x * Math.sin(yaw) + z * Math.cos(yaw) < -3.9 ? 2.5 : 0);

@@ -32,3 +32,5 @@ test('the photograph of the golden hill is up to date', async () => { fresh('bur
 test('the photograph of the palace park is up to date', async () => { fresh('palace', await newWorld('palace')); }, 90000);
 test('the photograph of the neon streets is up to date', async () => { fresh('shanghai', await newWorld('shanghai')); }, 90000);
 test('the photograph of the northern island is up to date', async () => { fresh('lofoten', await newWorld('lofoten')); }, 90000);
+test('the photograph of the hedge country is up to date', async () => { const { anyWorld } = await import('./anyworld'), { hedgeland } = await import('../src/testrange/bocage'); fresh('bocage', await anyWorld(hedgeland, false)); }, 90000);
+test('the photograph of the railway depot is up to date', async () => { const { anyWorld } = await import('./anyworld'), { turntable } = await import('../src/testrange/ratapiha'); fresh('ratapiha', await anyWorld(turntable, false)); }, 90000);

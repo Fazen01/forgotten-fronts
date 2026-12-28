@@ -50,7 +50,7 @@ import { anyWorld } from './anyworld';
 import { AREAS, yearOf, type Area } from '../src/testrange/areas';
 import { Hitboxes } from '../src/physics/Hitboxes';
 /** Maps whose battle is set up from their area alone, without a line of their own in here. */
-export const PLAIN = ['bocage', 'lentokentta', 'weinberg'] as const; const plainOf = (map: string) => ((PLAIN as readonly string[]).includes(map) ? (AREAS as unknown as Record<string, Area>)[map] : null);
+export const PLAIN = ['bocage', 'ratapiha', 'suosaaret'] as const; const plainOf = (map: string) => ((PLAIN as readonly string[]).includes(map) ? (AREAS as unknown as Record<string, Area>)[map] : null);
 export const CAMPS = { fi: { x: -6, z: -172 }, su: { x: 14, z: 182 } };
 /** The real map and a real battle on it, without pictures and sounds. */
 export async function warWorld(size = 12, seed = 11, tanks = true, extra: Partial<Plan> = {}, map: 'honkajarvi' | 'ruiskoski' | 'viipuri' | 'guadalcanal' | 'kholm' | 'huertgen' | 'greatwall' | 'wadi' | 'bigwall' | 'bigwood' | 'bigkholm' | 'bigwadi' | 'raate' | 'stalingrad' | 'suzhou' | 'holland' | (typeof PLAIN)[number] | NewMap = 'honkajarvi') {

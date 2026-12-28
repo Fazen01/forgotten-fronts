@@ -1,0 +1,76 @@
+# The Turntable (`ratapiha`), a railway depot in Latvia, July 1944
+
+German infantry (from the west) against Soviet infantry (from the east), 24 a side, everybody on foot. 400 by 270 metres.
+
+![Plan](plan.svg)
+
+Dark brown: shut wagons. Orange: open wagons, flat wagons and wagons with open doors (one can go over or through them). Light blue: burnt frames (one sees and shoots through them). Black: engines. Green: the armoured train. Dashed violet: the ash tunnel. Red-brown bar: the footbridge.
+
+## The shape in one sentence
+
+**A fan:** twelve rows of engines and wagons run together at one turntable, and between them lie twelve lanes. Whoever wants to go from one side to the other must cross them all, and chooses how near the middle: close to the turntable the way is short and everybody sees it, far out it is long and hidden.
+
+It is the only map where the *angle* decides. Looking along a lane one sees a hundred metres; three steps to the side one sees ten. In the middle lane stands an armoured train like a wall between the two halves. It can be passed in five ways: through its wagons, through the gap in the middle, under it by the ash tunnel, over it by the footbridge, or round its head or tail.
+
+## What was compared
+
+![Alternatives](alternatives.svg)
+
+- **A. Harp, fought across the strings.** The usual goods yard: parallel tracks with wagons. Every row is a wall like the last one, one never sees further than ten metres, no place has a face.
+- **B. The same harp, fought lengthwise.** Six rifle ranges side by side. Whoever fires first has won, and nobody changes lanes.
+- **C. The fan.** The same tracks run together at one point. Now the lanes are narrow at one end and wide at the other, no two have the same direction, and one always knows where one is: the rails point to the turntable. **Chosen.**
+
+## The six flags, each its own kind of fight
+
+| Flag | At the start | Kind of fight |
+|---|---|---|
+| The Turntable | nobody | The hub, between the pit and the mouth of the round engine shed. One looks up all lanes at once, and all lanes look at you. The bent shed behind it is the covered way in |
+| The Armoured Train | nobody | A wall with holes. Loopholes in its wagons look down both sides; whoever holds the train still has to watch the tunnel under it and the bridge over it |
+| The Station | nobody | Houses, platform, street: rooms and corners. The goods trains on the main line are its screen to the south |
+| The Goods Sheds | nobody | A court between two sheds with loading platforms on both sides: short distances, many doors |
+| The Coal Stage | Germany | Five heaps of coal up to four metres high and a wooden stage with a view. One fights from heap to heap |
+| The Wagon Works | Soviet Union | A hall with wagons inside, a gallery along one wall, two gates, side doors: from floor to gallery and back |
+
+Two flags lie near each camp, two in the middle one behind the other, and two in the north that belong to nobody. Whoever only fights for the middle loses the north.
+
+## Numbers (measured, metres on foot)
+
+- Camp to first flag 100 (22 seconds). To the two flags in the middle 201 to 212 from both sides (44 to 46 seconds). To the northern flag of one's own side 174 and 178.
+- Between neighbours 89 to 126.
+- Sight: half of all views end after 46 metres, one in four goes further than 97 (down a lane, over the main line, across the open ground at the gates).
+- Heights: tunnel floor at -2.7, coal stage 3.1, gallery 3.3, footbridge 6.
+- Landmarks: the bridge and the green train in the middle, the bent shed in the south, the station roof in the northwest, the chimney of the works in the east, the water tower and the black heaps in the west.
+
+## Learned from others (principles only, no layout was copied)
+
+- Forgotten Hope 2 and other shooters with flags: the first flag of a side is near and quick, so that the real fight is about the middle; a flag at the side makes it worth leaving the middle.
+- Shooters set in railway yards: rows of wagons are best when one can also go *through* and *under* some of them, not only round. So every row has open doors, flat wagons, burnt frames and gaps, never the same distance apart.
+- Articles about map making: long lines of sight need a way to cross them. Every lane has cover about every ten metres, left and right in turn.
+- Our own `plans/layouts.md`: one landmark seen from every flag, no strong point without a way in from below or behind.
+
+## What the bot battles changed
+
+Four battles of eight minutes for each step (the first ones four minutes), two of them with the sides exchanged. "Armies" counts Germans to Soviets, "ends" the west to the east end of the map, whoever stands there.
+
+| Step | What was seen | What was changed |
+|---|---|---|
+| 1 | The fight spread over all lanes, but the engine shed stayed empty; the flag lay in the pit like in a trap | Flag moved between the pit and the mouth of the shed; ways through the shed and behind it |
+| 2 | Armies 420 to 407; the two camps' own flags never fell | More ways to them, more cover in front of them |
+| 3 | Coal stage and gallery never used | Easier stairs, firing places on the stage, on the gallery and in the shed windows |
+| 4 | West end wins 467 to 405; open ground outside the fan is empty and dangerous | Goods sheds 5 metres further east; wagon bodies in the west, a timber yard in the east |
+| 5 | Ends 457 to 428. One view in three was longer than 90 metres | Two sidings with wagons on the open ground |
+| 6 | Armies 446 to 424. Every flag falls at least once in the four battles, but tunnel and bridge are little used | Ways through tunnel and over the bridge for the flags behind them too |
+| 7 (now) | Ends 400 to 395, armies 415 to 380. All six flags change hands. Nobody gets lost. The tunnel is used more than twice as much | |
+
+Where the soldiers are, in shares of all steps: outer half of the lanes 32 %, inner half 9 %, the ring round the turntable 7 %, engine shed 3 %, goods court 2 %, head and tail of the train 3 %, street 1.5 %, works 1.4 %, everything else (camps, open ground, station, gardens) the rest.
+
+## Wishes for the session that works on the bots (nothing was changed there)
+
+- Bots cross the armoured train mostly round its ends. The tunnel (0.7 %) and the footbridge (0.3 %) are for people who think; bots could choose them more often when the train is held by the enemy.
+- Few bots stay on the gallery of the works or on the coal stage, although both have firing places.
+
+## Weak points
+
+- The shed, the works and the station are used less by bots than by people who like houses.
+- The rails are a little step for the eye, not for the feet; they lie on the ballast, not in it.
+- The gardens in the south are quiet. They are meant as a long way round, but only a few take it.
