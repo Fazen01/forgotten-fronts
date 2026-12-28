@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { AMMO, Ballistics, faded, type Ammo } from '../src/physics/Ballistics';
+import { AMMO, Ballistics, faded, sure, type Ammo } from '../src/physics/Ballistics';
 import { LEVELS } from '../src/battle/War';
 import { WEAPONS } from '../src/weapons/defs';
 import { Hitboxes, rayCapsule } from '../src/physics/Hitboxes';
@@ -18,6 +18,8 @@ test('a rifle needs two hits in the body or one in the head, submachine guns are
   const ph = await world(() => 0, 1, 512), harm = (ammo: Ammo, far: number, y = 1.25, part = 'torso') => { const hb = new Hitboxes(), b = new Ballistics(ph, hb), t = soldier(hb, 0, -far); let d = 0; b.events.on('body', (e) => { if (e.part.name === part) d = e.damage; }); const drop = Ballistics.holdover(ammo, far).drop, dy = drop / far; b.fire({ from: { x: 0, y, z: 0 }, dir: { x: 0, y: dy / Math.hypot(1, dy), z: -1 / Math.hypot(1, dy) }, ammo, owner: t.id + 1 }); for (let i = 0; i < 90; i++) b.fixed(DT); return d; }, hits = (ammo: Ammo, far: number) => Math.ceil(100 / harm(ammo, far));
   const rifles = ['fi762', 'mosin', 'ball3006', 'ball303', 'pm792', 'jp65', 'it65'] as const, small = ['smg', 'smg9', 'smg762', 'acp45', 'smg763', 'smg9m38', 'smg8'] as const;
   for (const k of rifles) { expect(hits(AMMO[k], 3), k).toBe(2); expect(hits(AMMO[k], 180), k + ' far').toBe(2); expect(harm(AMMO[k], 20, 1.72, 'head'), k + ' in the head').toBeGreaterThan(100); for (const l of Object.values(LEVELS)) expect(AMMO[k].damage * l.hurt, `one hit on you, ${l.name}`).toBeLessThan(100); }
+  // Chosen in the settings, for the player only: one hit in the body, near and far, but two in the legs.
+  for (const w of Object.values(WEAPONS)) { const g: { name: string; kind: string; ammo: Ammo } = w; if (g.kind !== 'rifle') continue; expect(hits(sure(g.ammo), 3), g.name).toBe(1); expect(hits(sure(g.ammo), 220), g.name + ' far').toBe(1); expect(Math.ceil(100 / harm(sure(g.ammo), 5, 0.6, 'legs')), g.name + ' legs').toBe(2); expect(sure(g.ammo)).toBe(sure(g.ammo)); expect({ ...sure(g.ammo), damage: 0 }).toEqual({ ...g.ammo, damage: 0 }); }
   for (const k of small) { expect(hits(AMMO[k], 15), k).toBeLessThanOrEqual(4); expect(hits(AMMO[k], 110), k + ' far').toBeGreaterThanOrEqual(5); }
   expect(faded(AMMO.mosin, 400)).toBe(1); expect(faded(AMMO.smg9, 30)).toBe(1); expect(faded(AMMO.smg9, 300)).toBe(0.5); for (const k of ['lmg', 'pistol9', 'pistol45'] as const) expect(faded(AMMO[k], 300), k).toBe(1);
   // Every gun a soldier can carry, whatever its bullet is called.

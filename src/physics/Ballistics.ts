@@ -6,10 +6,13 @@ import type { Hitboxes, HitPart, HitTarget } from './Hitboxes';
 /** Real-world figures: v in m/s, mass in kg, drag as a per-metre slowdown factor. */
 export interface Ammo { name: string; v: number; mass: number; drag: number; damage: number; /** Loses force with distance: full up to here, down to this share there (metres, metres, share). Small pistol bullets do. */ fade?: readonly [number, number, number]; tracerEvery?: number; /** Millimetres of armour it goes through at the muzzle. */ armorPen?: number; explosive?: { radius: number; damage: number }; /** Explosion when it strikes. */ burst?: { radius: number; damage: number; force: number; breach: number } }
 const AP = { radius: 2.6, damage: 130, force: 420, breach: 230 }, HE = { radius: 7, damage: 230, force: 800, breach: 330 };
-/** A rifle needs two hits in the body, whoever fires it; one in the head is enough. Submachine guns need three or four hits close by, and far more the further away. */
+/** A rifle needs two hits in the body, one in the head is enough; the player can choose that one in the body is enough for his own (sure). Submachine guns need three or four hits close by, and far more the further away. */
 const SMG = [35, 130, 0.5] as const;
 /** Share of its harm a bullet still has after so many metres. */
 export const faded = (a: Ammo, m: number) => { if (!a.fade) return 1; const [near, far, left] = a.fade; return 1 - (1 - left) * Math.min(1, Math.max(0, (m - near) / (far - near))); };
+const surely = new Map<Ammo, Ammo>();
+/** The bullet of a rifle that kills with one hit in the body, near or far. In the legs it still takes two. Only the player's rifles have it, and only if he likes. */
+export const sure = (a: Ammo): Ammo => { let s = surely.get(a); if (!s) surely.set(a, (s = { ...a, damage: 160 })); return s; };
 export const AMMO = {
   mosin: { name: '7.62x54R', v: 850, mass: 0.0096, drag: 0.00072, damage: 88 }, lmg: { name: '7.62x54R MG', v: 840, mass: 0.0096, drag: 0.00072, damage: 58, tracerEvery: 4 }, smg: { name: '9x19 / 7.62x25', v: 410, mass: 0.0075, drag: 0.0019, damage: 36, fade: SMG },
   gun45: { name: '45 mm AP', v: 760, mass: 1.43, drag: 0.00042, damage: 400, tracerEvery: 1, armorPen: 51, burst: AP }, gun37: { name: '37 mm AP', v: 740, mass: 0.7, drag: 0.0005, damage: 350, tracerEvery: 1, armorPen: 46, burst: AP },

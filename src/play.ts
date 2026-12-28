@@ -31,13 +31,13 @@ export async function play(front: Front, menu: Menu) {
   let haveNew = false; const sounds = async (tell = false) => { const next = flag('newsounds'); if (next && !haveNew) { if (tell) game.say('No new sounds have been made yet', 2.5); store.set('newsounds', 0); return; } await game.audio.useNew(next); if (tell) says('Sounds', next); };
   const apply: Record<string, () => void> = {
     sound: () => game.audio.setVolume(store.get('sound', 50) / 100), wind: () => game.audio.setWind(store.get('wind', 50) / 100), voices: () => { game.voices = !!store.get('voices', 1); }, newsounds: () => void sounds(),
-    mouse: () => { game.input.sensitivity = store.get('mouse', 100) / 100; }, invert: () => { game.input.invertY = flag('invert'); },
+    mouse: () => { game.input.sensitivity = store.get('mouse', 100) / 100; }, invert: () => { game.input.invertY = flag('invert'); }, deadly: () => { game.deadly = !!store.get('deadly', 1); },
     level: () => { if (game.war) game.war.level = LEVELS[(['easy', 'normal', 'hard'] as const)[store.get('level', 1)] ?? 'normal']; }, bots: () => { game.wits = flag('bots') ? 'old' : 'mixed'; game.war?.useWits(game.wits); },
     quality: () => { if (loaded) game.setQuality(quality()); }, oldlook: () => { if (loaded) game.stage.setLook(!flag('oldlook')); }, oldhands: () => hands(), oldjungle: () => jungle(),
   };
   let telling = false; onSetting((k) => { if (!telling) apply[k]?.(); }); const flip = (k: string, then: (tell: boolean) => void) => () => { telling = true; store.set(k, flag(k) ? 0 : 1); telling = false; then(true); };
   game.onHands = flip('oldhands', hands); game.onLook = flip('oldlook', () => { apply.oldlook(); says('Look', !flag('oldlook')); }); game.onSounds = flip('newsounds', (t) => void sounds(t)); const flipJungle = flip('oldjungle', jungle); game.onJungle = () => { if (twoWoods()) flipJungle(); };
-  for (const k of ['sound', 'wind', 'voices', 'mouse', 'invert', 'bots', 'oldhands']) apply[k](); game.quality = (['low', 'medium', 'high'] as const)[store.get('quality', 2)] ?? 'high'; void game.audio.findNew().then((yes) => { haveNew = yes; return sounds(); }); void game.audio.addVoices();
+  for (const k of ['sound', 'wind', 'voices', 'mouse', 'invert', 'deadly', 'bots', 'oldhands']) apply[k](); game.quality = (['low', 'medium', 'high'] as const)[store.get('quality', 2)] ?? 'high'; void game.audio.findNew().then((yes) => { haveNew = yes; return sounds(); }); void game.audio.addVoices();
   /* what plays best on each map, until somebody picks another number there */ const men = store.get('size.' + front.id, front.crowd); game.size = (SIZES as readonly number[]).includes(men) ? men : front.crowd; game.once = !!store.get('mode', 0);
 
   // ---------------------------------------------------------------- which side and which soldier

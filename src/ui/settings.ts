@@ -30,5 +30,5 @@ export const SETTINGS: { title: string; rows: (Choice | Slider)[] }[] = [
     { key: 'voices', label: 'Voices', d: 1, options: [[1, 'On'], [0, 'Off']] }, { key: 'newsounds', label: 'Sounds', about: 'N switches while you play.', d: 0, options: [[1, 'New'], [0, 'Old']] },
   ] },
   { title: 'Mouse', rows: [{ key: 'mouse', label: 'Speed', d: 100, min: 20, max: 300, step: 5, text: (v) => `${v}%` }, { key: 'invert', label: 'Up and down', d: 0, options: [[0, 'Normal'], [1, 'Flipped']] }] },
-  { title: 'Battle', rows: [{ ...LEVEL, about: 'How well the enemy shoots at you.' }, BOTS] },
+  { title: 'Battle', rows: [{ ...LEVEL, about: 'How well the enemy shoots at you.' }, { key: 'deadly', label: 'Your rifles kill with', about: 'Hits in the body, also for sniper rifles. The enemy always needs two.', d: 1, options: [[1, 'One hit'], [0, 'Two hits']] }, BOTS] },
 ];
