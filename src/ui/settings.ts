@@ -14,7 +14,7 @@ export interface Slider { key: string; label: string; d: number; min: number; ma
 const pct = (v: number) => (v ? `${v}%` : 'Off');
 export const LEVEL: Choice = { key: 'level', label: 'Enemy', d: 1, options: [[0, 'Easy'], [1, 'Normal'], [2, 'Hard']] };
 export const BOTS: Choice = { key: 'bots', label: 'Bots', about: 'Mixed: everyone fights in their own way. Old: all of them the same.', d: 0, options: [[0, 'Mixed'], [1, 'Old']] };
-export const SIZES = [8, 12, 16, 18] as const;
+export const SIZES = [8, 12, 16, 18, 24] as const;
 /** Everything on the settings page, in its groups. */
 export const SETTINGS: { title: string; rows: (Choice | Slider)[] }[] = [
   { title: 'Picture', rows: [

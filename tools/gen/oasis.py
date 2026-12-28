@@ -12,6 +12,7 @@ PAL.update({
     'olive': (C3(.036, .062, .026), C3(.112, .150, .070), C3(.17, .21, .10)), 'olive silver': (C3(.120, .150, .110), C3(.270, .310, .235), C3(.26, .30, .20)), 'bract': (C3(.330, .016, .130), C3(.760, .070, .370), C3(.80, .16, .42)), 'garden': (C3(.030, .080, .014), C3(.098, .180, .032), C3(.19, .28, .07)),
     'oleander': (C3(.030, .070, .026), C3(.095, .160, .060), C3(.17, .24, .09)), 'oleander bloom': (C3(.560, .160, .250), C3(.900, .480, .560), C3(.85, .45, .50)), 'pom fruit': (C3(.330, .030, .016), C3(.720, .150, .060), C3(.5, .15, .06)), 'tamarisk': (C3(.060, .092, .060), C3(.165, .215, .140), C3(.23, .28, .17)), 'tamarisk bloom': (C3(.420, .270, .290), C3(.760, .590, .600), C3(.7, .5, .5)),
     'cactus': (C3(.050, .098, .046), C3(.140, .220, .100), C3(.10, .16, .06)), 'agave': (C3(.055, .110, .090), C3(.160, .250, .205), C3(.13, .20, .13)), 'halfa': (C3(.200, .165, .080), C3(.480, .410, .230), C3(.46, .38, .18)), 'scrub': (C3(.090, .100, .064), C3(.235, .245, .165), C3(.24, .25, .15)), 'reed': (C3(.060, .105, .030), C3(.190, .260, .082), C3(.30, .36, .13)), 'plume': (C3(.330, .270, .190), C3(.700, .610, .470), C3(.65, .55, .40)),
+    'cypress': (C3(.016, .040, .016), C3(.062, .108, .040), C3(.09, .13, .05)), 'vine': (C3(.055, .115, .016), C3(.180, .290, .050), C3(.34, .46, .10)), 'geranium': (C3(.360, .012, .014), C3(.820, .060, .050), C3(.75, .12, .08)), 'lemon fruit': (C3(.480, .300, .018), C3(.880, .700, .070), C3(.6, .5, .08)),
 })
 S = F.spray
 def dates(seed):
@@ -82,6 +83,23 @@ def reeds(seed):
         elif k == 'leaf': s = np.sign(np.cos(a)) or 1; c.leaf(p[0], p[1], a, min(L, (244 - s * (p[0] - 256)) / max(.3, abs(np.cos(a)) + .1)), R.uniform(8, 13), 'blade', 'reed', R.uniform(.1, .9), (R.normal(0, .3), R.normal(0, .2)), s * R.uniform(.2, .7), .4, .2, (0, 0, 0), .10, .95, dark=.5 + .5 * z, ao=.35, blur=3, brown=(R.random() < .35) * .4, stripe=1.)
         else: Q = F.bend(p[0], p[1] + 8, a, R.uniform(52, 72), R.normal(0, .5), 6); [c.leaf(q[0] + R.normal(0, 7), q[1] + R.normal(0, 5), a + R.normal(0, .5), R.uniform(12, 22), 3, 'lance', 'plume', R.random(), (0, 0), 0, .2, .2, (0, 0, 0), .01, .95, ao=.1, blur=1) for q in Q for _ in range(9)]
     return fit(c, 5)
+def cypress(seed):
+    """A dense dark flame of cypress twigs, all of them pointing up."""
+    c = Cell(512, 512, seed); R = c.R
+    for i in range(54):
+        z = i / 54; o = ((i * 23) % 54 - 26.5) / 26.5; a = up + o * .30 + R.normal(0, .05); L = R.uniform(270, 480) * (1 - .34 * abs(o)); P = F.bend(256 + o * 62, 510, a, L, -np.sign(o) * R.uniform(.1, .45), 9, .04, R); c.stem(P, 1.8, .8, 'deadwood', .3, .2)
+        for j in range(1, 10):
+            for s in (-1, 1): Q = F.bend(*P[j], a + s * R.uniform(.25, .55), L * .17 * R.uniform(.7, 1.2), -s * .30, 4); F.needles(c, Q, 11, 3.4, 1.8, 'cypress', .40, .45, dark=.42 + .66 * z, tr=.35)
+    return fit(c)
+def vineleaves(seed):
+    """Vine leaves that lie on laths, seen from above: broad, light green, with a ragged edge and holes for the sun."""
+    c = Cell(512, 512, seed); R = c.R; J_ = []
+    for i in range(210):
+        a, r = R.uniform(0, 6.28), 232 * np.sqrt(R.random()); x, y = 256 + np.cos(a) * r, 256 + np.sin(a) * r
+        if J.SOFT[int(y * 2 + 90) % 1024, int(x * 2 + 40) % 1024] < .30: continue
+        J_.append((R.random(), x, y, R.uniform(0, 6.28), R.uniform(46, 70)))
+    for z, x, y, a, L in sorted(J_): b = (x - np.cos(a) * L * .5, y - np.sin(a) * L * .5); [c.leaf(b[0], b[1], a + t, L * k, L * k * .62, 'ovate', 'vine', np.clip(R.normal(.5, .2), 0, 1), tuple(R.normal(0, .25, 2)), 0, .3, .3, (4, .9, .2), .05, .8, dark=.46 + .60 * z, ao=.32, blur=4, brown=(R.random() < .08) * .4) for t, k in ((-.75, .74), (.75, .74), (0, 1.))]
+    return fit(c)
 def blade(seed): c = J.strap(seed, 1024, 128, 'agave', .55, 0, .10, 'blade', .12, .97); return c
 same = {k: F.CELLS[k] for k in ('boughD', 'flowerA', 'green')}
 CELLS = {
@@ -92,6 +110,8 @@ CELLS = {
     'oleander': (0, 1024, 512, 512, lambda: bloom(515, {'oleander': 1.}, 'oleander bloom', 5, 13, 11, 8, (17, (240, 460), 13, 82, 15, 'lance', .085, 4, 2., (0, 0, 0)), 9, 15)), 'pom': (512, 1024, 512, 512, lambda: fruit(516, ({'garden': 1.}, 19, (200, 430), 13, 46, 17, 'lance', .115, 4, 1.8, (6, .8, .12)), 'pom fruit', 7, 40)), 'tamarisk': (1024, 1024, 512, 512, lambda: tamarisk(517)), 'scrub': (1536, 1024, 512, 512, lambda: scrub(518)),
     'halfa': (2048, 1024, 512, 512, lambda: F.grass(519, {'halfa': .72, 'straw': .18, 'scrub': .10}, 210, 170, 480, (2.6, 5), 14)), 'scrubB': (2560, 1024, 512, 512, lambda: scrub(520)), 'crop': (3072, 1024, 512, 512, lambda: F.grass(521, {'garden': .55, 'reed': .45}, 190, 200, 450, (6, 11))), 'garden': (3584, 1024, 512, 512, lambda: S(522, {'garden': 1.}, 17, (200, 440), 11, 60, 40, 'ovate', .115, 4, 2.2)),
     'wallB': (0, 1536, 1024, 512, lambda: wall(523)), 'green': (1024, 1536, 512, 512, None), 'flowerA': (1536, 1536, 512, 512, None),
+    # the Greek island
+    'cyp': (2048, 1536, 512, 512, lambda: cypress(531)), 'vineF': (2560, 1536, 512, 512, lambda: vineleaves(532)), 'ger': (3072, 1536, 512, 512, lambda: bloom(533, {'garden': 1.}, 'geranium', 5, 14, 13, 9, (15, (130, 350), 9, 62, 60, 'ovate', .15, 4, 1.8), 13, 13)), 'lemon': (3584, 1536, 512, 512, lambda: fruit(534, ({'garden': 1.}, 19, (200, 440), 13, 56, 25, 'lance', .115, 4, 1.8, (6, .8, .12)), 'lemon fruit', 8, 38)),
 }
 def wall(seed):
     """Bougainvillea that has covered a wall: leaves behind, a froth of bracts before them."""

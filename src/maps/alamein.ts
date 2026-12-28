@@ -68,7 +68,7 @@ export const PITS: readonly (readonly [number, number, number, number, number])[
 export const SANGARS: readonly (readonly [number, number, number])[] = [[-44, -14, -1.7], [-36, 26, -2.2], [-14, 38, 3.0], [-30, -26, -0.9], [36, -18, 1.0], [42, 6, 1.6], [30, -30, 0.5], [-98, -4, 1.6], [-90, 22, 1.5], [-104, 40, -1.6], [96, 6, -1.6], [92, 28, -1.4], [100, 44, 1.5], [168, 30, -1.6], [172, 46, 1.6], [-166, -96, 0.4], [-128, -82, -0.5], [-104, -92, 2.8], [62, -104, 2.9], [102, -96, 0.3], [-148, 126, 0.2], [-98, 114, 0.1], [-58, 122, 3.0], [212, 168, -0.6], [240, -118, 3.0], [204, -122, 0.2], [-284, 78, 1.6], [-286, -70, 1.6], [292, -30, -1.6], [288, 66, -1.7], [-10, 150, 1.4], [150, 14, -1.5], [-181, -22, 1.6], [-176, 54, 1.7], [62, 34, -0.8], [-66, -44, 1.2]];
 
 /** Small places between the big ones. Stone huts without roofs: x, z, which way the front looks, which of the two. */
-export const HUTS: readonly (readonly [number, number, number, 'raunio_a' | 'raunio_b'])[] = [[-180, -121, -0.5, 'raunio_a'], [172, 112, 2.7, 'raunio_a'], [44, -90, 1.9, 'raunio_b'], [-42, 105, -1.2, 'raunio_b']];
+export const HUTS: readonly (readonly [number, number, number, 'kivitupa_a' | 'kivitupa_b'])[] = [[-180, -121, -0.5, 'kivitupa_a'], [172, 112, 2.7, 'kivitupa_a'], [44, -90, 1.9, 'kivitupa_b'], [-42, 105, -1.2, 'kivitupa_b']];
 /** The well with the wind pump; the two lookouts. */
 export const WELL = { x: -34, z: -96, yaw: 0.5 } as const, LOOKOUTS: readonly (readonly [number, number, number])[] = [[-283, 92, -1.75], [297, -54, 1.6]];
 /** Mounds of sand that the wind has piled up round a bush: x, z, half the width, how high. */

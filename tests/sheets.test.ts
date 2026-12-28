@@ -10,6 +10,7 @@ import { mapWorld } from './mapworld';
 import { greenWorld } from './greenmap';
 import { cityWorld } from './townworld';
 import { islandWorld } from './islandmap';
+import { newWorld } from './newworld';
 type Sheet = { box: number[]; mark: number; posts: [string, number, number, number][] }; const sheets = SHEETS as unknown as Record<string, Sheet>;
 /** The maps for the M key are photographs. When a map is changed they have to be taken again: tools/look/aerial.js, then tools/gen/sheets.py. */
 const fresh = (id: string, w: { hf: Heightfield; placed: readonly { s: Thing }[] }) => expect(sheets[id].mark, `${id} has changed: photograph it again (tools/look/aerial.js, tools/gen/sheets.py)`).toBe(markOf(w.hf, w.placed.map((p) => p.s)));
@@ -21,3 +22,4 @@ test('the photograph of the winter map is up to date', async () => { const w = a
 test('the photograph of the summer map is up to date', async () => { fresh('ruiskoski', await greenWorld(false)); }, 90000);
 test('the photograph of the city is up to date', async () => { fresh('viipuri', await cityWorld()); }, 90000);
 test('the photograph of the jungle map is up to date', async () => { fresh('guadalcanal', await islandWorld(false)); }, 90000);
+test('the photograph of El Alamein is up to date', async () => { fresh('alamein', await newWorld('alamein')); }, 90000);
