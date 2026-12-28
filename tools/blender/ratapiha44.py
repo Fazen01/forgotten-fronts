@@ -273,7 +273,7 @@ def rp_rata():
     s.put(b, 'bed', 'fixed', 'rock', [box(0, 0, .0, L / 2, W, .2)] + [mbox(T(0, sy * (W + .5), -.05, rx=-sy * 16.7), (0, 0, 0), (L / 2, .52, .08)) for sy in (-1, 1)]); b = MB(); n = 18; [b.box((-L / 2 + (k + .5) * L / n, 0, .24), (.24, 2.6, .1), 'creosote', grain=1) for k in range(n)]; [(b.box((0, sy * G2, RT - .015), (L, .07, .03), 'steel', grain=0), b.box((0, sy * G2, RT - .08), (L, .03, .12), 'rust', grain=0)) for sy in (-1, 1)]; s.put(b, 'rail', 'panel', 'steel', [], ghost=True, hp=900); return s
 def rp_rata_n():
     """Twelve metres of track without its bed: where the ground itself is as high as the ballast."""
-    s = Set('rp_rata_n', ground=False); L = 12.0; b = MB(); n = 16; [b.box((-L / 2 + (k + .5) * L / n, 0, .235), (.24, 2.5, .09), 'creosote', grain=1) for k in range(n)]; [(b.box((0, sy * G2, RT - .015), (L, .07, .03), 'steel', grain=0), b.box((0, sy * G2, RT - .08), (L, .03, .12), 'rust', grain=0)) for sy in (-1, 1)]; s.put(b, 'rail', 'panel', 'steel', [], ghost=True, hp=900); return s
+    s = Set('rp_rata_n', ground=False); L = 12.0; b = MB(); n = 16; [b.box((-L / 2 + (k + .5) * L / n, 0, .235), (.24, 2.5, .09), 'creosote', grain=1) for k in range(n)]; [(b.box((0, sy * G2, RT - .015), (L, .07, .03), 'steel', grain=0), b.box((0, sy * G2, RT - .08), (L, .03, .12), 'rust', grain=0)) for sy in (-1, 1)]; s.put(b, 'rail', 'fixed', 'steel', [], ghost=True, hp=900); return s
 def rp_akselit():
     """Wheelsets that wait for a wagon."""
     s = Set('rp_akselit'); b = MB(); B = []
