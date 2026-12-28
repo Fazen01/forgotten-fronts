@@ -1,4 +1,4 @@
-import type { Palace } from './palace';
+import { onWay, type Palace } from './palace';
 import { BASES, BREACH, GLASS, HALL, HEAP, HIGH, ISLAND, LOW, MAZE, PALACE, PLATEAU, POND, RING, ROUND, STABLES } from './palaceplan';
 /** Which way the front of a thing looks. */
 export const S = 0, N = Math.PI, E = Math.PI / 2, W = -Math.PI / 2;
@@ -54,10 +54,16 @@ export function park({ things: t, land }: Palace) {
 /** The round stable yard in the west: eight houses in a ring, their fronts to the middle, walls between them. */
 export function yard({ things: t }: Palace) {
   const { x, z, r } = RING, y = STABLES.y, at = (n: string, k: number, d: number) => { const a = (k * Math.PI) / 4; t.add(n, x + d * Math.sin(a), z - d * Math.cos(a), -a, { y }); };
-  ['tl_vaunut', 'tl_talli', 'tl_portti', 'tl_talli', 'tl_talli', 'tl_palanut', 'tl_portti', 'tl_talli'].forEach((n, k) => at(n, k, r)); ['gate', 'full', 'hole', 'gate', 'hole', 'hole', 'full', 'gate'].forEach((n, k) => at({ gate: 'tl_muuriportti', hole: 'tl_muurirei', full: 'tl_muuri' }[n]!, k + 0.5, 22.25)); t.add('tl_kaivo', x - 6.5, z + 1.5, S, { y });
+  ['tl_vaunut', 'tl_talli', 'tl_portti', 'tl_talli', 'tl_talli', 'tl_palanut', 'tl_portti', 'tl_talli'].forEach((n, k) => at(n, k, r)); ['gate', 'hole', 'hole', 'gate', 'hole', 'hole', 'gate', 'gate'].forEach((n, k) => at({ gate: 'tl_muuriportti', hole: 'tl_muurirei', full: 'tl_muuri' }[n]!, k + 0.5, 22.25)); t.add('tl_kaivo', x - 6.5, z + 1.5, S, { y });
+  /* the last thing they did here: load what the palace held dear; nobody came to pull the wagon */ for (const [n, a, b, q] of [['tl_kuorma', 5.4, -6.6, 0.5], ['tl_aarteet', 9.6, -9.4, -0.9], ['tl_aarteet', -1.6, 10.2, 2.9], ['tl_lantala', -8.6, -9.2, 0.75], ['heinakuorma', 7.4, 8.2, 2.3], ['tl_lantala', -9.8, 10.4, 2.5]] as const) t.add(n, x + a, z + b, q, { y });
 }
 /** The glasshouse in the east with everything that belongs to it. */
 export function glass({ things: t, land }: Palace) {
   const { x, z } = HALL, y = GLASS.y; t.add('lt_keski', x, z, W, { y }); t.add('lt_siipi', x, z - 19.08, W, { y }); t.add('lt_siipi', x, z + 19.08, E, { y }); t.add('lt_kattila', x + 12, z, W, { y }); t.add('lt_puutarhuri', 173, -62.4, S, { y });
   for (const [a, k] of [[-50, 0], [-43.6, 1], [-16.4, 0], [-10, 1], [-3.6, 0]] as const) t.add('pu_lava', 186.6 - k * 0.2, a, W, { y }); for (const [n, a, b, c] of [['pu_karry', 181.5, -53.6, 0.7], ['pu_omenat', 178.5, -56.6, 0.2], ['pu_omenat', 166.6, -57, 1.2], ['pu_tikas', 116, -92, 0.6], ['pu_karry', 104, -88, 2.1], ['pu_omenat', 99.6, -96.4, 0.4], ['pu_lehtikasa', 30, 49, 0], ['pu_lehtikasa', -14, 51, 1], ['pu_karry', -16.4, 50.2, 1.3], ['pu_lehtikasa', 62, -23, 2]] as const) t.add(n, a, b, c, { y: land.height(a, b) });
+  /* the kitchen garden: four beds with rows of cabbages, pumpkins and beans, torn where shells fell; the beans are high enough to hide a man */
+  const busy = (a: number, b: number) => onWay(a, b) < 2.3 || Math.abs(b + 36) < 4.6 || t.items.some((q) => Math.hypot(q.x - a, q.z - b) < 2.9 && !/^(pu_kaali|pu_papu|pu_kurpitsa)$/.test(q.n)) || [[154.6, -6.4], [158.6, -24.6]].some(([u, v]) => Math.hypot(u - a, v - b) < 3.4);
+  for (const [n, a, b, c] of [['pu_komposti', 183.4, -57.4, W], ['pu_komposti', 149.6, -15.4, E], ['pu_komposti', 176.4, 2.6, N]] as const) t.add(n, a, b, c, { y });
+  const beds: readonly (readonly [number, readonly (readonly [string, number])[]])[] = [[156, [['pu_kaali', -1.55], ['pu_kaali', 0], ['pu_kaali', 1.55]]], [164, [['pu_papu', -1.7], ['pu_kaali', 0], ['pu_papu', 1.7]]], [172, [['pu_kurpitsa', -1.4], ['pu_kurpitsa', 1.4]]], [180, [['pu_papu', 0], ['pu_kaali', 1.6], ['pu_kaali', -1.6]]]];
+  for (const [c, rows] of beds) for (let k = 0; k < 14; k++) { const b = -55.6 + 4.15 * k; rows.forEach(([n, u], i) => { const m = (k * 7 + i * 5 + c) % 11; if (busy(c + u, b) || (n === 'pu_papu' ? (k + i) % 3 === 1 : m === 3 || (n === 'pu_kurpitsa' && (k + i) % 2 === 1))) return; t.add(n, c + u, b + (m - 5) * 0.03, m % 2 ? E : W, { y }); }); }
 }

@@ -29,7 +29,7 @@ const approaches = (): Approach[] => {
 };
 /** El Alamein. What stands where is decided in maps/alamein.ts, alameinclay.ts and alameindress.ts; here it is put into the world. */
 export const coast: Area = {
-  season: 'summer', woods: true, hills: true, sandy: true, sands: LIMES, year: 1942, sides: ['uk', 'de'], packs: ['alamein', 'rail', 'wadileiri', 'wadipiha', 'forts', 'village', 'army', 'wrecks'], stuff: ['e_rock', 'e_bed', 'e_cut', 'e_clay', 'e_reg', 'e_sand', 'e_earth', 'limewash', 'adobe', 'palmwood', 'basar', 'punos', 'aalto', 'telo', 'opus', 'sandrock'], clay: ['quarry'],
+  season: 'summer', woods: true, hills: true, sandy: true, sands: LIMES, year: 1942, sides: ['uk', 'de'], packs: ['alamein', 'outpost', 'rail', 'wadileiri', 'wadipiha', 'forts', 'village', 'army', 'wrecks'], stuff: ['e_rock', 'e_bed', 'e_cut', 'e_clay', 'e_reg', 'e_sand', 'e_earth', 'limewash', 'adobe', 'palmwood', 'basar', 'punos', 'aalto', 'telo', 'opus', 'sandrock'], clay: ['quarry'],
   start: { x: uk.x, z: uk.z, yaw: uk.yaw }, camps: { uk: { ...uk }, de: { ...de } }, tanks: PARK, hulks: HULKS, minefield: () => (sown ??= mines().map(([x, z]) => [x, z, x > 0 ? 'm36' : 'tm35'] as const)), air: EGYPT_MORNING, edge: EDGE,
   ranges: { high: 130, reach: 2600, seed: 8, smoke: [[-860, 120, 300, 70], [-720, 640, 240, 60], [880, -90, 210, 46], [120, 930, 330, 85], [560, 760, 190, 44]], coast: { land: beyond, sea: 0, z: -318 } },
   field: () => alamein().land.field(), water: (x, z) => { const { land } = alamein(); return land.tide?.[land.index(x, z)] ?? DRY; }, flow: () => [0.01, 0.006], trees: () => [], plants, flora: 'oasis', decks, buried: (x, y, z) => within([quarry], x, y, z), ruts: () => { const m = alamein(); return m.land.ruts(m.tracks); },

@@ -1,7 +1,7 @@
 import { Rng } from '../core/Rng';
 import type { HulkAt } from '../vehicles/Hulks';
 import type { TankKind } from '../vehicles/Vehicle';
-import { BASES, BELTS, GAP, HOLLOWS, HALTS, HUTS, LINE, LOOKOUTS, NETS, PITS, RAIL, SANGARS, TRACKS, WELL, ridge } from './alamein';
+import { BASES, BELTS, GAP, HOLLOWS, HALTS, HUTS, LINE, LOOKOUTS, NETS, OUTPOST, PITS, RAIL, SANGARS, TRACKS, WELL, ridge } from './alamein';
 import { FLIGHTS, POOL, QUARRY, fromQuarry, quarryTop } from './alameinclay';
 import { Things, type Land } from './Land';
 import { seg, type P2 } from './shapes';
@@ -31,6 +31,7 @@ export const PARK: [TankKind, number, number, number][] = [
 export const HULKS: HulkAt[] = [
   { k: 'crusader', x: -147, z: -25, yaw: 1.9, top: 0.5, l: true }, { k: 'crusader', x: -119, z: 58, yaw: 1.2, top: 2.4, sunk: 0.14 }, { k: 'valentine', x: -152, z: 88, yaw: 1.7, top: -0.4, r: true }, { k: 'panzer3', x: -78, z: 8, yaw: -1.4, top: 0.3 }, { k: 'panzer4', x: -62, z: -76, yaw: -1.1, top: 'off', l: true }, { k: 'crusader', x: -24, z: 78, yaw: 2.4, top: 1.1, sunk: 0.18 },
   { k: 'panzer3', x: 28, z: -78, yaw: -2.0, top: -0.6, r: true }, { k: 'valentine', x: 58, z: 20, yaw: 1.3, top: 0.2 }, { k: 'panzer4', x: 106, z: -64, yaw: -1.8, top: 0.9, l: true }, { k: 'panzer3', x: 121, z: 60, yaw: -1.5, top: 'off' }, { k: 'panzer3', x: 146, z: -6, yaw: -1.2, top: 0.1, l: true, r: true }, { k: 'valentine', x: 26, z: 129, yaw: 1.0, top: -1.2, r: true }, { k: 'crusader', x: 152, z: 150, yaw: 1.5, top: 0.4 }, { k: 'panzer4', x: 210, z: 78, yaw: -1.7, top: 0.4, l: true }, { k: 'sherman', x: -256, z: -46, yaw: 1.8, top: 0.8, r: true }, { k: 'panzer3', x: 64, z: -134, yaw: -0.9, top: 0.6 },
+  /* what the guns of the outpost stopped before Kidney Ridge */ { k: 'panzer4', x: -39, z: 6.5, yaw: -1.35, top: 0.5, r: true, sunk: 0.1 }, { k: 'panzer3', x: -28.5, z: -44, yaw: -1.9, top: 'off' }, { k: 'panzer3', x: -25, z: 47, yaw: -1.1, top: 0.2, l: true, sunk: 0.08 },
 ];
 export function dress(land: Land, things: Things, top: Float32Array) {
   const T = (n: string, x: number, z: number, yaw = 0, y?: number) => things.add(n, x, z, yaw, y === undefined ? {} : { y }), r = new Rng(4210);
@@ -46,6 +47,9 @@ export function dress(land: Land, things: Things, top: Float32Array) {
     wall([-99, -178.4], [-111, -178.4]); wall([-111, -178.4], [-111, -162.4]); wall([-111, -162.4], [-107, -162.4]); wall([-103.6, -162.4], [-95.6, -162.4], 'kuja_c'); T('wadikaivo', -104.6, -171, 0.4); T('wadiruukut', -98.2, -176.6, 1); T('penkka', -108.6, -170, N);
     wall([-22.6, -181.6], [-22.6, -169.6], 'kuja_c'); wall([-22.6, -166], [-22.6, -158]); wall([-22.6, -158], [-30.6, -158], 'kuja_c');
     T('tynnyrit_al', -34.4, -175.2, 0.4); T('kanisterit', -56.4, -176.0, 0.1); T('valevarasto', -40, -163.6, 0.2); T('varasto_uk', -84.2, -169.4, 1.2); T('truck_burnt', -87.4, -158.6, 0.9); T('crate_supply', -51.6, -170.0, 0.4); T('aasikarry', -96.0, -166.6, 2.3); T('varasto_de', -60.4, -165.2, 0.6); T('truck_shot', -33, -152.4, -1.9); T('sangar_al', -52, -146, -2.8); T('sangar_al', -100, -138, 2.6); T('sangar_al', -78, -198.4, -2.9); T('sangar_al', -40, -198.6, 3.0); }
+  /* what stands about at a railway: sleepers, trunks that missed the last train, the water cart, the corner of the lorry men */ for (const [n, x, z, a] of [['al_polkyt', -92.4, -149.6, 0.3], ['al_polkyt', -34.6, -169.4, 1.5], ['al_polkyt', -112.6, -152.4, 1.2], ['al_karry', -77.4, -170.2, 0.25], ['al_karry', -57.4, -170.6, 1.3], ['al_vesikarry', -100.8, -157.6, 2.4], ['al_renkaat', -30.4, -162.4, 2.2], ['al_renkaat', -80, -145.4, 0.6]] as const) T(n, x, z, a);
+  // ---- the outpost on Kidney Ridge: guns that look west, a carrier that brought shells and did not get away
+  for (const [n, x, z, a] of OUTPOST) T(n, x, z, a); for (const [n, x, z, a] of [['varasto_uk', -8.6, 14.6, 1.2], ['varasto_uk', 16.4, -10.4, 0.3], ['bensakanat', 20.4, 13.4, 0.8], ['varjokatos', 11.2, -6.6, 0.6], ['maptable', 11.2, -6.6, 0.7]] as const) T(n, x, z, a);
   // ---- trenches: boards, posts, planks; three shelters open into them
   { const door = SHELTERS.map(([x, z]) => [x, z] as const); const pale: Record<string, string> = { trench: 'kaide_b', trench_s: 'kaide_bs', trenchboards: 'kaide_a', trenchboards_s: 'kaide_as', trenchpost: 'kaidepylvas' }; for (const p of trenchParts(NETS)) { if (p.n === 'duckboard') continue; if (door.some(([x, z]) => Math.abs(p.z - z) < 1.35 && p.x > x + 0.3 && p.x < x + 2)) continue; things.add(pale[p.n], p.x, p.z, p.yaw, { h: top }); } for (const [x, z, yaw] of SHELTERS) { const X = x - Math.sin(yaw) * SHELTER, Z = z - Math.cos(yaw) * SHELTER; T('korsu_al', X, Z, yaw, land.height(X + 3.4, Z, top) + 0.02); } }
   // ---- gun pits: bags along the front, a net over the big gun

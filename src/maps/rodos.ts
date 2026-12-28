@@ -80,7 +80,7 @@ function paint(land: Land) {
     if (r < BAY.r + 1) s = r > 30 + 5 * n ? S_.bed : S_.sand;
     const gr = grove(x, z); if (gr > 0.4 && s === 0) s = S_.soil; if (s === 0 && seg(x, z, VALLEY)[0] < 24 + 5 * n && x < -6 && x > -168) s = S_.soil; if (s === 0 && x > 112 && x < 168 && z > 14 && z < 66 && w > 2) s = S_.earth;
     if (s === 0 && tilled(LIE, x + 1.4 * n, z) > 0.5) { const q = kindOf(...plotAt(x + 0.5 * n, z)); s = q === 'stubble' ? S_.earth : q === 'fallow' ? S_.reg : S_.soil; }
-    if (s === 0 && n + 0.4 * noise(x / 31, z / 31, 842) > 0.62) s = S_.rock;
+    if (s === 0 && n + 0.4 * noise(x / 31, z / 31, 842) > 0.62) s = S_.rock; /* the hill of the windmills: old threshing ground, red earth and bare stone in turn */ if (s === 0 && x < -168) { const q = noise(x / 13, z / 13, 843) + 0.35 * noise(x / 4, z / 4, 844); s = q > 0.34 ? S_.earth : q < -0.42 ? S_.soil : s; }
     if (w < 1.7 + 0.3 * n) s = S_.track;
     if (stepped(r, a) > 0.55 && r > BAY.r + 1 && r < 109) s = S_.pave;
     surf[i] = k(s);
