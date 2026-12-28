@@ -23,8 +23,8 @@ const approaches = (): Approach[] => {
 const roads = () => [[[-240, -42], [-24, -42]], [[-24, -18], [240, -18]], [[-121, 28], [-24, 34], [118, 36]], [[-240, 91], [240, 91]], [[-240, -128], [240, -128]], [[-24, -128], [-24, 91]], [[-121, -128], [-121, 91]], [[118, -128], [118, 91]]].map((l) => l.map(([x, z]) => ({ x, z })));
 /** Shanghai at the blue hour. What stands where is decided in maps/shanghai.ts and its helpers; here it is put into the world. */
 export const neon: Area = {
-  season: 'summer', city: true, year: 1942, sides: ['cn', 'jp'],
-  packs: ['forts', 'village', 'army', 'war', 'wrecks', 'yard', 'katu', 'satama', 'tang', 'xiang', 'dian', 'menlou', 'yuemen', 'ting', 'qiang_a', 'qiang_b', 'qiang_c', 'hanpiha', 'teltta_jp', 'shtalot', 'shtalot2', 'shkujat', 'shvalot', 'shvarasto', 'shteatteri', 'shhotelli', 'shvarikko', 'shteetarha', 'shranta', 'shkama'],
+  season: 'summer', city: true, year: 1942, sides: ['cn', 'jp'], words: [['Neon Street', -176, -42], ['Neon Street', 182, -18], ['Avenue', -24, -98], ['Orient Hotel', -4, -38], ['Old temple', -76, -4], ['Evening market', -74, 32], ['Bamboo yard', -80, 64], ['Park', 54, -104], ['Cotton mill', 184, -78], ['Burnt quarter', -182, -92], ['Rice Quay', 120, 95]],
+  packs: ['forts', 'village', 'army', 'war', 'wrecks', 'yard', 'katu', 'satama', 'tang', 'xiang', 'dian', 'menlou', 'yuemen', 'ting', 'qiang_a', 'qiang_b', 'qiang_c', 'hanpiha', 'teltta_jp', 'shtalot', 'shtalot2', 'shkujat', 'shvalot', 'shvarasto', 'shteatteri', 'shhotelli', 'shvarikko', 'shteetarha', 'shranta', 'shkama', 'shtori'],
   stuff: ['sh_neon', 'sh_signs', 'sh_panes', 'sh_far', 'sh_far2', 'tongwa', 'wallbrick', 'wallstone', 'oldpaint', 'punos', 'j_bamboo', 'hankyltit', 'paving', 'limewash', 'signs3', 'ballast', 'canvas', 'lehti', 'fels', 'mud', 'loess', 'hay', 'bark_birch', 'shingle', 'kyltit'],
   start: { x: cn.x, z: cn.z, yaw: cn.yaw }, camps: { cn: { ...cn }, jp: { ...jp } }, air: BLUE_HOUR, edge: EDGE, hulks: HULKS, tanks: [], town: () => shanghai().town, trees: () => [], plants, flora: 'hills', decks,
   lamps: () => ({ list: shanghai().lamps, house: inHouse }),

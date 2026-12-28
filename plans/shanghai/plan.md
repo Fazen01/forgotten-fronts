@@ -16,7 +16,7 @@ Republic of China (from the west) against Japan (from the east). Clothes, weapon
 - **Wet streets** that mirror all of it.
 - **Two cities**: here war, on the other bank of the creek the bright skyline of the foreign quarter, near and out of reach.
 - **Lanes** three metres wide between rows of brick houses with stone gates, laundry overhead.
-- **A cinema** with rows of red seats, a stage, a projection room; **a warehouse** of five storeys with thick mushroom columns, sacks of grain and a flag on the roof; **a tram depot** with trams over pits; **a tea house** on posts in a pond, with a bridge of nine bends.
+- **A cinema** with rows of red seats, a stage, a projection room; **a warehouse** of five storeys with thick mushroom columns and sacks of grain; **a tram depot** with trams over pits; **a tea house** on posts in a pond, with a bridge of nine bends.
 
 ## Not like the others
 | | Viipuri | Great Wall | Shanghai |
@@ -27,30 +27,31 @@ Republic of China (from the west) against Japan (from the east). Clothes, weapon
 | Colour | gold and grey | green and ochre | deep blue, red, pink, warm yellow |
 
 ## Size
-Land 576 m, playable about 524 x 246 m (two and a half times as many streets as Viipuri). x = east, z = south. 24 soldiers per side.
+Land 608 m, playable 524 x 234 m. x = east, z = south. 24 soldiers per side. 248 houses, about 30 of them open.
 
 ## The lie of the land
 Flat, 2 m above the creek. The creek lies along the southern edge, never in the middle.
-- **Neon street**, west half: from the Chinese camp to the avenue. It ends at the front of the hotel, so nobody can look or shoot from one half into the other.
-- **Avenue** (north to south, x about -12): trams, plane trees, the hotel with its round corner.
-- **Neon street**, east half: 30 m further south, from the avenue past the cinema to the Japanese camp.
-- **Two cross streets** at x about -118 and 118, **back street** in the north, **quay street** in the south.
+- **Neon street**, west half (z = -42): from the Chinese camp to the avenue. A painted gate with green tiles stands across it. It ends at the front of the hotel, so nobody can look or shoot from one half into the other.
+- **Avenue** (north to south, x = -24): trams, plane trees, the hotel with its round corner.
+- **Neon street**, east half (z = -18): from the avenue past the cinema to the Japanese camp.
+- **Two cross streets** (x = -121 and 118), **small street** with the evening market (z = 32 to 36), **back street** in the north, **quay** in the south.
+- Between them: the old temple with its yard, the bamboo yard, courts behind the shops, a park behind the cinema, a cotton mill in the north-east, a burnt quarter in the north-west.
 
 ## The five flags
-1. **The Tea Garden** (south-west, -168, 34; Chinese at the start). White walls with moon gates, a pond with a zigzag bridge, tea house, rocks, willows with lanterns. *Colour:* white, red, dark water.
-2. **The Lanes** (north, -66, -92; free). Five rows of brick houses, lanes 3 m wide, a small square with a well. *Colour:* grey and red brick, warm windows, laundry.
-3. **The Warehouse** (south, 2, 58; free). Concrete, five storeys, three of them and the roof can be walked on. *Colour:* grey concrete, sacks, cold light.
-4. **The Cinema** (north-east, 66, -58; free). Pink and blue neon, red velvet. *Colour:* red, gold, pink.
+1. **The Tea Garden** (south-west, -170, 33; Chinese at the start). White walls with moon gates, a pond with bent bridges, tea house, hall and covered walk. *Colour:* white, red, dark water.
+2. **The Lanes** (north, -80, -94; free). Four rows of brick houses, lanes 3 m wide, a small square with a well. *Colour:* grey and red brick, warm windows, laundry.
+3. **The Warehouse** (south, 20, 60; free). Concrete, five storeys, three of them can be walked on. *Colour:* grey concrete, sacks, cold light.
+4. **The Cinema** (north-east, 60, -44; free). Pink and blue neon, red velvet. *Colour:* red, gold, pink.
 5. **The Tram Depot** (east, 172, 30; Japanese at the start). Steel hall with three tracks, green trams, pits, workshop. *Colour:* green, rust, white lamps.
 
-They lie in a zigzag, 125 to 170 m from one to the next.
+They lie in a zigzag, 110 to 160 m from one to the next.
 
 ## Ways, also hidden ones
-- **Tea Garden:** three moon gates, the door of the tea house, over the pond; hidden: a gap in the wall behind the rocks.
-- **Lanes:** four gate houses; hidden: through the back kitchens from row to row.
-- **Warehouse:** loading ramp, side door, quay door, the yard; hidden: the coal cellar, the outside stairs up to the second floor.
-- **Cinema:** foyer, side exits to the yard, stage door; hidden: over the balcony from the hotel roof.
-- **Depot:** three track doors, workshop, office; hidden: along the pits under the trams.
+- **Tea Garden:** moon gates on all four sides, both bridges, holes shot into the wall.
+- **Lanes:** gate houses in north and south, three openings to the avenue and the cross street; hidden: through kitchens and courtyards from row to row, upstairs from window to window.
+- **Warehouse:** loading ramps in north and south, the yard, the quay; hidden: the iron stairs outside, up to the second floor.
+- **Cinema:** foyer, side exits, stage door from the park; hidden: up to the balcony and the projection room.
+- **Depot:** three track doors, workshop, office with an iron stair outside; hidden: along the pits under the trams.
 
 ## Frame rate
-A town hides most of itself; no straight street is longer than 110 m. Houses are drawn simply from 60 m on. The light of all lamps is one picture that is worked out once. Rule: no view may cost more than Ruiskoski.
+A town hides most of itself; the neon street is broken in the middle by the hotel, barricades stand in every street. Houses are drawn simply from 60 m on. The light of all lamps is one picture that is worked out once. Rule: no view may cost more than Ruiskoski.

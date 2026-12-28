@@ -30,9 +30,9 @@ def fins(col, W, xs, h=2.2, mat='trimstone'):
         b = MB(); [ybox(b, x - .16, x + .16, -.3, .1, R_ - 2.0, R_ + h - abs(x - W / 2) * .35, mat, M[0], ch=.02) for x in xs]; ybox(b, W / 2 - 2.0, W / 2 + 2.0, -.1, .28, R_ + .3, R_ + 1.5, mat, M[0]); [tubes(b, [(x, -.33, R_ - 1.9), (x, -.33, R_ + h - .15 - abs(x - W / 2) * .35)], col, .026, M[0]) for x in xs]; s.put(b, 'evat', 'fixed', 'concrete', [mbox(M[0], (W / 2, 0, R_ + .5), (2.0, .2, 1.0))])
     return f
 def su_a(): return closed('su_a', 8.0, 12.0, 4.1, 3, 'shgreyb', (1.6, 4.0, 6.4), 3, 'k2', bay=(4.0, 5.4, 1, 2), sidewins=(4, 8.4))
-def su_b(): return closed('su_b', 10.0, 12.0, 4.3, 3, 'shcream', (1.7, 5.0, 8.3), 11, 'k3', orn='white' if False else 'trimstone', style='pedi' if False else 'band', wide=1.5, side='shgreyb', lit=.6)
-def su_c(): return closed('su_c', 9.0, 12.0, 4.3, 4, 'shrose', (1.8, 4.5, 7.2), 17, 'k5', style='none', wide=1.7, side='shgreyb', top=fins('tubepink', 9.0, (3.3, 3.9, 4.5, 5.1, 5.7)), lit=.6)
-def su_d(): return closed('su_d', 12.0, 12.0, 4.2, 2, 'shred', (1.6, 4.4, 7.6, 10.4), 23, 'k6', orn='trimstone', wide=1.3, side='shred', bay=(6.0, 3.6, 1, 2), sidewins=(3.4, 8.6))
+def su_b(): return closed('su_b', 10.0, 12.0, 4.3, 3, 'shcream', (1.7, 5.0, 8.3), 11, 'k3', orn='trimstone', style='band', shut_='shdoor', wide=1.5, side='shgreyb', lit=.6)
+def su_c(): return closed('su_c', 9.0, 12.0, 4.3, 4, 'shrose', (1.8, 4.5, 7.2), 17, 'k5', style='none', shut_='shbrown', wide=1.7, side='shgreyb', top=fins('tubepink', 9.0, (3.3, 3.9, 4.5, 5.1, 5.7)), lit=.6)
+def su_d(): return closed('su_d', 12.0, 12.0, 4.2, 2, 'shred', (1.6, 4.4, 7.6, 10.4), 23, 'k6', orn='trimstone', shut_='shblueb', wide=1.3, side='shred', bay=(6.0, 3.6, 1, 2), sidewins=(3.4, 8.6))
 def su_e(): return closed('su_e', 7.0, 12.0, 4.0, 3, 'shjade', (1.7, 5.3), 31, 'k7', wide=1.6, side='shgreyb', lit=.7)
 def ruin(name, W, D, H, out, inn, seed, open_e=False):
     """What a bomb has left of a shop house: walls up to the first floor, the heap inside can be climbed over."""
