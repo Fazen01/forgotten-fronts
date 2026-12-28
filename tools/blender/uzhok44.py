@@ -57,11 +57,11 @@ def uz_tunneli():
 def uz_stollen():
     """The side tunnel: timbered, one man wide, twelve metres. Its mouth (+x) is in the face of the rock."""
     s = Set('uz_stollen', ground=False); s.sky = .3; L, W, H = 13.0, 1.1, 2.35; X = L / 2; b = MB(); B = []
-    for sy in (-1, 1): p = [(-X, sy * W, -.3), (X, sy * W, -.3), (X, sy * W, H), (-X, sy * W, H)]; flat(b, p if sy > 0 else p[::-1], 'rock'); B.append(box(0, sy * (W + .2), H / 2, X, .2, H / 2 + .3))
+    for sy in (-1, 1): p = [(-X, sy * W, -.3), (X, sy * W, -.3), (X, sy * W, H), (-X, sy * W, H)]; flat(b, p if sy > 0 else p[::-1], 'fels'); B.append(box(0, sy * (W + .2), H / 2, X, .2, H / 2 + .3))
     flat(b, [(-X, W, H), (X, W, H), (X, -W, H), (-X, -W, H)], 'planks'); B.append(box(0, 0, H + .15, X, W + .3, .15)); s.put(b, 'rohr', 'fixed', 'rock', B); b = MB(); [(pole(b, (x, sy * (W - .1), -.2), (x, sy * (W - .1), H - .15), .1, 'oldlog'), pole(b, (x, -W, H - .12), (x, W, H - .12), .11, 'oldlog')) for x in np.linspace(-X + .5, X - .2, 7) for sy in (-1, 1)]; s.put(b, 'holz', 'fixed', 'log', [], ghost=True)
     b = MB(); B = []; lid(b, B, L, 3.1, 8.35, 9, 4); s.put(b, 'deckel', 'fixed', 'dirt', B); b = MB(); B = []
-    for sy in (-1, 1): p = [(X, sy * W, -.5), (X, sy * 3.0, -.5), (X, sy * 3.0, 8.0), (X, sy * W, 8.0)]; flat(b, p if sy > 0 else p[::-1], 'rock'); B.append(box(X - .15, sy * (W + 3) / 2, 3.7, .15, (3 - W) / 2, 4.2))
-    flat(b, [(X, -W, H), (X, W, H), (X, W, 8.0), (X, -W, 8.0)], 'rock'); B.append(box(X - .15, 0, (H + 8) / 2, .15, W, (8 - H) / 2)); b.box((X + .05, 0, H + .1), (.3, 2 * W + .7, .28), 'oldlog', grain=1); [b.box((X + .05, sy * (W + .1), H / 2), (.28, .24, H + .3), 'oldlog', grain=2) for sy in (-1, 1)]; s.put(b, 'mund', 'fixed', 'rock', B); return s
+    for sy in (-1, 1): p = [(X, sy * W, -.5), (X, sy * 3.0, -.5), (X, sy * 3.0, 8.0), (X, sy * W, 8.0)]; flat(b, p if sy > 0 else p[::-1], 'fels'); B.append(box(X - .15, sy * (W + 3) / 2, 3.7, .15, (3 - W) / 2, 4.2))
+    flat(b, [(X, -W, H), (X, W, H), (X, W, 8.0), (X, -W, 8.0)], 'fels'); B.append(box(X - .15, 0, (H + 8) / 2, .15, W, (8 - H) / 2)); b.box((X + .05, 0, H + .1), (.3, 2 * W + .7, .28), 'oldlog', grain=1); [b.box((X + .05, sy * (W + .1), H / 2), (.28, .24, H + .3), 'oldlog', grain=2) for sy in (-1, 1)]; s.put(b, 'mund', 'fixed', 'rock', B); return s
 def uz_galerie():
     """Twelve metres of roof over the railway: a wall against the mountain, pillars toward the valley, low walls between them. One can stand on it, behind a kerb."""
     s = Set('uz_galerie', ground=False); s.sky = .45; X, Y = 6.0, 3.5; zi, zo = 5.3, 4.9; b = MB(); B = [box(0, Y + .3, 2.6, X, .3, 2.9)]; flat(b, [(X, Y, -.3), (-X, Y, -.3), (-X, Y, zi), (X, Y, zi)][::-1], STONE); flat(b, [(-X, Y + .6, -.3), (-X, Y, -.3), (-X, Y, zi), (-X, Y + .6, zi)][::-1], STONE); flat(b, [(X, Y + .6, -.3), (X, Y, -.3), (X, Y, zi), (X, Y + .6, zi)], STONE)
