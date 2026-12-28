@@ -1,3 +1,4 @@
+import { masts } from './masts';
 import { BASES, EDGE, FLAGS, TRACKS, beyond, burma, inland } from '../maps/burma';
 import { plants } from '../maps/burmawoods';
 import { temples } from '../maps/burmaclay';
@@ -26,10 +27,10 @@ const approaches = (): Approach[] => {
 };
 /** The golden hill in Burma. What stands where is decided in maps/burma.ts and its helpers; here it is put into the world. */
 export const golden: Area = {
-  season: 'summer', tropic: true, lake: true, sands: GROUND, year: 1944, sides: ['uk', 'jp'], words: [['Teak bridge', 92, 104], ['Temple field', 34, -132], ['Elephant grass', 170, -108], ['Rice terraces', 196, 12], ['Bamboo wood', -120, -104], ['Fisherman\'s Lake', -130, 128]], packs: ['forts', 'village', 'army', 'burma', 'burmaluostari', 'burmakyla', 'burmamylly', 'burmaleiri', 'jeep', 'kuorma_jp'], clay: ['temples'], stuff: ['bu_rock', 'bu_floor', 'bu_gold', 'bu_carve', 'bu_teak', 'bu_lacquer', 'bu_tile', 'bu_brick', 'limewash', 'lehti', 'punos', 'aalto', 'j_bamboo', 'palmwood'],
+  season: 'summer', tropic: true, lake: true, sands: GROUND, year: 1944, sides: ['uk', 'jp'], words: [['Teak bridge', 92, 104], ['Temple field', 34, -132], ['Elephant grass', 170, -108], ['Rice terraces', 196, 12], ['Bamboo wood', -120, -104], ['Fisherman\'s Lake', -130, 128]], packs: ['salko', 'forts', 'village', 'army', 'burma', 'burmaluostari', 'burmakyla', 'burmamylly', 'burmaleiri', 'jeep', 'kuorma_jp'], clay: ['temples'], stuff: ['bu_rock', 'bu_floor', 'bu_gold', 'bu_carve', 'bu_teak', 'bu_lacquer', 'bu_tile', 'bu_brick', 'limewash', 'lehti', 'punos', 'aalto', 'j_bamboo', 'palmwood'],
   start: { x: uk.x, z: uk.z, yaw: uk.yaw }, camps: { uk: { ...uk }, jp: { ...jp } }, air: BURMA_MORNING, edge: EDGE,
   ranges: { high: 150, reach: 2600, seed: 31, isle: beyond, lush: true },
   field: () => burma().land.field(), water: (x, z) => { const { land } = burma(); return land.tide?.[land.index(x, z)] ?? DRY; }, surf: () => false, flow: (x, z) => (inland(x, z) < 9 ? [0.03, 0.01] : [0, 0]), trees: () => [], plants, flora: 'monsoon', decks, buried: (x, y, z) => within(temples, x, y, z),
   tanks: [], war: { flags: FLAGS, rules: { tickets: 200, limit: 30 * 60 }, assaults: { first: [80, 110], every: [45, 70], gather: 22, last: 60 }, approaches, roads: () => Object.values(TRACKS).map((l) => l.map(([x, z]) => ({ x, z }))) },
-  build(g) { const m = burma(); for (const t of m.things.items) g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); g.scatter.add(m.things.stones); for (const f of FLAGS) g.flag(f.x, f.z, f.side, f.name, f.y); g.flag(uk.x + 7, uk.z - 6, 'uk', 'British camp'); g.flag(jp.x - 7, jp.z - 6, 'jp', 'Japanese camp'); },
+  build(g) { const m = burma(); for (const t of m.things.items) g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); g.scatter.add(m.things.stones); masts(g, FLAGS, { temples: [0, 0, true] }); g.flag(uk.x + 7, uk.z - 6, 'uk', 'British camp'); g.flag(jp.x - 7, jp.z - 6, 'jp', 'Japanese camp'); },
 };

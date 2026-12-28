@@ -7,7 +7,7 @@ class Green(Set):
         """The plain core of a hedge is all that is left of it from far away: it must not be black."""
         super().bake(sky)
         for r in s.recs:
-            leaf = np.isin(r['mi'], [k for k, m in enumerate(r['mat']) if m in ('yew', 'boxh')]); r['surf'][leaf, 0] = np.maximum(r['surf'][leaf, 0], .56)
+            leaf = np.isin(r['mi'], [k for k, m in enumerate(r['mat']) if m in ('yew', 'boxh', 'hornb')]); r['surf'][leaf, 0] = np.maximum(r['surf'][leaf, 0], .56)
 def small(name): s = Green(name); s.sky = .7; return s
 def bump(x, y, z, k=1.0): return k * (.5 * math.sin(x * 3.1 + 1.7 * math.sin(z * 2.3)) + .3 * math.sin(z * 5.2 + x * 1.9 + y * 4) + .2 * math.sin(x * 8.7 - z * 6.1))
 def hedge(b, x0, x1, W, H, mat, amp=.03, step=.42, M=None, top=None, ends=(1, 1), seed=0, z0=-.15):
@@ -82,6 +82,14 @@ def pu_silta():
             for x, u in zip(X, X[1:]): [b.tube([(x + .04, sy * .98, zf(x) + a), (u - .04, sy * .98, zf(u) + c)], .018, 'white', 4, caps=False) for a, c in ((.44, .96), (.96, .44))]
             xm = (X[0] + X[-1]) / 2; an = math.degrees(math.atan2(zf(X[-1]) - zf(X[0]), X[-1] - X[0])); s.put(b, f'kaide{sy > 0:d}{k}', 'panel', 'wood', [mbox(T(xm, sy * .98, zf(xm) + .5) @ T(ry=-an), (0, 0, 0), ((X[-1] - X[0]) / 2, .04, .5))], hp=60)
     return s
+def pu_keski():
+    """Hedge as high as a man's chest: one can shoot over it and hide behind it."""
+    s = small('pu_keski'); b = MB(); hedge(b, -1.9, 1.9, .74, 1.24, 'hornb', .034, .4, seed=9); s.put(b, 'aita', 'fixed', 'hedge', [box(0, 0, .56, 1.88, .35, .68)]); return s
+def pu_keskiR():
+    """The same, run over by something heavy: two stumps and what is left between them."""
+    s = small('pu_keskiR'); q = random.Random(5); f = lambda x: 1.24 * min(1, max(.1, (abs(x - .1) - .5) * 2.1)) if abs(x - .1) < 1.0 else 1.24
+    for sg in (-1, 1): b = MB(); hedge(b, *sorted((.1 + sg * .52, sg * 1.9)), .74, 1.24, 'hornb', .05, .15, top=f, ends=(sg > 0, sg < 0), seed=4 + sg); [b.tube([(.1 + sg * q.uniform(.7, 1.0), q.uniform(-.2, .2), q.uniform(.2, .8)), (.1 + sg * q.uniform(.25, .6), q.uniform(-.3, .3), q.uniform(.3, 1.1))], [.018, .004], 'wood', 4) for _ in range(7)]; s.put(b, f'p{sg > 0:d}', 'fixed', 'hedge', [box(.1 + sg * 1.36, 0, .52, .40, .33, .62)])
+    b = MB(); [b.tube([(q.uniform(-.5, .7), q.uniform(-.8, .8), .03), (q.uniform(-.8, 1), q.uniform(-1, 1), .06)], [.016, .005], 'wood', 4) for _ in range(9)]; [b.tube([(x, y, -.1), (x + .04, y, .2)], [.04, .03], 'wood', 5) for x, y in ((-.2, .05), (.2, -.06), (.5, .08))]; s.put(b, 'oksat', 'window', 'wood', [box(.1, 0, .05, .5, .7, .05)], ghost=True, hp=9000); return s
 def pu_tynnyri():
     """White box for an orange tree."""
     s = small('pu_tynnyri'); b = MB(); w = .42; [ybox(b, sx * w - .05, sx * w + .05, sy * w - .05, sy * w + .05, 0, .92, 'white') for sx in (-1, 1) for sy in (-1, 1)]; [b.sphere((sx * w, sy * w, .97), .06, 'giltpl', 8, 6) for sx in (-1, 1) for sy in (-1, 1)]
@@ -113,4 +121,4 @@ def pu_omenat():
 def pu_tikas():
     """Three-legged ladder of the apple pickers."""
     s = small('pu_tikas'); b = MB(); [b.tube([(sx * .42, -.62, 0), (sx * .16, 0, 2.6)], .028, 'wood', 6) for sx in (-1, 1)]; b.tube([(0, .85, 0), (0, 0, 2.62)], .028, 'wood', 6); [b.tube([(-(.42 - .26 * k / 9), -.62 + .62 * k / 9, 2.6 * k / 9), (.42 - .26 * k / 9, -.62 + .62 * k / 9, 2.6 * k / 9)], .019, 'wood', 5) for k in range(1, 9)]; s.put(b, 'tikas', 'panel', 'wood', [mbox(T(0, -.31, 1.3) @ T(rx=-13.4), (0, 0, 0), (.30, .03, 1.3))], hp=24, ghost=True); return s
-if __name__ == '__main__': main('puisto', [pu_aita, pu_solmu, pu_aitaR, pu_puksi, pu_puksiS, pu_tunneli, pu_tunneliE, pu_tunneliR, pu_huvimaja, pu_silta, pu_tynnyri, pu_lava, pu_karry, pu_lehtikasa, pu_omenat, pu_tikas])
+if __name__ == '__main__': main('puisto', [pu_aita, pu_solmu, pu_aitaR, pu_puksi, pu_puksiS, pu_tunneli, pu_tunneliE, pu_tunneliR, pu_huvimaja, pu_silta, pu_tynnyri, pu_lava, pu_karry, pu_lehtikasa, pu_omenat, pu_tikas, pu_keski, pu_keskiR])

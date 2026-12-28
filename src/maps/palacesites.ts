@@ -43,6 +43,12 @@ export function garden({ things: t, land }: Palace) {
 export function park({ things: t, land }: Palace) {
   t.add('pu_silta', -112, 13.4, E, { y: POND + 0.62 }); t.add('pu_silta', ISLAND.x + 0.6, 40.4, E, { y: POND + 0.62 });
   for (const [x, z, a] of [[-84, 14, 2.8], [-150, 62, 0.4], [-60, 58, 1.1], [-138, -26, 0.3]] as const) t.add('pp_penkki', x, z, a, { y: land.height(x, z) });
+  /* What breaks the long views in the open park, so that nobody has to run a hundred metres without anything to lie down behind. */
+  const at = (n: string, x: number, z: number, a: number) => t.add(n, x, z, a, { y: land.height(x, z) - 0.03 }), line = (x0: number, z0: number, x1: number, z1: number, torn = -1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 3.78)), a = Math.atan2(-(z1 - z0), x1 - x0); for (let i = 0; i < n; i++) at(i === torn ? 'pu_keskiR' : 'pu_keski', x0 + ((x1 - x0) * (i + 0.5)) / n, z0 + ((z1 - z0) * (i + 0.5)) / n, a); };
+  /** Eight clipped hedges round something, with open corners. */ const ring = (x: number, z: number, r: number, what: string, torn: number, skip: readonly number[] = []) => { for (let k = 0; k < 8; k++) if (!skip.includes(k)) { const a = (k * Math.PI) / 4 + Math.PI / 8; at(k === torn ? 'pu_keskiR' : 'pu_keski', x + Math.sin(a) * r, z + Math.cos(a) * r, a); } at(what, x, z, 0.3); };
+  /* the green drive from the stables to the palace: a statue in a ring of hedges half way, hedges across the lawn, wagons that were left behind */ ring(-106, -50, 6.6, 'pp_patsas', 2, [6]); line(-92, -58, -80.6, -58, 1); line(-86, -43, -78.4, -43); line(-128, -62, -128, -54.4); line(-120, -40, -112.4, -40, 1); at('heinakuorma', -142, -46, 1.2); at('heinakuorma', -146.4, -58.4, 2.5);
+  /* between the terrace and the glasshouse */ line(66, -56, 77.4, -56, 2); line(74, -45.5, 81.6, -45.5); line(98, -54, 98, -46.4); ring(116, -52, 6.6, 'pp_urna', 5, [1]); at('heinakuorma', 87, -52.4, 1.9); line(130, -57, 137.6, -57);
+  /* between the maze and the glasshouse: the bee garden, a hay cart, hedges */ for (const [x, z, a] of [[141, 27, 0.5], [146, 31.4, 0.5], [136.6, 34.6, 0.5], [142.6, 38.4, 0.5]] as const) at('mehilaiset', x, z, a); line(127, 38, 133.4, 42, 1); line(150, 24.6, 156.6, 20.4); at('heinakuorma', 158, 10.6, 0.7); line(163, 4, 170.4, 4, 0); line(166.6, -9.6, 174.2, -9.6); line(131, 25, 137, 20.6);
   void BASES;
 }
 /** The round stable yard in the west: eight houses in a ring, their fronts to the middle, walls between them. */

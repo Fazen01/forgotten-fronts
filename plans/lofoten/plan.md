@@ -51,3 +51,10 @@ The mountain in the north, the open sea in the south.
 
 ## Frame rate
 Cabins stand close and hide each other; the spur of the mountain cuts the map in two; far cabins, racks and mountains are simple. Rule: no view may cost more than Ruiskoski.
+
+## As built
+- **Ways:** from the British camp to the five places 125, 232, 277, 371 and 466 m; from the German one 434, 322, 320, 200 and 120 m. The flag of the steamer stands at the bow, so that both sides reach it equally fast; the eastern walk is a way for people who know it, the computer soldiers take it less often than the others.
+- **Both sides:** eight battles of nine minutes after that: British 4, Germans 4.
+- **The battery** is cut into parts by shell bays and short walls: one man on a rock can no longer hold all of it.
+- **The rock wall** is built of beds with snow on the ledges. From far away its picture is drawn four times as big, so that nobody sees it repeat.
+- **Deep sea** is drawn with coarse blocks: 50,000 cells instead of 176,000.
