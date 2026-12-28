@@ -2,6 +2,7 @@ import type { V3 } from '../core/math';
 import table from './leaves.json';
 interface Kind { /** Rows = height, columns = distance from the trunk: how much of the view a metre takes away. */ m: number[][]; r: number; h: number; dense: boolean }
 export interface Plant { /** Name of the model. */ n: string; x: number; y: number; z: number; s: number; /** The tree it belongs to, if it can fall. */ i?: number }
+/** The size of the steps in the table: out from the trunk, and up. */ export const LEAF = { dr: table.dr, hz: table.hz };
 const CELL = 6, { dr, hz } = table, KINDS = { winter: read(table.winter), summer: read({ ...table.summer, ...table.tropic }), woods: read(table.woods), grove: read({ ...table.summer, ...table.grove }), oasis: read(table.oasis), hills: read(table.hills) };
 function read(t: Record<string, number[][]>): Record<string, Kind> { const o: Record<string, Kind> = {}; for (const [n, m] of Object.entries(t)) o[n] = { m, r: m[0].length * dr, h: m.length * hz, dense: 2 * dr * (m[2] ?? []).reduce((a, b) => a + b, 0) > 2 }; return o; }
 /** Branches and bushes. Bullets go through them and nobody bumps into them, but one cannot see through them: not the player, and not the bots either. leaves.json comes from the real models (tools/leaves.py). */

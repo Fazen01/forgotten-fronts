@@ -150,7 +150,7 @@ export class TestRange {
   /** Change side and kit. Changing side also moves you to that side's camp. */
   async setClass(n: Nation, cls: string) { const camp = this.war ? undefined : this.area.camps?.[n], move = camp && (n !== this.nation || !this.settled); this.nation = n; this.cls = cls; await this.outfit(new Arsenal(n, cls)); if (move && !this.inTank) { this.player.body.teleport({ x: camp.x, y: this.ph.terrain!.height(camp.x, camp.z) + 0.1, z: camp.z }); this.player.yaw = camp.yaw; this.player.pitch = 0; } this.settled = true; }
   private settled = false;
-  /** Which kind of soldiers fight here. */ wits: Wits = 'mixed'; /** Do the soldiers call out? */ voices = true;
+  /** Which kind of soldiers fight here. */ wits: Wits = 'classic'; /** Do the soldiers call out? */ voices = true;
   /** Everyone on your side. */ get mates() { const t = teamOf(this.nation); return this.bots.filter((b) => b.team === t && !b.out); }
   get hf() { return this.ph.terrain!; } get trees(): readonly (Tree | Plant)[] { return this.treeList; } get role() { return NATIONS[this.nation].classes.find((c) => c.id === this.cls)?.name ?? ''; }
   /** Where you are and which way you look. */ whereabouts() { const p = this.player.body.pos; return { x: p.x, z: p.z, yaw: this.inTank ? this.camYaw : this.player.yaw }; }
