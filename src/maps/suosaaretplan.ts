@@ -2,7 +2,8 @@
  * An archipelago without a sea. Six dry islands lie in a great bog, each of them a small fort of its own kind, and the fight is about the crossings between them: the log road in the north, the forest tramway in the south, a brook under willows in the middle that touches every island, old ditches from north to south, and the bog itself, which is not empty: long low ridges of moss run across it like the ribs of a washboard. */
 export type XZ = readonly [number, number];
 export const EDGE = [-206, -140, 206, 122] as const;
-export const BASES = { fi: { x: -185, z: 0 }, su: { x: 186, z: 0 } } as const;
+export const BASES = { fi: { x: -183, z: 7 }, su: { x: 188, z: 7 } } as const;
+/** Old banks of sand before the camps, so that nobody can shoot into them from the nearest island: x, z. The road and the tramway go through the gaps. */ export const BANKS: readonly (readonly (readonly [number, number])[])[] = [[[-172, -8.6], [-170.5, 3], [-171, 13], [-173, 21]], [[-172, -20.5], [-168, -36]], [[173, -8.6], [171.5, 3], [172, 13], [174, 21]], [[173, -20.5], [169, -36]]];
 export interface Isle { id: string; name: string; x: number; z: number; /** Half its length and depth. */ a: number; b: number; /** How far it stands above the bog. */ h: number; /** Turned by so much. */ t?: number; /** How wide its shore is. */ soft?: number }
 export const ISLES: readonly Isle[] = [
   { id: 'croft', name: 'The Croft', x: -108, z: -50, a: 33, b: 25, h: 2.6, soft: 7 }, { id: 'barns', name: 'The Barn Meadow', x: -60, z: 55, a: 41, b: 24, h: 1.2, t: 0.08 },
@@ -35,7 +36,7 @@ export const BOARDS: readonly XZ[][] = [[[-88, -68], [-72, -84], [-56, -98], [-3
 export const BRIDGES: readonly (readonly [number, number, number])[] = [[-104, -14.4, 1.62], [-0.6, -3, 1.57], [107, 13, 1.5]];
 export interface Flag { id: string; name: string; x: number; z: number; side: 'fi' | 'su' | 'none'; /** Draws squads: added to what the flag is worth to them. */ pull?: number }
 export const FLAGS: Flag[] = [
-  { id: 'croft', name: 'The Croft', x: -106, z: -50, side: 'fi', pull: 0.2 }, { id: 'chapel', name: 'The Chapel', x: -8, z: -120, side: 'none' }, { id: 'barns', name: 'The Barn Meadow', x: -60, z: 54, side: 'none', pull: 0.15 }, { id: 'tar', name: 'The Tar Pit', x: 0, z: -45.4, side: 'none' }, { id: 'rocks', name: "The Devil's Field", x: 62, z: 56, side: 'none', pull: 0.2 }, { id: 'ridge', name: 'The Sand Ridge', x: 111, z: -61, side: 'su', pull: 0.27 },
+  { id: 'croft', name: 'The Croft', x: -106, z: -50, side: 'fi', pull: 0.2 }, { id: 'chapel', name: 'The Chapel', x: -8, z: -120, side: 'fi' }, { id: 'barns', name: 'The Barn Meadow', x: -60, z: 54, side: 'none', pull: 0.15 }, { id: 'tar', name: 'The Tar Pit', x: 0, z: -45.4, side: 'none' }, { id: 'rocks', name: "The Devil's Field", x: 62, z: 56, side: 'none', pull: 0.05 }, { id: 'ridge', name: 'The Sand Ridge', x: 111, z: -61, side: 'su', pull: 0.22 },
 ];
 /** A tank that left the log road and sank. */ export const HULKS = [{ k: 't34' as const, x: 52, z: -101, yaw: 0.7, top: 0.5, sunk: 0.5, lean: 0.1 }];
 /** Ways that a squad can take to a flag, and how often it wants to: road, brook, ditch, over the ridges of moss, round the outside. */

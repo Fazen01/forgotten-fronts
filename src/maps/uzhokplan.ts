@@ -2,7 +2,7 @@
  * Three ways on one mountainside, above each other: the road at the top, the railway in the middle, the river path at the bottom. At both ends of the map they lie close together, in the middle they are far apart and only a few ways lead from one to the next. */
 export type XZ = readonly [number, number];
 export const EDGE = [-206, -112, 206, 104] as const;
-export const BASES = { de: { x: -184, z: 6 }, su: { x: 189, z: 7 } } as const;
+export const BASES = { de: { x: -184, z: 6 }, su: { x: 186, z: 7 } } as const;
 /** One value along the valley: [x, value], a smooth line through the points. */ export type Line = readonly XZ[];
 export const at = (l: Line, x: number) => { if (x <= l[0][0]) return l[0][1]; for (let i = 1; i < l.length; i++) if (x < l[i][0]) { const [a, p] = l[i - 1], [b, q] = l[i], t = (x - a) / (b - a), s = (i0: number, i1: number) => (l[i1][1] - l[i0][1]) / (l[i1][0] - l[i0][0]), m0 = i > 1 ? s(i - 2, i) : (q - p) / (b - a), m1 = i + 1 < l.length ? s(i - 1, i + 1) : (q - p) / (b - a), h = b - a, u = t * t, v = u * t; return (2 * v - 3 * u + 1) * p + (v - 2 * u + t) * h * m0 + (3 * u - 2 * v) * q + (v - u) * h * m1; } return l[l.length - 1][1]; };
 /** The road: where it runs, and how high. */

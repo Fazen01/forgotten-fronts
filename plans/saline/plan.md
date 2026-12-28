@@ -38,13 +38,13 @@ The middle wall has been blown open. This breach is the only place where one see
 | The Wind Pump | nobody | a wooden tower at the end of the first wall; stairs inside lead to the walk on top |
 | The Boiling House | nobody | one big hall with the salt pan in the middle and a gallery above: a fight inside |
 | The Breach | nobody | a heap of thorns and beams between two torn ends of wall; men come from both rooms, out of the wall and from above |
-| The Music Pavilion | nobody | on the edge of the hill, as high as the walls: up through gardens, along the upper street or over the bridges |
+| The Music Pavilion | Germany | on the edge of the hill, as high as the walls: up through gardens, along the upper street or over the bridges |
 | The Thorn Yard | nobody | stacks of blackthorn higher than a man: corners, five steps of sight |
 | The Salt Store | Germany | a long storehouse of two floors, with railway sidings behind it |
 
 ## Numbers (measured, metres on foot)
 
-- Camp to the own first flag 80 and 60; to the first flag nobody holds 135 and 139 (30 and 31 seconds); to the breach 197 and 189 (43 seconds).
+- Camp to the own first flag 81 and 56; to the first flag nobody holds 139 and 132 (31 and 29 seconds); to the breach 199 and 190 (43 seconds).
 - Between neighbours 62 to 135, to the pavilion up to 157.
 - Sight without counting leaves: half of all views end after 44 metres, one in four goes further than 89.
 - Heights: rooms 0, walk on the walls 9, upper street and pavilion 9.
@@ -69,6 +69,8 @@ Everything was fought with 24 against 24, nine minutes at a time.
 6. **Two more rounds of four:** why does nobody go over the walls? Because a squad throws away every way that is more than 1.6 times as long as the straight line, and on a map that winds, the interesting ways are always longer. The game has a number for this in the map data (`bend`); it is 2.4 here now. The street on the hill got garden walls, stacks of wood and carts as cover, the passage inside the walls got bundles of thorns, left and right in turn. *Eight battles after it:* armies 1056 to 1065, ends of the map 1035 to 1086.
 7. **Whole matches** (14 to 18 minutes) instead of the first nine minutes: both armies lose equally many men, but the western side wins five of six, by up to 176 points of 360. The nearest free flag was 128 metres from the western camp and 162 from the eastern one. *Changed:* the flag of the thorn yard eleven metres to the east, into the middle of its stacks, and the German camp four metres nearer. *After it* eight matches, still six of them won by the Americans. *Changed again:* the German camp another six metres nearer, the American one four metres further away, slightly steadier hands for the Germans against the quick American rifles. *After that:* 86, 28 and 7 points left for the Germans, 51 for the Americans; three of four were open to the last minute.
 8. **Two houses nobody could leave:** in the inn and in one kind of farmhouse the railing upstairs closed off exactly the place where the stair arrives. Put right, also for the other maps that have these houses.
+9. **Fire into the camps:** from the colonnade three of four places in the American camp could be seen, from the salt store one of four in the German one. *Changed:* two rows of thorn stacks before each camp, one row behind the gaps of the other; now at most one line of ten is open.
+10. **Twenty more whole matches** in five steps, because the Americans now won eleven of twelve: their quick rifles, as on Hedge Country, and the thorn yard, which fell more easily than the wind pump. *Changed:* the hands of the Germans as steady as on Hedge Country (`steady` 0.9 to 1.1), the music pavilion is German at the start, the thorn yard three metres further east with one squad that stays on guard. *Last four matches:* two won by each side (137, 102, 52 and 174 points left), losses 903 to 981.
 
 ## Still weak
 

@@ -11,6 +11,6 @@ export const mountainPass: Area = {
   words: [['The road', -10, -78], ['Side valley', 9, -48], ['Tunnel', 92, -20], ['Tunnel', 42, -20], ['River path', -100, 32], ['River path', 100, 32], ['Meadow', -40, 74], ['Meadow', 56, 74], ['Side tunnel', 60, 2]],
   start: { x: de.x, z: de.z, yaw: -Math.PI / 2 }, camps: { de: { ...de, yaw: -Math.PI / 2 }, su: { ...su, yaw: Math.PI / 2 } }, air: OCTOBER, edge: [...EDGE], rim: [...EDGE], decks, tanks: [],
   field: () => uzhok().land.field(), water: (x, z) => { const { land } = uzhok(); return land.tide![land.index(x, z)]; }, flow, trees: () => [], plants,
-  war: { flags: FLAGS, rules: { tickets: 200, limit: 30 * 60 }, assaults: { first: [75, 100], every: [50, 75], gather: 22, last: 55 }, approaches: (): Approach[] => WAYS.map(([to, want, ...p]) => ({ to, want, way: p.map(([x, z, y]) => ({ x, y: y ?? uzhok().land.height(x, z), z })) })), roads: () => [] },
+  war: { flags: FLAGS, bend: 2.2, rules: { tickets: 200, limit: 30 * 60 }, assaults: { first: [75, 100], every: [50, 75], gather: 22, last: 55 }, approaches: (): Approach[] => WAYS.map(([to, want, ...p]) => ({ to, want, way: p.map(([x, z, y]) => ({ x, y: y ?? uzhok().land.height(x, z), z })) })), roads: () => [] },
   build(g) { const m = uzhok(); for (const t of m.things.items) g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); g.scatter.add(m.things.stones); for (const f of FLAGS) g.flag(f.x, f.z, f.side, f.name); g.flag(de.x - 4, de.z - 6, 'de', 'German camp'); g.flag(su.x + 4, su.z - 6, 'su', 'Soviet camp'); },
 };

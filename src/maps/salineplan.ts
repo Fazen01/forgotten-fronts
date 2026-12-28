@@ -29,13 +29,13 @@ export const WINDPUMP = tower(A, 4.9), PUMPHOUSE = tower(B, 5.2);
 /** Stairs that run straight out from an end: middle of the top step, direction. */ export const ENDS: readonly (readonly [XZ, number])[] = [[at(B, 0), B.yaw + Math.PI], [at(C, long(C)), C.yaw]];
 /** The hill in the north with the upper street, the river in the south. */
 export const HILL = { foot: -68, top: -97, street: -112 } as const, RIVER = { bank: 92, water: 97 } as const;
-export interface Flag { id: string; name: string; x: number; z: number; /** Height of the floor it stands on. */ y?: number; side: 'none' | 'us' | 'de' }
+export interface Flag { id: string; name: string; x: number; z: number; /** Height of the floor it stands on. */ y?: number; side: 'none' | 'us' | 'de'; /** Draws squads, and one of the side that owns it stays on guard. */ pull?: number }
 const hole = at(B, 52);
 export const FLAGS: Flag[] = [
   { id: 'hall', name: 'The Colonnade', x: -120, z: -14, side: 'us' }, { id: 'wind', name: 'The Wind Pump', x: -72, z: 56, side: 'none' }, { id: 'boil', name: 'The Boiling House', x: -46, z: -33, side: 'none' }, { id: 'hole', name: 'The Breach', x: hole[0], z: hole[1], y: 1.4, side: 'none' },
-  { id: 'park', name: 'The Music Pavilion', x: 32, z: -103, y: 9.9, side: 'none' }, { id: 'yard', name: 'The Thorn Yard', x: 57, z: 50, side: 'none' }, { id: 'store', name: 'The Salt Store', x: 119, z: 4, side: 'de' },
+  { id: 'park', name: 'The Music Pavilion', x: 32, z: -103, y: 9.9, side: 'de' }, { id: 'yard', name: 'The Thorn Yard', x: 60, z: 50, side: 'none', pull: 0.2 }, { id: 'store', name: 'The Salt Store', x: 119, z: 4, side: 'de' },
 ];
-export const BASES = { us: { x: -194, z: 8 }, de: { x: 178, z: -4 } } as const;
+export const BASES = { us: { x: -195, z: 8 }, de: { x: 174, z: -4 } } as const;
 /** Buildings: model, x, z, turn, half size of the level ground they need. */
 export const HOUSES: readonly (readonly [string, number, number, number, number])[] = [
   ['sa_halle', -121, -28, 0.10, 17], ['sa_siede', -46, -34, 0.12, 16], ['sa_magazin', 128, 11, -1.45, 14], ['sa_pavillon', 32, -103, 0, 8],

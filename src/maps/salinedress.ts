@@ -47,5 +47,6 @@ export function dress(t: Things, land: Land) {
   for (let x = -164, k = 0; x < 168; x += 4, k++) if (k % 5 < 3) t.add('feldmauer', x, 90.2, 0); t.put('sandbags', [[-88, 84, 1.5], [-16, 86, 1.5], [20, 86, 1.6], [86, 84, 1.5]]); t.put('lumberstack', [[-60, 80, 0.1], [60, 79, 0.1]]);
   /* ------------------------------------------------------------ the camps */
   for (const [k, s] of [['us', -1], ['de', 1]] as const) { const b = BASES[k]; t.put(k === 'us' ? 'teltta_us' : 'tent_fi', [[b.x + s * 4, b.z + 15, s * 1.6], [b.x + s * 5, b.z - 14, s * 1.5]]); t.put('sandbags', [[b.x - s * 16, b.z + 12, (-s * N) / 2], [b.x - s * 16, b.z - 10, (-s * N) / 2]]); t.add('fieldkitchen', b.x + s * 11, b.z + 4, 0.6); t.put('woodpile', [[b.x + s * 2, b.z + 24, 0.3]]); if (k === 'us') t.put('jeep', [[b.x + 9, b.z + 18, 0.4]]); }
+  /* stacks of thorn, two rows, one behind the gaps of the other: nobody shoots from the nearest flag into a camp */ t.put('sa_stapel', [[-170, -12, N / 2], [-170, 0, N / 2 + 0.06], [-170, 12, N / 2 - 0.05], [-170, 24, N / 2], [-162.5, -6, N / 2 + 0.05], [-162.5, 6, N / 2], [-162.5, 18, N / 2 - 0.06], [160, -9, N / 2], [160, 3, N / 2 + 0.05], [153, -3, N / 2 - 0.05], [153, 9, N / 2]]);
   void TOP; void new Rng(1);
 }

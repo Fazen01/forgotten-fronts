@@ -63,7 +63,8 @@ Four battles of eight minutes for each step, two of them with the sides exchange
 | 7 | Ends 429 to 441. Every flag is taken two to six times in every battle. 34 of 51 windows are used. Nobody gets lost. But the two fields behind the church stay empty, in one battle the church never falls, and the square at the crossroads, the hottest place of all, is bare | The flag of the church moved from the yard into the ruined nave, so that all four sides count; two wrecked lorries, a trough and firewood on the square |
 | 8 | Ends 501 to 491. Every flag falls two to eight times in every battle, the church too. Fewer men fall in the lanes (43 instead of 49 of 100) | |
 | 9 | **Whole matches** (15 to 19 minutes) instead of the first eight minutes: the Americans with their quick rifles win eight of ten, the last four all by about 100 points of 360. Steadier hands for the Germans alone did not help | Both camps moved: the German one eight metres nearer to the middle, the American one four metres further away |
-| 10 (now) | Four whole matches: two won by each side (33, 73, 101 and 127 points left). Every flag falls four to fourteen times | |
+| 10 | Four whole matches: two won by each side (33, 73, 101 and 127 points left). Every flag falls four to fourteen times | The bots may choose longer ways round (`bend` 2.2 in the data of the map) |
+| 11 (now) | Four whole matches: two won by each side again (35, 28, 163 and 118 points left). Every flag falls four to thirteen times, the crossroads ten to thirteen | |
 
 ## Wishes for the session that works on the bots (nothing was changed there)
 

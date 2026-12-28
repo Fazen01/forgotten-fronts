@@ -47,7 +47,7 @@ At both ends of the map the three ways lie side by side, so that each side can c
 
 ## Numbers (measured, metres on foot)
 
-- Camp to the first flag 103 and 77; to the first flag nobody holds 133 and 132 (30 seconds); to the viaduct 210 and 216 (46 seconds).
+- Camp to the first flag 103 and 77; to the first flag nobody holds 133 and 128 (30 seconds); to the viaduct 210 and 213 (46 seconds).
 - Between neighbours 64 to 140. Changing the floor costs about a quarter more than the way looks on the map.
 - Sight without counting leaves: half of all views end after 29 metres, one in four goes further than 90. Close to Ruiskoski and Viipuri: mostly near, with a few very long looks.
 - Heights: river 0, river path 2, railway 13, top of the spur 21, road 28.
@@ -68,6 +68,9 @@ Everything was fought with 24 against 24, nine minutes at a time.
 2. **Second:** men in the side valley died without cover, the tunnel was a shooting gallery. *Changed:* boulders under the arches, walls on the edge of the railway, stacks of sleepers and crates on alternate sides in the tunnel, no wagons inside it.
 3. **Third:** nobody crossed the river. *Changed:* two shallow fords, stones and a hut on the far bank. Still only one step in two hundred is made there: it stays the long, quiet way round.
 4. **Last four battles, two of them with the armies exchanged:** losses 519 for whoever starts in the west and 527 for whoever starts in the east. All seven flags change hands. Of all steps, 30 % on the river floor, 17 % on the railway, 18 % on the road, 10 % in the side valley, the rest on the ways between; every single one of these ways is used. Lost men (stuck): 0.1 to 0.2 % of the time.
+5. **Whole matches** (16 to 19 minutes, 360 points a side, as played) showed what nine minutes hide: equal losses, but the western side won ten of twelve. The eastern camp lay nine metres further from the viaduct. Seven metres nearer was too much (the east won four of four); *changed:* three metres nearer. The bots may now also choose longer ways (`bend` 2.2): more of them on the ledge, on the roof of the gallery, down the slides and across the river.
+6. **Fire into the camps.** From the lime kilns, the sawmill, the halt and the gallery one could see a fifth of all places in the nearest camp. *Changed:* haystacks, a wagon and wagon bodies stand in those lines now; at most 10 of 100 lines are open, and a test watches over it on all five maps.
+7. **Now:** four whole matches, three won by the west, one by the east (20, 74, 22 and 131 points left of 360, two of them close to the last man); losses 1019 to 1042; the viaduct falls six to nine times in a match, every other flag up to ten times.
 
 ## Wishes for the session that works on the bots (nothing was changed there)
 

@@ -5,7 +5,7 @@ import { floorsOf, type Floors } from './floors';
 import floors from './suosaaret_floors.json';
 import { Land, Things, noise, type Mark, type Pt } from './Land';
 import { dress } from './suosaaretdress';
-import { BASES, BOARDS, BROOK, CREST, DITCHES, HOUSES, ISLES, LEVEL, PIT, POOLS, RIB, ROAD, TRAM, type Isle } from './suosaaretplan';
+import { BANKS, BASES, BOARDS, BROOK, CREST, DITCHES, HOUSES, ISLES, LEVEL, PIT, POOLS, RIB, ROAD, TRAM, type Isle } from './suosaaretplan';
 export * from './suosaaretplan';
 /** Islands in the bog: the ground and everything on it. Where islands, ways and water lie is decided in suosaaretplan.ts. The Finns come from the west, the Red Army from the east. Made up after the wilderness of Ilomantsi, where two divisions were surrounded in August 1944; no real place. */
 export const SIZE = 640, N = Math.PI, S = 0, E = Math.PI / 2, W = -Math.PI / 2;
@@ -26,7 +26,7 @@ export function lie(x: number, z: number) {
   for (const i of ISLES) { const d = inland(i, x, z), k = smoothstep(-(i.soft ?? 5), i.soft ?? 5, d); if (k > 0) y = lerp(y, i.h + 0.4 * noise(x / 11, z / 11, 48) + 0.1 * noise(x / 4, z / 4, 49), k); }
   /* the ridge of sand */ { const { d, k, f } = to(CREST, x, z), h = lerp(CREST[k][2], CREST[k + 1][2], f); if (d < 24) y = Math.max(y, lerp(y, h + 0.25 * noise(x / 6, z / 6, 50), smoothstep(18.5, 2.2, d))); }
   /* the mound of the tar pit */ { const d = Math.hypot(x - PIT.x, z - PIT.z); if (d < PIT.foot + 4) { const up = lerp(PIT.high, 1.2, smoothstep(PIT.rim + 0.4, PIT.foot + 2, d)), inn = lerp(PIT.low, PIT.high, smoothstep(PIT.bowl, PIT.rim - 0.4, d)); y = Math.max(y, Math.min(up, inn) + 0.08 * noise(x / 3, z / 3, 51)); if (d < PIT.rim) y = inn; } }
-  return lerp(y, 2.4 + 0.7 * noise(x / 24, z / 24, 52) + 0.2 * noise(x / 7, z / 7, 53), main);
+  const bank = Math.abs(x) > 158 ? Math.max(...BANKS.map((b) => smoothstep(6.2, 1, to(b, x, z).d))) : 0; return lerp(y, 2.4 + 0.7 * noise(x / 24, z / 24, 52) + 0.2 * noise(x / 7, z / 7, 53), main) + (x > 0 ? 3.9 : 2.9) * bank;
 }
 /** Craters: x, z, radius, depth. Those in the bog are full of water. */
 export const CRATERS: [number, number, number, number][] = [

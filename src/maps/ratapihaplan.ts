@@ -37,7 +37,7 @@ export const FLAGS: Flag[] = [
   { id: 'station', name: 'The Station', x: -65, z: -91.5, side: 'none' }, { id: 'coal', name: 'The Coal Stage', x: -94, z: 9, side: 'de' }, { id: 'train', name: 'The Armoured Train', x: 3.6, z: -32, side: 'none' },
   { id: 'hub', name: 'The Turntable', x: 2.4, z: HUB.z + 28.5, side: 'none' }, { id: 'goods', name: 'The Goods Sheds', x: 71, z: -101, side: 'none' }, { id: 'works', name: 'The Wagon Works', x: works[0], z: works[1], side: 'su' },
 ];
-export const BASES = { de: { x: -190, z: 26 }, su: { x: 190, z: 26 } } as const;
+export const BASES = { de: { x: -192, z: 26 }, su: { x: 190, z: 26 } } as const;
 const P = polar;
 /** Good ways to a flag: which one, how much they like it, and the stops on it. */
 export const WAYS: readonly (readonly [string, number, ...(readonly [number, number, number?])[]])[] = [

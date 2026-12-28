@@ -25,7 +25,7 @@ On other maps one asks "how do I get into that house?". Here one asks "how do I 
 | Flag | At the start | Kind of fight |
 |---|---|---|
 | The Croft | Finland | A farm: log house, storehouse, smoke sauna by the brook, fences, a well. Doors, windows and corners |
-| The Chapel | nobody | One single building on a hill, its yard behind it, out of sight of the tar pit. One fights round the walls |
+| The Chapel | Finland | One single building on a hill, its yard behind it, out of sight of the tar pit. One fights round the walls |
 | The Barn Meadow | nobody | Nine grey hay barns, no two in line, and hay racks between them: short looks, always one more corner |
 | The Tar Pit | nobody | A mound with a hollow in its top. Whoever holds the rim sees far; whoever stands in the hollow sees nothing. Below, a covered drain leads through the mound into the hollow |
 | The Devil's Field | nobody | Boulders as high as a man and higher, left by the ice. A maze without walls |
@@ -47,7 +47,7 @@ Four small islets without a flag (sunken tank, smoke sauna, two lean-tos) are st
 
 ## Numbers (measured, metres on foot)
 
-- Camp to the first flag 97 and 102 (21 seconds); to the tar pit 203 and 198 (44 seconds); to the chapel 220 and 247.
+- Camp to the first flag 104 and 110 (23 seconds); to the tar pit 210 and 208 (46 seconds); to the chapel 227 and 254.
 - Between neighbours 79 (tar pit to chapel), otherwise 107 to 143.
 - Sight without counting leaves: half of all views end after 58 metres, one in three goes further than 90. This is the open one of the new maps, a place for rifles and machine guns, with the barns, the boulders and the thickets for the others.
 - Heights: brook -1.3, bog 0, barn meadow 1.2, chapel 2.5, croft 2.6, rim of the tar pit 6, crest of the sand ridge 8.4.
@@ -74,7 +74,9 @@ Four battles of six to nine minutes for each step, some with the armies exchange
 | 6 | Kills even, but the Finns always had the chapel | Chapel moved 38 metres to the middle in three steps, its yard put behind the building |
 | 7 | With everything equal on both sides the Soviets won four of four, from either end | A small advantage for the Finns in the ground: a little more cover on their ways to attack |
 | 8 | 383 to 376, two battles won by each side, every flag changes hands, nobody gets lost | |
-| 9 (now) | **Whole matches** (9 to 13 minutes), six in the line-up that is played: four won by the Finns, two by the Soviets, five of them with fewer than 65 points of 220 left. With the armies exchanged the Soviets win both, from the west: that is the help the ground gives to the Finns | Tried: longer ways round for the bots. The islets hardly got fuller and the Soviets won three of four. Taken back |
+| 9 | **Whole matches** (9 to 13 minutes), six in the line-up that is played: four won by the Finns, two by the Soviets, five of them with fewer than 65 points of 220 left. With the armies exchanged the Soviets win both, from the west: that is the help the ground gives to the Finns | Tried: longer ways round for the bots. The islets hardly got fuller and the Soviets won three of four. Taken back |
+| 10 | From the croft and the sand ridge more than half of all places in the nearest camp could be seen | Old banks of sand before both camps, the road goes through the gap between them, haystacks behind it. The camps moved seven metres south, behind the banks. Now one line of ten is open |
+| 11 (now) | With it 40 whole matches in five steps. The Devil's Field fell once or twice in a match, and the Soviets won three of four: their machine gun again | The Soviet camp two metres back, the Finnish one two nearer; no squad stays on guard on the boulders any more (they fall three to four times now); **the chapel is Finnish at the start**; steadier hands for the Finns. *Last eight:* three won by the Finns, five by the Soviets, most of them with 20 to 85 of 220 points left; losses 1051 to 1151. A small Soviet advantage is left |
 
 Where the soldiers are, in shares of all steps: bog 40 %, sand ridge 11 %, boulders 9 %, tar pit 8 %, barns 6 %, croft 6 %, log road 5 %, chapel 3 %, brook 2 %, ditches 2 %, tramway 2 %, duckboards 2 %.
 
