@@ -26,7 +26,7 @@ export class Pyre {
         #include <fog_pars_fragment>
         uniform sampler2D t; varying vec2 vU; varying vec4 vC; varying float vAdd; void main(){ vec4 x = texture2D(t, vU); float a = x.a * vC.a; if (a < 0.004) discard; vec3 c = x.rgb * vC.rgb;
         #ifdef USE_FOG
-        float f = fogAmount(vFogRay); c = mix(c, airHere(vFogRay) * (1.0 - vAdd), f);
+        float f = fogAmount(vFogRay); c = mix(c, airColor(normalize(vFogRay)) * (1.0 - vAdd), f);
         #endif
         gl_FragColor = vec4(c * a, a * (1.0 - vAdd)); }` });
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 1990; mesh.name = 'pyre'; this.group.add(mesh);

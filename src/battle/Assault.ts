@@ -24,7 +24,5 @@ export class Assault {
   private choose(team: Team): Point | null {
     const c = this.w.plan.camps[SIDES[team]]!, l = this.w.battle.points.filter((p) => p.owner !== team).sort((p, q) => Math.hypot(p.x - c.x, p.z - c.z) - Math.hypot(q.x - c.x, q.z - c.z)), have = this.w.battle.points.length - l.length; if (!l.length) return null; return have >= 2 && this.rng.chance(have >= 3 ? 0.75 : 0.4) ? l[l.length - 1] : l[0];
   }
-  /** The next attack is to begin in this many seconds, if none is under way. */
-  with(seconds: number) { if (!this.now) this.next = Math.max(0, seconds - this.o.gather); }
   restart() { this.now = null; this.next = this.rng.range(...this.o.first); this.row = 1; }
 }

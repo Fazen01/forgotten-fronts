@@ -17,7 +17,7 @@ export function clayView(f: { names: string[]; lumps: ClayLump[] }, mat: THREE.M
   for (const l of f.lumps) { const s = l.surf.slice(), geo = new THREE.BufferGeometry(), v = l.pos.length / 3; for (let i = 0; i < v; i++) s[i * 4] = ids[s[i * 4]]; geo.setAttribute('position', new THREE.BufferAttribute(l.pos, 3)); { const b = new THREE.InterleavedBuffer(l.nor, 4); geo.setAttribute('normal', new THREE.InterleavedBufferAttribute(b, 3, 0, true)); geo.setAttribute('paint', new THREE.InterleavedBufferAttribute(b, 1, 3)); } geo.setAttribute('surf', new THREE.BufferAttribute(s, 4)); geo.setIndex(new THREE.BufferAttribute(v < 65536 ? Uint16Array.from(l.idx) : l.idx, 1)); geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, mat); m.name = l.key; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m); }
   return g;
 }
-/** Light that sunny walls throw into the shade: colour times strength. Follows the sun, so that a sandstorm takes it away too. */
+/** Light that sunny walls throw into the shade: colour times strength. Follows the sun. */
 export const bounce = { value: new THREE.Vector3(1, 0.7, 0.45) };
 /** Clock of the ripples of light. */ export const ripples = { value: 0 };
 /** A hall with water on its floor: the light that falls through the wells dances on pillars and vaults. */

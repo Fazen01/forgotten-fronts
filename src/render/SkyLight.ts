@@ -4,7 +4,7 @@ import { aim } from './Shadows';
 import type { Heightfield } from '../physics/Heightfield';
 /** Numbers every shader in the world shares, so that both looks can be switched while playing. Four at a time:
  *  0 new look (0 or 1), 1 / width of the map, how dark cloud shadows are | 1 how far the clouds have drifted (x, z), 1 / width of a patch of clouds | 2 where the eye is, 1 in a jungle
- *  6 fog sea: height of its surface, how thick, time (only maps that have one) | 7 to 9 sandstorm (battle/Ghibli)
+ *  6 fog sea: height of its surface, how thick, time (only maps that have one)
  *  3 colour of the air at the horizon | 4 the same toward the sun | 5 light that ground and leaves throw back where the sky is hidden, and light where all of it is seen */
 export const LOOK_N = 10, looks = new Float32Array(LOOK_N * 4); looks.set([1, 1, 1], 32);
 /** Something three.js takes for a list of one picture. It copies lists, but not this, so every material sees the same picture. */
@@ -38,9 +38,6 @@ vec3 spotHere(){
 #endif
 /* 1 in the sun, less where a cloud is in front of it */
 float sunHere(){ vec3 p = spotHere(); float low = ${sea ? 'exp(-max(0.0, uLook[6].x - p.y) * uLook[6].y * 1.25)' : '1.0'};
-#ifdef DUST
-  low = dustSun(p);
-#endif
   if (uLook[0].z <= 0.0) return low; vec2 q = (p.xz - vec2(${(sun.x / sun.y).toFixed(4)}, ${(sun.z / sun.y).toFixed(4)}) * p.y - uLook[1].xy) * uLook[1].z; return low - low * uLook[0].z * smoothstep(${CLOUD_EDGE[0].toFixed(2)}, ${CLOUD_EDGE[1].toFixed(2)}, textureLod(CLOUDS, q, ${CLOUD_LOD.toFixed(1)}).r); }
 /* share of the sky that can be seen from here */
 float skyHere(){ vec3 p = spotHere(); vec2 u = p.xz * uLook[0].y + 0.5;
