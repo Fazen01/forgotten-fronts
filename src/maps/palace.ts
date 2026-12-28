@@ -45,7 +45,7 @@ function paint(land: Land) {
 export interface Palace { land: Land; things: Things }
 let made: Palace | null = null;
 export function palace(): Palace {
-  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1944), things = new Things(land, rng), tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY)); shape(land, tide);
+  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1944), things = new Things(land, rng, true), tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY)); shape(land, tide);
   land.flat(PLATEAU.x0, PLATEAU.z0, PLATEAU.x1, PLATEAU.z1, HIGH, 13); land.flat(STABLES.x0, STABLES.z0, STABLES.x1, STABLES.z1, STABLES.y, 9); land.flat(GLASS.x0, GLASS.z0, GLASS.x1, GLASS.z1, GLASS.y, 9); land.flat(MAZE.x0, MAZE.z0, MAZE.x1, MAZE.z1, MAZE.y, 8);
   for (const k of Object.keys(TRACKS) as (keyof typeof TRACKS)[]) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: k === 'limes' ? 2.8 : 1.8, soft: 3.2, grade: k === 'climb' ? 0.42 : 0.14, clear: 1.6 });
   land.each((x, z, i) => { const G = box(GARDEN, x, z); if (z > PLATEAU.z1 + 0.6 && G < 9) land.h[i] = lerp(land.h[i], LOW, smoothstep(9, 0, G)); if (z > PLATEAU.z1 && z < GARDEN.z0 + 1 && Math.abs(x) < 48) land.h[i] = LOW; if (Math.abs(x - BREACH.x) < 2.6 && z >= BREACH.z && z < -20) land.h[i] = Math.max(land.h[i], HIGH - (HIGH - LOW) * clamp01((z - BREACH.z) / 5)); if (z >= HEAP.z && z < HEAP.z + 11) land.h[i] += 5.75 * clamp01(1 - (z - HEAP.z) / 9.5) * clamp01((4.6 - Math.abs(x - HEAP.x)) / 2.6); const r = Math.hypot(x - ROUND.x, z - ROUND.z); if (r < ROUND.r) { land.h[i] = LOW - 0.95 * smoothstep(ROUND.r + 0.2, ROUND.r - 0.8, r); tide[i] = BASIN; } });

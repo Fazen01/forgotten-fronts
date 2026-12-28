@@ -36,7 +36,7 @@ function paint(land: Land) {
 export interface Lofoten { land: Land; things: Things }
 let made: Lofoten | null = null;
 export function lofoten(): Lofoten {
-  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1944), things = new Things(land, rng), tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY)); land.each((x, z, i) => { land.h[i] = wild(x, z); });
+  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1944), things = new Things(land, rng, true), tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY)); land.each((x, z, i) => { land.h[i] = wild(x, z); });
   for (const [x, z, r] of [[-176, -40, 8.5], [-146, -30, 11.5], [-163, -52, 5], [-165, -34, 9], [CHURCH.x, CHURCH.z, 13], [BASES.uk.x, BASES.uk.z, 13], [BASES.de.x, BASES.de.z, 14], [GUNS.x - 12, GUNS.z + 9, 6.5], [GUNS.x + 13, GUNS.z + 13, 6.5], [GUNS.x, GUNS.z - 2, 8], [180, 15, 9], [212, 34, 7.5], [230, 64, 4.5]] as const) land.pad(x, z, r);
   for (const k of Object.keys(TRACKS) as (keyof typeof TRACKS)[]) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: k === 'west' || k === 'shore' || k === 'point' || k === 'head' || k === 'road' || k === 'road2' ? 1.9 : 1.1, soft: 2.6, grade: k === 'over' || k === 'saddle' ? 0.40 : 0.17, clear: 1.4 });
   for (const [, x, z] of CABINS) if (z < -20) land.pad(x, z, 6.2, 0, 0.5);

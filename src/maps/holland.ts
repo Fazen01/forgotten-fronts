@@ -44,7 +44,7 @@ export const worn = () => { const { land } = holland(); return { n: land.n, data
 export interface Holland { land: Land; things: Things }
 let made: Holland | null = null;
 export function holland(): Holland {
-  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1744), things = new Things(land, rng), tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY)); land.each((x, z, i) => { land.h[i] = wild(x, z); });
+  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1744), things = new Things(land, rng, true), tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY)); land.each((x, z, i) => { land.h[i] = wild(x, z); });
   for (const [x, z, r] of [[BASES.us.x, BASES.us.z, 11], [BASES.de.x, BASES.de.z, 11], [FARM.x, FARM.z, 17], [FARM.x + 24, FARM.z + 14, 7], [92, -8, 5.5], [121, 14.6, 5.5], [176, 6, 8.5], [-206, 2.4, 5.5]] as const) land.pad(x, z, r, 0.12, 0.5);
   for (const k of ['west', 'east', 'mill', 'camp', 'north', 'farm', 'back', 'farm2', 'works', 'works2', 'east2', 'east3', 'rampW', 'rampE', 'rampM'] as const) { const l: Pt[] = TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1).map(([x, z]) => (x === -123.2 ? [x, z, { y: 0.9 }] : [x, z])); land.road(l, { half: 1.9, soft: 2.4, grade: k.startsWith('ramp') ? 0.27 : 0.21, clear: 1.4 }); }
   land.each((x, z, i) => { land.h[i] += ramp(x, z); if (z > 111 && x >= 121 && x <= 151 && z < 140) land.h[i] = z <= 119 ? WHARF : Math.min(land.h[i], -1.75); else if (z > 104 && z < 119 && x > 112 && x < 160) { const t = smoothstep(112, 119, x) * smoothstep(160, 153, x) * smoothstep(119, 116, z); land.h[i] += (Math.max(land.h[i], WHARF) - land.h[i]) * t; } });

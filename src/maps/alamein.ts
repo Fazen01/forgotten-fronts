@@ -106,7 +106,7 @@ let made: Pass | null = null;
 /** How far the ends of the trenches run out, like Trench.ts wants it. */
 export const ENDS = openEnds(NETS);
 export function alamein(): Pass {
-  if (made) return made; const land = new Land(SIZE, true), r = new Rng(1942), things = new Things(land, r), tracks: Pass['tracks'] = [], H = SIZE / 2;
+  if (made) return made; const land = new Land(SIZE, true), r = new Rng(1942), things = new Things(land, r, true), tracks: Pass['tracks'] = [], H = SIZE / 2;
   land.each((x, z, i) => { land.h[i] = height0(x, z); });
   // the white hill of the quarry; where stone was cut, the ground gives way to the shape of alameinclay.ts
   land.each((x, z, i) => { const t = quarryTop(x, z); if (t > -90) land.h[i] = Math.max(land.h[i], t); });

@@ -95,7 +95,7 @@ function paint(land: Land, tide: Float32Array) {
 export interface Burma { land: Land; things: Things }
 let made: Burma | null = null;
 export function burma(): Burma {
-  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1945), things = new Things(land, rng); shape(land); const tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY));
+  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1945), things = new Things(land, rng, true); shape(land); const tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY));
   land.flat(YARD.x0 - 2, YARD.z0 - 2, YARD.x1 + 2, YARD.z1 + 2, YARD.y, 9); land.flat(TEMPLES.x - 21, TEMPLES.z - 18, TEMPLES.x + 21, TEMPLES.z + 18, 4.8, 10); land.flat(FARMYARD.x0, FARMYARD.z0, FARMYARD.x1, FARMYARD.z1, FARMYARD.y, 9); fields(land, tide); land.flat(MILLYARD.x0, MILLYARD.z0, MILLYARD.x1, MILLYARD.z1, MILLYARD.y, 7); for (const s of SMALL) land.flat(s.x - 3.6, s.z - 3.6, s.x + 3.6, s.z + 3.6, s.y, 5); for (const [x, z, r, h] of HUSKS) land.bump(x, z, r, r * 0.92, h, x);
   for (const k of ['camp', 'avenue', 'bamboo', 'grass', 'mill', 'east', 'quay', 'long', 'shore', 'garden', 'farm'] as const) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: 1.9, soft: 3.2, grade: 0.14, clear: 1.6 }); for (const k of ['climb', 'cleft'] as const) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: 1.5, soft: 2.4, grade: 0.42, clear: 1.2 });
   for (const [x, z] of [...HUTS, ...CARTS]) { const y = land.pad(x, z, 2.6, 0.1, 0.7); land.around(x, z, 3, (i) => { if (land.h[i] > y - 0.3) tide[i] = DRY; }); }

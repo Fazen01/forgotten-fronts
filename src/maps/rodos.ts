@@ -100,7 +100,7 @@ const LEVEL: readonly (readonly [number, number, number])[] = [[-221, -14.5, 5.4
 export interface Rodos { land: Land; things: Things }
 let made: Rodos | null = null;
 export function rodos(): Rodos {
-  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1943), things = new Things(land, rng); shape(land); terraces(land); for (const [x, z, r] of LEVEL) land.pad(x, z, r); land.flat(-99, 79, -84, 96, QUAY - DECK, 7); castle(land);
+  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1943), things = new Things(land, rng, true); shape(land); terraces(land); for (const [x, z, r] of LEVEL) land.pad(x, z, r); land.flat(-99, 79, -84, 96, QUAY - DECK, 7); castle(land);
   const tide = (land.tide = new Float32Array(land.n * land.n)); land.each((x, z, i) => { tide[i] = land.h[i] < 0.6 && (inside(x, z) < 9 || toBay(x, z)[0] < 50) ? SEA : DRY; });
   paint(land); made = { land, things }; dress(made); walls(things, land, LIE); return made;
 }

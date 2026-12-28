@@ -77,11 +77,12 @@ export const LEAN: Record<string, [number, number]> = { no_hjell_a: [3.9, 2.2], 
   picket: [1.5, 0.1], picket_end: [1.5, 0.1], lanka: [2, 0.1], kiviroykkio: [1.5, 0.9], heinakuorma: [1.6, 0.8], aura: [0.7, 0.2], aes: [0.7, 0.7], heinaharava: [0.7, 1], lanta: [1.4, 1], evakko: [1.4, 0.8], pak40: [1.6, 1.4], zis3: [1.6, 1.2], laatikko: [0.4, 0.4], hylsyt: [0.6, 0.4], paarit: [0.4, 1], radio: [0.8, 0.3], sotahauta: [0.35, 0.8], kasvimaa: [2.3, 0.5], cart: [0.9, 0.6], felled: [3, 0.5], tynnyri: [0.3, 0.3], polkupyora: [0.7, 0.2], pihapoyta: [0.8, 0.8], koirankoppi: [0.4, 0.5], mehilaiset: [1.2, 0.3] };
 /** Collects everything that stands on the ground. */
 export class Things {
-  readonly items: Item[] = []; readonly stones: Stone[] = []; constructor(private land: Land, private rng: Rng) {}
+  readonly items: Item[] = []; readonly stones: Stone[] = []; constructor(private land: Land, private rng: Rng, /** What stands on a floor, a quay or the water lies level there and does not follow the ground below. */ private level = false) {}
   /** Turn so that the front looks along (dx, dz). */
   static face(dx: number, dz: number) { return Math.atan2(dx, dz); }
   add(n: string, x: number, z: number, yaw = 0, o: { y?: number; h?: Float32Array; hurt?: boolean } = {}) {
     const l = LEAN[n], at = (a: number, b: number) => { const c = Math.cos(yaw), s = Math.sin(yaw); return this.land.height(x + a * c + b * s, z - a * s + b * c, o.h); }; let pitch = 0, roll = 0, y = at(0, 0) - 0.03; if (l) { const [a, b] = l, e = at(a, 0), w = at(-a, 0), f = at(0, b), k = at(0, -b), lim = 0.36; pitch = clamp(Math.atan2(e - w, 2 * a), -lim, lim); roll = clamp(-Math.atan2(f - k, 2 * b), -lim, lim); y = Math.min((e + w + f + k) / 4, at(0, 0)) - 0.03; }
+    if (this.level && o.y !== undefined && Math.abs(o.y - y) > 0.12) pitch = roll = 0;
     this.items.push({ n, x, y: o.y ?? y, z, yaw, pitch, roll, hurt: o.hurt });
   }
   put(n: string, list: (readonly number[])[]) { for (const [x, z, yaw = 0] of list) this.add(n, x, z, yaw); }
