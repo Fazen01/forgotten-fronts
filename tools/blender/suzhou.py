@@ -513,7 +513,7 @@ def huangbaoche():
     for y in (-.48, .48):
         b.lathe([(.46, -.02), (.5, 0), (.46, .02), (.43, 0), (.46, -.02)], 'rubber', 20, M=T(0, y, .5) @ T(rx=90)); [b.tube([(0, y, .5), (.45 * math.cos(a), y, .5 + .45 * math.sin(a))], .008, 'steel', 4, caps=False) for a in np.arange(12) * math.pi / 6]
     b.tube([(0, -.55, .5), (0, .55, .5)], .025, 'iron', 6); [b.tube([(-.3, y, .1), (.5, y, .02), (1.9, y, -.02)], .025, 'darkwood', 6, caps=True, M=A) for y in (-.32, .32)]; b.tube([(1.8, -.32, -.02), (1.8, .32, -.02)], .022, 'darkwood', 6, M=A); b.box((-.05, 0, .32), (.6, .74, .1), 'cloth', ch=.03, M=A); b.box((-.36, 0, .62), (.1, .74, .6), 'cloth', (0, -10, 0), ch=.03, M=A); [b.box((-.05, y, .42), (.6, .05, .26), 'dark', ch=.02, M=A) for y in (-.38, .38)]; b.box((.38, 0, .06), (.4, .6, .04), 'dark', ch=.01, M=A)
-    [b.tube([(-.42 + .1 * k, -.4, .9 + .05 * k), (-.5 + .16 * k, -.4, 1.1 + .08 * k), (-.5 + .16 * k, .4, 1.1 + .08 * k), (-.42 + .1 * k, .4, .9 + .05 * k)], .012, 'steel', 4, M=A) for k in range(3)]; s.put(b, 'r', 'panel', 'wood', [mbox(A, (-.05, 0, .4), (.38, .4, .34))], hp=60); return s
+    [b.tube([(-.42 + .1 * k, -.4, .9 + .05 * k), (-.5 + .16 * k, -.4, 1.1 + .08 * k), (-.5 + .16 * k, .4, 1.1 + .08 * k), (-.42 + .1 * k, .4, .9 + .05 * k)], .012, 'steel', 4, M=A) for k in range(3)]; s.put(b, 'r', 'panel', 'wood', [mbox(A, (-.05, 0, .4), (.38, .4, .34)), *[box(0, y, .5, .36, .035, .5) for y in (-.48, .48)]], hp=60); return s
 def kyltit_():
     """Hanging shop signs on brackets, one model for every board."""
     o = []
