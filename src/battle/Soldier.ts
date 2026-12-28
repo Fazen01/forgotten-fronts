@@ -312,7 +312,7 @@ export class Soldier extends Mind {
   /** Is there nothing in front of his eyes that way? */
   private free(at: V3, h: number) { const { b, w } = this, x = at.x - b.pos.x, z = at.z - b.pos.z, l = Math.hypot(x, z) || 1, m = Math.min(5, l * 0.9), y = b.pos.y + h; return w.ph.view({ x: b.pos.x, y, z: b.pos.z }, { x: b.pos.x + (x / l) * m, y: y - 0.1, z: b.pos.z + (z / l) * m }); }
   /** He cannot look through a wall: the window, the door or the gap closest to that direction. */
-  private through(at: V3, h: number): V3 | null { const { b } = this, x = at.x - b.pos.x, z = at.z - b.pos.z, s = b.id & 1 ? 1 : -1; for (const t of [0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.5, -1.5]) { const c = Math.cos(t * s), q = Math.sin(t * s), p = t ? { x: b.pos.x + x * c - z * q, y: at.y, z: b.pos.z + z * c + x * q } : at; if (this.free(p, h)) return p; } return null; }
+  private through(at: V3, h: number): V3 | null { const { b } = this, x = at.x - b.pos.x, z = at.z - b.pos.z, s = b.id & 1 ? 1 : -1; for (const t of [0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.5, -1.5, 2.1, -2.1, 2.8, -2.8]) { const c = Math.cos(t * s), q = Math.sin(t * s), p = t ? { x: b.pos.x + x * c - z * q, y: at.y, z: b.pos.z + z * c + x * q } : at; if (this.free(p, h)) return p; } return null; }
   private chink: V3 | null = null; private peep = 0; /** From down here he would only see the wall in front of him. */ private over = false;
   /** On guard: he looks his own way most of the time, and does not stand there like a post. */
   protected override guard(now: number, o: Point) {

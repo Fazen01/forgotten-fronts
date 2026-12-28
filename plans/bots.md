@@ -123,3 +123,14 @@ Eight maps, 24 a side, two battles of each kind, 2.5 minutes, three at a time. M
 ### Round 11: guards who look at something
 
 Guards at a flag had a wall right in front of their faces for 25 to 43 % of the time: they looked towards a noise, through the wall. Now they take the window, the door or the gap closest to that direction, and look over a low wall instead of sitting behind it. On four maps: 0 to 6 %, on Suzhou 25 %.
+
+### Round 12: watched in the game itself, and dithering
+
+Followed single soldiers with the camera through the real game (Viipuri, Kholm, Huertgen). Kneeling behind a tree, flat on the ground when shots come close, on to the next bench: as it should be. One man on Kholm walked 20 m out onto the ice and back again, with no enemy near.
+
+- **The way back.** A way that somebody has chosen counts a little against the next one who asks, so that not everybody takes the same. But it also counted against the man himself: whoever asked once more (after a stop, or because he had to step aside) nearly always got a different way and turned round. In a test: 0 of 6 kept to their way, now 6 of 6. On the way to the fighting they save four seconds.
+- **Running and jogging.** They changed between the two all the time where the ground is half open. Whoever runs now runs on for a bit.
+- **Ditches and trenches.** Counted on eight maps: 0.1 to 2 % of the ground is a ditch, and Realistic spend 0.4 to 6.3 % of their time in one (Classic 0.1 to 3.6 %).
+- **Strange situations.** One side has every flag, or one side has nobody left for a minute: they go and get their flags back, nobody stands idle.
+- **Twenty minutes in a row** (Kholm, Viipuri): memory and time for a step stay level, the same as Classic; 11 MB more than Classic at the start.
+- Tried and thrown away: counting used ways more heavily. 7 % more different ways, but fewer flags changed hands, most of all in Viipuri.
