@@ -153,7 +153,7 @@ class Set:
             own[id(t := BVHTree.FromPolygons(v, f, all_triangles=True))] = o; return t
         own = {}; T0 = tree(lambda r: r['state'] != 'hurt' and r['kind'] not in ('rubble', 'window', 'door', 'glass')); TL = tree(lambda r: r['state'] != 'hurt' and r['kind'] not in ('rubble', 'window', 'glass') and not r['inner']); T1 = tree(lambda r: r['state'] != 'ok' and r['kind'] not in ('rubble', 'window', 'door', 'glass')) if any(r['state'] == 'hurt' for r in s.recs) else T0; lamps = [V((l[0], -l[2], l[1])) for l in s.marks.get('lamp', [])]
         for r in s.recs:
-            n = len(r['co']); surf = np.zeros((n, 3), np.float32); bv = T1 if r['state'] == 'hurt' else T0; rub = r['kind'] == 'rubble'; memo = {}; ow = own[id(bv)]; torn = {k for k, m in enumerate(r['mat']) if m == 'splinter'}; round_ = {k for k, m in enumerate(r['mat']) if m in ('log', 'oldlog', 'char')}; d = r['c'] - r['co']; l = np.linalg.norm(d, axis=1, keepdims=True) + 1e-6; pos = r['co'] + d / l * np.minimum(.035, l * .25)
+            n = len(r['co']); surf = np.zeros((n, 3), np.float32); bv = T1 if r['state'] == 'hurt' else T0; rub = r['kind'] == 'rubble'; memo = {}; ow = own[id(bv)]; torn = {k for k, m in enumerate(r['mat']) if m == 'splinter'}; round_ = {k for k, m in enumerate(r['mat']) if m in ('log', 'oldlog', 'char', 'tarlog', 'punalog')}; d = r['c'] - r['co']; l = np.linalg.norm(d, axis=1, keepdims=True) + 1e-6; pos = r['co'] + d / l * np.minimum(.035, l * .25)
             for i in range(n):
                 N = r['no'][i]; key = (int(r['mi'][i]), *[round(q * 20) for q in pos[i].tolist()], *[round(q * 4) for q in N.tolist()]); hit = memo.get(key)
                 if hit is None:
