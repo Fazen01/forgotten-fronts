@@ -134,3 +134,48 @@ Followed single soldiers with the camera through the real game (Viipuri, Kholm, 
 - **Strange situations.** One side has every flag, or one side has nobody left for a minute: they go and get their flags back, nobody stands idle.
 - **Twenty minutes in a row** (Kholm, Viipuri): memory and time for a step stay level, the same as Classic; 11 MB more than Classic at the start.
 - Tried and thrown away: counting used ways more heavily. 7 % more different ways, but fewer flags changed hands, most of all in Viipuri.
+
+### Round 13: no long steps, and the end of a battle
+
+- **Two pieces of work were done in one go** and made single steps of 10 to 16 ms: finding out from where a flag can be seen, and working out what is still connected after something was blown up. Both are now spread over many steps. What is left of long steps is the browser tidying up its memory, the same with Classic.
+- **A guard in a corner** without a window or a door in front of him turns round to the open side.
+- **The end of a battle.** Watched on four maps for 16 minutes, or until one side had no reinforcements left: flags change hands until the last minute, nobody stops, nobody waits for ever.
+- **Easy stays easy.** Measured again, because since round 10 they shoot sooner when they are suddenly face to face. A soldier in the place of the player, 18 battles against each kind: 68 damage a minute from Classic and 68 from Realistic, fell 0.32 and 0.31 times a minute.
+- Tried and thrown away: kneeling instead of lying down when an enemy turns up 18 to 25 m away. No difference in 3,600 duels.
+
+## The last measurement
+
+Twelve maps, 18 a side, 8 minutes, every map played with sides swapped: 24 battles of each kind (honkajarvi, ruiskoski, viipuri, guadalcanal, kholm, huertgen, greatwall, wadi, stalingrad, suzhou, holland, bigwood).
+
+| | Classic | Realistic |
+|---|---|---|
+| in the open % | 23.7 | 15.9 |
+| an enemy could shoot at him % | 41.0 | 30.2 |
+| stands about in the open % | 3.1 | 1.6 |
+| in houses % | 8.7 | 15.6 |
+| crouching / lying % | 24 / 5 | 32 / 10 |
+| closer than 2 m to a comrade % | 7.3 | 3.7 |
+| deaths a minute, each side | 11.6 | 8.0 |
+| shots fired standing % | 52.6 | 14.7 |
+| shots fired on the move % | 31.4 | 2.2 |
+| shots a minute | 829 | 515 |
+| magazines changed in sight of an enemy % | 63 | 49 |
+| attacks from two sides % | 61.0 | 61.4 |
+| squares of the map used | 489 | 510 |
+| flags taken in 10 minutes, each side | 7.7 | 6.6 |
+| seconds until the fighting | 40 | 48 |
+| shouts a minute | 23 | 19 |
+| gets nowhere % | 0.1 | 0.1 |
+
+Fairness: Realistic against Realistic, the first side was ahead in 9 of 24 battles, Classic against Classic in 14 of 24; counted by the side of the map 11 and 10 of 24.
+
+Speed, milliseconds for one step (60 in a second), bots, paths, cover and sight together:
+
+| | Classic | Realistic | |
+|---|---|---|---|
+| 18 a side, 12 maps, 48 battles | 1.599 | 1.686 | +5 % |
+| 24 a side, 8 maps, 16 battles | 1.455 | 1.549 | +6 % |
+| longest step, 18 a side | 58.7 | 61.6 | |
+| longest step, 24 a side | 20.1 | 16.2 | |
+
+The four remaining big maps (raate, bigkholm, bigwadi, bigwall; one battle of each kind): the same picture, 1.29 and 1.37 ms.
