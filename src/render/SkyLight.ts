@@ -4,9 +4,9 @@ import { aim } from './Shadows';
 import type { Heightfield } from '../physics/Heightfield';
 /** Numbers every shader in the world shares, so that both looks can be switched while playing. Four at a time:
  *  0 new look (0 or 1), 1 / width of the map, how dark cloud shadows are | 1 how far the clouds have drifted (x, z), 1 / width of a patch of clouds | 2 where the eye is, 1 in a jungle
- *  6 fog sea: height of its surface, how thick, time (only maps that have one)
+ *  6 fog sea: height of its surface, how thick, time (only maps that have one) | 7 and 9 driving snow: what the air near the ground and high up is multiplied with, and how much is left of the glow round the sun
  *  3 colour of the air at the horizon | 4 the same toward the sun | 5 light that ground and leaves throw back where the sky is hidden, and light where all of it is seen */
-export const LOOK_N = 10, looks = new Float32Array(LOOK_N * 4); looks.set([1, 1, 1], 32);
+export const LOOK_N = 10, looks = new Float32Array(LOOK_N * 4); looks.set([1, 1, 1, 0, 1, 1, 1, 0], 32); looks.set([1, 1, 1, 1], 28);
 /** Something three.js takes for a list of one picture. It copies lists, but not this, so every material sees the same picture. */
 class Slot { readonly length = 1; 0: THREE.Texture | null = null }
 export const skyA = new Slot(), skyB = new Slot(), skyC = new Slot();
