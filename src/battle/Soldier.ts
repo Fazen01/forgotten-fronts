@@ -4,6 +4,7 @@ import { dirBit, type CoverSpot } from '../nav/Cover';
 import type { View } from '../nav/Ground';
 import type { PathJob } from '../nav/NavGrid';
 import { STANCE, type Stance } from '../physics/Character';
+import { Layer, SOLID } from '../physics/Physics';
 import type { Bot } from './Bot';
 import type { Nest } from './Dens';
 import type { Lore, Party } from './Lore';
@@ -14,7 +15,7 @@ const flat = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.
 /** How much he can take before he runs, and how long he likes to look before he goes on. */
 const GRIT = { brave: 1.35, calm: 1.15, careful: 0.95, nervous: 0.75 } as const, CARE = { brave: 0.6, calm: 1, careful: 1.5, nervous: 1.25 } as const;
 /** One rush: where it ends, how far along the way that is, and what he lies behind there. */
-interface Rush { p: V3; s: number; c: CoverSpot | null; /** When he got there. */ at: number; pause: number; low: boolean; /** The last one of this way. */ end: boolean }
+interface Rush { p: V3; s: number; c: CoverSpot | null; /** When he got there. */ at: number; pause: number; low: boolean; /** Begun when it was still quiet. */ march: boolean; /** The last one of this way. */ end: boolean }
 /** What he is busy with: on the way, getting ready for the attack, going in, in his place at the flag, or at a place with a view of it. */
 type Phase = 'go' | 'ready' | 'in' | 'hold' | 'perch';
 /** The realistic soldiers. They want to live: they choose their way by the ground, run from cover to cover while others watch, get ready before they attack, lie down before they shoot, and run when it is hopeless. How each of them feels, hears and aims comes from Mind. */
@@ -23,11 +24,16 @@ export class Soldier extends Mind {
   private way: V3[] = []; private run: number[] = []; private s = 0; private job: PathJob | null = null; private to: V3 | null = null; private none = 0; private rush: Rush | null = null; private asks = -99; private last: Point | null = null; /** The place he makes for. */ private dest: { p: V3; c: CoverSpot | null } | null = null;
   private back: { until: number; there: boolean } | null = null; private fled = -99; private glance = 0; private warm = 0; private nook: { p: V3; key: number; until: number; t: number } | null = null; private begin2 = 0;
   constructor(b: Bot, w: War, private lore: Lore) { super(b, w); this.nerve = GRIT[b.temper.id]; }
-  /** The flag he cares about now. */ get aim(): Point | null { return this.stay ? this.stay.o : this.w.orderOf(this.b); }
+  /** The flag he cares about now. */ get aim(): Point | null { return this.stay ? this.stay.o : this.rested ? this.rested.o : this.w.orderOf(this.b); }
+  /** The flag has just become theirs: first he gets his breath back, loads and looks round. */ private rested: { o: Point; until: number } | null = null;
   protected override get duty() { const o = this.aim; return !!o && flat(this.b.pos, o) < o.r && (o.owner !== this.b.team || o.contested); }
   protected override get goalIsPost() { const o = this.aim; return !!o && o.owner === this.b.team; }
-  override fresh() { super.fresh(); this.lore?.leave(this.b); this.off(); this.phase = 'go'; this.party = this.stay = this.back = this.nook = this.last = this.dest = null; this.nerve = GRIT[this.b.temper.id]; this.fled = -99; this.none = 0; this.doing = 'waits'; }
-  override ordered() { if (this.stay) return; super.ordered(); }
+  override fresh() { super.fresh(); this.lore?.leave(this.b); this.off(); this.phase = 'go'; this.party = this.stay = this.rested = this.back = this.nook = this.last = this.dest = null; this.nerve = GRIT[this.b.temper.id]; this.fled = -99; this.none = 0; this.doing = 'waits'; }
+  override ordered() { if (this.stay || this.rested) return; super.ordered(); }
+  /** A flag has changed hands, and he was there. */
+  won(o: Point) { const { b, w } = this; if (flat(b.pos, o) > o.r + 6) return; this.rested = { o, until: w.time + w.rng.range(4, 10) * CARE[b.temper.id] }; if (this.phase !== 'perch') this.phase = 'hold'; this.settle(o); }
+  /** Whoever is badly hurt looks after himself also when he was hit a while ago. */
+  protected override nurse(now: number, near: boolean, d: number) { const { b } = this; if (!this.sick && b.hp <= Math.max(30, b.temper.hurt) && now > this.healed + 8 && now - b.hurtAt > 3 && !(near && d < 40)) { this.sick = now; this.hunt = this.round = this.nook = null; this.mode = 'hide'; this.until = now; this.off(); this.shelter(); return true; } return super.nurse(now, near, d); }
   override makeRoom() { super.makeRoom(); this.off(); this.dest = null; if (this.phase !== 'ready') this.phase = 'go'; }
   /** He forgets the way he was on. */ private off() { if (this.job) this.job.cancelled = true; this.job = null; this.way = []; this.to = null; this.rush = null; this.s = 0; }
   // ---- what he knows about the enemy
@@ -53,10 +59,10 @@ export class Soldier extends Mind {
     if (this.job) { if (a.arrived) { a.stance = this.hot ? 'crouch' : 'stand'; this.watch(now); } return false; }
     if (!this.way.length) { if (this.none > 2) { this.none = 0; this.dest = null; this.party = null; } if (!this.goal || a.failed) super.go(to, true); a.stance = 'stand'; a.lookAt(null); if (a.arrived && !a.waiting) this.to = null; return false; } // no way that suits him: like everybody else
     if (this.progress() > 9 && now > this.asks + 3) { this.ask(to); return false; } const len = this.run[this.run.length - 1], r = this.rush, hot = this.hot;
-    if (r && !a.arrived) { this.gait(now, r, hot, quick); if (!hot && !r.end && r.s - this.s < 9) this.next(now, false, quick); return false; }
+    if (r && !a.arrived) { if (r.march && hot && a.left > 7) { this.next(now, true, quick); return false; } this.gait(now, r, hot, quick); if (!hot && !r.end && r.s - this.s < 9) this.next(now, false, quick); return false; }
     if (a.failed) { a.halt(); this.ask(to); return false; } if (r && !r.at) { r.at = now; this.glance = 0; if (r.end) return true; } if (!r && len - this.s < 1.2) return true; if (r?.end) return true;
     if (r && now < r.at + r.pause) { a.stance = r.c || hot ? 'crouch' : 'stand'; this.watch(now); this.doing = hot ? 'stops in cover' : 'looks before he goes on'; return false; }
-    if (r && hot && now < r.at + r.pause + (quick ? 1 : 3.4) * CARE[b.temper.id] && this.others(20)) { a.stance = 'crouch'; this.watch(now); this.doing = 'watches while others run'; return false; }
+    if (r && hot && now < r.at + r.pause + (quick ? 1 : 3.4) * CARE[b.temper.id] && this.others(32)) { a.stance = 'crouch'; this.watch(now); this.doing = 'watches while others run'; return false; }
     this.next(now, hot, quick); return false;
   }
   /** Are more of ours close by running than lying down and watching? */
@@ -65,14 +71,16 @@ export class Soldier extends Mind {
   private next(now: number, hot: boolean, quick: boolean) {
     const { b, w, lore, way, run } = this, g = lore.ground, r = w.rng, s0 = this.s, len = run[run.length - 1], left = len - s0, foe = this.threat, t = b.temper.id; let end = left < (hot ? 9 : 70);
     if (!hot) { // the march: on to the edge of the next wide open stretch, and there one looks first
-      let s = Math.min(len, s0 + 70), pause = 0; for (let k = s0 + 12; k < s - 8; k += 3) { const here = this.spotOn(k), i = g.index(here.x, here.z); if (g.open[i] > 95) continue; let wide = 0; for (const m of [4, 7, 10, 13]) { const q = this.spotOn(k + m); if (g.open[g.index(q.x, q.z)] > 150) wide++; } if (wide > 2) { s = k; pause = r.range(0.7, 1.5) * CARE[t]; end = false; break; } } this.set({ p: this.spotOn(s), s, c: null, at: 0, pause, low: false, end: end && s >= len }, now); return; }
-    const eyes = this.eyes(), far = quick ? 34 : 28, want = (quick ? 17 : 13) + (t === 'brave' ? 3 : t === 'careful' ? -2 : 0), at: { q: V3; s: number; i: number }[] = []; for (let s = s0 + 4; s <= Math.min(len, s0 + far); s += 2) { const q = this.spotOn(s); at.push({ q, s, i: g.index(q.x, q.z) }); } const seen = (i: number) => { let k = 0; for (const v of eyes) k = Math.max(k, g.seen(v, i)); return k; };
-    let best: Rush | null = null, bs = 1e9; const mates = w.bots.filter((f) => f !== b && f.team === b.team && !f.down && !f.out && !f.ride && flat(f.pos, b.pos) < 45), crowd = (p: V3) => { let k = 0; for (const f of mates) { const q = (f.brain as Soldier).rush?.p ?? f.pos, d = Math.min(flat(q, p), flat(f.pos, p)); if (d < 2.6) k += 4; else if (d < 5) k += 1; } return k; }, grave = (p: V3) => Math.min(3, lore.grim(b.team, p) * 0.4);
-    if (at.length) { const mid = this.spotOn(Math.min(len, s0 + far / 2)); for (const c of w.cover.near(mid, far / 2 + 2)) { if (c.gone || (c.taken && c.taken !== b.id)) continue; let bd = 1e9, k = -1; for (let j = 0; j < at.length; j++) { const d = (at[j].q.x - c.pos.x) ** 2 + (at[j].q.z - c.pos.z) ** 2; if (d < bd) { bd = d; k = j; } } if (k < 0 || bd > 14 || Math.abs(at[k].q.y - c.pos.y) > 1.5) continue; const i = g.index(c.pos.x, c.pos.z), good = c.low & dirBit(foe.x - c.pos.x, foe.z - c.pos.z), v = Math.abs(at[k].s - s0 - want) * 0.09 + Math.sqrt(bd) * 0.22 + (good ? 0 : 0.7 + seen(i) * 0.8) + (g.bare[i] / 255) * 1.2 + crowd(c.pos) + grave(c.pos) + r.range(0, 0.5); if (v < bs) { bs = v; best = { p: c.pos, s: at[k].s, c, at: 0, pause: 0, low: false, end: false }; } }
-      for (const { q, s, i } of at) { const v = Math.abs(s - s0 - want) * 0.09 + 0.9 + seen(i) * 1.1 + (g.bare[i] / 255) * 2.4 + crowd(q) + grave(q); if (v < bs) { bs = v; best = { p: q, s, c: null, at: 0, pause: 0, low: false, end: false }; } } }
-    if (left < 30 && (left < 9 || Math.abs(left - want) * 0.09 + 0.4 < bs)) best = { p: this.to!, s: len, c: this.dest?.c ?? null, at: 0, pause: 0, low: false, end: true }; if (!best) best = { p: way[way.length - 1], s: len, c: null, at: 0, pause: 0, low: false, end: true };
-    if (bs > 3.4 && !best.end) { const s = Math.min(len, s0 + 40); best = { p: this.spotOn(s), s, c: null, at: 0, pause: 0, low: false, end: s >= len }; } // nothing to hide behind far and wide: across in one go
-    let open = 0, n = 0, crouch = 0; for (const q of at) { if (q.s > best.s) break; n++; open += g.open[q.i]; if (seen(q.i) === 1) crouch++; } best.low = !quick && n > 0 && best.s - s0 < 13 && crouch > n * 0.5 && eyes.length > 0; const wide = n ? open / n / 255 : 0; best.pause = (quick ? r.range(0.15, 0.8) : r.range(0.6, 2)) * CARE[t] * (b.cls === 'mg' ? 1.4 : 1) * (wide > 0.5 && best.c ? 1.2 : 1); this.set(best, now);
+      let s = Math.min(len, s0 + 70), pause = 0; for (let k = s0 + 12; k < s - 8; k += 3) { const here = this.spotOn(k), i = g.index(here.x, here.z); if (g.open[i] > 95) continue; let wide = 0; for (const m of [4, 7, 10, 13]) { const q = this.spotOn(k + m); if (g.open[g.index(q.x, q.z)] > 150) wide++; } if (wide > 2) { s = k; pause = r.range(0.7, 1.5) * CARE[t]; end = false; break; } } this.set({ p: this.spotOn(s), s, c: null, at: 0, pause, low: false, march: true, end: end && s >= len }, now); return; }
+    const eyes = this.eyes(), close = !!this.c && this.c.age < 8 && flat(this.c.last, b.pos) < 70, far = quick ? 30 : close ? 20 : 26, want = (quick ? 15 : close ? 9 : 13) + (t === 'brave' ? 3 : t === 'careful' ? -2 : 0), at: { q: V3; s: number; i: number }[] = []; for (let s = s0 + 4; s <= Math.min(len, s0 + far); s += 2) { const q = this.spotOn(s); at.push({ q, s, i: g.index(q.x, q.z) }); } const seen = (i: number) => { let k = 0; for (const v of eyes) k = Math.max(k, g.seen(v, i)); return k; };
+    let best: Rush | null = null, bs = 1e9; const near: { v: number; r: Rush; good: boolean }[] = [], mates = w.bots.filter((f) => f !== b && f.team === b.team && !f.down && !f.out && !f.ride && flat(f.pos, b.pos) < 45), crowd = (p: V3) => { let k = 0; for (const f of mates) { const q = (f.brain as Soldier).rush?.p ?? f.pos, d = Math.min(flat(q, p), flat(f.pos, p)); if (d < 2.6) k += 4; else if (d < 5) k += 1; } return k; }, grave = (p: V3) => Math.min(3, lore.grim(b.team, p) * 0.4);
+    if (at.length) { const mid = this.spotOn(Math.min(len, s0 + far / 2)); for (const c of w.cover.near(mid, far / 2 + 2)) { if (c.gone || (c.taken && c.taken !== b.id)) continue; let bd = 1e9, k = -1; for (let j = 0; j < at.length; j++) { const d = (at[j].q.x - c.pos.x) ** 2 + (at[j].q.z - c.pos.z) ** 2; if (d < bd) { bd = d; k = j; } } if (k < 0 || bd > 14 || Math.abs(at[k].q.y - c.pos.y) > 1.5) continue; const i = g.index(c.pos.x, c.pos.z), good = c.low & dirBit(foe.x - c.pos.x, foe.z - c.pos.z), v = Math.abs(at[k].s - s0 - want) * 0.09 + Math.sqrt(bd) * 0.22 + (good ? 0 : 0.7 + seen(i) * 0.8) + (g.bare[i] / 255) * 1.2 + crowd(c.pos) + grave(c.pos) + r.range(0, 0.5); near.push({ v, good: !!good, r: { p: c.pos, s: at[k].s, c, at: 0, pause: 0, low: false, march: false, end: false } }); }
+      near.sort((p, q) => p.v - q.v); const known = !!this.c && this.c.age < 9; for (let j = 0; j < Math.min(4, near.length); j++) { const n = near[j]; if (known && n.good && w.ph.clear({ x: foe.x, y: foe.y + 1.5, z: foe.z }, { x: n.r.p.x, y: n.r.p.y + 0.6, z: n.r.p.z }, SOLID & ~Layer.Vehicle)) n.v += 1.3; if (n.v < bs) { bs = n.v; best = n.r; } }
+      for (const { q, s, i } of at) { const v = Math.abs(s - s0 - want) * 0.09 + 0.9 + seen(i) * 1.1 + (g.bare[i] / 255) * 2.4 + crowd(q) + grave(q); if (v < bs) { bs = v; best = { p: q, s, c: null, at: 0, pause: 0, low: false, march: false, end: false }; } } }
+    if (left < 30 && (left < 9 || Math.abs(left - want) * 0.09 + 0.4 < bs)) best = { p: this.to!, s: len, c: this.dest?.c ?? null, at: 0, pause: 0, low: false, march: false, end: true }; if (!best) best = { p: way[way.length - 1], s: len, c: null, at: 0, pause: 0, low: false, march: false, end: true };
+    if (bs > 3.4 && !best.end) { const s = Math.min(len, s0 + 40); best = { p: this.spotOn(s), s, c: null, at: 0, pause: 0, low: false, march: false, end: s >= len }; } // nothing to hide behind far and wide: across in one go
+    { const L = best.s - s0, k = best.end ? 'end' : best.c ? 'cover' : bs > 3.4 ? 'nothing' : 'hollow'; lore.count(`rush ${quick ? 'quick' : 'slow'} ${k}`); lore.count(`rush m ${quick ? 'quick' : 'slow'} ${k}`, L); }
+    let open = 0, n = 0, crouch = 0; for (const q of at) { if (q.s > best.s) break; n++; open += g.open[q.i]; if (seen(q.i) === 1) crouch++; } best.low = !quick && n > 0 && best.s - s0 < 13 && crouch > n * 0.5 && eyes.length > 0; const wide = n ? open / n / 255 : 0; best.pause = (quick ? r.range(0.3, 1.1) : r.range(1, 2.8)) * CARE[t] * (b.cls === 'mg' ? 1.4 : 1) * (wide > 0.5 && best.c ? 1.2 : 1); this.set(best, now);
   }
   private set(r: Rush, now: number) {
     const { b, w } = this, a = b.a, p = b.pos, { way, run } = this; if (b.cover !== r.c) { this.leave(); if (r.c && !r.c.gone && (!r.c.taken || r.c.taken === b.id)) { b.cover = r.c; r.c.taken = b.id; } else r.c = null; } this.rush = r; this.goal = { ...r.p }; const l: V3[] = [{ ...p }]; for (let i = 1; i < way.length; i++) if (run[i] > this.s + 0.6 && run[i] < r.s - 0.6) l.push(way[i]); l.push({ ...r.p });
@@ -80,8 +88,8 @@ export class Soldier extends Mind {
   }
   /** How he moves on the way: he runs over open ground, goes low where that hides him, and keeps his eyes open elsewhere. */
   private gait(now: number, r: Rush, hot: boolean, quick: boolean) {
-    const { b, w, lore } = this, a = b.a, g = lore.ground, i = g.index(b.pos.x, b.pos.z), open = g.open[i], c = this.c, foe = !!c && c.age < 6 && flat(c.last, b.pos) < 90; this.doing = r.low ? 'sneaks along' : hot ? 'runs for cover' : 'marches'; a.pace = 1; if (r.low) { a.stance = 'crouch'; a.sprint = false; a.lookAt(c ? c.last : this.call); return; }
-    a.stance = 'stand'; const st = a.body.stamina, go = hot ? foe || quick || open > 90 || b.scare > 0.15 : open > 60 || !!w.assault?.now; a.sprint = go && st > (a.sprint ? 0.03 : hot ? 0.15 : 0.4); if (a.sprint) { a.lookAt(null); return; } a.pace = hot && !go ? 0.85 : 1;
+    const { b, w, lore } = this, a = b.a, g = lore.ground, i = g.index(b.pos.x, b.pos.z), open = g.open[i], c = this.c, foe = !!c && c.age < 6 && flat(c.last, b.pos) < 90; this.doing = r.low ? 'sneaks along' : hot ? 'moves on' : 'marches'; a.pace = 1; if (r.low) { a.stance = 'crouch'; a.sprint = false; a.lookAt(c ? c.last : this.call); return; }
+    a.stance = 'stand'; const st = a.body.stamina, go = hot ? foe || quick || open > 90 || b.scare > 0.15 : open > 60 || !!w.assault?.now; a.sprint = go && st > (a.sprint ? 0.03 : hot ? 0.15 : 0.4); if (a.sprint) { if (hot) this.doing = 'runs for cover'; a.lookAt(null); return; } a.pace = hot && !go ? 0.85 : 1;
     if (!hot) for (const f of w.bots) if (f !== b && f.team === b.team && !f.down && !f.ride && !f.a.arrived) { const x = f.pos.x - b.pos.x, z = f.pos.z - b.pos.z, d = Math.hypot(x, z); if (d < 4 && (x * -Math.sin(a.yaw) - z * Math.cos(a.yaw)) > d * 0.6) { a.pace = 0.72; break; } } // not on each other's heels
     if (now > this.glance) { this.glance = now + w.rng.range(1.2, 2.8); this.eyeing = w.rng.chance(0.55) ? null : this.side(w.rng.chance(0.5) ? 1 : -1, 0.9); } a.lookAt(this.call ?? (foe ? c!.last : this.eyeing));
   }
@@ -129,11 +137,16 @@ export class Soldier extends Mind {
     if (c && !b.a.arrived && d > 12 && !this.press) { b.a.stance = 'stand'; b.a.pace = 1; b.a.sprint = b.a.left > 1.5 && b.a.body.stamina > 0.02; b.a.lookAt(b.a.sprint ? null : this.point(c)); this.doing = 'runs for cover'; return true; } // first there, then shoot
     const on = super.battle(now, d, near); if (on && this.mode === 'fight') this.doing = this.press ? 'keeps their heads down' : near ? 'shoots' : 'waits for him to show up'; return on;
   }
+  private sunk = 0; private low2: Stance = 'crouch';
+  /** Also when he only keeps their heads down he shows as little of himself as he can. */
+  protected override hold(now: number, d: number, near: boolean) { const on = super.hold(now, d, near), k = this.press, { b, w } = this; if (!on || !k || this.lodged || !b.a.arrived) return on; if (now > this.sunk) { this.sunk = now + 1.5; this.low2 = 'stand'; for (const s of ['prone', 'crouch'] as const) { const e = { x: b.pos.x, y: b.pos.y + STANCE[s].eye, z: b.pos.z }, l = Math.max(1, dist(e, k.at)), m = Math.min(1, 7 / l); if (w.ph.view(e, { x: e.x + (k.at.x - e.x) * m, y: e.y + (k.at.y + 1 - e.y) * m, z: e.z + (k.at.z - e.z) * m })) { this.low2 = s; break; } } } b.a.stance = this.low2; return on; }
   /** Another place to shoot from, a few steps away. */
   private elsewhere(foe: V3, d: number): CoverSpot | null { const { b, w } = this, bit = (c: CoverSpot) => c.low & dirBit(foe.x - c.pos.x, foe.z - c.pos.z), l = w.cover.near(b.pos, 13).filter((c) => !c.taken && !c.gone && flat(c.pos, b.pos) > 3.5 && Math.abs(c.pos.y - b.pos.y) < 1.4 && bit(c) && flat(c.pos, foe) > Math.min(d - 6, 14) && !w.near(b.team, c.pos, 3, b)); return l.length ? l.reduce((p, q) => (flat(p.pos, b.pos) < flat(q.pos, b.pos) ? p : q)) : null; }
+  /** Nobody hits anything while he runs, so he only tries when it is a matter of life and death. */
+  override act(dt: number) { const { b } = this, c = this.c; if (c && !b.a.arrived && b.a.body.speed > 2.4 && dist(c.last, b.pos) > 14) this.ready = Math.max(this.ready, this.w.time + 0.15); super.act(dt); }
   // ---- the hours of the day
   override think() {
-    const { b, w } = this, a = b.a, p = b.pos, now = w.time, r = w.rng; if (this.lore.learning) { super.think(); return; } if (this.wind) return; a.turnRate = now < this.dazed ? 1.6 : 5; if (this.stay && now > this.stay.until) this.stay = null;
+    const { b, w } = this, a = b.a, p = b.pos, now = w.time, r = w.rng; if (this.lore.learning) { super.think(); return; } if (this.wind) return; a.turnRate = now < this.dazed ? 1.6 : 5; if (this.stay && now > this.stay.until) this.stay = null; if (this.rested && now > this.rested.until) this.rested = null;
     if (this.cry && now > this.cry.t) { const k = this.cry; this.cry = null; this.cried = now; if (k.id < 0 || w.sense.units.get(k.id)?.alive) w.pals.shout(b, k.id, k.at); }
     const run = this.peril(p); if (run) { this.leave(); this.hunt = this.round = null; this.rush = null; this.mode = 'flee'; this.until = now + 1.7; a.stance = 'stand'; a.pace = 1; a.lookAt(null); super.go(run, true); this.doing = 'jumps out of the way'; return; } if (this.mode === 'flee') { if (now < this.until && !a.arrived) return; this.mode = 'go'; this.goal = null; }
     if (this.mode === 'board') { this.off(); if (this.aboard(p)) { this.doing = 'runs to a vehicle'; return; } this.mode = 'go'; this.goal = null; }
