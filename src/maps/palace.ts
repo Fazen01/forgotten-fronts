@@ -5,8 +5,9 @@ import { Land, Things, noise } from './Land';
 import { beside, curve, seg, type P2 } from './shapes';
 import { BASIN, BREACH, GARDEN, GLASS, HEAP, HIGH, ISLAND, LOW, MAZE, PLATEAU, POND, ROUND, RUIN, SIZE, STABLES } from './palaceplan';
 import { garden, glass, house, park, yard } from './palacesites';
+import { CRATERS, dress } from './palacedress';
 /** The palace in Courland, October 1944. In the middle a yellow palace on its terrace; east of it a French garden of straight lines with a maze and a glasshouse, west of it an English park with a pond and a ruin. The plan behind it is in plans/palace. */
-import { MOUTH, along, bodyRim, covered, grotto, sculpture } from './palaceclay';
+import { MOUTH, covered, sculpture } from './palaceclay';
 import { mound, pond, wild } from './palaceland';
 export * from './palaceplan';
 export { pond };
@@ -49,8 +50,8 @@ export function palace(): Palace {
   for (const k of Object.keys(TRACKS) as (keyof typeof TRACKS)[]) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: k === 'limes' ? 2.8 : 1.8, soft: 3.2, grade: k === 'climb' ? 0.42 : 0.14, clear: 1.6 });
   land.each((x, z, i) => { const G = box(GARDEN, x, z); if (z > PLATEAU.z1 + 0.6 && G < 9) land.h[i] = lerp(land.h[i], LOW, smoothstep(9, 0, G)); if (z > PLATEAU.z1 && z < GARDEN.z0 + 1 && Math.abs(x) < 48) land.h[i] = LOW; if (Math.abs(x - BREACH.x) < 2.6 && z >= BREACH.z && z < -20) land.h[i] = Math.max(land.h[i], HIGH - (HIGH - LOW) * clamp01((z - BREACH.z) / 5)); if (z >= HEAP.z && z < HEAP.z + 11) land.h[i] += 5.75 * clamp01(1 - (z - HEAP.z) / 9.5) * clamp01((4.6 - Math.abs(x - HEAP.x)) / 2.6); const r = Math.hypot(x - ROUND.x, z - ROUND.z); if (r < ROUND.r) { land.h[i] = LOW - 0.95 * smoothstep(ROUND.r + 0.2, ROUND.r - 0.8, r); tide[i] = BASIN; } });
   for (const p of Object.values(HAHA)) land.gully(p, 1.45, 1.2, 2.4); land.each((x, z, i) => { if (tide[i] === POND && onWay(x, z) < 1.8 && land.h[i] > POND + 0.1) tide[i] = DRY; });
-  /* the ground gives way to the rock with the grotto in it, and is dug down to its mouth */ { const { lo, hi } = sculpture; land.each((x, z, i) => { if (x < lo[0] || x > hi[0] || z < lo[2] - 8 || z > hi[2]) return; if (covered(x, z)) { land.h[i] = Math.min(land.h[i], 2.3); land.open[i] = 1; return; } const u = x - RUIN.x, v = RUIN.z - z; if (v > MOUTH.v - 1 && v < MOUTH.v + 9 && Math.abs(u) < 6) land.h[i] = Math.min(land.h[i], MOUTH.y - 0.12 + Math.max(0, Math.abs(u) - 1.9) * 0.9 + 0.06 * Math.max(0, v - MOUTH.v - 2)); }); void along; void bodyRim; void grotto; }
-  paint(land); made = { land, things }; house(made); garden(made); park(made); yard(made); glass(made); void seg; return made;
+  /* the ground gives way to the rock with the grotto in it, and is dug down to its mouth */ { const { lo, hi } = sculpture; land.each((x, z, i) => { if (x < lo[0] || x > hi[0] || z < lo[2] - 8 || z > hi[2]) return; if (covered(x, z)) { land.h[i] = Math.min(land.h[i], 2.3); land.open[i] = 1; return; } const u = x - RUIN.x, v = RUIN.z - z; if (v > MOUTH.v - 1 && v < MOUTH.v + 9 && Math.abs(u) < 6) land.h[i] = Math.min(land.h[i], MOUTH.y - 0.12 + Math.max(0, Math.abs(u) - 1.9) * 0.9 + 0.06 * Math.max(0, v - MOUTH.v - 2)); }); }
+  paint(land); for (const [x, z, r, deep] of CRATERS) land.crater(x, z, r, deep); made = { land, things }; house(made); garden(made); park(made); yard(made); glass(made); dress(made); void seg; return made;
 }
 /** Raked gravel: no grass creeps into it, as it would between the tracks of carts. */
 export const raked = () => { const { land } = palace(); return { n: land.n, data: Uint8Array.from(land.surf, (s, i) => { if (s !== S_.road) return 0; const x = (i % land.n) - SIZE / 2, z = Math.floor(i / land.n) - SIZE / 2; return box(PLATEAU, x, z) < 1 || box(GARDEN, x, z) < 1 || box(STABLES, x, z) < 1 || box(GLASS, x, z) < 1 || box(MAZE, x, z) < 1 ? 255 : 150; }) }; };

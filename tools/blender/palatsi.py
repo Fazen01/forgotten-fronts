@@ -155,7 +155,7 @@ def side(name, sg):
     for i, y in enumerate((-8.05, 8.05, 0) if not west else (8.05, 0)): x = y + 8.5 if end == 'e' else 8.5 - y; w = .8 if y else .7; pilaster(s, f'pxe{i}a', B, x, F, U, TH / 2, w, cap_=False); pilaster(s, f'pxe{i}b', B, x, U, Z - .7, TH / 2, w, base_=False)
     if west: pilaster(s, 'pxeca', B, 8.5 + 8.05, F, U, TH / 2, .8, cap_=False)
     # roof
-    ri = lambda *k: tuple(f'rs{i if sg > 0 else 5 - i}{q}' for i, q in k); skip = () if not west else (*ri((3, 'a'), (4, 'a'), (5, 'a'), (3, 'b'), (4, 'b'), (5, 'b')), 'rob0', 'ro3a', 'ro4a', 'ro2a')
+    ri = lambda *k: tuple(f'rs{i if sg > 0 else 5 - i}{q}' for i, q in k); skip = () if not west else (*ri((3, 'a'), (4, 'a'), (5, 'a'), (3, 'b'), (4, 'b'), (5, 'b')), 'rob0', 'ro0a', 'ro1a', 'ro2a')
     zr = mansard(s, W, D, Z, skip=skip, ends=end, dormers=[(d, (u if d == 's' else -u)) for d in 'sn' for u in ((-6.6, 0, 6.6) if not (west and d == 's') else (3.3, 8.2)) if not (west and d == 's' and u < 1)] + ([(end, 0)] if not west else [])); chimney_(s, 'ch0', X(-4.4), 1.6, Z + 2.6, zr + 1.3); chimney_(s, 'ch1', X(3.6), 1.9, Z + 2.6, zr + 1.1)
     if west: ruined(s, X, y0, Z, zr, PY)
     plinth(s, sh, [('s', X(u), 1.6) for u in (-5, 5) if not (west and u > 0)] + [('n', X(5), 1.3), (end, -5.5, 1.5)]); (furnish_west if west else furnish_east)(s, X, sg, y0, y1, PY, xo); rubbles(s, [(X(u), y, 9, 7) for u in (-5, 5) for y in (-4, 4)], F, (YEL, 'planks', WH)); return s
@@ -163,8 +163,8 @@ def ruined(s, X, y0, Z, zr, PY):
     """Broken ends of rafters and boards round the hole that the shell left in the roof."""
     q = random.Random(5); b = MB(); B = []
     for i in range(5): u = .5 + i * 2.2 + q.uniform(-.2, .2); r = q.uniform(.25, .8); y = -.1; strut(b, (X(u), y + .3, zr - .3), (X(u) + q.uniform(-.1, .1), y - 7.0 * r, zr - .3 - 2.4 * r), .14, .16, 'wood')
-    for i in range(12): u = q.uniform(.4, 9); L = q.uniform(.5, 1.7); y = q.uniform(-.8, .2); strut(b, (X(u), y, zr - .22), (X(u) + q.uniform(-.3, .3), y - L, zr - .22 - L * .36), .16, .03, 'planks')
-    for i in range(8): y = -q.uniform(1.0, 7.6); L = q.uniform(.5, 1.6); strut(b, (X(-.1), y, Z + 2.5 + (y + 8) * .33), (X(L), y + q.uniform(-.2, .2), Z + 2.4 + (y + 8) * .33 - q.uniform(0, .3)), .16, .04, 'planks')
+    for i in range(12): u = q.uniform(.4, 9); L = q.uniform(.5, 1.7); y = .12; strut(b, (X(u), y, zr - .22), (X(u) + q.uniform(-.3, .3), y - L, zr - .22 - L * .36), .16, .03, 'planks')
+    for i in range(8): y = -q.uniform(.6, 6.7); L = q.uniform(.5, 1.6); strut(b, (X(-.25), y, Z + 2.62 + (y + 7) * .343), (X(L), y + q.uniform(-.2, .2), Z + 2.56 + (y + 7) * .343 - q.uniform(0, .2)), .16, .04, 'planks')
     s.put(b, 'rafters', 'roof', 'wood', [box(X(4), -1.0, zr - .4, 4, 1.0, .3)], ghost=True, hp=200); b = MB(); u0 = 6.4; strut(b, (X(3.0), -6.8, U + .12), (X(8.6), -.4, U + 2.5), .22, .26, 'wood'); strut(b, (X(7.6), -7.0, U + .1), (X(3.4), -1.4, U + .5), .2, .22, 'wood'); [strut(b, (X(q.uniform(1.2, 8.4)), q.uniform(-6.8, -.8), U + .05), (X(q.uniform(1.2, 8.4)), q.uniform(-6.8, -.8), U + q.uniform(.08, .4)), .18, .035, 'planks') for _ in range(9)]; s.put(b, 'fallen', 'beam', 'wood', [mbox(along((X(3.0), -6.8, U + .12), (X(8.6), -.4, U + 2.5)), (4.3, 0, 0), (4.3, .11, .13))], hp=200)
 def furnish_east(s, X, sg, y0, y1, PY, xo):
     # blue hall

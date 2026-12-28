@@ -59,7 +59,7 @@ const walls = (x: number, y: number, z: number, u: number, v: number) => {
 };
 const shape = (x: number, y: number, z: number) => { const u = x - RUIN.x, v = RUIN.z - z; return min(rock(x, y, z, u, v), walls(x, y, z, u, v)); };
 export const sculpture: Clay = {
-  key: 'ruin', dark: [0.42, 0.52], lo: [RUIN.x - 16, 1.2, RUIN.z - 22], hi: [RUIN.x + 12, 24, RUIN.z + 10], step: 0.17, tris: 52000, f: shape, hollow: covered,
+  key: 'ruin', dark: [0.34, 0.66], lo: [RUIN.x - 16, 1.2, RUIN.z - 22], hi: [RUIN.x + 12, 24, RUIN.z + 10], step: 0.17, tris: 52000, f: shape, hollow: covered,
   mat: (x, y, z, _nx, ny) => { const u = x - RUIN.x, v = RUIN.z - z, h = y - TOP, [s, o, sy, L] = along(u, v); if (s > 1.2 && s < L - 0.4 && o < HALF + 0.35 && y < sy + 3 && y > sy - 0.5 && ny > 0.5) return 'grottostep'; if (rock(x, y, z, u, v) < walls(x, y, z, u, v)) { const g = land(x, z); if (y > g - 0.35 && ny > 0.55) return 'ruinmoss'; return ny > 0.6 && y < MOUTH.y + 0.4 ? 'grottofloor' : 'grottorock'; } if (ny > 0.6 && h > 0.6) { const a = hypot(u - TOWER.u, v - TOWER.v); return a < TOWER.in + 0.3 || (h > WALK.up - 0.4 && h < WALK.up + 0.3) ? 'grottostep' : 'ruinmoss'; } return 'ruinstone'; },
 };
 void smin;
