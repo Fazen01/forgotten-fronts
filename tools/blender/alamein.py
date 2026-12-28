@@ -276,6 +276,13 @@ def korsu_al():
     for M, w in ((T(0, D / 2, rz=180), W), (T(-W / 2, 0, rz=270), D), (T(W / 2, 0, rz=90), D)): grid(b, -w / 2 - 1.5, w / 2 + 1.5, -1.6, .03, lambda x, y: .16 - .20 * min(1, max(0, -y, abs(x) - w / 2) / 1.5) ** 1.4 + .03 * nz(x * 2.3, y * 2.3 + w) * (y > -1.4), 'dugearth', 14, 5, M=M); B.append(mbox(M, (0, -.75, -.03), (w / 2 + .6, .75, .08)))
     s.put(b, 'ap', 'fixed', 'rock', B)
     b = MB(); quad(b, [(-W / 2 + .2, -D / 2 + .2, L + .015), (W / 2 - .2, -D / 2 + .2, L + .015), (W / 2 - .2, D / 2 - .2, L + .015), (-W / 2 + .2, D / 2 - .2, L + .015)], 'planks', cell=.8); s.put(b, 'fl', 'fixed', 'wood', [box(0, 0, L - .08, W / 2 - .15, D / 2 - .1, .09)]); b = MB(); b.box((0, D / 2 - .5, L + .28), (3.4, .5, .5), 'oldcut', ch=.01); [b.box((x, D / 2 - .5, L + .58), (.42, .26, .14), 'dgbox', ch=.006) for x in (-1.2, .9)]; s.put(b, 'st', 'panel', 'wood', [box(0, D / 2 - .5, L + .27, 1.7, .25, .26)], hp=120); lyhty(s, 1.3, -.6, .25, H - .02); return s
+def outward(b, first):
+    """Turns the faces added since `first` (a closed shape) so that they look away from its inside."""
+    F = b.f[first:]; ids = {i for q in F for i in q}; c = np.mean([b.v[i] for i in ids], 0); vol = 0
+    for q in F:
+        p = [np.array(b.v[i]) - c for i in q]; vol += sum(np.dot(p[0], np.cross(p[i], p[i + 1])) for i in range(1, len(p) - 1))
+    if vol < 0:
+        for i in range(first, len(b.f)): b.f[i] = b.f[i][::-1]; b.uv[i] = b.uv[i][::-1]
 def havittaja():
     """Fighter with the blue-white-red rings that came down on its belly: propeller bent back, one wing torn off and lying beside it, the hood pushed open."""
     s = Set('havittaja', ground=False); from war44 import ring; c, u_ = 'planesand', 'planeblue2'; M = T(0, 0, .42, 2.0, 4, 0); m = 14
@@ -285,11 +292,12 @@ def havittaja():
     quadc = lambda P, mat: (b.add(P, [(0, 1, 2, 3)], [[(p[0], p[1]) for p in P]], mat, True, M)); s.put(b, 'body', 'fixed', 'steel', [mbox(M, (0, y, z), (w * .85, l, h * .85)) for y, w, h, z, l in ((3.3, .42, .50, .34, 1.0), (1.2, .46, .64, .36, 1.2), (-1.2, .40, .60, .44, 1.2), (-3.4, .22, .36, .54, 1.2))])
     b = MB(); hood = [[(math.cos(a) * w, y, .98 + math.sin(a) * h) for a in np.linspace(0, math.pi, 8)] for y, w, h in ((1.25, .30, .02), (.75, .33, .30), (.1, .33, .36), (-.3, .32, .36))]; b.loft(hood[:3], 'dark', False, False, M=M); [b.tube([(p[0] * 1.01, p[1], p[2] + .004) for p in r], .014, c, 5, M=M) for r in hood[1:3]]; b.loft([[(math.cos(a) * w, y, .98 + math.sin(a) * h) for a in np.linspace(0, math.pi, 8)] for y, w, h in ((-.35, .33, .37), (-1.6, .22, .16), (-3.0, .06, .02))], c, False, True, M=M); s.put(b, 'hood', 'panel', 'steel', [mbox(M, (0, -.2, 1.15), (.28, 1.1, .16))], hp=90)
     def wing(b, sg, x0, x1, K, torn=False):
-        P = []; n = 7
+        P = []; n = 7; first = len(b.f)
         for i in range(n + 1): f = i / n; x = x0 + (x1 - x0) * f; t = (x - .4) / 5.4; c0, c1 = 2.15 - .55 * t - (.7 * max(0, t - .82) / .18 if t > .82 else 0), -.25 + .35 * t + (.6 * max(0, t - .82) / .18 if t > .82 else 0); j = .16 * math.sin(i * 9.1) if torn and i == 0 else 0; th = .17 * (1 - .72 * t); z = -.06 + .30 * t; L = c0 - c1; prof = [(0, 0), (.06, .55), (.25, 1), (.55, .75), (1, .04), (.55, -.45), (.25, -.55), (.06, -.38)]; P.append([(sg * (x + j), c0 - L * u, z + th * w) for u, w in prof])
         for a, e in zip(P, P[1:]):
             for k in range(8): k2 = (k + 1) % 8; q = [a[k], e[k], e[k2], a[k2]]; q = q if sg > 0 else q[::-1]; b.add(q, [(0, 1, 2, 3)], [[(p[0], p[1]) for p in q]], c if k < 4 else u_, True, K)
         for r, fl in ((P[0], 1), (P[-1], -1)): b.add(r, [tuple(range(8))[::fl * sg]], [[(p[1], p[2]) for p in r[::fl * sg]]], 'dark' if torn and fl == 1 else c, False, K)
+        outward(b, first)
         cx, cy = sg * 3.9, .95
         for r_, r0, col, o in ((.62, .40, 'ringblue', .012), (.42, .20, 'whiteb', .014), (.22, 0, 'redpaint', .016)): t = (3.9 - .4) / 5.4; z = -.06 + .30 * t + .17 * (1 - .72 * t) * .98 + o; b.lathe([(r_, 0), (max(r0, .001), 0)], col, 20, K @ T(cx, cy, z, ry=-sg * 3.2))
     b = MB(); wing(b, 1, .4, 5.8, M); s.put(b, 'wr', 'fixed', 'steel', [mbox(M @ T(x, .95, -.02 + .055 * x, ry=-3.2), (0, 0, 0), (1.35, .95, .11)) for x in (1.75, 4.4)]); b = MB(); wing(b, -1, .4, 1.5, M); s.put(b, 'wl', 'fixed', 'steel', [mbox(M, (-1.0, .95, .02), (.6, 1.1, .15))]); K2 = T(-5.4, -2.4, .16, 3, -4, 62) @ T(3.4, -.9, 0); b = MB(); wing(b, -1, 1.7, 5.8, K2, True); s.put(b, 'wt', 'fixed', 'steel', [mbox(K2, (-3.6, .95, .16), (2.0, .9, .13))])
@@ -303,4 +311,31 @@ def havittaja():
     [b.tube([(sx * .46, 2.9 + .22 * k, .62), (sx * .56, 2.8 + .22 * k, .60)], .045, 'soot', 7, M=M) for sx in (-1, 1) for k in range(6)]; s.put(b, 'prop', 'panel', 'steel', [mbox(M, (0, 4.6, .36), (.3, .3, .3))], hp=300)
     # sand thrown up on both sides of the nose
     b = MB(); [pillow(b, sx * 1.0 - .75, sx * 1.0 + .75, 1.6, 5.4, -.12, .42, seed=int(sx + 3), mat='desandy', n=7) for sx in (-1, 1)]; pillow(b, -1.0, 1.0, 4.4, 6.0, -.12, .5, seed=9, mat='desandy', n=7); s.put(b, 'sand', 'fixed', 'rock', [box(0, 5.2, .1, .9, .6, .2)]); return s
-if __name__ == '__main__': main('alamein', [pysakki_al, vesitorni_al, vaja_al, kyltti_al, valetankki_a, valetankki_b, valekuorma, valevarasto, verkko_al, miinalanka_a, miinalanka_b, nauha, lyhtypaalu, miinakyltti_uk, miinakyltti_de, viitta_al, lohkot_a, lohkot_b, lohkot_c, nosturi_al, kapearaide, kippivaunu, louhosmaja, kanisterit, tynnyrit_al, teltta_de, varasto_de, sangar_al, korsu_al, havittaja])
+# ------------------------------------------------------------------ trenches of the desert: tin and pale boards, sand bags along the edge
+def kaide(name, L=2.0, tin=True, seed=0):
+    """Wall of a trench in dry ground: corrugated iron or old boards behind iron pickets, a row of sand bags let into the edge. Same size as the wooden ones of the other maps (src/maps/Trench.ts)."""
+    s = Set(name, ground=False); b = MB(); q = random.Random(seed)
+    if tin:
+        for z0, z1, dy, m in ((-1.76, -.86, .02, 'aaltor' if seed % 2 else 'aalto'), (-.93, -.03, .0, 'aalto' if seed % 2 else 'aaltor')):
+            t = q.uniform(-.012, .012); x0, x1 = -L / 2 - .01, L / 2 + .01; p = [(x0, .06 + dy, z0 - t), (x1, .06 + dy, z0 + t), (x1, .06 + dy, z1 + t), (x0, .06 + dy, z1 - t)]; o = q.uniform(0, 1); b.add(p, [(0, 1, 2, 3)], [[(a[0] + o, a[2] - z1) for a in p]], m)
+            b.add([(x0, .06 + dy, z1 - t), (x1, .06 + dy, z1 + t), (x1, .068 + dy, z1 + t), (x0, .068 + dy, z1 - t)], [(0, 1, 2, 3)], [[(x0, 0), (x1, 0), (x1, .01), (x0, .01)]], m)
+    else: [b.box((q.uniform(-.01, .01), .075 + .012 * (k % 2), -1.62 + k * .186), (L + .03, .032, .176), 'kansi', (q.uniform(-1.5, 1.5), q.uniform(-.7, .7), 0)) for k in range(9)]
+    for x in ((-L * .34, L * .34) if L > 1.5 else (0,)): b.box((x, .0, -.86), (.055, .05, 1.9), 'rust', (q.uniform(-1, 1), q.uniform(-1.5, 1.5), 0), ch=.004); b.box((x, .035, -.86), (.02, .05, 1.9), 'rust', ch=.003)
+    n = round(L / .5); [bag(b, -L / 2 + (k + .5) * L / n, .235, -.045 + q.uniform(-.01, .012), 0, q, L=L / n + .05, W=.30, H=.19, mat='sakkis') for k in range(n)]
+    s.put(b, 'w', 'fixed', 'rock', [box(0, .07, -.86, L / 2, .06, .82), box(0, .235, -.05, L / 2, .13, .08)]); return s
+def kaide_a(): return kaide('kaide_a', 2.0, True, 1)
+def kaide_b(): return kaide('kaide_b', 2.0, False, 2)
+def kaide_as(): return kaide('kaide_as', 1.0, True, 4)
+def kaide_bs(): return kaide('kaide_bs', 1.0, False, 5)
+def kaidepylvas():
+    s = Set('kaidepylvas', ground=False); b = MB(); q = random.Random(9); b.box((0, 0, -.86), (.13, .13, 1.96), 'kansi', (q.uniform(-1, 1), q.uniform(-1, 1), 12), ch=.012); s.put(b, 'p', 'fixed', 'wood', [box(0, 0, -.86, .065, .065, .96)]); return s
+def valkosalko():
+    """Flag pole between white stones."""
+    s = Set('valkosalko'); b = MB(); b.lathe([(.075, -.4), (.07, 1), (.04, 8.4), (0, 8.42)], 'white', 10); b.lathe([(0, 8.4), (.07, 8.45), (.09, 8.52), (.07, 8.6), (0, 8.64)], 'brass', 12); b.tube([(.075, 0, .9), (.06, 0, 8.3)], .006, 'olki', 4)
+    [rock(b, (math.cos(a) * .40, math.sin(a) * .40, .05), .27, int(a * 7), (1.1, .95, .7), 'whiterock', 8, 5) for a in np.linspace(0, 6.2832, 8)[:-1]]; [rock(b, (math.cos(a) * .17, math.sin(a) * .17, .22), .20, int(a * 9) + 3, (1, 1, .8), 'whiterock', 7, 5) for a in (.4, 2.5, 4.6)]
+    s.put(b, 'p', 'fixed', 'wood', [box(0, 0, 4, .06, .06, 4.4), box(0, 0, .1, .5, .5, .18)]); s.mark('flag', 0, 0, 8.2); return s
+def kivikasa():
+    """Heap of white stones as high as a man with an empty tin on a stick: that is how the way is marked where there is nothing else."""
+    s = Set('kivikasa'); b = MB(); q = random.Random(41); [rock(b, (math.cos(a) * r_, math.sin(a) * r_, z), k * q.uniform(.85, 1.15), int(a * 13 + z * 50), (1.15, .95, .75), 'whiterock', 8, 5) for r_, z, k, m in ((.62, .08, .34, 8), (.44, .36, .30, 6), (.26, .64, .26, 4), (.06, .92, .26, 2)) for a in np.linspace(0, 6.283, m + 1)[:-1] + z * 3]
+    b.tube([(0, .02, .7), (.05, 0, 1.95)], .02, 'kansi', 6); b.lathe([(0, 0), (.055, 0), (.055, .13), (.05, .13), (.05, .01)], 'rust', 10, T(.05, 0, 1.9, 12, 8)); s.put(b, 'k', 'fixed', 'rock', [box(0, 0, .3, .66, .66, .42), box(0, 0, .85, .34, .34, .3)]); return s
+if __name__ == '__main__': main('alamein', [pysakki_al, vesitorni_al, vaja_al, kyltti_al, valetankki_a, valetankki_b, valekuorma, valevarasto, verkko_al, miinalanka_a, miinalanka_b, nauha, lyhtypaalu, miinakyltti_uk, miinakyltti_de, viitta_al, lohkot_a, lohkot_b, lohkot_c, nosturi_al, kapearaide, kippivaunu, louhosmaja, kanisterit, tynnyrit_al, teltta_de, varasto_de, sangar_al, korsu_al, havittaja, kaide_a, kaide_b, kaide_as, kaide_bs, kaidepylvas, valkosalko, kivikasa])

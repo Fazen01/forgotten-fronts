@@ -1,4 +1,5 @@
 import { clearGlass } from './Glass';
+import { slopesOf } from './slopes';
 import * as THREE from 'three';
 import type { Assets } from '../assets/Assets';
 /** One kind of surface: a texture with its own colour, size and shine. tint only colours painted parts; bare wood under worn paint stays grey. */
@@ -64,7 +65,7 @@ export const surfaceId = (n: string) => { const i = ids.get(n); if (i === undefi
  *  Never use 'flat' varyings here: Windows browsers draw through DirectX, which then takes a detour for every triangle (three times slower). */
 export class Surfaces {
   readonly mat: THREE.MeshStandardMaterial; readonly glass: THREE.MeshStandardMaterial; /** The pictures of all surfaces in one stack, for other materials: their names in order, colours, relief. */ readonly layers: string[]; readonly color: THREE.Texture; readonly relief: THREE.Texture; readonly noise: THREE.Texture;
-  static async create(gl: THREE.WebGLRenderer, a: Assets, size = 1024, green = false, city = false, sea = false, more: string[] = []) { const T = [...texOf(green, city, sea), ...more], [al, nr] = await Promise.all([Surfaces.stack(gl, T, true, size, a), Surfaces.stack(gl, T.map((n) => n + '_n'), false, size, a)]); return new Surfaces(al, nr, a.texture('noise', false), green, city, sea, more); }
+  static async create(gl: THREE.WebGLRenderer, a: Assets, size = 1024, green = false, city = false, sea = false, more: string[] = []) { const T = [...texOf(green, city, sea), ...more], [al, nr] = await Promise.all([Surfaces.stack(gl, T, true, size, a), Surfaces.stack(gl, T.map(slopesOf), false, size, a)]); return new Surfaces(al, nr, a.texture('noise', false), green, city, sea, more); }
   /** Send pictures straight from the image decoder to the graphics card. */
   private static async stack(r: THREE.WebGLRenderer, names: string[], color: boolean, size: number, a: Assets) {
     const maps = await Promise.all(names.map(async (n) => { const q = await fetch(a.url(n)); if (!q.ok) throw new Error('missing texture ' + n); return createImageBitmap(await q.blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: size, resizeHeight: size, resizeQuality: 'high' }); }));

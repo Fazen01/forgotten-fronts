@@ -10,10 +10,10 @@ Q.TONE.update({
     'e_reg': (H(42, .13, .84), H(34, .15, .50), 1.05),      # limestone and grey flint
     'e_bed': (H(44, .09, .90), H(34, .14, .54), 1.1),       # broken white stone
     'e_rock': (H(46, .10, .92), H(36, .18, .64), 1.0),
-    'e_sand': (H(43, .29, .93), H(35, .33, .76), .9),       # pale yellow
+    'e_sand': (H(44, .15, .95), H(38, .21, .82), .9),       # the white dunes of this coast, a breath of yellow in them
     'e_track': (H(41, .17, .89), H(34, .22, .72), 1.0),
     'e_soil': (H(44, .27, .66), H(38, .30, .42), .9),       # where the thorn bushes stand: grey-green dust and dead leaves
-    'e_earth': (H(28, .37, .68), H(20, .43, .46), 1.0),     # fresh out of the trench: the only red on the map
+    'e_earth': (H(31, .29, .74), H(23, .36, .52), 1.0),     # fresh out of the trench: the only red on the map
     'e_clay': (H(44, .07, .93), H(38, .12, .74), 1.0),      # a white pan of lime
 })
 Q.KEEP.update(e_rock=.25, e_reg=.55, e_bed=.4, e_sand=.4, e_soil=.6)
@@ -21,7 +21,7 @@ def again(new, old):
     a = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'assets', 'textures', old + '.webp')).convert('RGB')).astype(np.float64) / 255; save(new, Q.tone(new, a)); print(new, 'from', old, flush=True)
 def reg():
     """The plain: angular bits of white limestone and dark flint lie close together on dust, now and then one as big as a hand."""
-    r = np.random.default_rng(4211); col, H_ = dust(4212); col, H_ = lay(col, H_, r, ((4200, 2.5, 6, .10), (1900, 6, 14, .22), (420, 13, 26, .38), (46, 26, 46, .56)), 4215); done('e_reg', col, H_, 6., .85)
+    r = np.random.default_rng(4211); col, H_ = dust(4212); col, H_ = lay(col, H_, r, ((9000, 1.6, 3.6, .10), (5200, 3.4, 7, .20), (900, 7, 13, .36), (90, 13, 22, .50), (9, 22, 34, .60)), 4215); done('e_reg', col, H_, 6., .85)
 def bed():
     """Broken stone below the ridges and round the quarry: lumps with sharp edges, white dust between them."""
     r = np.random.default_rng(4261); col, H_ = dust(4262); n1, n2 = norm01(fnoise(N, 1.5, 4263, lo=14)), norm01(fnoise(N, 1.0, 4264, lo=60)); W = [norm01(ndi.gaussian_filter(fnoise(256, 2.0, 4266 + q, lo=3), 2.5, mode='wrap')) - .5 for q in range(6)]

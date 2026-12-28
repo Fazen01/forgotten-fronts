@@ -36,7 +36,7 @@ export class Crew {
       const run = [0]; for (let i = this.i + 1; i < p.length && (i <= b || run[i - 1 - this.i] < run[b - this.i] + 14); i++) run.push(run[i - 1 - this.i] + Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)); const s0 = run[a - this.i], s1 = run[b - this.i], ramp = 11; let way: typeof this.path | null = null;
       for (const off of [2.6, 3.4, 4.2, 5, 6, 7.2, 8.6, 10.2, 12]) { for (const side of [off, -off]) {
         const l = run.map((s, j) => { const i = this.i + j, q = p[Math.min(p.length - 1, i + 1)], r = p[Math.max(0, i - 1)], d = Math.hypot(q.x - r.x, q.z - r.z) || 1, u = clamp(1 - (s < s0 ? s0 - s : s > s1 ? s - s1 : 0) / ramp, 0, 1), m = side * u * u * (3 - 2 * u); return { x: p[i].x - ((q.z - r.z) / d) * m, z: p[i].z + ((q.x - r.x) / d) * m, m: Math.abs(m) }; });
-        if (l.every((q) => q.m < 0.3 || (w.nav.clear[w.nav.index(q.x, q.z)] > 2 && !still.some((e) => hits(e, q.x, q.z))))) { way = l.map((q, j) => ({ x: q.x, z: q.z, off: q.m > 0.3 || p[this.i + j].off })); break; } } if (way) break; }
+        if (l.every((q) => q.m < 0.3 || (w.nav.wide(w.nav.index(q.x, q.z)) && !still.some((e) => hits(e, q.x, q.z))))) { way = l.map((q, j) => ({ x: q.x, z: q.z, off: q.m > 0.3 || p[this.i + j].off })); break; } } if (way) break; }
       if (way) p.splice(this.i, way.length, ...way); else if (k.man) this.shut.set(k.k, w.time + 4); else { this.shut.set(k.k, w.time + 25); w.net.trouble(p[a].x, p[a].z, 6, 150); this.goal = null; return; }
     }
   }

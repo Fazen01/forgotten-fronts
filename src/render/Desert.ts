@@ -6,9 +6,7 @@ import { splatOf, splatUv, type Skin } from './Meadow';
 export const SANDS = ['d_reg', 'd_track', 'd_soil', 'd_earth', 'sandrock', 'd_clay', 'd_bed', 'd_sand'];
 /** The white coast desert (tools/gen/alamein_ground.py): the same order. */
 export const LIMES = ['e_reg', 'e_track', 'e_soil', 'e_earth', 'e_rock', 'e_clay', 'e_bed', 'e_sand'];
-/** Pictures that share their slopes with another one. */
-const SLOPES: Record<string, string> = { e_track: 'd_track', e_soil: 'd_soil', e_earth: 'd_earth', e_rock: 'sandrock', e_clay: 'd_clay', e_sand: 'd_sand' };
-export const slopesOf = (n: string) => (SLOPES[n] ?? n) + '_n';
+export { slopesOf } from './slopes';
 /** Every layer knows how high it lies (blue channel of the slopes), so sand fills the gaps between stones and the stones look out of it. Splat pictures: track, soil, earth, rock | clay, bed, sand, wet. The rest is the plain. */
 export function desertGround(hf: Heightfield, al: THREE.Texture, nr: THREE.Texture, noise: THREE.Texture, ruts: THREE.Texture, marks: Marks, skin: Skin = { tAl: { value: al }, tNr: { value: nr }, uRich: { value: 1 } }) {
   const [s1, s2] = splatOf(hf), own = { ...skin, tSplat: { value: s1 }, tSplat2: { value: s2 }, tNoise: { value: noise }, tRut: { value: ruts }, ...marks }, S = hf.size.toFixed(2);
