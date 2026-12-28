@@ -5,9 +5,9 @@ export const SIZE = 640, EDGE = [-256, -136, 256, 132] as const;
 /** Heights: streets, all standing water, the bed below it, the top of the dyke, the land before it, the yard and the quay of the brickworks. */
 export const TOWN = 1.2, WATER = -0.35, BED = -1.55, CROWN = 5.2, FORE = 1.0, YARD = 2.4, WHARF = 1.6;
 export const W = -Math.PI / 2, E = Math.PI / 2, N = Math.PI, S = 0;
-export const BASES = { us: { x: -238, z: 26, yaw: E }, de: { x: 240, z: 26, yaw: W } } as const;
+export const BASES = { us: { x: -243, z: 26, yaw: E }, de: { x: 228, z: 26, yaw: W } } as const;
 export const MILL = { x: -150, z: 48 }, WAAG = { x: -74, z: -65 }, CHURCH = { x: -78, z: -104 }, FARM = { x: 112, z: -90 }, KILN = { x: 142, z: 88 }, PIT = { x: 222, z: 97, r: 17 }, LOCK = 75, ARCH = -88 as const;
-export const FLAGS: Post[] = [{ id: 'mill', name: 'The Windmill', x: MILL.x - 4, z: MILL.z + 9.4, side: 'us' }, { id: 'market', name: 'The Market', x: WAAG.x + 9.5, z: WAAG.z + 1, side: 'none' }, { id: 'bridge', name: 'The Lift Bridge', x: 0, z: 0, side: 'none', y: TOWN + 0.55 }, { id: 'farm', name: 'The Orchard Farm', x: FARM.x - 7, z: FARM.z + 23, side: 'none' }, { id: 'works', name: 'The Brickworks', x: KILN.x - 2, z: KILN.z + 17, side: 'de' }];
+export const FLAGS: Post[] = [{ id: 'mill', name: 'The Windmill', x: MILL.x - 4, z: MILL.z + 9.4, side: 'us' }, { id: 'market', name: 'The Market', x: WAAG.x + 9.5, z: WAAG.z + 1, side: 'none' }, { id: 'bridge', name: 'The Lift Bridge', x: 0, z: 0, side: 'none', y: TOWN + 0.55 }, { id: 'farm', name: 'The Orchard Farm', x: FARM.x - 7, z: FARM.z + 23, side: 'none' }, { id: 'works', name: 'The Brickworks', x: KILN.x - 25, z: KILN.z + 3, side: 'de' }];
 /** Names of places without a flag. */
 export const WORDS: [string, number, number][] = [['Church', -78, -112], ['Lock', 0, 84], ['Harbour', 34, 33], ['Moat', -126, -46], ['Orchard', 82, -40], ['Glider', 168, -40], ['Clay pit', 222, 96], ['Willow fields', -196, -62], ['Broken bridge', -52, 118], ['Drying sheds', 190, 112]];
 /** The middle line of the dyke. */

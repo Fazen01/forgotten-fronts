@@ -2,6 +2,7 @@ import { masts } from './masts';
 import type { Approach } from '../battle/War';
 import { BASES, EDGE, FLAGS, TRACKS, WATER, WORDS, beyond, holland, worn } from '../maps/holland';
 import { decks } from '../maps/hollanddecks';
+import { screens } from '../maps/hollandland';
 import { plants } from '../maps/hollandwoods';
 import { DRY } from '../physics/Heightfield';
 import { POLDER_EVENING } from '../render/Atmosphere';
@@ -29,9 +30,9 @@ const HULKS: HulkAt[] = [{ k: 'sherman', x: -101, z: 1.4, yaw: 1.7, top: 0.4, l:
 /** Veerdam. What stands where is decided in maps/holland.ts and its helpers; here it is put into the world. */
 export const polder: Area = {
   season: 'summer', woods: true, hills: true, swim: true, lake: true, sands: GROUND, year: 1944, sides: ['us', 'de'], words: WORDS,
-  packs: ['salko', 'forts', 'village', 'army', 'war', 'yard', 'satama', 'katu', 'ruins', 'eifel4', 'hltalot', 'hltalot2', 'hlsivu', 'hlsilta', 'hlkerk', 'hlmylly', 'hltiili', 'hltila'], stuff: ['hl_brick', 'hl_tile', 'hl_reed', 'hl_signs', 'hl_road', 'gr_wood', 'kaluste', 'koti', 'signs3', 'eifelkyltit', 'ashlar', 'boulder', 'cobble', 'sora', 'clinker', 'lime', 'rooms', 'papers', 'checker', 'lehti', 'parquet', 'f_spruce', 'f_moss', 'f_leaves', 'moosbeton'],
+  packs: ['salko', 'forts', 'village', 'army', 'war', 'yard', 'satama', 'katu', 'ruins', 'eifel4', 'hltalot', 'hltalot2', 'hlsivu', 'hlsilta', 'hlkerk', 'hlmylly', 'hltiili', 'hltila'], stuff: ['hl_brick', 'hl_tile', 'hl_reed', 'hl_signs', 'hl_road', 'hl_paint', 'kaluste', 'koti', 'signs3', 'eifelkyltit', 'ashlar', 'boulder', 'cobble', 'sora', 'clinker', 'lime', 'rooms', 'papers', 'checker', 'lehti', 'parquet', 'f_spruce', 'f_moss', 'f_leaves', 'moosbeton'],
   start: { x: us.x, z: us.z, yaw: us.yaw }, camps: { us: { ...us }, de: { ...de } }, air: POLDER_EVENING, edge: EDGE, ranges: { high: 20, reach: 3000, seed: 91, isle: beyond, lush: true, polder: true },
   field: () => holland().land.field(), water: (x, z) => { const { land } = holland(); return land.tide?.[land.index(x, z)] ?? DRY; }, surf: () => false, flow: (_x, z) => (z > 104 ? [-0.35, 0.02] : [0, 0]), trees: () => [], plants, flora: 'polder', ruts: worn, decks, hulks: HULKS,
-  tanks: [], war: { flags: FLAGS, rules: { tickets: 200, limit: 30 * 60 }, assaults: { first: [80, 110], every: [45, 70], gather: 22, last: 60 }, approaches, roads: () => Object.values(TRACKS).map((l) => l.map(([x, z]) => ({ x, z }))) },
+  tanks: [], screens, war: { flags: FLAGS, rules: { tickets: 200, limit: 30 * 60 }, assaults: { first: [80, 110], every: [45, 70], gather: 22, last: 60 }, approaches, roads: () => Object.values(TRACKS).map((l) => l.map(([x, z]) => ({ x, z }))) },
   build(g) { const m = holland(); for (const t of m.things.items) g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); g.scatter.add(m.things.stones); masts(g, FLAGS, { bridge: [9.4, -4.6, true], market: [0, 0] }); g.flag(us.x + 8, us.z - 6, 'us', 'American camp'); g.flag(de.x - 8, de.z - 6, 'de', 'German camp'); void WATER; },
 };

@@ -56,7 +56,7 @@ def star(b, M, c, r, back=False):
     for k in range(5): a = math.pi / 2 + k * 2 * math.pi / 5; put([(0, 0), (math.cos(a - .628) * r * .38, math.sin(a - .628) * r * .38), (math.cos(a) * r * .98, math.sin(a) * r * .98), (math.cos(a + .628) * r * .38, math.sin(a + .628) * r * .38)], 'hlcream', .016)
 def hl_liitokone():
     """Transport glider after a hard landing: nose lifted, one wing broken off and lying beside it, black and white bands. One can walk through the body."""
-    s = Set('hl_liitokone'); m = 'planegreen'; b = MB(); B = []; w, h = 1.05, 2.05
+    s = Set('hl_liitokone', ground=False); s.sky = .8; m = 'hlolive'; b = MB(); B = []; w, h = 1.05, 2.05
     sec = [(-3.4, w, .28, .28 + h), (1.2, w, .28, .28 + h), (3.2, w * .86, .5, .28 + h), (6.0, w * .5, .95, 2.1), (9.4, w * .16, 1.3, 1.85)]; ring = lambda y, W, a, e: [(-W, y, a), (W, y, a), (W, y, e - .25), (W * .72, y, e), (-W * .72, y, e), (-W, y, e - .25)]
     for (p, q) in zip(sec, sec[1:]):
         P, Q = ring(*p), ring(*q); l = q[0] - p[0]
@@ -77,8 +77,8 @@ def hl_liitokone():
     def wing(b, A, x0, x1, stripes, M=None):
         n = 9; ch = lambda x: 3.2 - 1.5 * max(0, (abs(x) - 5) / 8) ** 1.3; prof = lambda x: [(-.35 * ch(x), .0), (-.30 * ch(x), .17), (-.05 * ch(x), .30), (.30 * ch(x), .17), (.65 * ch(x), .02), (.1 * ch(x), -.03), (-.28 * ch(x), -.06)]; xs = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
         for a, e in zip(xs, xs[1:]):
-            P, Q = prof(a), prof(e); mid = (abs(a) + abs(e)) / 2; k0 = int((mid - 5.0) / .62) if 5.0 < mid < 8.1 and stripes else -1; mt = m if k0 < 0 else ('hlcream' if k0 % 2 == 0 else 'hltar')
-            for k in range(7): j = (k + 1) % 7; v = [(a, *P[k]), (a, *P[j]), (e, *Q[j]), (e, *Q[k])]; v = v if x1 > x0 else v[::-1]; b.add(v, [(0, 1, 2, 3)], [[(q_[0], q_[1]) for q_ in v]], mt, False, A)
+            P, Q = prof(a), prof(e); mid = (abs(a) + abs(e)) / 2; k0 = int((mid - 5.0) / .62) if 5.0 < mid < 8.1 and stripes else -1; mt = 'plane' if k0 < 0 else ('hlcream' if k0 % 2 == 0 else 'hltar')
+            for k in range(7): j = (k + 1) % 7; v = [(a, *P[k]), (a, *P[j]), (e, *Q[j]), (e, *Q[k])]; v = v if x1 > x0 else v[::-1]; b.add(v, [(0, 1, 2, 3)], [[(q_[0], q_[1]) for q_ in v]], mt if mt != 'plane' else ('greyl' if k in (4, 5, 6) else m), False, A)
         for x, fl in ((x0, x1 > x0), (x1, x1 < x0)): v = [(x, *p) for p in prof(x)]; v = v[::-1] if fl else v; b.add(v, [tuple(range(7))], [[(p[1], p[2]) for p in v]], m, False, A)
     b = MB(); A = T(0, -.4, 2.36) @ T(ry=4); wing(b, A, 1.4, -12.6, True); s.put(b, 'siipi', 'fixed', 'steel', [mbox(A, (-6.6, .3, .1), (5.9, 1.3, .13))]); b = MB(); [strut(b, (-w, -.2, .5), (-5.6, -.2, 1.98 + .4), .1, .16, m) for _ in (0,)]; s.put(b, 'tuki', 'fixed', 'steel', [mbox(along((-w, -.2, .5), (-5.6, -.2, 2.38)), (2.4, 0, 0), (2.4, .08, .08))])
     b = MB(); A2 = T(3.4, -1.0, .62) @ T(rz=-24) @ T(ry=5.2); wing(b, A2, 0, 9.6, True); star(b, A2 @ T(rx=-90 + 5) @ T(4.0, 0, 0) @ T(0, -.30, 0), (0, 0), .62); s.put(b, 'siipi2', 'fixed', 'steel', [mbox(A2, (4.8, .3, .1), (4.7, 1.2, .14))])
@@ -101,7 +101,7 @@ def hl_veraja():
     s = Set('hl_veraja'); b = MB(); [ybox(b, g * 1.9 - .11, g * 1.9 + .11, -.11, .11, -.3, 1.5, 'hlcream', ch=.02) for g in (-1, 1)]; s.put(b, 'tolpat', 'fixed', 'wood', [box(g * 1.9, 0, .6, .11, .11, .9) for g in (-1, 1)]); b = MB(); M = T(-1.8, .1) @ T(rz=74); [ybox(b, 0, 3.3, -.03, .03, z, z + .1, 'hlcream', M) for z in (.25, .55, .85, 1.15)]; [ybox(b, x - .05, x + .05, -.045, .045, .15, 1.35, 'hlcream', M) for x in (.05, 3.25)]; strut(b, (.1, .0, .25), (3.2, .0, 1.2), .08, .05, 'hlcream', M); s.put(b, 'portti', 'panel', 'wood', [mbox(M, (1.65, 0, .72), (1.65, .05, .55))], hp=30); return s
 def hl_aita():
     """4 m of white rail fence."""
-    s = Set('hl_aita'); b = MB(); [ybox(b, x - .06, x + .06, -.06, .06, -.2, 1.1, 'hlcream', ch=.012) for x in (-2, 0)]; [ybox(b, -2.0, 2.0, -.035, .035, z, z + .11, 'hlcream') for z in (.45, .9)]; s.put(b, 'aita', 'panel', 'wood', [box(-1, 0, .55, 1.0, .05, .52), box(1, 0, .55, 1.0, .05, .52)], hp=34); return s
+    s = Set('hl_aita'); s.sky = .7; b = MB(); [ybox(b, x - .06, x + .06, -.06, .06, -.2, 1.1, 'hlcream', ch=.012) for x in (-2, 0)]; [ybox(b, -2.0, 2.0, -.105, -.062, z, z + .11, 'hlcream') for z in (.45, .9)]; s.put(b, 'aita', 'panel', 'wood', [box(-1, 0, .55, 1.0, .05, .52), box(1, 0, .55, 1.0, .05, .52)], hp=34); return s
 def hl_pikkumylly():
     """Small open mill that lifts water from a ditch: a tarred hut on legs with four little sails."""
     s = Set('hl_pikkumylly'); b = MB(); B = []; [strut(b, (sx * .95, sy * .95, 0), (sx * .45, sy * .45, 3.4), .14, .14, 'hltar') for sx in (-1, 1) for sy in (-1, 1)]; [ybox(b, *q, z, z + .1, 'hltar') for z in (1.2,) for q in ((-.85, .85, -.82, -.72), (-.85, .85, .72, .82), (-.82, -.72, -.85, .85), (.72, .82, -.85, .85))]; ybox(b, -.75, .75, -.9, .9, 3.4, 4.9, 'hltar'); fr = [(-.95, 0), (.95, 0), (0, .85)]; b.prism(fr, 2.1, 'hlreed', T(0, 0, 4.9, rz=90)); ybox(b, -.16, .16, -.16, .16, 0, 3.5, 'planks'); B += [box(0, 0, 4.2, .75, .9, .75), box(0, 0, 1.7, .6, .6, 1.7)]; H = T(0, -1.05, 4.6) @ T(rx=9); b.lathe([(0, -.3), (.14, -.3), (.14, .5)], 'iron', 8, M=H @ T(rx=90) @ T(rx=180))

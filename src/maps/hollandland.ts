@@ -1,6 +1,7 @@
 import { lerp, smoothstep } from '../core/math';
 import { noise } from './Land';
-import { ARCH, BED, CROWN, DITCHES, DYKE, FORE, HALF, HARBOUR, LOCK, MILL, MOAT, NORTH, PIT, STAIRS, TOWN, TOWNS, WHARF, YARD, crest, shore } from './hollandplan';
+import type { Block } from '../render/Hidden';
+import { ARCH, BED, CROWN, DITCHES, DYKE, FORE, HALF, HARBOUR, LOCK, MILL, MOAT, NORTH, PIT, STAIRS, TOWN, TOWNS, WHARF, YARD, crest, lots, shore } from './hollandplan';
 import { seg } from './shapes';
 /** The shape of the Dutch river country. Hardly anything here was made by nature: a dyke, a town on its mound, ditches drawn with a ruler. */
 const Z = new Float32Array(1321); { let i = 0; for (let k = 0; k < Z.length; k++) { const x = -330 + k / 2; while (i + 2 < DYKE.length && DYKE[i + 1][0] < x) i++; const [a, b] = DYKE[i], [c, d] = DYKE[i + 1]; Z[k] = b + ((d - b) * (x - a)) / (c - a); } }
@@ -39,4 +40,12 @@ export const ramp = (x: number, z: number) => { const a = Math.abs(x); return a 
 export const far = (x: number, z: number) => {
   const r = Math.hypot(x, z), bend = z - 119 - 0.00026 * x * x * (x < 0 ? 0.9 : 0.5), river = smoothstep(-10, 6, bend) * smoothstep(168, 150, bend), flood = smoothstep(-140, -170, z) * smoothstep(-760, -620, z) * smoothstep(900, 640, Math.abs(x)) * (noise(x / 80, z / 60, 1211) > -0.45 ? 1 : 0), belt = smoothstep(0.24, 0.42, noise(x / 130, z / 55, 1212)) * smoothstep(420, 620, r);
   return lerp(1.1 + 9.5 * belt + 11 * smoothstep(1300, 2300, r) * (0.4 + 0.6 * Math.abs(noise(x / 210, z / 210, 1213))), -1.4, Math.max(river, flood * (1 - belt)));
+};
+/** How high the side walls of the closed houses reach above their floor. */
+const EAVES: Record<string, number> = { hl_talo_a: 9.4, hl_talo_b: 10.1, hl_talo_c: 6.65, hl_talo_d: 10.4, hl_talo_e: 3.0, hl_talo_f: 11.3, hl_talo_g: 2.9 };
+/** What hides the things behind it: closed houses wall to wall taken as one block, once for every height they reach together, and the dyke in overlapping pieces, except at the lock. */
+export const screens = (): Block[] => {
+  const out: Block[] = [], rows: (typeof lots)[] = []; for (const h of lots) { const r = rows[rows.length - 1], p = r?.[r.length - 1]; if (!EAVES[h.n]) { rows.push([]); continue; } const c = Math.cos(h.yaw), s = Math.sin(h.yaw), u = p ? Math.abs((h.x - p.x) * c - (h.z - p.z) * s) - h.hw - p.hw : 9; if (p && p.yaw === h.yaw && u < 0.1 && Math.abs((h.x - p.x) * s + (h.z - p.z) * c) < 3) r.push(h); else rows.push([h]); }
+  for (const r of rows) for (const top of new Set(r.map((h) => EAVES[h.n]))) { let run: typeof lots = []; const end = () => { if (run.length) { const h = run[0], c = Math.cos(h.yaw), s = Math.sin(h.yaw), A = run.map((q) => q.x * c - q.z * s), F = run.map((q) => q.x * s + q.z * c), a0 = Math.min(...run.map((q, i) => A[i] - q.hw)) + 0.15, a1 = Math.max(...run.map((q, i) => A[i] + q.hw)) - 0.15, f0 = Math.max(...run.map((q, i) => F[i] - q.hd)) + 0.45, f1 = Math.min(...run.map((q, i) => F[i] + q.hd)) - 0.45, a = (a0 + a1) / 2, f = (f0 + f1) / 2; out.push({ x: a * c + f * s, z: f * c - a * s, hx: (a1 - a0) / 2, hz: (f1 - f0) / 2, cos: c, sin: s, top: Math.min(...run.map((q) => (q.x > -112 && q.x < 62 ? TOWN : 0))) + top - 0.15 }); } run = []; }; for (const h of r) if (EAVES[h.n] >= top) run.push(h); else end(); end(); }
+  for (let x = -300; x <= 300; x += 9) { if (Math.abs(x) < 24) continue; const l = Math.hypot(6, mid(x + 6) - mid(x - 6)), y = Math.atan2(mid(x - 6) - mid(x + 6), 12), c = Math.cos(y), s = Math.sin(y); out.push({ x, z: mid(x), hx: l + 1, hz: 1, cos: c, sin: s, top: CROWN - 0.25 }); } return out;
 };
