@@ -8,7 +8,7 @@ export const EDGE = [-262, -133.4, 262, 100.6] as const;
 /** Height of the creek, of the land, and of the water in the garden's pond. */
 export const WATER = 0, LAND = 2.1, POND = 1.35;
 export const BASES = { cn: { x: -238, z: -20, yaw: -Math.PI / 2 }, jp: { x: 244, z: -100, yaw: Math.PI / 2 } } as const;
-export const FLAGS: Post[] = [{ id: 'garden', name: 'The Tea Garden', x: -170, z: 32.6, y: 1.9, side: 'cn' }, { id: 'lanes', name: 'The Lanes', x: -79.9, z: -64.4, side: 'none' }, { id: 'store', name: 'The Warehouse', x: 20, z: 60, y: LAND + 1.1, side: 'none' }, { id: 'cinema', name: 'The Cinema', x: 60, z: -44, y: LAND + 0.3, side: 'none' }, { id: 'depot', name: 'The Tram Depot', x: 172, z: 29.7, y: LAND + 0.3, side: 'jp' }];
+export const FLAGS: Post[] = [{ id: 'garden', name: 'The Tea Garden', x: -170, z: 32.6, y: 1.9, side: 'cn' }, { id: 'lanes', name: 'The Lanes', x: -79.9, z: -64.4, side: 'none' }, { id: 'store', name: 'The Warehouse', x: 11, z: 60, y: LAND + 1.1, side: 'none' }, { id: 'cinema', name: 'The Cinema', x: 60, z: -44, y: LAND + 0.3, side: 'none' }, { id: 'depot', name: 'The Tram Depot', x: 172, z: 29.7, y: LAND + 0.3, side: 'jp' }];
 /** Yaw for a front that looks north, east, south, west. */
 export const N = Math.PI, E = Math.PI / 2, S = 0, W = -Math.PI / 2;
 export interface Lot { n: string; x: number; z: number; yaw: number; y?: number; /** Half its width and depth along its own front. */ hw: number; hd: number }
