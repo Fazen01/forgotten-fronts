@@ -3,7 +3,8 @@ import { clamp01, lerp, smoothstep } from '../core/math';
 import { DRY, type SurfaceId } from '../physics/Heightfield';
 import { Land, Things, noise } from './Land';
 import { beside, curve, seg, type P2 } from './shapes';
-import { FLIGHT, HILL, LAKE, SIZE, TEMPLES, YARD, outward, stairAt } from './burmaplan';
+import { CARTS, FARMYARD, FLIGHT, HILL, HUTS, LAKE, SIZE, TEMPLES, YARD, outward, stairAt } from './burmaplan';
+import { dress } from './burmadress';
 import { hillside } from './burmahill';
 import { SMALL } from './burmaclay';
 import { mill, monastery, village } from './burmasites';
@@ -64,7 +65,7 @@ export const TRACKS = {
   /* the rim of the wheel, all round the foot of the hill */ rim: way([[-82, -8], [-83, 20], [-74, 48], [-52, 65], [-24, 71], [0, 72], [28, 71], [56, 62], [76, 44], [83, 18], [82, -8], [82, -36], [70, -64], [46, -84], [20, -91], [-6, -92], [-34, -88], [-62, -72], [-80, -44], [-82, -8]]),
   /* the bamboo path in the north */ bamboo: way([[-149, -62], [-147, -72], [-134, -88], [-106, -98], [-70, -106], [-36, -112], [-2, -113], [8, -113]]), grass: way([[246, -12], [232, -42], [200, -68], [156, -88], [108, -104], [72, -112], [52, -114]]),
   /* the fields */ mill: way([[82, -8], [98, -2], [114, 14], [126, 32], [135, 36.7]]), east: way([[178, 37], [198, 12], [222, -6], [246, -12]]), quay: way([[153, 58], [154, 72], [150.6, 84]]), long: way([[246, -12], [250, 24], [236, 58], [206, 82], [176, 78], [154, 76]]),
-  /* the west shore */ shore: way([[-246, 14], [-238, 42], [-214, 74], [-178, 88], [-140, 78], [-104, 72], [-74, 71], [-52, 65]]), garden: way([[-145, -29], [-145, -8], [-142, 12], [-130, 40], [-114, 62], [-104, 72]]),
+  /* the west shore */ shore: way([[-246, 14], [-238, 42], [-214, 74], [-178, 88], [-140, 78], [-104, 72], [-74, 71], [-52, 65]]), farm: way([[-246, 14], [-222, 32], [-200, 47], [-180, 52.5], [-164, 53], [-146, 47], [-130, 40]]), garden: way([[-145, -29], [-145, -8], [-142, 12], [-130, 40], [-114, 62], [-104, 72]]),
   /* up from the temples to the little gate in the north */ climb: way([[14, -91], [22, -80], [30, -70], [26, -62]]), cleft: way([[14, -61.5], [6, -57], [-4, -53], [-10, -47], [-10, -37.4]]),
 } as const;
 export const onWay = beside(Object.values(TRACKS), 12);
@@ -95,10 +96,11 @@ export interface Burma { land: Land; things: Things }
 let made: Burma | null = null;
 export function burma(): Burma {
   if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1945), things = new Things(land, rng); shape(land); const tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY));
-  land.flat(YARD.x0 - 2, YARD.z0 - 2, YARD.x1 + 2, YARD.z1 + 2, YARD.y, 9); land.flat(TEMPLES.x - 21, TEMPLES.z - 18, TEMPLES.x + 21, TEMPLES.z + 18, 4.8, 10); fields(land, tide); land.flat(MILLYARD.x0, MILLYARD.z0, MILLYARD.x1, MILLYARD.z1, MILLYARD.y, 7); for (const s of SMALL) land.flat(s.x - 3.6, s.z - 3.6, s.x + 3.6, s.z + 3.6, s.y, 5); for (const [x, z, r, h] of HUSKS) land.bump(x, z, r, r * 0.92, h, x);
-  for (const k of ['camp', 'avenue', 'bamboo', 'grass', 'mill', 'east', 'quay', 'long', 'shore', 'garden'] as const) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: 1.9, soft: 3.2, grade: 0.14, clear: 1.6 }); for (const k of ['climb', 'cleft'] as const) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: 1.5, soft: 2.4, grade: 0.42, clear: 1.2 });
+  land.flat(YARD.x0 - 2, YARD.z0 - 2, YARD.x1 + 2, YARD.z1 + 2, YARD.y, 9); land.flat(TEMPLES.x - 21, TEMPLES.z - 18, TEMPLES.x + 21, TEMPLES.z + 18, 4.8, 10); land.flat(FARMYARD.x0, FARMYARD.z0, FARMYARD.x1, FARMYARD.z1, FARMYARD.y, 9); fields(land, tide); land.flat(MILLYARD.x0, MILLYARD.z0, MILLYARD.x1, MILLYARD.z1, MILLYARD.y, 7); for (const s of SMALL) land.flat(s.x - 3.6, s.z - 3.6, s.x + 3.6, s.z + 3.6, s.y, 5); for (const [x, z, r, h] of HUSKS) land.bump(x, z, r, r * 0.92, h, x);
+  for (const k of ['camp', 'avenue', 'bamboo', 'grass', 'mill', 'east', 'quay', 'long', 'shore', 'garden', 'farm'] as const) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: 1.9, soft: 3.2, grade: 0.14, clear: 1.6 }); for (const k of ['climb', 'cleft'] as const) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: 1.5, soft: 2.4, grade: 0.42, clear: 1.2 });
+  for (const [x, z] of [...HUTS, ...CARTS]) { const y = land.pad(x, z, 2.6, 0.1, 0.7); land.around(x, z, 3, (i) => { if (land.h[i] > y - 0.3) tide[i] = DRY; }); }
   land.gully(OXROAD, 1.35, 1.6, 2.6); land.gully(DITCH, 1.2, 1.2, 2.2); land.each((x, z, i) => { if (inland(x, z) < 9 && land.h[i] < 0.5 && z > 40) tide[i] = LAKE; else if (tide[i] > DRY && (onWay(x, z) < 3.4 || seg(x, z, DITCH)[0] < 4.5)) tide[i] = DRY; });
-  paint(land, tide); made = { land, things }; hillside(made); monastery(made); village(made); mill(made); return made;
+  paint(land, tide); made = { land, things }; hillside(made); monastery(made); village(made); mill(made); dress(made); return made;
 }
 /** Height of the land beyond the edge of the map: the lake goes on in the south to blue mountains, forested hills stand in the north and west, flat fields lie in the east. */
 export const beyond = (x: number, z: number) => {

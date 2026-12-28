@@ -129,9 +129,13 @@ def pack():
     for k, (x, y, w, h, _) in CELLS.items():
         z = np.load(name(k)); q = [z['c'][..., :3], z['a'], z['n']]; assert q[1].shape == (h, w), k; c[y:y + h, x:x + w, :3], c[y:y + h, x:x + w, 3], n[y:y + h, x:x + w] = q
     Image.fromarray(c).save(os.path.join(J.T, 'monsoon.webp'), quality=88, exact=True, method=5); Image.fromarray(n).save(os.path.join(J.T, 'monsoon_n.webp'), quality=86, method=5); print('packed', *(os.path.getsize(os.path.join(J.T, f)) // 1024 for f in ('monsoon.webp', 'monsoon_n.webp')), 'kB')
+def cane():
+    """The stems of old bamboo in the dry season: the green ones of the jungle, gone golden."""
+    a = np.asarray(Image.open(os.path.join(J.T, 'j_bamboo.webp')).convert('RGB')).astype(float) / 255; g = a.mean(-1, keepdims=True); o = np.clip(g * np.array([1.30, 1.12, .50]) * 1.12 + (a - g) * .42, 0, 1); Image.fromarray((o * 255).astype(np.uint8)).save(os.path.join(J.T, 'm_cane.webp'), quality=84, method=5); Image.open(os.path.join(J.T, 'j_bamboo_n.webp')).save(os.path.join(J.T, 'm_cane_n.webp'), quality=80, method=5)
 if __name__ == '__main__':
     av = sys.argv[1:]
     if av == ['pack']: pack(); sys.exit()
+    if av == ['cane']: cane(); sys.exit()
     todo = av or [k for k in CELLS if not os.path.exists(name(k))]
     with Pool(4) as pool: pool.map(do, todo, chunksize=1)
     pack()
