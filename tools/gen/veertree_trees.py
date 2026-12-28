@@ -1,13 +1,13 @@
-"""Builds the trees and plants of the Dutch river country out of the leaves painted by polder.py and writes public/assets/models/polder.ffm.
-python tools/gen/polder_trees.py"""
+"""Builds the trees and plants of the Dutch river country out of the leaves painted by veertree.py and writes public/assets/models/veertree.ffm.
+python tools/gen/veertree_trees.py"""
 import sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import polder, autumn_trees as A, summer_trees as M, forest_trees as T, jungle_trees as K
+import veertree, autumn_trees as A, summer_trees as M, forest_trees as T, jungle_trees as K
 from forest_trees import Plant, V, UP, polar, nz, stem, feet, at, tuft, litter, SPR, BEE, BIR, WOO, pi
 from autumn_trees import dome, shrub, cone, OAK
-K.CELLS = polder.CELLS; K._hull.clear(); K.OUT = os.path.join(os.path.dirname(K.OUT), 'polder.ffm'); K.TMP = os.path.join(os.path.dirname(K.TMP), 'polder'); os.makedirs(K.TMP, exist_ok=True)
-for k in polder.CELLS:
-    a, b = polder.name(k), os.path.join(K.TMP, k + '.npz')
+K.CELLS = veertree.CELLS; K._hull.clear(); K.OUT = os.path.join(os.path.dirname(K.OUT), 'veertree.ffm'); K.TMP = os.path.join(os.path.dirname(K.TMP), 'veertree'); os.makedirs(K.TMP, exist_ok=True)
+for k in veertree.CELLS:
+    a, b = veertree.name(k), os.path.join(K.TMP, k + '.npz')
     if os.path.exists(a) and (not os.path.exists(b) or os.path.getmtime(a) > os.path.getmtime(b)): open(b, 'wb').write(open(a, 'rb').read())
 def pollard(seed, l, h=2.5, r0=.40, L=3.3, n=26, lean=.12):
     """Pollard willow: a thick crooked trunk with a swollen head, and out of the head a sheaf of long straight rods full of narrow leaves."""

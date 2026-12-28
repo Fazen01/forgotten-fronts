@@ -1,7 +1,7 @@
 import { lerp, smoothstep } from '../core/math';
 import { noise } from './Land';
 import type { Block } from '../render/Hidden';
-import { ARCH, BED, CROWN, DITCHES, DYKE, FORE, HALF, HARBOUR, LOCK, MILL, MOAT, NORTH, PIT, STAIRS, TOWN, TOWNS, WHARF, YARD, crest, lots, shore } from './hollandplan';
+import { ARCH, BED, CROWN, DITCHES, DYKE, FORE, HALF, HARBOUR, LOCK, MILL, MOAT, NORTH, PIT, STAIRS, TOWN, TOWNS, WHARF, YARD, crest, lots, shore } from './veerdamplan';
 import { seg } from './shapes';
 /** The shape of the Dutch river country. Hardly anything here was made by nature: a dyke, a town on its mound, ditches drawn with a ruler. */
 const Z = new Float32Array(1321); { let i = 0; for (let k = 0; k < Z.length; k++) { const x = -330 + k / 2; while (i + 2 < DYKE.length && DYKE[i + 1][0] < x) i++; const [a, b] = DYKE[i], [c, d] = DYKE[i + 1]; Z[k] = b + ((d - b) * (x - a)) / (c - a); } }

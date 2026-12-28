@@ -1,5 +1,5 @@
 """Paints the leaves of the Dutch river country in the third week of September: willow, poplar, lime, elm, horse chestnut that is turning brown, apple trees full of red fruit, hawthorn with berries, ivy, reed, nettles, beet, meadow grass, sunflowers and dahlias for the gardens, lily pads for the moat.
-Same brushes as jungle.py, forest.py and autumn.py.   python tools/gen/polder.py [cell ...]   then packs polder.webp + polder_n.webp (4096 x 2048)"""
+Same brushes as jungle.py, forest.py and autumn.py.   python tools/gen/veertree.py [cell ...]   then packs veertree.webp + veertree_n.webp (4096 x 2048)"""
 import sys, os, numpy as np
 from multiprocessing import Pool
 from PIL import Image
@@ -64,7 +64,7 @@ def pack():
     c = np.zeros((2048, 4096, 4), np.uint8); n = np.full((2048, 4096, 3), (128, 128, 0), np.uint8)
     for k, (x, y, w, h, _) in CELLS.items():
         z = np.load(name(k)); q = [z['c'][..., :3], z['a'], z['n']]; assert q[1].shape == (h, w), k; c[y:y + h, x:x + w, :3], c[y:y + h, x:x + w, 3], n[y:y + h, x:x + w] = q
-    Image.fromarray(c).save(os.path.join(J.T, 'polder.webp'), quality=86, exact=True, method=5); Image.fromarray(n).save(os.path.join(J.T, 'polder_n.webp'), quality=84, method=5); print('packed', *(os.path.getsize(os.path.join(J.T, f)) // 1024 for f in ('polder.webp', 'polder_n.webp')), 'kB')
+    Image.fromarray(c).save(os.path.join(J.T, 'veertree.webp'), quality=86, exact=True, method=5); Image.fromarray(n).save(os.path.join(J.T, 'veertree_n.webp'), quality=84, method=5); print('packed', *(os.path.getsize(os.path.join(J.T, f)) // 1024 for f in ('veertree.webp', 'veertree_n.webp')), 'kB')
 if __name__ == '__main__':
     av = sys.argv[1:]
     if av == ['pack']: pack(); sys.exit()

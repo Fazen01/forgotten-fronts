@@ -1,4 +1,4 @@
-# Veerdam, Holland, September 1944 (`holland`)
+# Veerdam, Holland, September 1944 (`veerdam`)
 
 A small old canal town behind the great river dyke. American paratroopers have come from the west along the dyke, the Germans hold the brickworks on the river and the road to the east. The town is made up, but everything in it is as it was in that country: lift bridge, weigh house, stepped gables, windmill, hay barracks, ring kiln, flooded fields.
 

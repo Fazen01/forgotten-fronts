@@ -2,12 +2,12 @@ import { Rng } from '../core/Rng';
 import type { Heightfield } from '../physics/Heightfield';
 import type { Plant } from '../render/Jungle';
 import { noise } from './Land';
-import { beets, dyke, holland, mid, moat, onPath, onWay, orchard, stubble, yard } from './holland';
-import { ARCH, BASES, CHURCH, FARM, HALF, HARBOUR, MILL, MOAT, NORTH, PIT, TOWN, WAAG, WATER, house, lots, shore, street } from './hollandplan';
+import { beets, dyke, veerdam, mid, moat, onPath, onWay, orchard, stubble, yard } from './veerdam';
+import { ARCH, BASES, CHURCH, FARM, HALF, HARBOUR, MILL, MOAT, NORTH, PIT, TOWN, WAAG, WATER, house, lots, shore, street } from './veerdamplan';
 /** What grows in the river country in September: poplars along the lanes, pollard willows along the ditches, apple trees in rows, limes on the quays, some of them cut flat, reed, nettles, sunflowers and dahlias in the gardens. Nothing grew here by itself, so nearly all of it stands in lines. */
 type Pick = readonly (readonly [string, number])[];
 export function plants(hf: Heightfield): Plant[] {
-  const { things, land } = holland(), r = new Rng(6944), out: Plant[] = [], TAU = 6.2832, cells = new Map<number, [number, number, number][]>(), key = (x: number, z: number) => Math.floor((x + 400) / 9) * 1024 + Math.floor((z + 400) / 9);
+  const { things, land } = veerdam(), r = new Rng(6944), out: Plant[] = [], TAU = 6.2832, cells = new Map<number, [number, number, number][]>(), key = (x: number, z: number) => Math.floor((x + 400) / 9) * 1024 + Math.floor((z + 400) / 9);
   const mark = (x: number, z: number, q: number) => { const k = key(x, z), l = cells.get(k); if (l) l.push([x, z, q]); else cells.set(k, [[x, z, q]]); }, free = (x: number, z: number, d: number) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [u, v, q] of cells.get(key(x + a * 9, z + b * 9)) ?? []) if ((u - x) ** 2 + (v - z) ** 2 < Math.max(d, q) ** 2) return false; return true; };
   const plant = (kind: string, x: number, z: number, s: number, rot = r.range(0, TAU), up = 0) => { out.push({ kind, x, y: hf.height(x, z) - 0.03 + up, z, scale: s, rot }); }, tree = (kind: string, x: number, z: number, s: number, room = 2.2, rot = r.range(0, TAU)) => { mark(x, z, room); plant(kind, x, z, s, rot, -0.04); };
   const one = (l: Pick) => { let s = 0; for (const [, w] of l) s += w; let q = r.next() * s; for (const [n, w] of l) if ((q -= w) <= 0) return n; return l[0][0]; };

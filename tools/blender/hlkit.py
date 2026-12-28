@@ -1,7 +1,7 @@
 """Building kit for the Dutch canal town: narrow houses with the ridge from front to back, stepped, neck, bell and spout gables, painted shutters, stoops. Yaw 0: the front looks south (-y)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shkit import *
-# places on the sign sheet (pixels from the top left), the same list as in tools/gen/holland_wall.py
+# places on the sign sheet (pixels from the top left), the same list as in tools/gen/veerdam_wall.py
 HS = {**{k: ((i % 2) * 512, i // 2 * 96, (i % 2) * 512 + 512, i // 2 * 96 + 96) for i, k in enumerate(('bakker', 'slager', 'zwaan', 'kruid', 'hotel', 'smid', 'werf', 'boek'))}, 'steen': (0, 384, 1024, 496), 'dorp': (0, 496, 512, 624), 'gracht': (512, 496, 1024, 560), 'markt': (512, 560, 1024, 624), 'brug': (0, 624, 512, 752), 'melk': (512, 624, 1024, 752), **{f'n{i}': (i * 128, 752, i * 128 + 128, 848) for i in range(8)}, 'kaas': (0, 848, 256, 1024), 'circus': (256, 848, 512, 1024), 'molen': (512, 848, 1024, 1024)}
 def hsign(b, k, c, w, h, M=None): sign(b, HS[k], c, w, h, M, 'hlsign')
 def nameboard(s, id, M, k, x, z, w=3.4, h=.62, y=-.07, frame='hlcream', hp=30):

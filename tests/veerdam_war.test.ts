@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import { warWorld } from './warworld';
-import { FLAGS } from '../src/maps/holland';
+import { FLAGS } from '../src/maps/veerdam';
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
 /** A real battle in the Dutch town, on foot, three and a half minutes or up to eight when it starts slowly: flags change hands, both sides lose men, nobody falls through the world or hangs somewhere. SEED and MIN (minutes) make it another or a longer one. */
 test('a battle in the Dutch town', async () => {
-  const mins = Number(env.MIN ?? 3.5), { war, step, hf, hulls, mines } = await warWorld(24, Number(env.SEED ?? 8), false, {}, 'holland'), fell = [0, 0], took: string[] = [], lost = new Map<number, number>(), stuck: string[] = [], where = new Map<string, number>(), dead: string[] = [], way = hulls.map(() => 0), last = hulls.map((h) => ({ ...h.v.tank.body.translation() })), arms = new Map<string, number>(); let i = 0, mined = 0;
+  const mins = Number(env.MIN ?? 3.5), { war, step, hf, hulls, mines } = await warWorld(24, Number(env.SEED ?? 8), false, {}, 'veerdam'), fell = [0, 0], took: string[] = [], lost = new Map<number, number>(), stuck: string[] = [], where = new Map<string, number>(), dead: string[] = [], way = hulls.map(() => 0), last = hulls.map((h) => ({ ...h.v.tank.body.translation() })), arms = new Map<string, number>(); let i = 0, mined = 0;
   const gone = hulls.map(() => false); mines?.events.on('boom', () => mined++);
   expect(war.battle.tickets[0]).toBe(war.battle.tickets[1]); war.events.on('died', (e) => { fell[e.who.team]++; const a = String((e as { arm?: string }).arm ?? '?'); arms.set(a, (arms.get(a) ?? 0) + 1); }); war.battle.events.on('taken', (e) => took.push(`${Math.round(i / 60)}s ${JSON.stringify(e).slice(0, 170)}`));
   for (; i < mins * 3600 || (took.length < 2 && i < 480 * 60); i++) { step(); if (i % 30) continue;

@@ -1,4 +1,4 @@
-"""Walls and roofs of the Dutch town: small hand-made bricks with pale joints, curved pantiles, thatch of reed with moss, and a sheet with signs. python tools/gen/holland_wall.py [brick tile reed signs]"""
+"""Walls and roofs of the Dutch town: small hand-made bricks with pale joints, curved pantiles, thatch of reed with moss, and a sheet with signs. python tools/gen/veerdam_wall.py [brick tile reed signs]"""
 import os, sys, math, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFilter, ImageFont

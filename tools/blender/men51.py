@@ -1,5 +1,5 @@
 """The British soldier in the north, May 1944 (ukn): brown wool battledress with long trousers in canvas anklets, green helmet under a net. The submachine gunner wears a knitted cap, the sniper a beret, the machine gunner a leather jerkin.
-blender -b --factory-startup -P tools/blender/men50.py -- ukn body|bake [class|all]"""
+blender -b --factory-startup -P tools/blender/men51.py -- ukn body|bake [class|all]"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(__file__))
 import men, men44, men45, heads, men46, men48; from men48 import *
 SERGE = (.112, .086, .046); SERGEF = (.178, .142, .082); WEBB = (.205, .196, .112); JERKIN = (.112, .060, .030); KNIT = (.128, .100, .054); BERET = (.026, .058, .034); HELM = (.062, .070, .038); BOOTN = (.030, .022, .017); WET = (.075, .062, .042)

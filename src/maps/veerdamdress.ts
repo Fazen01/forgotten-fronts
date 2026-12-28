@@ -1,8 +1,8 @@
 import type { Rng } from '../core/Rng';
 import { noise, type Land, type Things } from './Land';
-import { mid } from './hollandland';
-import { ARCH, BASES, CHURCH, CROWN, E, FARM, HALF, HARBOUR, KILN, LOCK, MILL, MOAT, N, NORTH, PIT, S, STAIRS, TOWN, W, WAAG, WATER, WHARF, YARD, beside, house, lots } from './hollandplan';
-import { onWay, type Holland } from './holland';
+import { mid } from './veerdamland';
+import { ARCH, BASES, CHURCH, CROWN, E, FARM, HALF, HARBOUR, KILN, LOCK, MILL, MOAT, N, NORTH, PIT, S, STAIRS, TOWN, W, WAAG, WATER, WHARF, YARD, beside, house, lots } from './veerdamplan';
+import { onWay, type Veerdam } from './veerdam';
 import type { P2 } from './shapes';
 /** What stands in and around the Dutch town: houses, quay walls, bridges, barges, the market, the mill, the farm, the brickworks, and what the soldiers have brought. */
 type Put = readonly (readonly [string, number, number, number?])[];
@@ -63,4 +63,4 @@ function country(t: Things, land: Land, r: Rng) {
   /* both camps */ { const { us, de } = BASES; put(t, [['kisten_us', us.x - 6, us.z - 7, 0.4], ['kisten_us', us.x - 9, us.z + 5.6, 1.4], ['stapel', us.x - 3, us.z + 10, 0.2], ['crate_supply', us.x + 4, us.z - 8.6, 0.3], ['drums', us.x - 11, us.z - 1], ['campfire', us.x - 7, us.z + 1.4], ['sandbags', us.x + 9.6, us.z - 8, E], ['sandbags', us.x + 9.6, us.z + 8.4, E], ['kisten_de', de.x + 6, de.z - 7, 0.4], ['kisten_de', de.x + 8.6, de.z + 5.6, 1.4], ['stapel', de.x + 3, de.z + 10, 0.2], ['drums', de.x + 10.6, de.z - 1], ['campfire', de.x + 7, de.z + 1.4], ['sandbags', de.x - 9.6, de.z - 8, W], ['sandbags', de.x - 9.6, de.z + 8.4, W], ['cart', de.x - 2, de.z - 11, 0.5]]); }
   /* far things that only show how flat the country is */ t.add('hl_mylly', 206, 296, 2.6); t.add('hl_mylly', -292, 60, 0.7); t.add('hl_talo_g', -170, 293.2, 0); t.add('hl_talo_e', 60, 300, N); t.add('hl_mokki', 86, 297, 0.2); void noise; void r;
 }
-export function dress(m: Holland, r: Rng) { const { land, things } = m; water(things); town(things, land, r); mill(things); farm(things, r); works(things, r); country(things, land, r); }
+export function dress(m: Veerdam, r: Rng) { const { land, things } = m; water(things); town(things, land, r); mill(things); farm(things, r); works(things, r); country(things, land, r); }

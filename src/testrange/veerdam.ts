@@ -1,11 +1,11 @@
 import { masts } from './masts';
 import type { Approach } from '../battle/War';
-import { BASES, EDGE, FLAGS, TRACKS, WATER, WORDS, beyond, holland, worn } from '../maps/holland';
-import { decks } from '../maps/hollanddecks';
-import { screens } from '../maps/hollandland';
-import { plants } from '../maps/hollandwoods';
+import { BASES, EDGE, FLAGS, TRACKS, WATER, WORDS, beyond, veerdam, worn } from '../maps/veerdam';
+import { decks } from '../maps/veerdamdecks';
+import { screens } from '../maps/veerdamland';
+import { plants } from '../maps/veerdamwoods';
 import { DRY } from '../physics/Heightfield';
-import { POLDER_EVENING } from '../render/Atmosphere';
+import { VEERDAM_EVENING } from '../render/Atmosphere';
 import type { HulkAt } from '../vehicles/Hulks';
 import type { Area } from './areas';
 const { us, de } = BASES;
@@ -13,7 +13,7 @@ const { us, de } = BASES;
 const GROUND = ['hl_grass', 'hl_road', 'hl_field', 'hl_clay', 'hl_cobble', 'hl_grit', 'pa_bed', 'pa_dry'];
 /** Good ways to attack: without them everybody would run down the main street, and nobody would use the dyke, the foreland, the arch bridge, the lock or the orchard. */
 const approaches = (): Approach[] => {
-  const { land } = holland(), g = (x: number, z: number, y = land.height(x, z)) => ({ x, y, z }), l: Approach[] = [], add = (to: string, want: number, ...way: Approach['way'][number][]) => l.push({ to, want, way });
+  const { land } = veerdam(), g = (x: number, z: number, y = land.height(x, z)) => ({ x, y, z }), l: Approach[] = [], add = (to: string, want: number, ...way: Approach['way'][number][]) => l.push({ to, want, way });
   /* the mill: along the top of the dyke, over the moat and up the path, through the meadow by the river, from the willow fields */
   add('mill', 1.1, g(-50, 75), g(-84, 71), g(-112, 67), g(-132, 63)); add('mill', 1.3, g(-60, 0), g(-104, 0), g(-118, 0, 0.93), g(-134, 8), g(-131, 36)); add('mill', 1.3, g(-34, 103), g(-70, 103), g(-110, 98), g(-140, 90), g(-150, 74)); add('mill', 1, g(-178, -50), g(-180, -24), g(-170, 14), g(-166, 36));
   /* the market: from the south by the church street, over the northern bridge of the moat, through the alley from the quay, over the arch bridge */
@@ -27,12 +27,12 @@ const approaches = (): Approach[] => {
 };
 /** Two days of fighting along the one road that is not a dyke or a ditch. */
 const HULKS: HulkAt[] = [{ k: 'sherman', x: -101, z: 1.4, yaw: 1.7, top: 0.4, l: true, sunk: 0.05 }, { k: 'panzer4', x: 72, z: 0.4, yaw: -1.4, top: 'off', r: true, sunk: 0.08 }, { k: 'stug', x: 158, z: 12, yaw: -1.9, l: true, sunk: 0.16, lean: 0.05 }, { k: 'sherman', x: -188, z: 7, yaw: 1.2, top: 1.4, r: true, sunk: 0.2, lean: -0.06 }];
-/** Veerdam. What stands where is decided in maps/holland.ts and its helpers; here it is put into the world. */
-export const polder: Area = {
+/** Veerdam. What stands where is decided in maps/veerdam.ts and its helpers; here it is put into the world. */
+export const veertree: Area = {
   season: 'summer', woods: true, hills: true, swim: true, lake: true, mirrors: /^hl_(talo|kahvila|leipomo|porvari|mokki|raunio|kerk|waag|sulku|kaarisilta|pikkusilta|aak|hoeve|mylly|uuni|piippu|kuivaus|muuri)/, sands: GROUND, year: 1944, sides: ['us', 'de'], words: WORDS,
   packs: ['salko', 'forts', 'village', 'army', 'war', 'yard', 'satama', 'katu', 'ruins', 'eifel4', 'hltalot', 'hltalot2', 'hlsivu', 'hlsilta', 'hlkerk', 'hlmylly', 'hltiili', 'hltila'], stuff: ['hl_brick', 'hl_tile', 'hl_reed', 'hl_signs', 'hl_road', 'hl_paint', 'kaluste', 'koti', 'signs3', 'eifelkyltit', 'ashlar', 'boulder', 'cobble', 'sora', 'clinker', 'lime', 'rooms', 'papers', 'checker', 'lehti', 'parquet', 'f_spruce', 'f_moss', 'f_leaves', 'moosbeton'],
-  start: { x: us.x, z: us.z, yaw: us.yaw }, camps: { us: { ...us }, de: { ...de } }, air: POLDER_EVENING, edge: EDGE, ranges: { high: 20, reach: 3000, seed: 91, isle: beyond, lush: true, polder: true },
-  field: () => holland().land.field(), water: (x, z) => { const { land } = holland(); return land.tide?.[land.index(x, z)] ?? DRY; }, surf: () => false, flow: (_x, z) => (z > 104 ? [-0.35, 0.02] : [0, 0]), trees: () => [], plants, flora: 'polder', ruts: worn, decks, hulks: HULKS,
+  start: { x: us.x, z: us.z, yaw: us.yaw }, camps: { us: { ...us }, de: { ...de } }, air: VEERDAM_EVENING, edge: EDGE, ranges: { high: 20, reach: 3000, seed: 91, isle: beyond, lush: true, veertree: true },
+  field: () => veerdam().land.field(), water: (x, z) => { const { land } = veerdam(); return land.tide?.[land.index(x, z)] ?? DRY; }, surf: () => false, flow: (_x, z) => (z > 104 ? [-0.35, 0.02] : [0, 0]), trees: () => [], plants, flora: 'veertree', ruts: worn, decks, hulks: HULKS,
   tanks: [], screens, war: { flags: FLAGS, rules: { tickets: 200, limit: 30 * 60 }, assaults: { first: [80, 110], every: [45, 70], gather: 22, last: 60 }, approaches, roads: () => Object.values(TRACKS).map((l) => l.map(([x, z]) => ({ x, z }))) },
-  build(g) { const m = holland(); for (const t of m.things.items) g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); g.scatter.add(m.things.stones); masts(g, FLAGS, { bridge: [5.8, -4.6, true], market: [0, 0] }); g.flag(us.x + 8, us.z - 6, 'us', 'American camp'); g.flag(de.x - 8, de.z - 6, 'de', 'German camp'); void WATER; },
+  build(g) { const m = veerdam(); for (const t of m.things.items) g.place(t.n, t.x, t.z, t.yaw, t.y, t.pitch, t.roll); g.scatter.add(m.things.stones); masts(g, FLAGS, { bridge: [5.8, -4.6, true], market: [0, 0] }); g.flag(us.x + 8, us.z - 6, 'us', 'American camp'); g.flag(de.x - 8, de.z - 6, 'de', 'German camp'); void WATER; },
 };
