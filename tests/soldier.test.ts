@@ -4,7 +4,7 @@ import { away, field, only, put, still } from './minds';
 import { Soldier } from '../src/battle/Soldier';
 import { TEMPERS } from '../src/battle/Temper';
 import { Panzer } from '../src/battle/Panzer';
-import type { Bot } from '../src/battle/Bot';
+import type { Bot, Fighter } from '../src/battle/Bot';
 import type { Point } from '../src/battle/rules';
 /** One realistic soldier at a time, on the real map: does he do what somebody would do who wants to live? */
 describe('the realistic soldiers', () => {
@@ -49,5 +49,11 @@ describe('realistic tanks', () => {
     const w = await warWorld(8, 4, true, { wits: ['real', 'real'] }), { war, step, hulls } = w, h = hulls.find((q) => q.v.def.side === 'su')!; while (war.lore!.learn(100)); step(); const crew = war.bots.find((q) => q.team === 1 && q.cls === 'at')!, men = war.bots.filter((q) => q.team === 1 && q !== crew && /rifle|smg/.test(q.cls)).slice(0, 3); only(war, [crew, ...men]); step(); if (crew.ride !== h) war.board(crew, h); const t = h.v.tank, aim = war.battle.points[2]; for (const s of war.squads) if (s.team === 1) s.order = aim;
     let walked = 0, fast = 0, n = 0, from = { ...t.body.translation() }; for (let i = 0; i < 80 * 60 && walked < 25; i++) { step(); for (const s of war.squads) if (s.team === 1) s.order = aim; if (i % 30) continue; const at = t.body.translation(), by = men.filter((m) => !m.down && (m.brain as Soldier).guide?.h === h && away(m.pos, at) < 20); if (by.length > 1) { n++; walked += away(at, from); if (t.speed > 4.5) fast++; } from = { x: at.x, y: at.y, z: at.z }; }
     expect(walked).toBeGreaterThan(20); expect(fast / n).toBeLessThan(0.35);
+  }, 120000);
+  test('they also follow a tank you drive, and get out of its way when it suddenly comes back', async () => {
+    const w = await warWorld(8, 5, true, { wits: ['real', 'real'] }), { war, step, hulls, hf } = w, h = hulls.find((q) => q.v.def.side === 'su')!, t = h.v.tank, q0 = t.body.translation(), you: Fighter = { id: 1000, hit: { id: 9000, team: 1, active: false } as never, team: 1, name: 'You', role: 'Rifleman', you: true, hp: 1e6, down: 0, out: false, hurtAt: -99, loud: 0, kills: 0, deaths: 0, flags: 0, points: 0, ride: null, pos: { x: q0.x, y: hf.height(q0.x, q0.z), z: q0.z } }; while (war.lore!.learn(100)); war.enlist(you); step(); h.you = true; you.ride = h;
+    const men = war.bots.filter((q) => q.team === 1 && !q.out && /rifle|smg|mg/.test(q.cls)).slice(0, 4), aim = war.battle.points[2]; only(war, men); let with_ = 0, over = 0, close = 0; const at = t.world({ x: 0, y: 0, z: 9 }); men.forEach((m, i) => put(w, m, at.x + i * 2.2 - 3, at.z, aim));
+    for (let i = 0; i < 60 * 60; i++) { for (const s of war.squads) if (s.team === 1) s.order = aim; const p = t.body.translation(), yaw = Math.atan2(-(aim.x - p.x), -(aim.z - p.z)), off = Math.atan2(Math.sin(yaw - t.yaw), Math.cos(yaw - t.yaw)), k = (i / 60) % 12; t.throttle = k < 7 ? (t.speed > 2.6 ? 0 : 0.5) : k < 8 ? 0 : -0.8; t.steer = k < 7 ? Math.max(-1, Math.min(1, -off * 2)) : 0; step(); if (men.some((m) => !m.down && t.runsOver(m.pos) && Math.abs(t.speed) > 1.2)) over++; if (men.some((m) => { const l = t.local(m.pos); return Math.abs(l.x) < 1.5 && l.z > 0 && l.z < t.def.half.z + 1.2; })) close++; if (i % 30 === 0) with_ += men.filter((m) => !m.down && (m.brain as Soldier).guide?.h === h).length; }
+    expect(with_).toBeGreaterThan(60); expect(over).toBe(0); expect(close).toBeLessThan(60);
   }, 120000);
 });

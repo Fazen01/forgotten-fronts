@@ -83,3 +83,12 @@ Whoever sits behind a wall comes up, looks or shoots, and is gone again. While o
 ### Speed after round 5
 
 Eight maps, 18 a side, 3 minutes, two battles at a time. Milliseconds for one step (there are 60 in a second), bots, paths, cover and sight together: Classic 1.412, Realistic 1.444 (+2 %). Longest single step: Classic 23.0, Realistic 21.2.
+
+### Round 7: behind the tank, badly hurt, and the storm
+
+- **Infantry walks behind its own tank.** When a tank goes for the same flag, up to four men follow close behind it, and the crew drives at walking pace so that they keep up. This also counts for a tank the player drives (the men follow; the player sets the pace). Six battles on the three tank maps (4 minutes, 18 a side), before and after: tanks near an enemy flag without infantry 25 to 17 % of that time, deaths 11.6 to 9.3 a minute, from behind 26 to 21 %, flags in ten minutes 11.7 to 12.1. The way to the fighting takes ten seconds longer.
+- **Badly hurt.** Counted for 480 wounded men what they did and whether they lived for eight more seconds. Lying behind something: 23 % died. Running with the enemy closer than 20 m: more than half. So with an enemy close by nobody dashes for a corner any more; from 20 m on he does. All in all 35 to 31 % of the badly hurt die.
+- **Machine gunners and snipers** stay longer in a place with a view (35 to 90 seconds instead of 24 to 55).
+- **The storm.** In a gust of snow on Kholm, or behind a bank of fog, they stop waiting and use it to get across: on the move 72 % of the time instead of 54 %.
+- Looked into and left alone: soldiers who have an enemy in view and do not shoot. Three seconds in 1,900.
+
