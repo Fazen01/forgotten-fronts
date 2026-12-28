@@ -105,7 +105,8 @@ export function burma(): Burma {
 /** Height of the land beyond the edge of the map: the lake goes on in the south to blue mountains, forested hills stand in the north and west, flat fields lie in the east. */
 export const beyond = (x: number, z: number) => {
   const s = 319 / Math.max(Math.abs(x), Math.abs(z)), r = Math.hypot(x, z), { land } = burma(), e = land.height(x * s, z * s), out = r - r * s, n = noise(x / 190, z / 190, 971) + 0.5 * noise(x / 80, z / 80, 972), t = Math.atan2(x, -z);
-  if (e > 0.1) { const up = smoothstep(0.75, -0.8, (x / r) * 0.75 + (z / r) * 0.7); return lerp(e, 6 + (20 + 130 * smoothstep(200, 1300, out)) * up * (0.8 + 0.35 * n) + 5 * n + 90 * smoothstep(1200, 2100, out) * (0.6 + 0.4 * noise(t * 9, 2.2, 973)), smoothstep(0, 240, out) * smoothstep(0, 2, e)); }
-  const far = smoothstep(1300, 2000, r); return -6 + far * (120 + 150 * (0.5 + 0.5 * noise(t * 6, 3.3, 974)) + 50 * noise(t * 19, 1.7, 975));
+  const far = smoothstep(1300, 2000, r), lake = -6 + far * (120 + 150 * (0.5 + 0.5 * noise(t * 6, 3.3, 974)) + 50 * noise(t * 19, 1.7, 975));
+  /* where shore and lake meet on the edge of the map, land passes into water softly, softer the farther away: else the hills would end as if cut with a knife */ let k = smoothstep(-0.1, 0.25, e); if (out > 40) { let sum = 0; for (let j = -6; j <= 6; j++) { const a = t + j * 0.05, u = Math.sin(a), v = -Math.cos(a), q = 319 / Math.max(Math.abs(u), Math.abs(v)); sum += smoothstep(-0.1, 0.25, land.height(u * q, v * q)); } k = lerp(k, sum / 13, smoothstep(40, 420, out)); }
+  if (k <= 0) return lake; const up = smoothstep(0.75, -0.8, (x / r) * 0.75 + (z / r) * 0.7); return lerp(lake, lerp(e, 6 + (20 + 130 * smoothstep(200, 1300, out)) * up * (0.8 + 0.35 * n) + 5 * n + 90 * smoothstep(1200, 2100, out) * (0.6 + 0.4 * noise(t * 9, 2.2, 973)), smoothstep(0, 240, out)), k);
 };
 export { FLIGHT, clamp01 };
