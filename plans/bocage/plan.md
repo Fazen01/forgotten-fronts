@@ -36,7 +36,7 @@ The flags stand in the order two, three, two, so that from each camp two flags a
 
 ## Numbers (measured, metres on foot)
 
-- American camp to farm 118, mill 149, crossroads 214, dug-in field 242, glider 253. German camp to church 116, orchard 139, crossroads 208, dug-in field 225, glider 243. That is 25 to 32 seconds to the first flag, 45 to 55 to the middle.
+- American camp to farm 115, mill 147, crossroads 211, dug-in field 239, glider 254. German camp to church 119, orchard 135, crossroads 204, dug-in field 220, glider 236. That is 25 to 32 seconds to the first flag, 45 to 55 to the middle.
 - Between neighbours 106 to 230 metres, three to six ways each.
 - Sight: half of all views end after 20 metres, a quarter go further than 35, seven in a hundred further than 90 (the road, the glider field, the church tower).
 - Heights: brook at -1, crossroads at 5.5, church at 10.7.
@@ -61,7 +61,9 @@ Four battles of eight minutes for each step, two of them with the sides exchange
 | 3, 4 | The orchard never changed hands, the church hardly: too easy for the east | American camp nearer to the middle; the orchard belongs to nobody at the start; hollow path up the blind side of the church hill |
 | 5, 6 | Dug-in field too easy to run over | Real trench round it, dugout |
 | 7 | Ends 429 to 441. Every flag is taken two to six times in every battle. 34 of 51 windows are used. Nobody gets lost. But the two fields behind the church stay empty, in one battle the church never falls, and the square at the crossroads, the hottest place of all, is bare | The flag of the church moved from the yard into the ruined nave, so that all four sides count; two wrecked lorries, a trough and firewood on the square |
-| 8 (now) | Ends 501 to 491. Every flag falls two to eight times in every battle, the church too. Fewer men fall in the lanes (43 instead of 49 of 100) | |
+| 8 | Ends 501 to 491. Every flag falls two to eight times in every battle, the church too. Fewer men fall in the lanes (43 instead of 49 of 100) | |
+| 9 | **Whole matches** (15 to 19 minutes) instead of the first eight minutes: the Americans with their quick rifles win eight of ten, the last four all by about 100 points of 360. Steadier hands for the Germans alone did not help | Both camps moved: the German one eight metres nearer to the middle, the American one four metres further away |
+| 10 (now) | Four whole matches: two won by each side (33, 73, 101 and 127 points left). Every flag falls four to fourteen times | |
 
 ## Wishes for the session that works on the bots (nothing was changed there)
 

@@ -73,7 +73,8 @@ Four battles of six to nine minutes for each step, some with the armies exchange
 | 5 | The north was nearly empty | **A sixth flag**, the chapel, on a bigger islet |
 | 6 | Kills even, but the Finns always had the chapel | Chapel moved 38 metres to the middle in three steps, its yard put behind the building |
 | 7 | With everything equal on both sides the Soviets won four of four, from either end | A small advantage for the Finns in the ground: a little more cover on their ways to attack |
-| 8 (now) | 383 to 376, two battles won by each side, every flag changes hands, nobody gets lost | |
+| 8 | 383 to 376, two battles won by each side, every flag changes hands, nobody gets lost | |
+| 9 (now) | **Whole matches** (9 to 13 minutes), six in the line-up that is played: four won by the Finns, two by the Soviets, five of them with fewer than 65 points of 220 left. With the armies exchanged the Soviets win both, from the west: that is the help the ground gives to the Finns | Tried: longer ways round for the bots. The islets hardly got fuller and the Soviets won three of four. Taken back |
 
 Where the soldiers are, in shares of all steps: bog 40 %, sand ridge 11 %, boulders 9 %, tar pit 8 %, barns 6 %, croft 6 %, log road 5 %, chapel 3 %, brook 2 %, ditches 2 %, tramway 2 %, duckboards 2 %.
 
