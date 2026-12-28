@@ -5,6 +5,10 @@ import { corners as box, overlap } from './mapworld';
 import { foot, greenModels, models } from './models';
 import { BASES, BRIDGE, EDGE, FALLS, FLAGS, HOLES, HOUSES, STAIR, decks, raate } from '../src/maps/raate';
 import { LEAN } from '../src/maps/Land';
+// @ts-expect-error node
+import { readFileSync } from 'node:fs';
+import { SURF, picturesOf } from '../src/render/Surfaces';
+import { winterRoad } from '../src/testrange/raate';
 import { NavGrid } from '../src/nav/NavGrid';
 import { closeHouses } from '../src/nav/closed';
 import { CoverMap } from '../src/nav/Cover';
@@ -37,4 +41,7 @@ test('one walks over the bridge and under it, behind the ice and up beside the f
   const up = walk(STAIR.map(([x, z]) => ({ x, z })), undefined, 0.8); expect(up.stopped).toBe(null); expect(up.seen[up.seen.length - 1]).toBeGreaterThan(6.8);
 }, 30000);
 test('one gets through the felled spruces on the road, on foot and in the straightest way', () => { const r = nav.find(at({ x: -98, z: 31 }), at({ x: -50, z: 42 }))!; expect(r.reduce((l, p, i) => l + (i ? Math.hypot(p.x - r[i - 1].x, p.z - r[i - 1].z) : 0), 0)).toBeLessThan(68); });
+test('every surface on the models has its picture loaded on this map', () => {
+  const pictures = new Set(picturesOf(false, false, false, winterRoad.stuff ?? [])), bad = new Set<string>(); for (const p of winterRoad.packs) { const b = readFileSync(`public/assets/models/${p}.ffm`) as Uint8Array, v = new DataView(b.buffer, b.byteOffset); for (const m of (JSON.parse(new TextDecoder().decode(b.subarray(8, 8 + v.getUint32(4, true)))) as { mats: string[] }).mats) { const s = (SURF as Record<string, { tex: string } | undefined>)[m]; if (s && !pictures.has(s.tex)) bad.add(`${p}: ${m} needs ${s.tex}`); } } expect([...bad]).toEqual([]);
+});
 test('the map is worked out only once', () => { expect(raate()).toBe(w.m); });
