@@ -21,3 +21,7 @@ test('the paper map shows the real ground: lake, roads and woods where they are,
   expect(ice).toBeGreaterThan(500); expect(road).toBeGreaterThan(50); expect(bad / (ice + road)).toBeLessThan(0.02);
   for (const p of [...FLAGS, BASES.fi, BASES.su]) expect(p.x > EDGE[0] + 5 && p.x < EDGE[2] - 5 && p.z > EDGE[1] + 5 && p.z < EDGE[3] - 5).toBe(true);
   for (const t of things) { const o = outline(t.def); expect(o.every(Number.isFinite) && o[2] > o[0] && o[3] > o[1]).toBe(true); } }, 60000);
+test('he goes on aiming when the browser loses the right button for a moment, but never fires by himself', () => {
+  const i = new Input(); i.press('Mouse2'); i.button(2, 1000); expect(i.down('aim')).toBe(true); i.reset(); expect(i.down('aim')).toBe(false); i.button(2, 1010); expect(i.down('aim')).toBe(true); expect(i.lost).toBe(1);
+  i.release('Mouse2'); i.button(0, 1100); expect(i.down('aim')).toBe(false); expect(i.right).toBe(false); i.button(1, 1200); expect(i.down('fire')).toBe(false);
+  i.press('Mouse2'); i.mute(['aim'], true); i.button(2, 1300); i.mute(['aim'], false); i.button(2, 1400); expect(i.down('aim')).toBe(false); i.release('Mouse2'); i.press('Mouse2'); expect(i.down('aim')).toBe(true); /* the map was open: press again */ });

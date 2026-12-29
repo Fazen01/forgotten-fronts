@@ -20,7 +20,14 @@ export function watchLag(game: TestRange, front: Front, playing: () => boolean):
   loop.watch = (t, gap, work) => {
     const on = playing(), before = id++; st.clock = on ? clock : null; if (clock) { clock.poll(); clock.id = id; }
     if (st.pipe.scale !== scale) { rec.note(`sharpness ${scale.toFixed(2)} to ${st.pipe.scale.toFixed(2)}`, t); scale = st.pipe.scale; } const s = `${game.state}, ${game.kit?.cur.id ?? ''}${document.body.classList.contains('scoped') ? ', scope' : ''}`; if (s !== was) { rec.note(`you: ${s}`, t); was = s; }
-    rec.picture(t, { id: before, gap, work, draw: st.drew, steps: loop.steps, spent: loop.spent, programs: info.programs?.length ?? 0, textures: info.memory.textures, shapes: info.memory.geometries, heap: mem.memory ? mem.memory.usedJSHeapSize / 1048576 : 0, shadow: st.shaded }, on);
+    aiming(t, on); rec.picture(t, { id: before, gap, work, draw: st.drew, steps: loop.steps, spent: loop.spent, programs: info.programs?.length ?? 0, textures: info.memory.textures, shapes: info.memory.geometries, heap: mem.memory ? mem.memory.usedJSHeapSize / 1048576 : 0, shadow: st.shaded }, on);
+  };
+  // ---------------------------------------------------------------- the gun does not come up to the eye, although the button is down
+  let since = 0, down = 0, why = '', lost = 0, up = 0; const aiming = (t: number, on: boolean) => {
+    const i = game.input, g = game.kit?.gun, b = game.player.body, end = () => { if (down && t - down > 250) keep({ k: 'aim', at: rec.at(t), ms: Math.round(t - down), why, gun: game.kit?.cur.id, pos: [b.pos.x, b.pos.y, b.pos.z].map((v) => Math.round(v * 10) / 10) }); down = 0; };
+    if (i.lost !== lost) { lost = i.lost; if (on) keep({ k: 'aim', at: rec.at(t), ms: 0, why: 'the browser lost the button, the game took it back' }); }
+    if (!on || !i.right) { if (since && on && t - since < 220) keep({ k: 'aim', at: rec.at(t), ms: Math.round(t - since), why: 'the button was down only for a moment' }); if (since) up = t; since = 0; end(); return; } if (!since) { since = t; if (up && t - up < 220) keep({ k: 'aim', at: rec.at(t), ms: Math.round(t - up), why: 'the button came up for a moment' }); }
+    if (t - since < 450 || (g && g.aim > 0.6)) return end(); if (!down) { down = t; why = !i.down('aim') ? 'the game does not see the button' : !g ? 'no gun in the hands' : b.climbing ? 'on a ladder' : b.vaulting ? 'climbing over something' : b.sprinting ? 'running' : g.act ? `the gun is busy: ${g.act.name}, ${g.rounds} rounds` : g.def.heavy ? 'too heavy without a rest' : 'no reason found'; }
   };
   // ---------------------------------------------------------------- what may be the reason
   const far = (p: { x: number; z: number }) => { const q = game.player.body.pos, d = Math.hypot(p.x - q.x, p.z - q.z); return d < 15 ? 'close by' : d < 60 ? 'near' : 'far away'; }, note = (s: string) => rec.note(s, now());

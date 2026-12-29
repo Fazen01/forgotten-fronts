@@ -21,5 +21,6 @@ for f in files:
     for l in slow: print(f"  SLOW {clock(l['at'])} for {l['secs']} s: {l['fps']} fps. {l['why']}. chip {ms(l['gpu'])}, work {l['work']}: {parts(l['parts'])}")
     for l in sorted(stops, key=lambda l: -l['ms'])[:25]: print(f"  STOP {clock(l['at'])}  {l['ms']} ms ({l['pictures']} pictures): {l['why']}\n         work {l['work']} (drawing {l['draw']}), chip {ms(l['gpu'])}, {parts(l['parts'])}; at {l['pos'][0]:.0f}, {l['pos'][2]:.0f}; before: {'; '.join(l['before'][-7:]) or 'nothing special'}")
     if stops: print('  reasons:', '; '.join(f'{n} x {k}' for k, n in collections.Counter(l['why'].split(':')[0].split(';')[0].split('(')[0].strip() for l in stops).most_common()))
+    for l in [l for l in L if l['k'] == 'aim'][:60]: print(f"  AIM  {clock(l['at'])}  {l['ms']} ms: {l['why']}  {l.get('gun', '')} {l.get('pos', '')}")
     for l in L:
         if l['k'] == 'error': print('  ERROR', l['text'][:300])

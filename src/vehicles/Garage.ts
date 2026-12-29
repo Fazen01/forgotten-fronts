@@ -34,7 +34,7 @@ export class TankView {
   /** While shadows are drawn: leave the whole thing out when its shadow cannot fall into the picture. */ private shown = true;
   casting(on: boolean, see: InSight) { if (!on) { this.g.visible = this.shown; if (!this.light) for (const k in this.lite) this.lite[k].visible = false; return; } this.shown = this.g.visible; if (this.shown) this.g.visible = see(this.g.position, 5); if (!this.light) for (const k in this.lite) this.lite[k].visible = true; }
   /** Soft dark patch on the ground below, because hardly any sky light gets there. */
-  readonly shade = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 12, 20), SHADE.clone()); private shadeAt = { x: 1e9, z: 0, yaw: 0 };
+  readonly shade = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 12, 20), SHADE); private shadeAt = { x: 1e9, z: 0, yaw: 0 };
   private under() { const p = this.g.position, y = this.v.tank.yaw, s = this.shadeAt; if (Math.abs(p.x - s.x) + Math.abs(p.z - s.z) < 0.02 && Math.abs(y - s.yaw) < 0.005) return; s.x = p.x; s.z = p.z; s.yaw = y; (this.shade.geometry.boundingSphere ??= new THREE.Sphere()).set(p, 6); const a = this.shade.geometry.getAttribute('position'), c = Math.cos(y), n = Math.sin(y), t = this.v.tank, W = t.wide * 2 + 1.36, L = t.def.half.z * 2 + 1.8; for (let i = 0; i < a.count; i++) { const u = ((i % 13) / 12 - 0.5) * W, w = (Math.floor(i / 13) / 20 - 0.5) * L, x = p.x + u * c + w * n, z = p.z - u * n + w * c; a.setXYZ(i, x, this.ground(x, z) + 0.028, z); } a.needsUpdate = true; }
   /** The gun was fired: the barrel jumps back and slides home. */
   fire() { this.kickV = 9; }

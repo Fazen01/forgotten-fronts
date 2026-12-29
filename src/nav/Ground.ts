@@ -66,8 +66,8 @@ export class Ground {
   private look(i: number) {
     const { n, floor, top, veil, brush, roof } = this, ci = i % n, cj = (i / n) | 0, y = floor[i], a = y + CHEST, b = y + LOW, own = roof[i] ? 1 : 0; let sum = 0, low = 0, shade = 0;
     for (let k = 0; k < 8; k++) {
-      let sa = -9, sb = -9, va = veil[i] * 0.4, vb = brush[i] * 0.4, fa = 0, fb = 0, ca = 0, cb = 0, x = ci, z = cj, open = 0; const l = LEN[k] * this.cell, most = Math.floor((REACH * 1.5) / l);
-      for (let s = 1; s <= most; s++) { x += DX[k]; z += DZ[k]; if (x < 0 || z < 0 || x >= n || z >= n) break; const q = z * n + x, r = 1 / (s * l), t = (floor[q] + EYE - y - CHEST) * r; if (!roof[q] || s < 5) { open = Math.exp(-va / 40); if (t >= sa && va < 92) { fa = s; ca += open * WEIGHT[s]; } if ((floor[q] + EYE - b) * r >= sb && vb < 92) { fb = s; cb += Math.exp(-vb / 40) * WEIGHT[s]; } }
+      let sa = -9, sb = -9, va = veil[i] * 0.4, vb = brush[i] * 0.4, fa = 0, fb = 0, ca = 0, cb = 0, x = ci, z = cj, pa = 0, pb = 0, open = 1, less = 1; /* how much the branches so far let through; only worked out again when there were more of them */ const l = LEN[k] * this.cell, most = Math.floor((REACH * 1.5) / l);
+      for (let s = 1; s <= most; s++) { x += DX[k]; z += DZ[k]; if (x < 0 || z < 0 || x >= n || z >= n) break; const q = z * n + x, r = 1 / (s * l), t = (floor[q] + EYE - y - CHEST) * r; if (!roof[q] || s < 5) { if (t >= sa && va < 92) { fa = s; if (va !== pa) open = Math.exp(-(pa = va) / 40); ca += open * WEIGHT[s]; } if ((floor[q] + EYE - b) * r >= sb && vb < 92) { fb = s; if (vb !== pb) less = Math.exp(-(pb = vb) / 40); cb += less * WEIGHT[s]; } }
         const h = Math.max(top[q], floor[q]), ta = (h - a) * r, tb = (h - b) * r; if (ta > sa) sa = ta; if (tb > sb) sb = tb; const m = l * (s < 2 ? 0.6 : 1); va += veil[q] * m; vb += Math.max(brush[q], veil[q] * 0.7) * m; if ((sa > 1.2 || va > 92) && (sb > 1.2 || vb > 92)) break; }
       this.far[i * 8 + k] = Math.min(255, fa * l * 2); this.deep[i * 8 + k] = Math.min(255, fb * l * 2); sum += ca * LEN[k]; low += cb * LEN[k]; if (fb * l < 9) shade |= 1 << k;
     }

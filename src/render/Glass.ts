@@ -70,7 +70,7 @@ export class GlassView {
   private used: number[] = [];
   /** rim: 0 = the glass itself, 1 = inside of the broken edge, 2 = the very edge. crushed: 0..1, white powder around the hole. The edge catches the light in some places and is hardly there in others. */
   private paint(col: Uint8Array, m: number, tint: number, rim: number, crushed: number, x: number, y: number) { const s = Math.sin(x * 917.3 + y * 1371.7) * 43758.5, glint = (s - Math.floor(s)) ** 1.6, c = rim ? 105 + 125 * glint : 104 * Math.min(1.5, tint), a = rim === 2 ? 165 + 90 * glint : rim ? 60 + 90 * glint : 36 * tint, k = crushed, w = c + (238 - c) * k; col[m * 4] = w * (0.9 + 0.08 * k); col[m * 4 + 1] = w; col[m * 4 + 2] = w * 0.97; col[m * 4 + 3] = Math.min(255, a + ((rim ? 235 : 178) - a) * k); }
-  private send(g: THREE.BufferGeometry, v: number, n: number, i: number, c: number) { for (const k of ['position', 'normal', 'color']) { const a = g.getAttribute(k) as THREE.BufferAttribute; if (n) { a.addUpdateRange(v * a.itemSize, n * a.itemSize); a.needsUpdate = true; } } if (c) { g.index!.addUpdateRange(i, c); g.index!.needsUpdate = true; } }
+  private send(g: THREE.BufferGeometry, v: number, n: number, i: number, c: number, what = ['position', 'normal', 'color']) { for (const k of what) { const a = g.getAttribute(k) as THREE.BufferAttribute; if (n) { a.addUpdateRange(v * a.itemSize, n * a.itemSize); a.needsUpdate = true; } } if (c) { g.index!.addUpdateRange(i, c); g.index!.needsUpdate = true; } }
   /** Let shards go from where they sat in the pane. */
   private throw(b: PieceBox, list: Shard[], x: number, y: number, dir: V3, speed: number, open: boolean, blast: boolean) {
     const r = this.rng, l = Math.hypot(dir.x, dir.y, dir.z) || 1, d = { x: dir.x / l, y: dir.y / l, z: dir.z / l }, N = turn(b.q, { x: 0, y: 0, z: 1 }), side = Math.sign(d.x * N.x + d.y * N.y + d.z * N.z) || 1; list.sort((a, c) => area(c.p) - area(a.p)); let floor: [number, number] | null = null;
@@ -81,10 +81,14 @@ export class GlassView {
     }
   }
   private tv = new THREE.Vector3(); private dq = new THREE.Quaternion(); private top = 0;
-  private draw(i: number) {
+  /** move = it only flies on: its colour and its triangles stay as they are. */
+  private draw(i: number, move = false) {
     const f = this.fly[i], { pos, nor, col, idx, geo } = this.loose, v0 = i * FV, i0 = i * FI, N = this.tv.set(0, 0, 1).applyQuaternion(f.q), nx = N.x * 126, ny = N.y * 126, nz = N.z * 126; let x = i0; const e = turn(f.q, { x: f.scale, y: 0, z: 0 }), u = turn(f.q, { x: 0, y: f.scale, z: 0 });
-    if (f.on) this.tess(f.p, [0, 0], () => 0.0026, (k, X, Y, rim) => { const m = v0 + k; pos[m * 3] = f.at.x + e.x * X + u.x * Y; pos[m * 3 + 1] = f.at.y + e.y * X + u.y * Y; pos[m * 3 + 2] = f.at.z + e.z * X + u.z * Y; nor[m * 4] = nx; nor[m * 4 + 1] = ny; nor[m * 4 + 2] = nz; this.paint(col, m, f.tint, rim, 0, X + f.tint, Y); }, (a, c, d) => { idx[x++] = v0 + a; idx[x++] = v0 + c; idx[x++] = v0 + d; }); idx.fill(0, x, i0 + FI); this.top = Math.max(this.top, i + 1); geo.setDrawRange(0, this.top * FI); this.send(geo, v0, FV, i0, FI);
+    if (f.on) this.tess(f.p, [0, 0], () => 0.0026, (k, X, Y, rim) => { const m = v0 + k; pos[m * 3] = f.at.x + e.x * X + u.x * Y; pos[m * 3 + 1] = f.at.y + e.y * X + u.y * Y; pos[m * 3 + 2] = f.at.z + e.z * X + u.z * Y; nor[m * 4] = nx; nor[m * 4 + 1] = ny; nor[m * 4 + 2] = nz; if (!move) this.paint(col, m, f.tint, rim, 0, X + f.tint, Y); }, (a, c, d) => { if (move) return; idx[x++] = v0 + a; idx[x++] = v0 + c; idx[x++] = v0 + d; }); if (move) { this.moved(i); return; } idx.fill(0, x, i0 + FI); this.top = Math.max(this.top, i + 1); geo.setDrawRange(0, this.top * FI); this.send(geo, v0, FV, i0, FI);
   }
+  /** Those that flew on in this picture are sent together, with the few that lie between them. */ private from = -1; private till = -1;
+  private moved(i: number) { if (this.from >= 0 && i > this.till + 12) this.ship(); if (this.from < 0) this.from = i; this.till = i; }
+  private ship() { if (this.from >= 0) this.send(this.loose.geo, this.from * FV, (this.till - this.from + 1) * FV, 0, 0, ['position', 'normal']); this.from = -1; }
   /** Something was destroyed here: shards that lay on it fall further. */
   loosen(r: Region) { for (const f of this.fly) { if (!f.on || !f.rest || !within(r, f.at.x, f.at.z)) continue; const h = under(this.ph, f.at.x, f.at.y + 0.05, f.at.z); if (!h || h.y > f.at.y - 0.03) continue; f.floor = h.y; f.rest = false; f.hop = true; f.v = { x: 0, y: 0, z: 0 }; f.w.set(this.rng.gauss(2), 0, this.rng.gauss(2)); } }
   /** Steps, sills and landings: the floor is not the same all the way. */
@@ -95,7 +99,7 @@ export class GlassView {
       const f = this.fly[i]; if (!f.on) continue; if (f.rest) { if ((f.life -= dt) < 0) { f.scale -= dt; if (f.scale <= 0) f.on = false; this.draw(i); } continue; } if (f.wait > 0) { f.wait -= dt; continue; }
       const k = Math.exp(-0.35 * dt), v = f.v, x0 = f.at.x, z0 = f.at.z; v.x *= k; v.z *= k; v.y = v.y * k - 9.81 * dt; f.at.x += v.x * dt; f.at.y += v.y * dt; f.at.z += v.z * dt; const w = f.w.length(); if (w > 0.01) f.q.premultiply(this.dq.setFromAxisAngle(this.tv.copy(f.w).divideScalar(w), w * dt));
       const gone = Math.hypot(f.at.x - f.fx, f.at.z - f.fz); if (gone > 0.07 && f.at.y > f.floor + 0.008 && casts < 40) { casts++; this.feel(f, x0, z0, f.at.y + 0.03); }
-      if (f.at.y < f.floor + 0.008 && gone > 0.004) this.feel(f, x0, z0, f.floor + 0.04); if (f.at.y < f.floor + 0.008) { if (this.tink <= 0 && v.y < -1.5) { this.tink = 0.05; this.onSound('glass_tink', f.at, clamp(-v.y / 7, 0.2, 0.8)); } f.at.y = f.floor + 0.008; if (!f.hop && v.y < -2) { f.hop = true; v.y *= -r.range(0.12, 0.28); v.x *= 0.55; v.z *= 0.55; f.w.multiplyScalar(0.7); } else { f.rest = true; f.at.y = f.floor + r.range(0.004, 0.012); f.q.setFromEuler(new THREE.Euler(-Math.PI / 2 + r.gauss(0.05), 0, 0)).premultiply(this.dq.setFromAxisAngle(this.tv.set(0, 1, 0), r.range(0, 6.28))).multiply(this.dq.setFromAxisAngle(this.tv.set(0, 1, 0), r.gauss(0.05))); } } this.draw(i);
-    }
+      if (f.at.y < f.floor + 0.008 && gone > 0.004) this.feel(f, x0, z0, f.floor + 0.04); if (f.at.y < f.floor + 0.008) { if (this.tink <= 0 && v.y < -1.5) { this.tink = 0.05; this.onSound('glass_tink', f.at, clamp(-v.y / 7, 0.2, 0.8)); } f.at.y = f.floor + 0.008; if (!f.hop && v.y < -2) { f.hop = true; v.y *= -r.range(0.12, 0.28); v.x *= 0.55; v.z *= 0.55; f.w.multiplyScalar(0.7); } else { f.rest = true; f.at.y = f.floor + r.range(0.004, 0.012); f.q.setFromEuler(new THREE.Euler(-Math.PI / 2 + r.gauss(0.05), 0, 0)).premultiply(this.dq.setFromAxisAngle(this.tv.set(0, 1, 0), r.range(0, 6.28))).multiply(this.dq.setFromAxisAngle(this.tv.set(0, 1, 0), r.gauss(0.05))); } } this.draw(i, true);
+    } this.ship();
   }
 }

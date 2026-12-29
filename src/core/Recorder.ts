@@ -67,7 +67,7 @@ export class Recorder {
   }
   private endSlow() { const s = this.slow; this.slow = null; this.fine = 0; if (s && s.ms >= 1000) { const m = s.mean(); this.write({ k: 'slow', at: this.at(s.t), secs: r1(s.ms / 1000), why: m.gpu !== null && m.gpu >= m.ms * 0.72 ? 'the graphics chip' : m.work >= m.ms * 0.72 ? `the processor, most of all ${Object.keys(m.parts)[0]}` : m.gpu !== null && m.gpu + m.work >= m.ms * 0.72 ? `the processor (${m.work} ms) and the graphics chip (${m.gpu} ms) together` : m.gpu === null ? 'probably the graphics chip (this browser does not tell its time)' : 'neither the processor nor the graphics chip was busy all the time: something outside of the game', ...m, ...s.scene, then: this.o.scene() }); } }
   private endHalf() { const s = this.half!; this.half = null; this.write({ k: 'half', at: this.at(s.t), secs: r1(s.ms / 1000), ...s.mean(), low: s.low(), hiccups: s.hiccups, ...s.scene }); }
-  /** Seconds since play began. */ private at(t: number) { return r1(Math.max(0, t - this.from) / 1000); }
+  /** Seconds since play began. */ at(t: number) { return r1(Math.max(0, t - this.from) / 1000); }
   private write(l: object) { if (++this.lines < MOST) this.o.keep(l); else if (this.lines === MOST) this.o.keep({ k: 'full' }); }
 }
 /** Adds up a stretch of time. */

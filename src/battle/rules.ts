@@ -34,8 +34,8 @@ export class Battle {
   at(x: number, z: number, grow = 1, /** Of flags above each other the one on this floor. */ y?: number) { const l = this.points.filter((p) => Math.hypot(p.x - x, p.z - z) < p.r * grow); return l.find((p) => onFloor(p, y)) ?? l[0] ?? null; }
   step(dt: number, who: readonly Presence[]) {
     if (this.over) return; this.time += dt;
-    for (const p of this.points) {
-      const here: [number[], number[]] = [[], []]; for (const m of who) if ((m.x - p.x) ** 2 + (m.z - p.z) ** 2 < p.r * p.r && onFloor(p, m.y)) here[m.team].push(m.id);
+    for (let i1 = 0, L1 = this.points; i1 < L1.length; i1++) { const p = L1[i1];
+      const here: [number[], number[]] = [[], []]; for (let i2 = 0; i2 < who.length; i2++) { const m = who[i2]; if ((m.x - p.x) ** 2 + (m.z - p.z) ** 2 < p.r * p.r && onFloor(p, m.y)) here[m.team].push(m.id); }
       p.men = [here[0].length, here[1].length]; p.contested = p.men[0] > 0 && p.men[1] > 0; const more = p.men[1] - p.men[0]; p.push = -1;
       if (!more) { if (!p.contested) p.hold = approach(p.hold, p.owner < 0 ? 0 : p.owner ? 1 : -1, dt / 30); continue; } // left alone it goes back slowly
       const t: Team = more > 0 ? 1 : 0, to = t ? 1 : -1; if (p.hold === to) continue; p.push = t; p.hold = approach(p.hold, to, (dt / this.rules.take) * (0.55 + 0.45 * Math.min(4, Math.abs(more))));

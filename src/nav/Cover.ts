@@ -25,12 +25,12 @@ export class CoverMap {
   private test(i: number) {
     const { nav, ph } = this, reach = 1.25, mask = SOLID & ~Layer.Vehicle; {
       if (!nav.cost[i] || nav.clear[i] > 2) { if (!nav.cost[i] || !this.drop(i)) return; } const p = nav.point(i); let low = 0, high = 0;
-      for (let k = 0; k < 8; k++) { if (ph.cast({ x: p.x, y: p.y + 0.75, z: p.z }, DIR[k], reach, mask)) { low |= 1 << k; if (ph.cast({ x: p.x, y: p.y + 1.45, z: p.z }, DIR[k], reach + 0.15, mask)) high |= 1 << k; } }
+      for (let k = 0; k < 8; k++) { if (ph.blocked(p.x, p.y + 0.75, p.z, DIR[k], reach, mask)) { low |= 1 << k; if (ph.blocked(p.x, p.y + 1.45, p.z, DIR[k], reach + 0.15, mask)) high |= 1 << k; } }
       if (low) this.keep({ pos: p, low, high, taken: 0 });
     }
   }
   /** Next to a bank, e.g. inside a trench. */
-  private drop(i: number) { if (i >= this.nav.ground) return false; const f = this.nav.floor, n = this.nav.n; for (const o of [1, -1, n, -n]) for (const m of [1, 2]) { const k = i + o * m; if (k >= 0 && k < n * n && f[k] - f[i] > 0.7) return true; } return false; }
+  private drop(i: number) { if (i >= this.nav.ground) return false; const f = this.nav.floor, n = this.nav.n; const y = f[i], N = n * n; for (let m = 1; m < 3; m++) { const a = m * n; if ((i + m < N && f[i + m] - y > 0.7) || (i >= m && f[i - m] - y > 0.7) || (i + a < N && f[i + a] - y > 0.7) || (i >= a && f[i - a] - y > 0.7)) return true; } return false; }
   /** Where there are storeys, a place just overhead or underfoot is not near. */
   near(p: V3, r: number) { const tall = this.nav.storeys, out: CoverSpot[] = [], k = Math.ceil(r / 8); for (let a = -k; a <= k; a++) for (let b = -k; b <= k; b++) for (const c of this.grid.get(this.key(p.x + a * 8, p.z + b * 8)) ?? []) if ((c.pos.x - p.x) ** 2 + (c.pos.z - p.z) ** 2 <= r * r && (!tall || Math.abs(c.pos.y - p.y) < 2.2 + 0.7 * Math.hypot(c.pos.x - p.x, c.pos.z - p.z))) out.push(c); return out; }
   /** Best spot that shields from the threat. toward pulls the choice toward an objective. */

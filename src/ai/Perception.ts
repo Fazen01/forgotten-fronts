@@ -8,17 +8,18 @@ export interface Sound { at: V3; radius: number; team: number; source: number }
 /** What each soldier can see and hear. Nobody knows anything they have not noticed themselves or been told. */
 export class Perception {
   readonly name = 'perception'; readonly events = new Events<{ spotted: { who: number; enemy: number }; lost: { who: number; enemy: number }; heard: { who: number; sound: Sound } }>(); readonly units = new Map<number, Sensed>(); /** Metres you can see: fog, snowfall and light lower it. */ visibility = 220; /** How much fog lies between two points; at 2.35 a man is just visible. */ murk: ((a: V3, b: V3) => number) | null = null; fov = 1.15; raysPerStep = 30; raysUsed = 0;
-  private mem = new Map<number, Map<number, Contact>>(); private cursor = 0; private pairs: [number, number][] = []; private last = new Map<number, number>(); private time = 0;
+  private mem = new Map<number, Map<number, Contact>>(); private cursor = 0; /** Who looks at whom next: two numbers for each look. */ private pairs: number[] = []; private last = new Map<number, number>(); private time = 0;
   /** Branches and bushes between people. */ leaves: Leaves | null = null;
   constructor(private ph: Physics) {}
   set(u: Sensed) { this.units.set(u.id, u); if (!this.mem.has(u.id)) this.mem.set(u.id, new Map()); }
   remove(id: number) { this.units.delete(id); this.mem.delete(id); for (const m of this.mem.values()) m.delete(id); }
   contacts(id: number) { return this.mem.get(id) ?? new Map<number, Contact>(); }
   known(id: number) { return [...this.contacts(id).values()].filter((c) => c.awareness >= 1); }
+  private dt = 0; private fade = (m: Map<number, Contact>) => m.forEach(this.forget); private forget = (c: Contact, k: number, m: Map<number, Contact>) => { c.age += this.dt; if (c.age > 0.6) c.visible = false; if (c.age > 0.8) { const was = c.awareness; c.awareness -= this.dt * (was >= 1 ? 0.05 : 0.35); if (c.awareness <= 0) m.delete(k); } };
   fixed(dt: number) {
-    this.time += dt; for (const m of this.mem.values()) for (const [k, c] of m) { c.age += dt; if (c.age > 0.6) c.visible = false; if (c.age > 0.8) { const was = c.awareness; c.awareness -= dt * (was >= 1 ? 0.05 : 0.35); if (c.awareness <= 0) m.delete(k); } }
-    if (this.cursor >= this.pairs.length) { this.pairs = []; this.cursor = 0; const u = [...this.units.values()].filter((a) => a.alive); for (const a of u) for (const b of u) if (a.team !== b.team) this.pairs.push([a.id, b.id]); }
-    let rays = 0; while (this.cursor < this.pairs.length && rays < this.raysPerStep) { const [a, b] = this.pairs[this.cursor++], A = this.units.get(a), B = this.units.get(b); if (A?.alive && B?.alive) rays += this.look(A, B); } this.raysUsed = rays;
+    this.time += dt; this.dt = dt; this.mem.forEach(this.fade);
+    if (this.cursor >= this.pairs.length) { this.pairs.length = this.cursor = 0; const u = [...this.units.values()].filter((a) => a.alive); for (const a of u) for (const b of u) if (a.team !== b.team) this.pairs.push(a.id, b.id); }
+    let rays = 0; while (this.cursor < this.pairs.length && rays < this.raysPerStep) { const A = this.units.get(this.pairs[this.cursor++]), B = this.units.get(this.pairs[this.cursor++]); if (A?.alive && B?.alive) rays += this.look(A, B); } this.raysUsed = rays;
   }
   /** What is left to see of a place, 0 to 1, through rye and branches. Whoever comes close finds people in there. */
   private thin(eye: V3, p: V3, d: number, big = false) { const hf = this.ph.terrain; let k = hf?.crops ? Math.exp(-hf.veil(eye, p) / 2.2) : 1; if (k > 0.05 && this.leaves) k *= Math.exp(-this.leaves.between(eye, p) * clamp((d - 1) / 6, 0.15, 1) * (big ? 0.45 : 1)); return k; }

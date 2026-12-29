@@ -49,7 +49,7 @@ export class Terrain {
   casting(on: boolean) { this.shade.mesh.visible = on && !this.level; } /** The ground is level: it throws no shadow worth drawing. */ level = false;
   private shadows(cam: THREE.PerspectiveCamera, reach: number) {
     const e = cam.matrixWorld.elements, sight: Sight = { planes: this.fr.planes, at: { x: e[12], y: e[13], z: e[14] }, dir: { x: -e[8], y: -e[9], z: -e[10] } }, sun = this.sun?.dir ?? { x: 0, y: 1, z: 0 }, split = firstSplit(cam.near, reach) + 0.5, t = this.shade.tiles, a = t.array as Float32Array, rest: Chunk[] = [], others: Chunk[] = []; let n = 0; const put = (c: Chunk) => { a[n * 3] = c.x; a[n * 3 + 1] = c.z; a[n++ * 3 + 2] = 1; };
-    for (const c of this.chunks) { const d = shadowInSight(c.c.x, c.c.y - c.r, c.c.z, c.r * 2, c.r + 3, sun, sight, reach); if (d >= 0 && d < split) put(c); else if (d >= 0) rest.push(c); else if (this.all) others.push(c); } this.need[0] = n; rest.forEach(put); this.need[1] = n; others.forEach(put); this.need[2] = n; t.clearUpdateRanges(); t.addUpdateRange(0, n * 3); t.needsUpdate = true;
+    for (let i1 = 0, L1 = this.chunks; i1 < L1.length; i1++) { const c = L1[i1]; const d = shadowInSight(c.c.x, c.c.y - c.r, c.c.z, c.r * 2, c.r + 3, sun, sight, reach); if (d >= 0 && d < split) put(c); else if (d >= 0) rest.push(c); else if (this.all) others.push(c); } this.need[0] = n; rest.forEach(put); this.need[1] = n; others.forEach(put); this.need[2] = n; t.clearUpdateRanges(); t.addUpdateRange(0, n * 3); t.needsUpdate = true;
   }
   /** Corners of a flat square, counted in ground squares; y = how far a corner hangs below the ground (the skirts). */
   private square(k: number) { const p: number[] = []; for (let b = 0; b <= k; b++) for (let a = 0; a <= k; a++) p.push(a, 0, b); for (let e = 0; e < 4; e++) for (let a = 0; a <= k; a++) p.push(e < 2 ? a : e === 2 ? 0 : k, SKIRT, e < 2 ? (e ? k : 0) : a); return new THREE.BufferAttribute(new Float32Array(p), 3); }
@@ -62,12 +62,12 @@ export class Terrain {
   }
   /** Choose what is in the picture, and how finely it is drawn. */
   update(cam: THREE.PerspectiveCamera, reach: number) {
-    const { fr, ball, levels, seen: list } = this, e = cam.matrixWorld.elements, x = e[12], z = e[14]; fr.setFromProjectionMatrix(this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const l of levels) { l.n = 0; l.was = -1; }
+    const { fr, ball, levels, seen: list } = this, e = cam.matrixWorld.elements, x = e[12], z = e[14]; fr.setFromProjectionMatrix(this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (let i1 = 0; i1 < levels.length; i1++) { const l = levels[i1]; l.n = 0; l.was = -1; }
     list.length = 0; const look = (o: Tile) => { ball.center.copy(o.c); ball.radius = o.r; if (fr.intersectsSphere(ball)) list.push(o); };
-    for (const b of this.blocks) { let lod = 3; for (const c of b.of) { const dx = c.c.x - x, dz = c.c.z - z, d = (c.d = Math.sqrt(dx * dx + dz * dz)); c.lod = d < 85 ? 0 : d < 170 ? 1 : d < 330 ? 2 : 3; if (c.lod < lod) lod = c.lod; if (c.cut) c.cut.mesh.visible = false; } if (lod > 1) { b.lod = lod - 2; b.d = Math.hypot(b.c.x - x, b.c.z - z); look(b); } else for (const c of b.of) look(c); }
+    for (let i3 = 0, L3 = this.blocks; i3 < L3.length; i3++) { const b = L3[i3]; let lod = 3; for (let i4 = 0, L4 = b.of; i4 < L4.length; i4++) { const c = L4[i4]; const dx = c.c.x - x, dz = c.c.z - z, d = (c.d = Math.sqrt(dx * dx + dz * dz)); c.lod = d < 85 ? 0 : d < 170 ? 1 : d < 330 ? 2 : 3; if (c.lod < lod) lod = c.lod; if (c.cut) c.cut.mesh.visible = false; } if (lod > 1) { b.lod = lod - 2; b.d = Math.hypot(b.c.x - x, b.c.z - z); look(b); } else for (let i5 = 0, L5 = b.of; i5 < L5.length; i5++) { const c = L5[i5]; look(c); } }
     list.sort((p, q) => p.d - q.d); /* the nearest first: hills hide what lies behind them, and what is hidden costs nothing */
-    for (const o of list) { const c = o as Chunk; if (c.on && !c.lod) { c.cut!.mesh.visible = true; continue; } const l = levels[o.lod], a = l.tiles.array as Float32Array, i = l.n++ * 3; if (a[i] !== o.x || a[i + 1] !== o.z || a[i + 2] !== o.step) { a[i] = o.x; a[i + 1] = o.z; a[i + 2] = o.step; l.was = 1; } }
-    this.shadows(cam, reach); for (const l of levels) { l.mesh.visible = l.n > 0; l.geo.instanceCount = l.n; if (l.was > 0) { l.tiles.clearUpdateRanges(); l.tiles.addUpdateRange(0, l.n * 3); l.tiles.needsUpdate = true; } }
+    for (let i6 = 0; i6 < list.length; i6++) { const o = list[i6]; const c = o as Chunk; if (c.on && !c.lod) { c.cut!.mesh.visible = true; continue; } const l = levels[o.lod], a = l.tiles.array as Float32Array, i = l.n++ * 3; if (a[i] !== o.x || a[i + 1] !== o.z || a[i + 2] !== o.step) { a[i] = o.x; a[i + 1] = o.z; a[i + 2] = o.step; l.was = 1; } }
+    this.shadows(cam, reach); for (let i2 = 0; i2 < levels.length; i2++) { const l = levels[i2]; l.mesh.visible = l.n > 0; l.geo.instanceCount = l.n; if (l.was > 0) { l.tiles.clearUpdateRanges(); l.tiles.addUpdateRange(0, l.n * 3); l.tiles.needsUpdate = true; } }
   }
   /** Leave out these ground squares (numbered row by row); something finer is drawn there. */
   cut(cells: readonly number[]) {

@@ -10,7 +10,7 @@ export class RoadNet {
   nearest(x: number, z: number) { let b = 0, bd = Infinity; this.nodes.forEach((n, i) => { const d = (n.x - x) ** 2 + (n.z - z) ** 2; if (d < bd) { bd = d; b = i; } }); return b; }
   /** Something is in the way around here. */
   trouble(x: number, z: number, r = 7, much = 120) { for (const n of this.nodes) if (Math.hypot(n.x - x, n.z - z) < r) n.bad += much; }
-  forget(dt: number) { for (const n of this.nodes) if (n.bad > 0) n.bad = Math.max(0, n.bad - dt * 0.8); }
+  forget(dt: number) { for (let i1 = 0, L1 = this.nodes; i1 < L1.length; i1++) { const n = L1[i1]; if (n.bad > 0) n.bad = Math.max(0, n.bad - dt * 0.8); } }
   /** taste: how gladly each road is taken, 1 = like any other, 2 = as if it were twice as long. */
   path(from: V3, to: { x: number; z: number }, taste: readonly number[] = []): { x: number; z: number }[] {
     const N = this.nodes, s = this.nearest(from.x, from.z), e = this.nearest(to.x, to.z), cost = new Float64Array(N.length).fill(Infinity), back = new Int32Array(N.length).fill(-1), open = new Set([s]), done = new Uint8Array(N.length); cost[s] = 0;
