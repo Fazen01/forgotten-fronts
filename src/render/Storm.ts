@@ -1,13 +1,10 @@
 import * as THREE from 'three';
 import { clamp01, damp, smoothstep, type V3 } from '../core/math';
 import { Rng } from '../core/Rng';
+import { billow, drift, FAST, H, SHARE, thick, W, type Gale } from '../battle/Drift';
+export { billow, SHARE, thick };
 /** A snowstorm that breathes: quieter spells in which one can see the next houses, and gusts that swallow everything. Bots see no further than the player does. */
 export interface StormDef { /** Which way it blows (x, z). */ wind: [number, number]; /** How far one can make out a man in a quiet spell and in a gust, metres. */ calm: number; gust: number; /** Seconds from the end of one gust to the start of the next, and how long a gust lasts. */ rest: [number, number]; last: [number, number]; seed: number; /** The bell that the wind sets going shortly before a gust: x, height above the ground, z. */ bell?: [number, number, number] }
-/** Thickness of the air in which a man is still just visible at this distance. */
-export const thick = (sight: number) => 2.35 / sight;
-/** How much of the snow in the air drives past in billows, in a quiet spell and in a gust; the rest is even haze. Both together are as thick as the sight says, so nobody sees further or less far than the bots. */
-export const SHARE = [0.34, 0.56] as const;
-/** So fast a gust comes over the land, metres a second: one sees it as a wall from the side the wind blows from. */ const FAST = 15;
 export class Storm {
   readonly name = 'storm'; /** 0 = quiet spell, 1 = the worst. */ k = 0; private t = 0; private from = 24; private to = 42; private top = 1; private rng: Rng; /** How far the snow has blown since the start, metres. */ blown = 0; readonly dir: THREE.Vector3; /** 0 under a roof, 1 in the open. */ open = 1; private sheltered = false; /** Set when the bell should ring. */ toll = false; private look = 0;
   constructor(readonly def: StormDef) { this.rng = new Rng(def.seed); const l = Math.hypot(...def.wind); this.dir = new THREE.Vector3(def.wind[0] / l, 0, def.wind[1] / l); }
@@ -16,14 +13,9 @@ export class Storm {
   /** The even part of it, that everything in the picture fades into. */ get haze() { const { calm, gust } = this.def; return this.density - (1 - this.k) * thick(calm) * SHARE[0] - this.k * thick(gust) * SHARE[1]; }
   /** The gust as the picture needs it: seconds since it began and until it is over (at the eye), how hard it is, how fast it moves. */ get front(): readonly [number, number, number, number] { return [this.t - this.from, this.to + 7 - this.t, this.top, FAST]; }
   /** The driving snow, as numbers, and what it comes to on average. */ readonly air = flurry(); readonly mid = middle(this.air);
-  /** How hard the gust is at a place so many metres down the wind from the one who looks, 0 to 1, and how much its head piles up there. */
-  private gustAt(s: number) { const [on, off, top, v] = this.front, q = s / v; return smoothstep(0, 4.2, on - q) * smoothstep(0, 7, off + q) * top; }
+  /** The storm as it is now, in plain numbers. */ now(): Gale { const { def, dir, air, mid, blown, haze } = this, [on, off, top] = this.front; return { calm: def.calm, gust: def.gust, x: dir.x, z: dir.z, on, off, top, haze, blown, air, mid }; }
   /** How much snow drives between two points: 2.35 hides a man. The same sum as in the picture, so that bots look through the same gaps as the player. */
-  depth(a: V3, b: V3) {
-    const { calm, gust } = this.def, { dir } = this, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz), n = d < 12 ? 2 : d < 40 ? 4 : 6; let s = 0;
-    for (let i = 0; i < n; i++) { const f = (i + 0.5) / n, x = dx * f, z = dz * f, u = x * dir.x + z * dir.z, g = this.gustAt(u), h = this.front[0] - u / FAST - 2.4; s += ((1 - g) * thick(calm) * SHARE[0] + g * thick(gust) * SHARE[1]) * (billow(this.air, a.x * dir.x + a.z * dir.z - this.blown + u, -(a.x + x) * dir.z + (a.z + z) * dir.x, dy * f) / this.mid) * (1 + 0.9 * Math.exp(-h * h * 0.5) * this.top); }
-    return this.haze * d + (s / n) * d;
-  }
+  depth(a: V3, b: V3) { return drift(this.now(), a, b); }
   /** Where nothing drives past one can make out a man as far as this. */ get most() { return this.def.calm * 1.3; }
   step(dt: number) {
     const t = (this.t += dt), r = this.rng; if (t > this.from - 6 && t - dt <= this.from - 6) this.toll = true; /* not before its last rags are out of sight */ if (t > this.to + 16) { this.from = this.to + r.range(...this.def.rest); this.to = this.from + r.range(...this.def.last); this.top = r.range(0.72, 1); }
@@ -32,7 +24,6 @@ export class Storm {
   /** Is the one who looks under a roof? roof() is only asked now and then. */
   frame(dt: number, roof: () => boolean) { if ((this.look -= dt) <= 0) { this.look = 0.2; this.sheltered = roof(); } this.open = damp(this.open, this.sheltered ? 0 : 1, 5, dt); }
 }
-const W = 256, H = 512;
 /** Picture of driving snow, seamless both ways. Red: flakes, drawn out along the wind, in flurries. Green: long veils. Blue: ripples close to the ground. Alpha: billows. */
 export function flurry(seed = 4) {
   const r = new Rng(seed), R = new Float32Array(W * H), G = new Float32Array(W * H), B = new Float32Array(W * H), A = new Float32Array(W * H);
@@ -42,8 +33,6 @@ export function flurry(seed = 4) {
   dash(R, 2600, [2.5, 9], [0.7, 1.3], [0.12, 0.7], true); dash(R, 260, [5, 15], [1.0, 2.0], [0.4, 1], true); dash(R, 160, [4, 12], [0.8, 1.5], [0.3, 0.9]); dash(G, 90, [30, 90], [8, 26], [0.12, 0.5]); dash(B, 420, [14, 50], [1.6, 5], [0.15, 0.7]);
   const d = new Uint8Array(W * H * 4); for (let i = 0; i < W * H; i++) { d[i * 4] = 255 * Math.min(1, R[i]); d[i * 4 + 1] = 255 * Math.min(1, G[i]); d[i * 4 + 2] = 255 * Math.min(1, B[i]); d[i * 4 + 3] = 255 * A[i]; } return d;
 }
-/** Billows: how thick the driving part of the snow is, along the wind (a), across it (c) and at a height above the eye (y). The same sum as in the shader. */
-export function billow(d: Uint8Array, a: number, c: number, y = 0) { const at = (u: number, v: number) => { const x = Math.floor((u - Math.floor(u)) * W), z = Math.floor((v - Math.floor(v)) * H); return d[(z * W + x) * 4 + 3] / 255; }; return smoothstep(0.30, 0.74, 0.62 * at(a / 58 + y * 0.016, c / 74) + 0.38 * at(a / 21 + 0.31, c / 30 + y * 0.03)); }
 /** What the billows come to on average, so that they neither hide nor show more than the bots reckon with. */
 export function middle(d: Uint8Array) { const r = new Rng(9); let s = 0; const n = 6000; for (let i = 0; i < n; i++) s += billow(d, r.range(0, 4000), r.range(0, 4000)); return s / n; }
 const picture = (d: Uint8Array) => { const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; };

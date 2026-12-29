@@ -62,7 +62,7 @@ export class Soldier extends Mind {
   /** Look for a way there that a man who wants to live would take. */
   private ask(to: V3) {
     const { b, w, lore } = this; if (lore.cut(to) && !lore.cut(b.pos)) { lore.shun(to); this.none = 0; this.dest = this.nook = null; this.party = null; this.off(); this.to = null; if (this.phase !== 'in') this.phase = 'go'; return; } this.off(); this.to = { ...to }; this.asks = w.time; if (this.trail) { lore.forgive(b.team, this.trail.way, b.pos, w.time - this.trail.t); this.trail = null; } const from = { ...b.a.start }, done = (path: V3[] | null) => { this.job = null; if (!path || path.length < 2) { this.none++; if (!path) lore.failed(from, to); return; } this.way = path; this.run = [0]; for (let i = 1; i < path.length; i++) this.run.push(this.run[i - 1] + flat(path[i], path[i - 1])); this.s = 0; if (this.run[path.length - 1] > 15) { lore.walked(b.team, path); this.trail = { way: path, t: w.time }; } };
-    this.job = w.nav.request(from, to, done, { danger: 0.5, surface: 0.6, lay: flat(from, to) > 9 || Math.abs(from.y - to.y) > 1.5 ? lore.lay(b, this.taste, this.eyes()) : undefined });
+    this.job = w.nav.request(from, to, done, { danger: 0.5, surface: 0.6, chosen: true, lay: flat(from, to) > 9 || Math.abs(from.y - to.y) > 1.5 ? lore.lay(b, this.taste, this.eyes()) : undefined });
   }
   private trail: { way: V3[]; t: number } | null = null;
   private spotOn(s: number): V3 { const { way, run } = this; let i = 1; while (i < way.length - 1 && run[i] < s) i++; const a = way[i - 1], c = way[i], t = clamp((s - run[i - 1]) / Math.max(1e-6, run[i] - run[i - 1]), 0, 1); return { x: a.x + (c.x - a.x) * t, y: a.y + (c.y - a.y) * t, z: a.z + (c.z - a.z) * t }; }

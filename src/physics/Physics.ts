@@ -37,7 +37,7 @@ export class BodyPose {
 export class Physics {
   readonly name = 'physics'; readonly world: RAPIER.World; terrain: Heightfield | null = null; terrainCollider: RAPIER.Collider | null = null;
   /** Runs right before each physics step: vehicles add their forces here. */
-  readonly preStep = new Set<(dt: number) => void>(); readonly statics: RAPIER.Collider[] = []; /** Everything people can climb. */ readonly ladders: Ladder[] = [];
+  readonly preStep = new Set<(dt: number) => void>(); readonly statics: RAPIER.Collider[] = []; /** Everything people can climb. */ readonly ladders: Ladder[] = []; /** The second core keeps a copy of everything solid. */ mirror: { add(c: RAPIER.Collider): void; cut(c: RAPIER.Collider): void } | null = null;
   private info = new Map<number, ColliderInfo>(); private poses = new Set<BodyPose>(); private ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }); /** The line of sight or fire that is asked about, always the same one. */ private line = { from: RAPIER.VectorOps.intoRaw({ x: 0, y: 0, z: 0 }), dir: RAPIER.VectorOps.intoRaw({ x: 0, y: 0, z: 1 }) }; private far = 0;
   static async create(gravity = -9.81) { await RAPIER.init(); return new Physics(gravity); }
   private constructor(gravity: number) { this.world = new RAPIER.World({ x: 0, y: gravity, z: 0 }); (this.world as unknown as { mapNewSoftBodies: () => void }).mapNewSoftBodies = () => {}; /* the engine's wrapper walks through every collider after each step in case a soft body made a new one; we have no soft bodies, and with 11,000 colliders that cost more than all the physics */ (this.world.colliders as unknown as { unmapRemovedColliders: () => void }).unmapRemovedColliders = () => {}; /* the same story whenever a splinter or a grenade is taken away: its own colliders have been crossed off by then, and it went through all others as well */ }
@@ -60,7 +60,7 @@ export class Physics {
   }
   private static(d: RAPIER.ColliderDesc, c: V3, o: BoxOpts) {
     d.setTranslation(c.x, c.y, c.z).setCollisionGroups(groups(o.layer ?? Layer.World, 0xffff)).setFriction(0.8); if (o.rot) d.setRotation(o.rot);
-    const k = this.tag(this.world.createCollider(d), { material: o.material ?? 'wood', owner: o.owner, tag: o.tag, skin: o.skin }); this.statics.push(k); return k;
+    const k = this.tag(this.world.createCollider(d), { material: o.material ?? 'wood', owner: o.owner, tag: o.tag, skin: o.skin }); this.statics.push(k); this.mirror?.add(k); return k;
   }
   addBox(c: V3, half: V3, o: BoxOpts = {}) { return this.static(RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z), c, o); }
   /** Invisible border around the battlefield. */
@@ -75,7 +75,7 @@ export class Physics {
     const by = new Map<string, number[]>(); for (let i = 0; i < index.length; i += 3) { const [a, b, c] = [index[i] * 3, index[i + 1] * 3, index[i + 2] * 3], k = `${Math.floor((pos[a] + pos[b] + pos[c]) / 3 / cell)},${Math.floor((pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3 / cell)}`, l = by.get(k); if (l) l.push(index[i], index[i + 1], index[i + 2]); else by.set(k, [index[i], index[i + 1], index[i + 2]]); }
     for (const [k, list] of by) { const [cx, cz] = k.split(',').map((q) => (Number(q) + 0.5) * cell), map = new Map<number, number>(), v: number[] = [], x = list.map((i) => { let n = map.get(i); if (n === undefined) { map.set(i, (n = map.size)); v.push(pos[i * 3] - cx, pos[i * 3 + 1], pos[i * 3 + 2] - cz); } return n; }); this.addMesh(Float32Array.from(v), Uint32Array.from(x), { x: at[0] + cx, y: 0, z: at[1] + cz }, { material, tag: 'terrain' }); }
   }
-  removeStatic(c: RAPIER.Collider) { const i = this.statics.indexOf(c); if (i >= 0) this.statics.splice(i, 1); this.info.delete(c.handle); this.world.removeCollider(c, true); }
+  removeStatic(c: RAPIER.Collider) { const i = this.statics.indexOf(c); if (i >= 0) this.statics.splice(i, 1); this.mirror?.cut(c); this.info.delete(c.handle); this.world.removeCollider(c, true); }
   /** Loose object that falls, rolls and reacts to blasts. */
   addDebris(c: V3, half: V3, mass: number, o: BoxOpts = {}) {
     const b = this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(c.x, c.y, c.z).setLinearDamping(0.15).setAngularDamping(0.4)); if (o.rot) b.setRotation(o.rot, true);

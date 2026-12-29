@@ -97,10 +97,10 @@ export class Tank {
     const k = clamp((1.3 - along * Math.sign(t)) * 9, 0, 8) * d.mass * dt, l = Math.hypot(fwd.x, fwd.z) || 1, s = Math.sign(t) / l; b.applyImpulse({ x: fwd.x * s * k, y: 0.45 * k, z: fwd.z * s * k }, true);
   }
   /** Turn the box at the back of the turret along with it. */
-  private swung = 0;
-  private swing() { const u = this.def.turret, a = (this.swung = this.turretYaw); for (const t of this.top) if (this.def.head) t.c.setRotationWrtParent({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) }); else if (t.back) { t.c.setTranslationWrtParent({ x: u.x + Math.sin(a) * t.back, y: u.y + this.def.box.y, z: u.z + Math.cos(a) * t.back }); t.c.setRotationWrtParent({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) }); } }
+  private swung = 0; /** Goes up whenever the solid turret was moved or taken away: the second core has one too. */ turned = 0;
+  private swing() { this.turned++; const u = this.def.turret, a = (this.swung = this.turretYaw); for (const t of this.top) if (this.def.head) t.c.setRotationWrtParent({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) }); else if (t.back) { t.c.setTranslationWrtParent({ x: u.x + Math.sin(a) * t.back, y: u.y + this.def.box.y, z: u.z + Math.cos(a) * t.back }); t.c.setRotationWrtParent({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) }); } }
   /** The turret was blown off, or put back on. */
-  turretOn(on: boolean) { for (const t of this.top) t.c.setEnabled(on); }
+  turretOn(on: boolean) { this.turned++; for (const t of this.top) t.c.setEnabled(on); }
   /** Set it down somewhere else, standing still. */
   put(at: V3, yaw: number) { const b = this.body; b.setTranslation({ x: at.x, y: at.y + (this.def.car ? 0.97 : this.def.hulls ? this.stand + 0.05 : 0.8), z: at.z }, true); b.setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }, true); b.setLinvel({ x: 0, y: 0, z: 0 }, true); b.setAngvel({ x: 0, y: 0, z: 0 }, true); this.track = { l: 0, r: 0 }; this.throttle = this.steer = 0; this.brake = true; this.turretYaw = this.gunPitch = this.prevTurret = this.prevGun = this.mgYaw = this.mgPitch = this.prevMg = 0; this.swing(); this.pose.capture(); this.pose.capture(); }
   /** World point seen from the tank: x right, y up, z back. */

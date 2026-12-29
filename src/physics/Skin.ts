@@ -27,7 +27,7 @@ function more() { const n = found.of.length * 2, o = found; found = { p: new Flo
 /** How one model looks, sorted by its pieces. Worked out for a piece when something hits it for the first time. */
 export class Looks {
   private close = new Map<number, Near>(); private light = new Map<number, boolean>(); private sorted: (Shape & { parts: Part[] })[] | null = null; private ids: Map<string, number>;
-  constructor(private shapes: readonly Shape[], private pieces: readonly PieceDef[]) { this.ids = new Map(pieces.map((p, i) => [p.id, i])); }
+  constructor(readonly shapes: readonly Shape[], readonly pieces: readonly Pick<PieceDef, 'id' | 'boxes'>[]) { this.ids = new Map(pieces.map((p, i) => [p.id, i])); }
   /** Everything drawn in and close round the boxes of a piece. */
   near(i: number): Near {
     let n = this.close.get(i); if (n) return n; const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
@@ -46,7 +46,7 @@ export class Looks {
 }
 /** The same for one piece where it stands. */
 export class PieceSkin implements Skin {
-  constructor(private piece: Piece, private looks: Looks) {}
+  constructor(readonly piece: Piece, readonly looks: Looks) {}
   get airy() { return this.looks.airy(this.piece.i); }
   first(o: V3, d: V3, max: number): Seen | null {
     const { s, i } = this.piece, q = s.rot, { p, of, when } = this.looks.near(i), O = s.toLocal(o), D = turn({ x: -q.x, y: -q.y, z: -q.z, w: q.w }, d); let best = max, at = -1;
@@ -57,7 +57,7 @@ export class PieceSkin implements Skin {
 /** The same for something large that is not made of pieces, such as the Great Wall: sorted into squares of the ground. */
 export class GroundSkin implements Skin {
   private p = new Float32Array(9 * 4096); private n = 0; private cells = new Map<number, number[]>();
-  constructor(private cell = 2, readonly airy = false) {}
+  constructor(readonly cell = 2, readonly airy = false) {} /** Its triangles, nine numbers each. */ get flat() { return this.p.slice(0, this.n); }
   private key(x: number, z: number) { return (x + 4096) * 8192 + z + 4096; }
   add(pos: ArrayLike<number>, index: ArrayLike<number>) {
     const c = this.cell; if (this.n + index.length * 3 > this.p.length) { const q = new Float32Array(Math.max(this.p.length * 2, this.n + index.length * 3)); q.set(this.p.subarray(0, this.n)); this.p = q; }
