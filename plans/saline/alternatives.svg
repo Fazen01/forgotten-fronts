@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" font-family="Georgia, serif" font-size="13"><rect width="1280" height="300" fill="#e6e2cc"/>
+<g transform="translate(0,0)"><text x="20" y="26" font-weight="bold">A. Walls right across</text><text x="20" y="250" font-size="11.5">Three doors one after the other. Everybody waits</text><text x="20" y="266" font-size="11.5">behind the next gate; no way round, no surprise.</text><rect x="20" y="40" width="280" height="190" fill="#c9cda2"/>
+<line x1="90" y1="44" x2="90" y2="226" stroke="#4a3527" stroke-width="9"/>
+<line x1="160" y1="44" x2="160" y2="226" stroke="#4a3527" stroke-width="9"/>
+<line x1="230" y1="44" x2="230" y2="226" stroke="#4a3527" stroke-width="9"/>
+<rect x="84" y="95" width="12" height="10" fill="#e8d9a0"/>
+<rect x="84" y="165" width="12" height="10" fill="#e8d9a0"/>
+<rect x="154" y="95" width="12" height="10" fill="#e8d9a0"/>
+<rect x="154" y="165" width="12" height="10" fill="#e8d9a0"/>
+<rect x="224" y="95" width="12" height="10" fill="#e8d9a0"/>
+<rect x="224" y="165" width="12" height="10" fill="#e8d9a0"/>
+<circle cx="55" cy="135" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="125" cy="135" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="195" cy="135" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="265" cy="135" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+</g>
+<g transform="translate(320,0)"><text x="20" y="26" font-weight="bold">B. Walls along the way</text><text x="20" y="250" font-size="11.5">Four corridors side by side. Long straight looks,</text><text x="20" y="266" font-size="11.5">and what happens next door does not matter.</text><rect x="20" y="40" width="280" height="190" fill="#c9cda2"/>
+<line x1="60" y1="90" x2="260" y2="90" stroke="#4a3527" stroke-width="9"/>
+<line x1="60" y1="135" x2="260" y2="135" stroke="#4a3527" stroke-width="9"/>
+<line x1="60" y1="180" x2="260" y2="180" stroke="#4a3527" stroke-width="9"/>
+<rect x="114" y="85" width="12" height="10" fill="#e8d9a0"/>
+<rect x="114" y="130" width="12" height="10" fill="#e8d9a0"/>
+<rect x="114" y="175" width="12" height="10" fill="#e8d9a0"/>
+<rect x="194" y="85" width="12" height="10" fill="#e8d9a0"/>
+<rect x="194" y="130" width="12" height="10" fill="#e8d9a0"/>
+<rect x="194" y="175" width="12" height="10" fill="#e8d9a0"/>
+<circle cx="160" cy="65" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="110" cy="112" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="210" cy="112" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="110" cy="158" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="210" cy="158" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="160" cy="205" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+</g>
+<g transform="translate(640,0)"><text x="20" y="26" font-weight="bold">C. A star round a yard</text><text x="20" y="250" font-size="11.5">Every wall leads to the middle. But a ring round</text><text x="20" y="266" font-size="11.5">a centre is there already (The Turntable).</text><rect x="20" y="40" width="280" height="190" fill="#c9cda2"/>
+<line x1="182" y1="135" x2="235" y2="135" stroke="#4a3527" stroke-width="9"/>
+<line x1="166.82" y1="155.9" x2="183.25" y2="206.25" stroke="#4a3527" stroke-width="9"/>
+<line x1="142.18" y1="147.98" x2="99.25" y2="179.25" stroke="#4a3527" stroke-width="9"/>
+<line x1="142.18" y1="122.02" x2="99.25" y2="90.75" stroke="#4a3527" stroke-width="9"/>
+<line x1="166.82" y1="114.1" x2="183.25" y2="63.75" stroke="#4a3527" stroke-width="9"/>
+<circle cx="160" cy="135" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="232.9" cy="175.12" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="132.1" cy="199.6" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="70" cy="135" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="132.1" cy="70.4" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="232.9" cy="94.88" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+</g>
+<g transform="translate(960,0)"><text x="20" y="26" font-weight="bold">D. A slalom. Chosen</text><text x="20" y="250" font-size="11.5">The ends overlap: one sees only the room one is in.</text><text x="20" y="266" font-size="11.5">Round, through, inside or over: four ways, four prices.</text><rect x="20" y="40" width="280" height="190" fill="#c9cda2"/>
+<path d="M20 40 H300 V66 Q160 74 20 66 Z" fill="#a9ae7d"/>
+<path d="M20 222 H300" stroke="#7aa0b0" stroke-width="14"/>
+<line x1="92" y1="72" x2="102" y2="168" stroke="#4a3527" stroke-width="9"/>
+<line x1="156" y1="100" x2="170" y2="206" stroke="#4a3527" stroke-width="9"/>
+<line x1="238" y1="72" x2="226" y2="166" stroke="#4a3527" stroke-width="9"/>
+<rect x="90" y="97" width="12" height="10" fill="#e8d9a0"/>
+<rect x="94" y="145" width="12" height="10" fill="#e8d9a0"/>
+<rect x="154" y="121" width="12" height="10" fill="#e8d9a0"/>
+<rect x="161" y="181" width="12" height="10" fill="#e8d9a0"/>
+<rect x="228" y="93" width="12" height="10" fill="#e8d9a0"/>
+<rect x="224" y="125" width="12" height="10" fill="#e8d9a0"/>
+<path d="M24 150 C70 200 112 206 124 180 S142 92 162 84 S196 120 204 160 S236 200 296 150" stroke="#b4541f" stroke-width="2.6" fill="none" stroke-dasharray="6 3"/>
+<path d="M24 130 L300 128" stroke="#5b6f3a" stroke-width="2.6" fill="none" stroke-dasharray="6 3"/>
+<circle cx="62" cy="120" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="106" cy="184" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="128" cy="110" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="163" cy="153" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="200" cy="92" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="200" cy="178" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="264" cy="132" r="5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+</g>
+</svg>

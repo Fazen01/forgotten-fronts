@@ -273,7 +273,7 @@ def rp_rata():
     s.put(b, 'bed', 'fixed', 'rock', [box(0, 0, .0, L / 2, W, .2)] + [mbox(T(0, sy * (W + .5), -.05, rx=-sy * 16.7), (0, 0, 0), (L / 2, .52, .08)) for sy in (-1, 1)]); b = MB(); n = 18; [b.box((-L / 2 + (k + .5) * L / n, 0, .24), (.24, 2.6, .1), 'creosote', grain=1) for k in range(n)]; [(b.box((0, sy * G2, RT - .015), (L, .07, .03), 'steel', grain=0), b.box((0, sy * G2, RT - .08), (L, .03, .12), 'rust', grain=0)) for sy in (-1, 1)]; s.put(b, 'rail', 'panel', 'steel', [], ghost=True, hp=900); return s
 def rp_rata_n():
     """Twelve metres of track without its bed: where the ground itself is as high as the ballast."""
-    s = Set('rp_rata_n', ground=False); L = 12.0; b = MB(); n = 16; [b.box((-L / 2 + (k + .5) * L / n, 0, .235), (.24, 2.5, .09), 'creosote', grain=1) for k in range(n)]; [(b.box((0, sy * G2, RT - .015), (L, .07, .03), 'steel', grain=0), b.box((0, sy * G2, RT - .08), (L, .03, .12), 'rust', grain=0)) for sy in (-1, 1)]; s.put(b, 'rail', 'panel', 'steel', [], ghost=True, hp=900); return s
+    s = Set('rp_rata_n', ground=False); L = 12.0; b = MB(); n = 16; [b.box((-L / 2 + (k + .5) * L / n, 0, .235), (.24, 2.5, .09), 'creosote', grain=1) for k in range(n)]; [(b.box((0, sy * G2, RT - .015), (L, .07, .03), 'steel', grain=0), b.box((0, sy * G2, RT - .08), (L, .03, .12), 'rust', grain=0)) for sy in (-1, 1)]; s.put(b, 'rail', 'fixed', 'steel', [], ghost=True, hp=900); return s
 def rp_akselit():
     """Wheelsets that wait for a wagon."""
     s = Set('rp_akselit'); b = MB(); B = []
@@ -301,7 +301,19 @@ def rp_tynnyrit():
 def rp_hiili():
     """Small heap of coal."""
     s = Set('rp_hiili'); b = MB(); h = lambda x, y: max(-.12, 1.15 * (1 - (x / 1.9) ** 2 - (y / 1.35) ** 2) * (1 + .1 * wave(x * 2, y * 2)) + .05 * wave(x * 5, y * 6)); grid(b, -2.0, 2.0, -1.45, 1.45, h, 'coal', 12, 9); s.put(b, 'a', 'fixed', 'rock', [box(0, 0, .3, 1.35, .95, .3), box(0, 0, .72, .85, .55, .16)]); return s
-ALL = [rp_kori, rp_tavara, rp_tavara_h, rp_auki, rp_auki_h, rp_lava, rp_avo, rp_palo, rp_veturi, rp_tenderi, rp_juna_mies, rp_juna_tykki, rp_juna_veturi, rp_juna_vaunu, rp_poyta, rp_keha, rp_keha_p, rp_talli_a, rp_talli_b, rp_talli_c, rp_talli_d, rp_talli_e, rp_talli_m, rp_halli, rp_hiililava, rp_rata, rp_rata_n, rp_akselit, rp_polkyt, rp_valli, rp_kiskot, rp_tynnyrit, rp_hiili]
+def rp_aukko():
+    """Ten metres of the ash tunnel with a hole blown through the cover. The slabs lie as one broad ramp along one wall, so that one can really walk out there; broken lids stand on its edge, and the passage beside it stays free."""
+    from teras2 import kanava, KF, KW
+    s = kanava('rp_aukko', 10, seed=31, hole=(-4.4, 3.0)); b = MB(); B = []; q = random.Random(4); y0, y1 = -KW + .01, .14; xa, xb = 2.5, -3.5; up = lambda x: KF + (0.0 - KF) * min(1, max(0, (xa - x) / (xa - xb)))
+    n = 9
+    for i in range(n):  # what lies under the ramp
+        x0 = 1.6 - i * (6.0 / n); x1 = x0 - 6.0 / n; h = up(x0) - .16; b.box(((x0 + x1) / 2, (y0 + y1) / 2, (KF - .1 + h) / 2), (x0 - x1 - .01, y1 - y0 - .06, h - KF + .1), q.choice(('clinker', 'brick', 'brick')), ch=.015); B.append(box((x0 + x1) / 2, (y0 + y1) / 2, (KF + h) / 2, (x0 - x1) / 2, (y1 - y0) / 2, (h - KF) / 2))
+    a = math.degrees(math.atan2(-KF, xa - xb)); L = math.hypot(-KF, xa - xb); m = 3
+    for i in range(m): t = (i + .5) / m; x, z = xa + (xb - xa) * t, KF - KF * t; M = T(x, (y0 + y1) / 2, z, ry=a) @ T(0, 0, -.09); b.box((0, 0, 0), (L / m - .02, y1 - y0, .18), 'concrete', (0, 0, 0), ch=.02, M=M); B.append(mbox(M, (0, 0, 0), (L / m / 2 + .02, (y1 - y0) / 2, .09)))
+    b.box((-3.98, (y0 + y1) / 2, -.09), (.98, y1 - y0, .18), 'concrete', ch=.02); B.append(box(-3.98, (y0 + y1) / 2, -.09, .5, (y1 - y0) / 2, .09))
+    for x, w, h in ((.55, 1.15, .62), (-.65, 1.1, .8), (-1.85, 1.2, .7), (-3.0, .95, .75)): z = up(x) + h - .55; z0 = KF - .05; b.box((x, y1 + .07, (z0 + z) / 2), (w, .13, z - z0), 'concrete', (q.uniform(-1.5, 1.5), q.uniform(-4, 4), 0), ch=.02); B.append(box(x, y1 + .07, (KF + z) / 2, w / 2 + .04, .07, (z - KF) / 2))
+    b.box((-3.95, y1 + .07, (KF - .1) / 2), (.98, .12, -KF - .1), 'brick', ch=.01); B.append(box(-3.95, y1 + .07, KF / 2, .5, .07, -KF / 2)); s.put(b, 'f', 'fixed', 'concrete', B); return s
+ALL = [rp_kori, rp_tavara, rp_tavara_h, rp_auki, rp_auki_h, rp_lava, rp_avo, rp_palo, rp_veturi, rp_tenderi, rp_juna_mies, rp_juna_tykki, rp_juna_veturi, rp_juna_vaunu, rp_poyta, rp_keha, rp_keha_p, rp_talli_a, rp_talli_b, rp_talli_c, rp_talli_d, rp_talli_e, rp_talli_m, rp_halli, rp_hiililava, rp_rata, rp_rata_n, rp_akselit, rp_polkyt, rp_valli, rp_kiskot, rp_tynnyrit, rp_hiili, rp_aukko]
 def whole(f):
     """Parts nobody can bump into still need a place in the list of solid parts."""
     def g():

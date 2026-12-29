@@ -24,7 +24,7 @@ It is the only map where the *angle* decides. Looking along a lane one sees a hu
 
 | Flag | At the start | Kind of fight |
 |---|---|---|
-| The Turntable | nobody | The hub, between the pit and the mouth of the round engine shed. One looks up all lanes at once, and all lanes look at you. The bent shed behind it is the covered way in |
+| The Turntable | nobody | The hub: the wide mouth of the bent engine shed, with the pit in front of it. From there one looks up all lanes at once, and all lanes look at you. Behind it one has a roof and nine stalls; in from behind through the back alley and the gardens |
 | The Armoured Train | nobody | A wall with holes. Loopholes in its wagons look down both sides; whoever holds the train still has to watch the tunnel under it and the bridge over it |
 | The Station | nobody | Houses, platform, street: rooms and corners. The goods trains on the main line are its screen to the south |
 | The Goods Sheds | nobody | A court between two sheds with loading platforms on both sides: short distances, many doors |
@@ -35,8 +35,8 @@ Two flags lie near each camp, two in the middle one behind the other, and two in
 
 ## Numbers (measured, metres on foot)
 
-- Camp to first flag 100 (22 seconds). To the two flags in the middle 201 to 212 from both sides (44 to 46 seconds). To the northern flag of one's own side 174 and 178.
-- Between neighbours 89 to 126.
+- Camp to first flag 100 (22 seconds). To the two flags in the middle 203 to 218 from both sides (45 to 48 seconds). To the northern flag of one's own side 174 and 179.
+- Between neighbours 93 to 138.
 - Sight: half of all views end after 46 metres, one in four goes further than 97 (down a lane, over the main line, across the open ground at the gates).
 - Heights: tunnel floor at -2.7, coal stage 3.1, gallery 3.3, footbridge 6.
 - Landmarks: the bridge and the green train in the middle, the bent shed in the south, the station roof in the northwest, the chimney of the works in the east, the water tower and the black heaps in the west.
@@ -60,9 +60,14 @@ Four battles of eight minutes for each step (the first ones four minutes), two o
 | 4 | West end wins 467 to 405; open ground outside the fan is empty and dangerous | Goods sheds 5 metres further east; wagon bodies in the west, a timber yard in the east |
 | 5 | Ends 457 to 428. One view in three was longer than 90 metres | Two sidings with wagons on the open ground |
 | 6 | Armies 446 to 424. Every flag falls at least once in the four battles, but tunnel and bridge are little used | Ways through tunnel and over the bridge for the flags behind them too |
-| 7 (now) | Ends 400 to 395, armies 415 to 380. All six flags change hands. Nobody gets lost. The tunnel is used more than twice as much | |
+| 7 | Ends 400 to 395, armies 415 to 380. All six flags change hands. Nobody gets lost. The tunnel is used more than twice as much. But the engine shed, the best building of the map, is still only scenery: 2.4 % of all steps, 7 men fell there | Flag moved eleven metres, into the mouth of the shed; two ways through the gardens and the back alley into the back of the shed; a lorry, crates and stacks in the goods court; burnt frames, sleepers and axles on the ring as cover |
+| 8 | Eight battles: armies 914 to 917, ends 941 to 890. In the shed 3.5 %, 22 to 24 men fall there in four battles; back alley and gardens twice as busy as before | |
+| 9 | **Whole matches** (16 to 18 minutes) instead of the first nine minutes: both armies lose equally many men, but the west wins six of six. From the western flags to the armoured train it is 91 and 107 metres, from the eastern ones 107 and 119, so the west always comes back first | Flag of the train on its eastern side, turntable and goods sheds two or three metres nearer to the east; now 93 to 116 and 103 to 113 |
+| 10 | In the tunnel bots ran in circles for minutes: under the hole in the roof lay slabs which they took for a way out, but could not climb | **A real middle exit:** one broad slab as a ramp out of the hole, broken lids on its edge, the passage beside it free. The tunnel moved by a hand so that the way runs down its middle |
+| 11 | Four whole matches: two won by each side (88, 104, 151 and 44 points left of 360). Every flag falls one to thirteen times, the train most often | From the coal stage and the wagon works one looked through the wide gap in the depot wall straight into the camps (half of all lines were open). Four old wagon bodies stand behind the gap now, one of ten lines is open |
+| 12 (now) | Eight whole matches with it: the western side won six, mostly narrowly (43, 27, 22, 57 and twice about 130 points left; the east 103 and 43); losses 973 to 1088 and 1012 to 1087. The train falls six to eleven times, the turntable four to nine | Western camp two metres back, slightly steadier hands for the Soviets |
 
-Where the soldiers are, in shares of all steps: outer half of the lanes 32 %, inner half 9 %, the ring round the turntable 7 %, engine shed 3 %, goods court 2 %, head and tail of the train 3 %, street 1.5 %, works 1.4 %, everything else (camps, open ground, station, gardens) the rest.
+Where the soldiers are, in shares of all steps: outer half of the lanes 32 %, inner half 9 %, the ring round the turntable 6 %, engine shed 3.5 %, goods court 2.6 %, head and tail of the train 3 %, street 1.5 %, works 1.4 %, everything else (camps, open ground, station, gardens) the rest.
 
 ## Wishes for the session that works on the bots (nothing was changed there)
 
@@ -71,6 +76,6 @@ Where the soldiers are, in shares of all steps: outer half of the lanes 32 %, in
 
 ## Weak points
 
-- The shed, the works and the station are used less by bots than by people who like houses.
+- The works and the station are used less by bots than by people who like houses.
 - The rails are a little step for the eye, not for the feet; they lie on the ballast, not in it.
-- The gardens in the south are quiet. They are meant as a long way round, but only a few take it.
+- The gardens in the south are quiet (1 % of all steps). They are meant as a long way round to the back of the shed.
