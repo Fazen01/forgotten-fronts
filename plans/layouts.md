@@ -52,3 +52,17 @@ Measured with `tools/map/measure.test.ts` (it walks every map with the bots' own
 - From every flag two or more others can be reached directly.
 - No spot commands more than two flags, and each strong point has a way in from behind or below.
 - **One idea of the shape that one can say in one sentence.** All three favourites are the same figure: the five on a dice, two flags near each side and one in the middle. It works, but the game has it three times. New maps need another figure.
+
+## What building four new maps taught
+
+Marble Mountain, Dockyard Island, Red Gorge and Railway Bank were each fought over in 24 to 40 bot battles while they grew. What helped most, and will help the next map too:
+
+- **Look at the picture of where men walk and die, not only at the score.** A battle can be even while a third of the map is empty. The floors of two docks, a chapel hill and a whole strip of forest were found that way.
+- **A place that is empty needs a reason, not decoration.** A flag on the dock floor and one in the churchyard did at once what ten stacks of timber had not done.
+- **A home flag nobody attacks usually hides behind another flag that never falls.** Move the one in front to the attackers' side of its place, and the one behind comes alive as well.
+- **Nobody should be seen while he is still in his camp.** From 35 to 95 metres away an enemy saw half to two thirds of the camps; bots never used it, a human sniper would. A broken ring of earth banks, 3 metres high and 24 metres from the middle, open where the roads leave, brings that down to a fifth or less.
+- **The floor round a middle flag needs something to kneel behind every 6 to 10 metres.** Bots do not mind 15 to 20 metres of bare floor (a flag changes hands just as often with and without cover), but a player who has to run across it does. Walk every map on foot: the numbers do not show this.
+- **Dead corners cost more than they give.** On the Railway Bank the southern edge was pulled in twice, and only then was the whole width of the forest fought over.
+- **Look whether anybody uses the houses.** New houses need their firing places worked out (`WRITE=1 ONLY=name npx vitest run --dir tests dens`), otherwise bots walk past every window and a village is only scenery.
+- **Fair ground and fair weapons are two things.** Fight every map twice, with the sides swapped: if the same army wins both times it is the weapons; if the same camp wins, it is the map.
+- **Half of all men should have an enemy within 60 metres 20 to 40 seconds after they start.** All four maps do.

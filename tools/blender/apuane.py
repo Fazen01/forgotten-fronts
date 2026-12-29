@@ -69,6 +69,19 @@ def drywall(b, L, h, w=.55, seed=0, wave=.10):
     for sg in (-1, 1): e = 0 if sg < 0 else n; quad(b, [(sg * L / 2, -sg * (w / 2 + .06), -.6), (sg * L / 2, sg * (w / 2 + .06), -.6), (sg * L / 2, sg * w / 2, H[e]), (sg * L / 2, -sg * w / 2, H[e])], 'fieldstone', cell=.8)
 def muro_a(): s = Set('muro_a'); b = MB(); drywall(b, 6.0, 1.55, .55, 3); s.put(b, 'm', 'fixed', 'stone', [box(0, 0, .55, 3.0, .28, 1.12)]); return s
 def muro_b(): s = Set('muro_b'); b = MB(); drywall(b, 3.75, 1.5, .55, 9, .22); s.put(b, 'm', 'fixed', 'stone', [box(0, 0, .5, 1.87, .28, 1.08)]); return s
+def scarto(name, segs, w=.78, seed=0):
+    """A wall of sawn waste, stacked without mortar by the quarrymen. Where the top course is missing one can kneel and shoot over it."""
+    s = Set(name); b = MB(); q = random.Random(seed); B = []; L = segs[-1][1]
+    for x0, x1, h in segs:
+        n = round(h / .52); c = h / n; B.append(box((x0 + x1) / 2 - L / 2, 0, h / 2, (x1 - x0) / 2, w / 2, h / 2))
+        for k in range(n):
+            x = x0
+            while x < x1 - .05:
+                l = q.uniform(.6, 1.35); l = x1 - x if x1 - x - l < .45 else l
+                b.box((x + l / 2 - L / 2, q.uniform(-.05, .05), c * (k + .5) - (.05 if k == 0 else 0)), (l - .015, w * q.uniform(.86, 1.05), c - .012 + (.1 if k == 0 else 0)), 'marmor' if q.random() < .45 else 'marmoc', (0, 0, q.uniform(-3.5, 3.5)), ch=.03); x += l
+    s.put(b, 'm', 'fixed', 'stone', B); return s
+def scarto_a(): return scarto('scarto_a', [(0, 2.3, 1.62), (2.3, 3.8, 1.06), (3.8, 6.0, 1.6)], seed=5)
+def scarto_b(): return scarto('scarto_b', [(0, 2.2, 1.58), (2.2, 3.8, 1.04)], seed=11)
 def fontana():
     """The fountain on the square, cut from one block: a basin with a pillar and two iron spouts."""
     s = Set('fontana'); b = MB(); W = 1.5; b.box((0, 0, .08), (4.0, 4.0, .16), 'marmof', ch=.03)
@@ -97,7 +110,7 @@ def lampada():
     """Miner's lamp in an iron cage. It hangs on the ceiling of a tunnel at height 0."""
     b = MB(); b.lathe([(0, .06), (.10, .06), (.10, -.05), (.06, -.09), (0, -.09)][::-1], 'iron', 10); b.lathe([(0, -.27), (.055, -.23), (.06, -.15), (.035, -.09), (0, -.09)], 'flame', 9); [b.tube([(math.cos(a) * .055, math.sin(a) * .055, -.08), (math.cos(a) * .10, math.sin(a) * .10, -.19), (0, 0, -.32)], .006, 'iron', 4) for a in (0, 1.57, 3.14, 4.71)]
     s = Set('lampada', ground=False); s.put(b, 'a', 'window', 'glass', [box(0, 0, -.16, .09, .09, .16)], ghost=True, hp=3); s.mark('lamp', 0, 0, -.18); return s
-def apuane(): return [f() for f in (lampada, blocco_a, blocco_b, blocco_c, lastre, lizza, binario, carrello, derrick, muro_a, muro_b, fontana, edicola, carbonaia)]
+def apuane(): return [f() for f in (lampada, blocco_a, blocco_b, blocco_c, lastre, lizza, binario, carrello, derrick, muro_a, muro_b, scarto_a, scarto_b, fontana, edicola, carbonaia)]
 # ------------------------------------------------------------------ the viaduct of the marble railway
 def viadotto():
     """Five arches of quarry stone, 56 metres long, the rails on top at height 0. Walls to hide behind, with gaps where shells have hit."""

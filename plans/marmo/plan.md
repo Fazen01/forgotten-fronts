@@ -38,6 +38,23 @@ Mill −1 m, viaduct 0 m (gorge −7 m), hall floor 0 m, balcony 10 m, pass 4 m,
 
 The derrick on the crown, the church tower in the east, the chimney of the mill in the west, the white face of the quarry itself. At least one is in sight from every place outside.
 
+## What the bot battles changed
+
+Four battles of twelve minutes for each round, 24 on each side, two of them with the sides swapped.
+
+- The Marble Hall had too few ways in, and the same doorway decided everything: more ways into the hall were cut.
+- Men died on the open slopes before they reached the mountain: denser walls in village and gardens, fallen blocks on the benches.
+- The stairs were traps: they are wider now and have parapets.
+- The Germans reached the pass and the crown first: their camp was moved back, both flags a little west.
+- A round after that, all four battles together: 395 kills of the side that begins in the west, 399 of the side that begins in the east.
+- Then a strict walk through the map on foot: the floors of the two middle flags were bare, with 15 to 20 metres to run without cover. Now every way into the hall and up to the crown has a wall of sawn waste marble that covers whoever arrives and another one from which it is watched; some have a notch one can kneel behind and shoot through. Racks of slabs, the block sledge and a ring of sandbags stand between them.
+- Last round, twelve minutes each: the Marble Hall changed hands 5 to 8 times in every battle, the Crown Quarry 1 to 8 times, which is as often per minute as before: the cover is for the players' sake. 658 kills of the side that begins in the west, 651 of the side that begins in the east. The Americans have 53 of 100 kills because of their quicker rifles.
+- The camps lay open: from 35 to 95 metres away an enemy saw 57 of 100 parts of them. Now a broken ring of earth banks stands in front of each, open where the roads leave, and he sees 5 to 18 of 100. Battles after that: 662 to 647.
+- The map sheet showed two weak corners. The meadows behind the American camp were empty: now the wood of the charcoal burners stands there, and a path through it is a hidden way from the camp to Chestnut Pass. The strip along the southern edge had nothing to do with the fight: the edge was pulled in by 15 metres.
+- No bot ever went to a window, because nobody had worked out the firing places in these houses. Now the village houses, the tower house and the marble works have six to twelve each, many of them upstairs.
+- Eight battles after that: the Marble Hall changed hands 60 times. The side that begins in the west and the side that begins in the east are even (48 to 52); the Americans still have 53 of 100 because of their quicker rifles.
+- Measured in one battle: whoever starts from a camp has an enemy within 60 metres after 33 seconds (half of all men) to 41 seconds (four in five). The most deadly spot of the whole map, eight metres square, does 1.2 of 100 kills: there is no nest that rules everything.
+
 ## Check list: what good shooter maps do, and how this one does it
 
 Principles learned from Forgotten Hope 2 and other well-loved games. Nothing is copied from any map.
