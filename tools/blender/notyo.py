@@ -6,7 +6,7 @@ from houses44 import guard
 from burmakyla import longhull
 def no_tran():
     """Cod-oil works: a hall with boilers and belts, a net loft above with a hoist door over the quay, a boiler house of brick with a tall chimney. Gates to the quay and to the road, a stair inside and one outside."""
-    s = town('no_tran'); W, D, F, U, Z2, P, th = 24.0, 12.6, .16, 3.75, 6.3, 30, .18; S_, E_, N_, O_ = sides(W, D); X = lambda x: x + W / 2; zs = [F, F + 1.6, U, Z2]; k = dict(th=th, step=2.7, zs=zs, out='pale', inn='planks', trim='white', mat='wood', winkw={'panes': (3, 3)}); w1 = lambda x, w=1.35: (x, w, F + 1.05, F + 2.5); w2 = lambda x, w=1.1: (x, w, U + .7, U + 1.75)
+    s = town('no_tran'); s.sky = lambda p: .95 if abs(p[0]) < 11.92 and abs(p[1]) < 6.22 and p[2] > .1 else .66; W, D, F, U, Z2, P, th = 24.0, 12.6, .16, 3.75, 6.3, 30, .18; S_, E_, N_, O_ = sides(W, D); X = lambda x: x + W / 2; zs = [F, F + 1.6, U, Z2]; k = dict(th=th, step=2.7, zs=zs, out='pale', inn='planks', trim='white', mat='wood', winkw={'panes': (3, 3)}); w1 = lambda x, w=1.35: (x, w, F + 1.05, F + 2.5); w2 = lambda x, w=1.1: (x, w, U + .7, U + 1.75)
     wall(s, 's', S_, W, F, Z2, [w1(X(x)) for x in (-10.0, -7.2, 1.6, 4.4, 9.8)] + [w2(X(x)) for x in (-9.6, -6.0, 5.6, 9.6)], [(X(-3.2), 3.0, 2.75), (X(7.1), 1.1, 2.1)], seed=1, frames=True, cuts=(), **k)
     wall(s, 'n', N_, W, F, Z2, [w1(W / 2 - x) for x in (-9.6, -6.4, .6, 9.4)] + [w2(W / 2 - x) for x in (-9.6, -2.4, 5.6)], [(W / 2 - 4.6, 3.0, 2.75)], seed=2, **k)
     wall(s, 'e', E_, D, F, Z2, [w1(2.2), w2(D / 2)], [(9.4, 1.4, 2.2)], seed=3, **k); wall(s, 'o', O_, D, F, Z2, [w1(3.0), w1(9.4), w2(3.2)], (), seed=4, **k)
@@ -16,7 +16,7 @@ def no_tran():
     x_, y_ = W / 2 - .1, D / 2 - .1; hole = (-x_ + .02, -x_ + 1.24, -1.6, 2.5); hatch = (1.4, 3.4, .4, 2.4)
     for i in range(6):
         a, e = -x_ + 2 * x_ * i / 6, -x_ + 2 * x_ * (i + 1) / 6; hs = [h for h in (hole, hatch) if h[0] < e and h[1] > a]
-        floor(s, f'up{i}', a, e, -y_, y_, U + .06, 1, 3, th=.09, kind='beam', mat='planks', hole=hs[0] if hs else None, hp=95)
+        floor(s, f'up{i}', a, e, -y_, y_, U + .06, 1, 3, th=.09, kind='beam', mat='planks', hole=hs[0] if hs else None, hp=95, ceiling='cream')
     stairs(s, 'st', T(-x_ + .64, -1.6, F), 1.14, U + .06 - F, 15, 4.1 / 15, 0, 'planks'); guard(s, 'kd', [(-x_ + 1.3, 2.5), (-x_ + 1.3, -1.65), (-x_ + .02, -1.65)], U + .06); guard(s, 'kh', [(1.36, .36), (3.44, .36), (3.44, 2.44), (1.36, 2.44), (1.36, .36)], U + .06)
     for i, x in enumerate((-8, -4, 0, 4, 8)):
         for j, y in enumerate((-2.1, 2.1)):

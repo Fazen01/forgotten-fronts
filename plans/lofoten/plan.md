@@ -58,3 +58,7 @@ Cabins stand close and hide each other; the spur of the mountain cuts the map in
 - **The battery** is cut into parts by shell bays and short walls: one man on a rock can no longer hold all of it.
 - **The rock wall** is built of beds with snow on the ledges. From far away its picture is drawn four times as big, so that nobody sees it repeat.
 - **Deep sea** is drawn with coarse blocks: 50,000 cells instead of 176,000.
+- **The oil works** are white inside, so one can see who stands there.
+- **Far mountains** wear cover that is drawn for every pixel (`src/render/FarGrain.ts`): rock with ledges and snow on them. No extra triangles.
+- Church: the gallery leads through a door into the room of the tower, a lookout over the village.
+- Ladders: a part called `tikas`, `tikkaat` or `...ladder` can be climbed. Bots that fell into the water and get no further make for the nearest one with room (`Agent.ashore`). The bunker is a closed one of its own (`nobunkkeri.py`): the one of the forest map has no walls where the hill covers it.

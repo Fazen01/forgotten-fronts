@@ -6,7 +6,7 @@ import { beside, curve, seg, type P2 } from './shapes';
 import { INNER, OUTER, along, castleRock, covered } from './rodosclay';
 import { dress } from './rodosdress';
 import { kindOf, plotAt, tilled, walls, type Lie } from './rodosfields';
-import { ABBEY, BAY, QUAY, RISERS, SEA, SIZE, level, toBay } from './rodosplan';
+import { ABBEY, BAY, QUAY, RISERS, SEA, SIZE, beyondWall, level, toBay } from './rodosplan';
 /** The island of Rhodes, September 1943. A white town climbs up round its bay like the seats of an old theatre; a castle rock above it, a ridge with windmills in the west, a monastery in the east, the sea on two sides. The plan behind it is in plans/rodos. */
 export * from './rodosplan';
 // ------------------------------------------------------------------ the shape of the land
@@ -35,7 +35,7 @@ function shape(land: Land) {
     h = smin(h, 0.35 + d * g + (g > 0.6 ? 2.2 * smoothstep(0, 4, d) : 0), 1.6);
     if (d < 0) h = Math.min(h, -0.28 - 1.35 * smoothstep(0, -14, d) - 5 * smoothstep(-22, -90, d) + 0.25 * noise(x / 7, z / 7, 831));
     // the steps of the town; under the lanes, which are made of stone, the earth lies a little deeper
-    const w = stepped(r, a); if (w > 0 && r > 40) { let k = 0; for (const s of RISERS) if (r > s.r + 1.45 && a > s.from - 9 && a < s.to + 9) k++; h = lerp(h, level(k) - DECK, w); }
+    const w = stepped(r, a); if (w > 0 && r > 40) { let k = 0; RISERS.forEach((s, j) => { if (a > s.from - 9 && a < s.to + 9) k += lerp(r > s.r + 1.45 ? 1 : 0, smoothstep(s.r - 4.4, s.r + 2, r), smoothstep(0.1, 1.6, beyondWall(j, r, a))); /* beyond the end of a wall the step is a bank of earth */ }); h = lerp(h, level(k) - DECK, w); }
     { const u = Math.abs(x - BAY.x), q = z > BAY.z - 4 && z < 116 ? smoothstep(60, 57, u) * smoothstep(117, 113.5, z) * smoothstep(BAY.z - 4, BAY.z, z) : 0; if (q > 0 && u > 40) h = lerp(h, QUAY - DECK, q); }
     // the bay: level sand one can wade through, deeper in the middle, open to the south
     if (r < BAY.r + 1.45 || (Math.abs(x - BAY.x) < BAY.r + 1.45 && z > BAY.z && z < 150)) { const mouth = z > BAY.z ? smoothstep(118, 150, z) : 0; h = Math.min(h, -0.95 - 0.9 * smoothstep(34, 8, r) - 2.4 * mouth + 0.10 * noise(x / 5, z / 5, 832)); }
@@ -74,15 +74,15 @@ const S_ = { reg: 0, earth: 3, rock: 4, soil: 5, track: 6, bed: 9, sand: 16, pav
 function paint(land: Land) {
   const { surf, h } = land, k = (v: number) => v as SurfaceId;
   land.each((x, z, i) => {
-    const d = inside(x, z), g = steep(x, z), [r, a] = toBay(x, z), w = onWay(x, z), n = noise(x / 9, z / 9, 841); let s: number = S_.reg;
+    const d = inside(x, z), g = steep(x, z), [r, a] = toBay(x, z), w = onWay(x, z), n = noise(x / 9, z / 9, 841), /* frayed edges between one ground and the next */ fx = 2.6 * noise(x / 3.4, z / 3.4, 846), fz = 2.6 * noise(x / 3.4, z / 3.4, 847); let s: number = S_.reg;
     if (h[i] < 0.9 && d < 14) s = g < 0.2 ? S_.sand : S_.bed; else if (d < 7 + 3 * n) s = g < 0.2 ? S_.sand : g > 0.6 ? S_.rock : S_.bed;
     if (h[i] < 0.1) s = g < 0.2 || d > -30 ? S_.sand : S_.bed;
     if (r < BAY.r + 1) s = r > 30 + 5 * n ? S_.bed : S_.sand;
-    const gr = grove(x, z); if (gr > 0.4 && s === 0) s = S_.soil; if (s === 0 && seg(x, z, VALLEY)[0] < 24 + 5 * n && x < -6 && x > -168) s = S_.soil; if (s === 0 && x > 112 && x < 168 && z > 14 && z < 66 && w > 2) s = S_.earth;
-    if (s === 0 && tilled(LIE, x + 1.4 * n, z) > 0.5) { const q = kindOf(...plotAt(x + 0.5 * n, z)); s = q === 'stubble' ? S_.earth : q === 'fallow' ? S_.reg : S_.soil; }
-    if (s === 0 && n + 0.4 * noise(x / 31, z / 31, 842) > 0.62) s = S_.rock;
+    const gr = grove(x + fx, z + fz); if (gr > 0.4 && s === 0) s = S_.soil; if (s === 0 && seg(x, z, VALLEY)[0] < 24 + 5 * n && x < -6 && x > -168) s = S_.soil; if (s === 0 && x > 112 && x < 168 && z > 14 && z < 66 && w > 2) s = S_.earth;
+    if (s === 0 && tilled(LIE, x + 1.4 * n + fx, z + fz) > 0.5) { const q = kindOf(...plotAt(x + 0.5 * n + fx, z + fz)); s = q === 'stubble' ? S_.earth : q === 'fallow' ? S_.reg : S_.soil; }
+    if (s === 0 && n + 0.4 * noise(x / 31, z / 31, 842) + 0.11 * fx > 0.62) s = S_.rock; /* the hill of the windmills: old threshing ground, red earth and bare stone in turn */ if (s === 0 && x < -168) { const q = noise(x / 13, z / 13, 843) + 0.5 * noise(x / 3.6, z / 3.6, 844); s = q > 0.34 ? S_.earth : q < -0.42 ? S_.soil : s; }
     if (w < 1.7 + 0.3 * n) s = S_.track;
-    if (stepped(r, a) > 0.55 && r > BAY.r + 1 && r < 109) s = S_.pave;
+    if (stepped(r, a) > 0.55 && r > BAY.r + 1 && r < 109) { s = S_.pave; RISERS.forEach((q, j) => { const o = beyondWall(j, r, a); if (o > 0.25 + 0.15 * fx && r > q.r - 4.6 + 0.3 * fz && r < q.r + 2.6 + 0.3 * fx && o < 12) s = fx + fz > 1.4 ? S_.reg : S_.earth; }); }
     surf[i] = k(s);
   });
 }
@@ -100,13 +100,13 @@ const LEVEL: readonly (readonly [number, number, number])[] = [[-221, -14.5, 5.4
 export interface Rodos { land: Land; things: Things }
 let made: Rodos | null = null;
 export function rodos(): Rodos {
-  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1943), things = new Things(land, rng); shape(land); terraces(land); for (const [x, z, r] of LEVEL) land.pad(x, z, r); land.flat(-99, 79, -84, 96, QUAY - DECK, 7); castle(land);
+  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1943), things = new Things(land, rng, true); shape(land); terraces(land); for (const [x, z, r] of LEVEL) land.pad(x, z, r); land.flat(-99, 79, -84, 96, QUAY - DECK, 7); castle(land);
   const tide = (land.tide = new Float32Array(land.n * land.n)); land.each((x, z, i) => { tide[i] = land.h[i] < 0.6 && (inside(x, z) < 9 || toBay(x, z)[0] < 50) ? SEA : DRY; });
   paint(land); made = { land, things }; dress(made); walls(things, land, LIE); return made;
 }
 /** Height of the land beyond the edge of the map: open sea in the south and east, the mountains of the island in the north-west, and far away in the north-east the coast of the mainland. */
 export const beyond = (x: number, z: number) => {
-  const s = 319 / Math.max(Math.abs(x), Math.abs(z)), r = Math.hypot(x, z), { land } = rodos(), e = land.height(x * s, z * s), out = r - r * s, n = noise(x / 190, z / 190, 851) + 0.5 * noise(x / 80, z / 80, 852);
-  if (e > 0.4) { const w = smoothstep(0.6, -0.9, (x / r) * 0.6 + (z / r) * 0.55); return lerp(e, 26 + 150 * w * smoothstep(0, 700, out) * (0.75 + 0.35 * n) + 14 * n, smoothstep(0, 260, out) * smoothstep(0, 10, e)) ; }
+  const s = 319 / Math.max(Math.abs(x), Math.abs(z)), r = Math.hypot(x, z), { land } = rodos(), e = land.height(x * s, z * s), out = r - r * s, n = noise(x / 190, z / 190, 851) + 0.5 * noise(x / 80, z / 80, 852), /* ravines that run down between sharp backs */ cut = (1 - 2 * Math.abs(noise(x / 230 + 0.3 * n, z / 230, 855))) * 0.6 + (1 - 2 * Math.abs(noise(x / 96, z / 96, 856))) * 0.4;
+  if (e > 0.4) { const w = smoothstep(0.6, -0.9, (x / r) * 0.6 + (z / r) * 0.55); return lerp(e, 26 + 150 * w * smoothstep(0, 700, out) * (0.62 + 0.30 * n + 0.42 * cut) + 14 * n + 9 * cut, smoothstep(0, 260, out) * smoothstep(0, 10, e)) ; }
   const t = Math.atan2(x, -z), far = smoothstep(1500, 2100, r) * smoothstep(0.1, 0.45, t) * smoothstep(1.75, 1.1, t); return -6 + far * (90 + 120 * (0.55 + 0.45 * noise(t * 7, 3.3, 853)) + 40 * noise(t * 23, 1.7, 854));
 };

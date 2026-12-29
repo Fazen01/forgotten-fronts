@@ -187,14 +187,25 @@ def chandelier(s, id, x, y, z, r=.8, arms=8, fallen=False, M=None):
     if not fallen: b.tube([(x, y, z + .74), (x, y, z + 1.7)], .012, 'brass', 5, caps=False)
     s.put(b, id, 'window' if not fallen else 'panel', 'steel', [mbox(C, (0, 0, .05), (r * .6, r * .6, .4))], inner=True, ghost=not fallen, hp=14 if not fallen else 40)
 def dusted(s, id, x, y, z, w, d, h, rz=0, seed=0, hump=.25, mat='dustsheet', hp=20):
-    """Something large under a white sheet: folds hang down to the floor."""
-    q = random.Random(seed); b = MB(); M = T(x, y, z, rz=rz); nx, ny = max(3, round(w / .32)), max(3, round(d / .32)); H = lambda i, j: h * (1 - hump * (0.5 + .5 * math.sin(i * 1.9 + seed)) * (abs(j / ny - .5) * 2) ** 2) + .02 * math.sin(i * 2.3 + j * 1.7 + seed); P = {}
-    v = []; f = []; uv = []
-    for j in range(ny + 1):
-        for i in range(nx + 1): X, Y_ = -w / 2 + w * i / nx, -d / 2 + d * j / ny; e = (i in (0, nx)) + (j in (0, ny)); P[i, j] = len(v); v.append((X, Y_, H(i, j) - .03 * e))
-    f = [(P[i, j], P[i + 1, j], P[i + 1, j + 1], P[i, j + 1]) for j in range(ny) for i in range(nx)]; R_ = [(i, 0) for i in range(nx)] + [(nx, j) for j in range(ny)] + [(i, ny) for i in range(nx, 0, -1)] + [(0, j) for j in range(ny, 0, -1)]; m = len(R_); S0 = []
-    for k, (i, j) in enumerate(R_): p = v[P[i, j]]; l = math.hypot(p[0], p[1]) or 1; o = .07 + .05 * (k % 2) + q.uniform(0, .03); S0.append(len(v)); v.append((p[0] * (1 + o / max(w / 2, .3)), p[1] * (1 + o / max(d / 2, .3)), q.uniform(.0, .05)))
-    f += [(S0[k], S0[(k + 1) % m], P[R_[(k + 1) % m]], P[R_[k]]) for k in range(m)]; uv = [[(v[t][0] + v[t][2], v[t][1] - v[t][2] * .3) for t in g] for g in f]; b.add(v, f, uv, mat, True, M); s.put(b, id, 'panel', 'canvas', [mbox(M, (0, 0, h / 2), (w / 2, d / 2, h / 2))], inner=True, hp=hp)
+    """Something large under a white sheet: soft on top, folds hang down to the floor and open there."""
+    q = random.Random(seed); b = MB(); M = T(x, y, z, rz=rz); n = max(28, round((w + d) * 2 / .105)); a_ = [q.uniform(0, 6.28) for _ in range(4)]; nf = max(7, round((w + d) * 2 / .36))
+    rim = []
+    for k in range(n): t = 2 * math.pi * k / n; c, s_ = math.cos(t), math.sin(t); rim.append((math.copysign(abs(c) ** .34, c) * w / 2, math.copysign(abs(s_) ** .34, s_) * d / 2, t))
+    top = lambda X, Y: h * (1 - hump * (.5 + .5 * math.sin(X * 2.6 + seed)) * min(1, abs(Y) / d * 2) ** 2) + .018 * math.sin(X * 7 + Y * 5 + a_[0])
+    fold = lambda t: .6 * math.sin(nf * t + a_[1]) + .4 * math.sin((nf * 2 - 3) * t + a_[2]); v, f, uv, R = [], [], [], []
+    def ring(fn): R.append(len(v)); v.extend(fn(*p) for p in rim)
+    for g in (.3, .62, .86): ring(lambda X, Y, t, g=g: (X * g, Y * g, top(X * g, Y * g)))
+    ring(lambda X, Y, t: (X * .975, Y * .975, top(X, Y) - .012)); ring(lambda X, Y, t: (X * 1.0, Y * 1.0, top(X, Y) - .06))
+    for g, o, A in ((.72, .025, .014), (.42, .055, .032), (.16, .085, .050), (0, .125, .062)):
+        def low(X, Y, t, g=g, o=o, A=A): l = math.hypot(X, Y); u = o + A * fold(t); return (X + X / l * u, Y + Y / l * u, max(.004, top(X, Y) * g + (.012 * abs(fold(t)) if g == 0 else 0)))
+        ring(low)
+    c0 = len(v); v.append((0, 0, top(0, 0))); L = [0.]
+    for k in range(n): p, e = rim[k], rim[(k + 1) % n]; L.append(L[-1] + math.hypot(p[0] - e[0], p[1] - e[1]))
+    for k in range(n): m = (k + 1) % n; f.append((c0, R[0] + k, R[0] + m)); uv.append([(v[i][0], v[i][1]) for i in f[-1]])
+    for r, (o0, o1) in enumerate(zip(R, R[1:])):
+        for k in range(n):
+            m = (k + 1) % n; f.append((o0 + k, o1 + k, o1 + m, o0 + m)); uv.append([(v[i][0], v[i][1]) for i in f[-1]] if r < 3 else [(L[k], v[o0 + k][2]), (L[k], v[o1 + k][2]), (L[k + 1], v[o1 + m][2]), (L[k + 1], v[o0 + m][2])])
+    b.add(v, f, uv, mat, True, M); s.put(b, id, 'panel', 'canvas', [mbox(M, (0, 0, h / 2), (w / 2, d / 2, h / 2))], inner=True, hp=hp, sharp=85)
 def sacks(s, id, x, y, z, rows=3, n=4, rz=0, seed=0, hp=150, mat='burlap'):
     """Wall of grain sacks: good to lie behind."""
     b = MB(); q = random.Random(seed); M = T(x, y, z, rz=rz); w = .78

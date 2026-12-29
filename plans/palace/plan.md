@@ -63,3 +63,7 @@ Worst views: from the upper windows over the garden, and over the lawns. Rows of
 ## As built
 - **Work for the graphics card:** below Ruiskoski in every view that was measured, also from the upper windows over the garden.
 - **Both sides:** eleven battles, Soviets and Germans 6 to 5.
+- **Behind the palace** there is a kitchen garden with cabbages, pumpkins, beans and cold frames. In the stable yard stand the treasures of the palace, packed for a journey that never began: crates, a golden chair, pictures.
+- **The avenue of limes** goes on to the south edge. Leaves lie in ragged drifts under the trees.
+- **Far mountains** wear cover that is drawn for every pixel (`src/render/FarGrain.ts`): crowns of trees, more than half of them yellow. No extra triangles.
+- German camp: ammunition boxes without writing (`tools/blender/cases.py`); the dust sheets are plain woven cloth.

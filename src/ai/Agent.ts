@@ -1,10 +1,10 @@
 import { approachAngle, clamp, damp, wrapAngle, yawOf, type V3 } from '../core/math';
 import { Character, type MoveIntent, type Stance } from '../physics/Character';
-import { SOLID, type Physics } from '../physics/Physics';
+import { Layer, SOLID, type Physics } from '../physics/Physics';
 import type { Region } from '../physics/Destruction';
 import type { NavGrid, PathJob, PathOpts, Way } from '../nav/NavGrid';
 import type { Den, Nest } from '../battle/Dens';
-import type { Ladder } from '../physics/Ladder';
+import { rung, type Ladder } from '../physics/Ladder';
 /** The body control of a bot: follow paths, turn, avoid others, get unstuck. Tactics plug in on top. */
 export class Agent {
   /** A wound slows him down: 0 to 1. */ lame = 0; /** Asked to step out of somebody's view: which way, and for how long. */ aside: { x: number; z: number; t: number } | null = null; readonly body: Character; yaw = 0; pitch = 0; turnRate = 5; stance: Stance = 'stand'; sprint = false; pace = 1; path: V3[] = []; private i = 0; private job: PathJob | null = null; private face: V3 | null = null; private goal: V3 | null = null; private stuck = 0; private side = 0; private lastDist = Infinity; private opts: PathOpts = {}; failed = false; /** Seconds he has wanted to get somewhere without getting away from here. */ held = 0; /** The same over a wider circle: running to and fro on an upper floor counts too. */ lost = 0; private spot: V3 = { x: 1e9, y: 0, z: 0 }; private area: V3 = { x: 1e9, y: 0, z: 0 }; private stray = 0; private over = 0; private way = 0; /** Where he really wants to go while he first makes for the nearest place that a way can start from. */ private after: V3 | null = null;
@@ -39,7 +39,8 @@ export class Agent {
     if (Math.hypot(p.x - this.spot.x, p.z - this.spot.z) > 1.6) { this.spot = { ...p }; this.held = 0; } else if (this.goal || this.failed) this.held += dt;
     if (Math.hypot(p.x - this.area.x, p.z - this.area.z) > 6) { this.area = { ...p }; this.lost = 0; } else if (this.goal || this.failed) this.lost += dt;
     if ((this.goal || this.failed) && this.held > 4 && this.stray <= 0 && this.held % 3 < dt) { this.stray = 1.3; this.way += 2.4; } // hemmed in: try another direction for a moment, then look for the way afresh
-    if (this.stray > 0) { m.x = Math.cos(this.way + this.id); m.z = Math.sin(this.way + this.id); m.jump = this.over > 0 ? b.grounded && Math.hypot(b.vel.x, b.vel.z) < 1.2 && this.over - this.stray > 0.25 : this.stray > 0.7 && this.stray < 0.75; if ((this.stray -= dt) <= 0) { this.over = 0; if (this.goal) this.again(); } }
+    if (this.ashore(dt, m)) { /* he swims for a ladder */ }
+    else if (this.stray > 0) { m.x = Math.cos(this.way + this.id); m.z = Math.sin(this.way + this.id); m.jump = this.over > 0 ? b.grounded && Math.hypot(b.vel.x, b.vel.z) < 1.2 && this.over - this.stray > 0.25 : this.stray > 0.7 && this.stray < 0.75; if ((this.stray -= dt) <= 0) { this.over = 0; if (this.goal) this.again(); } }
     else if (this.rail && (b.climbing || b.vaulting)) this.climb(m);
     else if (this.goal && this.path.length && ((this.path[this.i] as Way).den || this.den)) this.indoors(dt, m, others);
     else if (this.goal && this.path.length) {
@@ -59,6 +60,18 @@ export class Agent {
     for (let q = 0; q < 16; q++) { const a = q * 0.3927, x = Math.cos(a), z = Math.sin(a), free = Math.min(...[1.35, 1.7].map((h) => this.ph.cast({ x: p.x, y: p.y + h, z: p.z }, { x, y: 0, z }, 9, SOLID, me)?.dist ?? 9)) - 0.35;
       /* he climbs over a rail */ for (let s = 1.4; s < free; s += 0.7) { const f = this.ph.cast({ x: p.x + x * s, y: p.y + 1.35, z: p.z + z * s }, { x: 0, y: -1, z: 0 }, 9, SOLID, me), fall = f ? f.dist - 1.35 : 9; if (fall < 1.2) continue; if (fall < 6.5 && s + fall * 0.6 < best) { best = s + fall * 0.6; to = a; far = s; } break; } }
     if (Number.isNaN(to)) return false; this.way = to - this.id; this.stray = this.over = 0.8 + far / 3; return true;
+  }
+  /** The ladder he makes for in the water, the side of it, and how long he has tried. */ private wet: { l: Ladder; sg: number; t: number } | null = null;
+  /** A swimmer who gets no further, under a quay or beside a ship, makes for the nearest ladder out of the water that has room for him. */
+  private ashore(dt: number, m: MoveIntent) {
+    const b = this.body, p = b.pos;
+    if (!this.wet) {
+      if (b.wade < 1.2 || this.lost < 5 || this.den) return false; let best = 34; for (const l of this.ph.ladders) { const top = l.foot.y + l.up.y * l.len; if (l.gone || l.foot.y > p.y + 0.6 || top < p.y + 1.9) continue; for (const sg of l.leans ? [1] : [1, -1]) { const at = (y: number) => rung(l, (y - l.foot.y) / l.up.y, sg), q = at(p.y), d = Math.hypot(q.x - p.x, q.z - p.z); if (d >= best || [p.y + 0.1, top - 1.4].some((y) => { const k = at(y); return this.ph.overlapsCapsule({ x: k.x, y: y + 0.92, z: k.z }, 0.56, 0.3, SOLID & ~Layer.Terrain, b.body); })) continue; best = d; this.wet = { l, sg, t: 0 }; } }
+      if (!this.wet) { this.lost = 0; return false; }
+    }
+    const { l, sg } = this.wet; if (l.gone || (b.wade < 1.2 && !b.vaulting) || (this.wet.t += dt) > 45) { this.wet = null; this.held = this.lost = 0; if (this.goal) this.again(); return false; }
+    const q = rung(l, Math.max(0, (p.y - l.foot.y) / l.up.y), sg), x = q.x + l.n.x * sg * 0.25 - p.x, z = q.z + l.n.z * sg * 0.25 - p.z, d = Math.hypot(x, z); m.sprint = false; m.stance = 'stand'; if (b.climbing || d < 0.3) { m.x = -l.n.x * sg; m.z = -l.n.z * sg; m.grab = true; m.climb = 1; return true; }
+    m.x = x / d; m.z = z / d; if (this.held % 3 > 1.6) { const s = this.held % 6 > 3 ? 1 : -1; [m.x, m.z] = [m.x * 0.3 - m.z * s, m.z * 0.3 + m.x * s]; } return true;
   }
   /** Hand over hand, also when he has just thought of something else. */
   private climb(m: MoveIntent) { const { l, dir } = this.rail!, p = this.body.pos, s = Math.max(0, Math.min(l.len, (p.y - l.foot.y) / l.up.y)), x = l.foot.x + l.up.x * s - p.x, z = l.foot.z + l.up.z * s - p.z, d = Math.hypot(x, z) || 1; m.x = x / d; m.z = z / d; m.grab = true; m.climb = dir; m.sprint = false; m.stance = 'stand'; this.held = this.lost = 0; }

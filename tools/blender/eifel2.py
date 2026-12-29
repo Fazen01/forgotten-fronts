@@ -45,11 +45,12 @@ def carve(b, solids, voids, adds, mat, cell=.7, disp=None, skip=None, smooth=Fal
     return B
 # ------------------------------------------------------------------ bunker and gallery
 SX, SW, RUN = 3.4, 1.1, .56  # the stair at the back: middle, half width, how steep. Must match src/maps/huertgen.ts
-def feste(name, rock_):
-    """One room of 11.6 by 7.8 metres in the hillside. A wide mouth to the front (-y), a slit on each side of it, a door on the left, a stair at the back that comes out on the roof. rock_ = old slate mine, else concrete."""
+def feste(name, rock_, free=False):
+    """One room of 11.6 by 7.8 metres in the hillside. A wide mouth to the front (-y), a slit on each side of it, a door on the left, a stair at the back that comes out on the roof. rock_ = old slate mine, else concrete. free = it stands in the open: closed walls all round, and beside the stair a way of concrete back to the roof."""
     s = town(name); s.sky = .74; b = MB(); q = random.Random(9); H, T_ = 3.2, 3.7
     solids = [((-6.6, 6.6), (-4.7, 4.7), (-.5, T_)), ((-6.9, 8.4), (-5.0, 6.3), (3.25, T_)), ((-8.4, -6.6), (.85, 6.3), (3.25, T_)), ((6.6, 8.4), (-4.7, -4.2), (-.3, T_)), ((-9.6, -6.6), (.85, 1.35), (-.3, T_)), ((-9.6, -6.6), (.85, 2.7), (3.4, T_)), ((-10.7, -9.6), (.85, 1.35), (-.3, 2.7)), ((-11.7, -10.7), (.85, 1.35), (-.3, 1.5))]
     for sg in (-1, 1): a = SX + sg * SW; solids += [(tuple(sorted((a, a + sg * .5))), (4.7, 10.6), (-.2, T_)), (tuple(sorted((a, a + sg * 2.2))), (6.3, 10.6), (3.4, T_))]
+    if free: solids = [((-6.6, 6.6), (-4.7, 4.7), (-.5, T_)), ((-6.9, 6.9), (-5.0, 5.0), (3.25, T_)), ((SX - SW - 2.0, SX - SW), (4.7, 11.2), (-.5, T_)), ((SX + SW, SX + SW + .5), (4.7, 11.2), (-.5, T_)), ((SX - SW, SX + SW), (10.1, 11.2), (-.5, 3.4))]
     voids = [((-5.8, 5.8), (-3.9, 3.9), (.04, H)), ((-1.6, 1.6), (-5.1, -3.8), (.04, 2.75)), ((-6.7, -5.7), (-2.8, -.4), (.04, 2.4)), ((SX - SW, SX + SW), (3.8, 4.75), (.04, 2.6)), ((SX - SW, SX + SW), (4.7, 6.4), (.04, 4.0))]
     for sg in (-1, 1): voids += [(tuple(sorted((sg * 2.2, sg * 5.4))), (-4.8, -4.3), (1.0, 1.95)), (tuple(sorted((sg * 2.6, sg * 5.0))), (-4.4, -3.8), (1.12, 1.85))]
     inside = lambda c: abs(c[0]) < 5.81 and abs(c[1]) < 3.91 and 0 < c[2] < H + .01
@@ -58,6 +59,7 @@ def feste(name, rock_):
         if inside(c): return 'estrich' if n[2] > 0 else 'whitel' if n[2] < 0 or c[2] > 1.15 else 'greyl'
         return 'concrete' if n[2] > 0 and c[2] < .1 else 'moosbeton'
     hid = lambda c, n: (n[2] < 0 and c[2] < 0) or (c[2] < 3.38 and n[2] <= 0 and c[1] > -4.15 and (c[0] > 6.59 or (c[0] < -6.59 and c[1] > 1.3) or (c[1] > 4.69 and not (abs(c[0] - SX) < SW + .02)))) or (abs(c[0] - SX) < SW + .02 and 4.7 < c[1] < 10.5 and c[2] < (c[1] - 4.9) * RUN - .4)
+    if free: hid = lambda c, n: (n[2] < 0 and c[2] < 0) or (abs(c[0] - SX) < SW + .02 and 4.7 < c[1] < 10.2 and c[2] < (c[1] - 4.9) * RUN - .4)
     def disp(p):
         x, y, z = p; k = .17 if z > .05 else .0; d = (nz(y * 1.1 + z * .9, z * 1.3 - y * .3 + 3), nz(x * 1.0 + z * .8 + 5, z * 1.2 + x * .2), nz(x * .9 + 9, y * .9 + z)); e = .09
         return (d[0] * k + e * nz(y * 3, z * 3 + x) * (k > 0), d[1] * k + e * nz(x * 3, z * 3 + y) * (k > 0), d[2] * k * (.6 if z < 3.3 else 1.0) + (.12 if z > 3.6 and rock_ else 0))
@@ -89,12 +91,13 @@ def feste(name, rock_):
         b.tube([(-5.0, 3.4, 2.9), (-5.0, 3.4, 4.35)], .11, 'rust', 9); b.lathe([(.2, 0), (.2, .05), (0, .16)], 'rust', 9, M=T(-5.0, 3.4, 4.38)); b.tube([(-5.75, 2.9, 2.86), (0, 2.95, 2.88), (5.75, 2.9, 2.86)], .07, 'rust', 8); [b.box((0, y, H - .06), (11.6, .16, .12), 'rust', grain=0) for y in (-2.4, -.8, .8, 2.4)]
     s.put(b, 'bau', 'fixed', 'rock' if rock_ else 'concrete', B)
     e = MB(); fade = lambda x, y: min(1, max(0, min(x + 6.75, 8.3 - x, y + 4.5, 6.2 - y)) / .8) if y < .9 else min(1, max(0, min(x + 8.3, 8.3 - x, 6.2 - y)) / .8); ht = lambda x, y: T_ - .05 + (.24 + .12 * nz(x * .8 + 2, y * .8)) * fade(x, y) + .04 * nz(x * 3, y * 3) * fade(x, y); m = lambda x, y: 'laub' if nz(x * .5 + 3, y * .5) > .1 else 'moos'
-    for a, c, d, f in ((-6.75, 8.3, -4.5, .9), (-8.3, 8.3, .9, 4.6), (-8.3, SX - SW - .06, 4.6, 6.2), (SX + SW + .06, 8.3, 4.6, 6.2)):
+    if free: fade = lambda x, y: min(1, max(0, min(x + 6.6, 6.6 - x, y + 4.7, 4.7 - y)) / .8)
+    for a, c, d, f in ((-6.6, 6.6, -4.7, 4.7),) if free else ((-6.75, 8.3, -4.5, .9), (-8.3, 8.3, .9, 4.6), (-8.3, SX - SW - .06, 4.6, 6.2), (SX + SW + .06, 8.3, 4.6, 6.2)):
         nx, ny = max(2, round((c - a) / 1.1)), max(1, round((f - d) / 1.0))
         for i in range(nx):
             for j in range(ny): x, X, y, Y = a + (c - a) * i / nx, a + (c - a) * (i + 1) / nx, d + (f - d) * j / ny, d + (f - d) * (j + 1) / ny; grid(e, x, X, y, Y, ht, m((x + X) / 2, (y + Y) / 2), 2, 2)
-    for x, y, r in ((5.6, -4.1, .3), (-4.4, -4.0, .22), (7.2, 1.0, .4), (-6.0, 3.2, .3), (0.4, 5.4, .3)): rock(e, (x, y, T_ + .05), r, int(x * 7) + 20, (1.3, 1, .7), 'fels', 7, 5)
-    for k in range(9): x, y = q.uniform(-6, 7.6), q.uniform(-3.9, 3.6); a = q.uniform(0, 6.28); l = q.uniform(.5, 1.4); e.tube([(x, y, ht(x, y) + .02), (x + math.cos(a) * l * .5, y + math.sin(a) * l * .5, ht(x, y) + .09), (x + math.cos(a) * l, y + math.sin(a) * l, ht(x, y) + .03)], [.03, .024, .008], 'rinde', 5)
+    for x, y, r in ((5.6, -4.1, .3), (-4.4, -4.0, .22), (5.2, 1.0, .34) if free else (7.2, 1.0, .4), (-6.0, 3.2, .3), (0.4, 3.6 if free else 5.4, .3)): rock(e, (x, y, T_ + .05), r, int(x * 7) + 20, (1.3, 1, .7), 'fels', 7, 5)
+    for k in range(9): x, y = q.uniform(-6, 5.4 if free else 7.6), q.uniform(-3.9, 3.6); a = q.uniform(0, 6.28); l = q.uniform(.5, 1.4); e.tube([(x, y, ht(x, y) + .02), (x + math.cos(a) * l * .5, y + math.sin(a) * l * .5, ht(x, y) + .09), (x + math.cos(a) * l, y + math.sin(a) * l, ht(x, y) + .03)], [.03, .024, .008], 'rinde', 5)
     s.put(e, 'moos', 'fixed', 'dirt', [box(0, 0, T_ - .06, .2, .2, .05)])
     # inside: the same places to kneel behind in both
     b = MB()

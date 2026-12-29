@@ -188,7 +188,7 @@ def sellit():
     ground(s, W, D, F); b = MB(); quad(b, [(-W / 2 + .05, -D / 2 + .05, F), (W / 2 - .05, -D / 2 + .05, F), (W / 2 - .05, ya + .05, F), (-W / 2 + .05, ya + .05, F)], 'mosaicw', cell=1.2); quad(b, [(x0, y0 - .5, F + .004), (x1, y0 - .5, F + .004), (x1, y1, F + .004), (x0, y1, F + .004)], PV, cell=1.2); s.put(b, 'fl', 'fixed', 'rock', [box(0, 0, F / 2, W / 2, D / 2, F / 2)])
     roofdeck(s, 'r', -W / 2 + .2, W / 2 - .2, -D / 2 + .2, D / 2 - .2, Z, 6, 3); sh = Shell(s, W, D, .4, 2.3); paras(s, sh, Z, .55, .28, {'e': [(-1.2, .2)]}); massive(s, 'st', W / 2 + .62, 3.1, 1.24, Z, 14, .30, 1.4, sg=-1, mat=W_, tread=PV)
     for i, x in enumerate(X):
-        bedw(s, f'b{i}', x + 1.25 * (1 if i % 2 else -1), y1 - 1.1, F, 0); i % 2 or table(s, f't{i}', x - .2, y0 + .9, F, .9, .6, 0, mat='gbrown'); shelf(s, f's{i}', T(x - .2, y1 - .02, 0, rz=180), 0, F + 1.5, .9, 3, i)
+        bedw(s, f'b{i}', x + 1.25 * (1 if i % 2 else -1), y1 - 1.1, F, 0); i % 2 or table(s, f't{i}', x + 1.62, y0 + .33, F, .9, .6, 0, mat='gbrown'); shelf(s, f's{i}', T(x - .2, y1 - .02, 0, rz=180), 0, F + 1.5, .9, 3, i)
     b = MB(); [ybox(b, x - .9, x + .9, ya - .42, ya - .04, F, F + .42, W_, ch=.03) for x in (0.0,)]; s.put(b, 'pe', 'wall', 'brick', [box(0, ya - .23, F + .21, .9, .19, .21)], hp=200); lyhty(s, -4.8, -2.5, F + 2.2, Z - .2); lyhty(s, 4.8, -2.5, F + 2.2, Z - .2, 'lamp2'); [s.mark('ger', x, -D / 2 - .35, .3) for x in (-7.5, -2.0, 3.4)]; s.mark('door', 0, -D / 2 - 1.2, 0); return s
 def kappeli_r():
     """A chapel no bigger than a room: white, a barrel roof, one bell."""

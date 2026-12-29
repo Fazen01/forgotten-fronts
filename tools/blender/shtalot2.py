@@ -1,5 +1,6 @@
 """Shanghai: houses with closed shutters that fill the streets, and two that are only ruins. Run: pk.sh shtalot2 shtalot2"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from heaps import Always
 from shkit import *
 HI = 3.3
 def closed(name, W, D, G, n, out, cols, seed, sign_, orn='trimstone', frame='shdoor', style='band', shut_='shshut', side=None, wide=1.3, bay=None, roof_=.8, top=None, lit=.5, sidewins=()):
@@ -40,7 +41,7 @@ def ruin(name, W, D, H, out, inn, seed, open_e=False):
     prof = {'s': lambda x: 3.6 if x < 1.6 else 4.6 if x > W - 2.2 else (.5 if 2.2 < x < 4.2 else 1.0), 'n': lambda x: 5.4 - 2.6 * abs(math.sin(x * .7)) if x < W * .55 else .6 + .3 * math.sin(x * 3), 'e': lambda x: 5.6 - x * .42 if x < D * .72 else 1.0 + .3 * math.sin(x * 4), 'o': lambda x: 1.2 + 4.6 * max(0, (x - 3) / (D - 3)) ** .8}
     for d, A in zip('seno', M): L = W if d in 'sn' else D; a = 0 if d in 'sn' else th; torn(s, 'r' + d, A @ T(a, 0), L - 2 * a, 0, lambda x, g=prof[d], a=a: (lambda v: 0 if (d == 's' and 2.2 < x < 4.0) or (d == 'n' and W - 3.4 < x < W - 1.8) else v)(g(x + a)), out, inn, th, 8 if L > 10 else 6, seed + ord(d), .4, 420)
     b = MB(); z = 3.3; [ybox(b, W / 2 - th - 2.2 + i * .0, W / 2 - th + .02, D / 2 - th - 1.0 - i * 1.1, D / 2 - th - i * 1.1 + .1 - (.0), z - .16, z - q.uniform(0, .01), 'planks') for i in range(0)]; [strut(b, (W / 2 - th - .05, -D / 2 + 2 + i * 1.5, 3.2), (W / 2 - th - q.uniform(1.2, 3.0), -D / 2 + 2.3 + i * 1.5, q.uniform(1.0, 2.2)), .16, .2, 'oldbeam' if False else 'planks') for i in range(4)]; s.put(b, 'palkit', 'beam', 'wood', [box(W / 2 - 1.4, 0, 2.6, .8, 2.4, .1)], ghost=True, hp=70)
-    rubble(s, 'kasa0', -W * .12, D * .08, W * .62, D * .5, 1.25, (out, 'brick', 'planks'), 0, 60, seed); rubble(s, 'kasa1', W * .22, -D * .28, W * .4, D * .3, .7, (out, 'brick', 'render'), 0, 30, seed + 4); b = MB(); s.put(b, 'jalka', 'fixed', 'rock', [foot(b, -W / 2, W / 2, -D / 2, D / 2, .08, 'granite', .03, ledge=.4)]); return s
+    rubble(Always(s), 'kasa0', -W * .12, D * .08, W * .62, D * .5, 1.25, (out, 'brick', 'planks'), 0, 60, seed); rubble(Always(s), 'kasa1', W * .22, -D * .28, W * .4, D * .3, .7, (out, 'brick', 'render'), 0, 30, seed + 4); b = MB(); s.put(b, 'jalka', 'fixed', 'rock', [foot(b, -W / 2, W / 2, -D / 2, D / 2, .08, 'granite', .03, ledge=.4)]); return s
 def rivi(name, L, seed):
     """Three or four houses in one piece, for the far side of a street where nobody gets in: only the front, 5 m deep, one solid body. L: (width, height of the shop, floors, colour, orn, window width, sign)."""
     s = town(name); q = random.Random(seed); T_ = sum(l[0] for l in L); x = -T_ / 2; D = 5.0; b = MB(); B = []

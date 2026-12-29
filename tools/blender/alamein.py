@@ -369,7 +369,7 @@ def raunio(name, W, D, seed, high):
         for i in range(9): a = q.uniform(0, 6.283); d = q.uniform(0, .75); rock(b, (x + math.cos(a) * d, y + math.sin(a) * d, .36 * (1 - d) + .02), q.uniform(.16, .30), 50 + i + 20 * k, (1.15, .95, .75), 'whiterock', 7, 4)
         B.append(box(x, y, .16, .55, .55, .26))
     b.tube([(-W * .30, D * .30, .52), (W * .06, -D * .05, .10)], .07, 'palmlog', 7); b.tube([(W * .10, D * .34, .09), (W * .34, -D * .30, .50)], .065, 'palmlog', 7); s.put(b, 'heap', 'fixed', 'rock', B[:1]); s.put(MB(), 'heab', 'fixed', 'rock', B[1:])
-    b = MB(); [b.box((x, -D / 2, 1.70), (1.35, .30, .12), 'palmw', ch=.01) for x in (W * .22 - W / 2, W * .80 - W / 2) if high('s', (x + W / 2) / W) > 1.7]; s.put(b, 'lin', 'panel', 'wood', [box(W * .22 - W / 2, -D / 2, 1.70, .66, .15, .06)], hp=60) if b.v else None; return s
+    b = MB(); [b.box((x, -D / 2, 1.70), (1.35, .30, .12), 'palmw', ch=.01) for x in (W * .22 - W / 2, W * .80 - W / 2) if high('s', (x + W / 2) / W) > 1.7]; s.put(b, 'lin', 'panel', 'wood', [box(x, -D / 2, 1.70, .66, .15, .06) for x in (W * .22 - W / 2, W * .80 - W / 2) if high('s', (x + W / 2) / W) > 1.7], hp=60) if b.v else None; return s
 def kivitupa_a(): return raunio('kivitupa_a', 8.0, 5.8, 61, lambda i, u: {'s': 2.35 - 1.55 * smooth((u - .55) / .4), 'n': 1.15 + 1.2 * smooth((u - .5) / .3), 'o': 2.4 - .5 * u, 'e': .75 + .75 * u}[i] + .16 * math.sin(u * 23))
 def kivitupa_b(): return raunio('kivitupa_b', 6.4, 5.0, 67, lambda i, u: {'s': 1.1 + 1.2 * smooth((u - .3) / .5), 'n': 2.3 - 1.4 * smooth((u - .5) / .3), 'o': .8 + .4 * u, 'e': 2.35 - .2 * u}[i] + .15 * math.sin(u * 19 + 1))
 def smooth(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)

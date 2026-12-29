@@ -1,4 +1,4 @@
-"""Walls and roofs of the Dutch town: small hand-made bricks with pale joints, curved pantiles, thatch of reed with moss, and a sheet with signs. python tools/gen/holland_wall.py [brick tile reed signs]"""
+"""Walls and roofs of the Dutch town: small hand-made bricks with pale joints, curved pantiles, thatch of reed with moss, and a sheet with signs. python tools/gen/veerdam_wall.py [brick tile reed signs]"""
 import os, sys, math, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -35,6 +35,11 @@ def signs():
     board(0, 624, 512, 752, (236, 226, 196), (150, 34, 30), ['BRUG', 'max. 3 TON'], 'sans', (150, 34, 30)); board(512, 624, 1024, 752, (222, 210, 180), (60, 44, 34), ['VERSE MELK', 'EIEREN  APPELS'], 'serif', (60, 44, 34)); [board(k * 128, 752, k * 128 + 128, 848, (30, 54, 92), (240, 238, 230), [str(n)], 'sans', (240, 238, 230)) for k, n in enumerate((3, 7, 12, 16, 21, 24, 35, 48))]
     board(0, 848, 256, 1024, (232, 220, 188), (44, 74, 60), ['KAAS', 'MARKT'], 'serif', (44, 74, 60)); board(256, 848, 512, 1024, (198, 90, 40), (246, 234, 208), ['CIRCUS', 'in de', 'STAD'], 'serif', (246, 234, 208)); board(512, 848, 1024, 1024, (60, 78, 66), (226, 216, 190), ['MOLEN DE ZWALUW', 'ANNO 1743'], 'serif', (226, 216, 190))
     a = np.asarray(im.filter(ImageFilter.GaussianBlur(.6))).astype(float) / 255; n1, n2, n3 = fn(1.8, 8162, 3), fn(1.2, 8163, 14), fn(.7, 8164, 80); a = a * (.80 + .28 * n1)[..., None]; a = mix(a, C(120, 104, 82), sm(.70, .84, n2 * .7 + n3 * .3) * .75); a = mix(a, C(96, 58, 34), sm(.82, .95, n1) * .35); save('hl_signs', a, .5 + .05 * n3 - .06 * sm(.70, .84, n2 * .7 + n3 * .3), 4)
+def paint():
+    """Painted wood without any pattern: brush strokes along the grain, fine cracks, a few chips down to the grey wood. White, so that tints turn it into every colour of the town."""
+    s = lambda k, a, b: nd.gaussian_filter(np.random.default_rng(k).random((N, N)), (a, b), mode='wrap'); u = lambda v: (v - v.min()) / (v.max() - v.min()); grain, brush, n1, n2, n3 = u(s(8171, 42, .8)), u(s(8172, 90, 3.2)), fn(2.0, 8173), fn(1.3, 8174, 10), fn(.8, 8175, 70)
+    c = np.ones((N, N, 3)) * (.80 + .10 * brush + .07 * (grain - .5) + .07 * (n1 - .5))[..., None] * np.array([1., .995, .985]); crack = sm(.80, .90, grain) * sm(.45, .75, n2); c = c * (1 - .22 * crack)[..., None]; chip = sm(.80, .86, n2 * .62 + grain * .22 + n3 * .22); wood = mix(C(108, 92, 74), C(150, 134, 112), grain); c = mix(c, wood, chip * .9); c = mix(c, C(150, 138, 118), sm(.55, .95, fn(1.9, 8176, 3)) * .22)
+    save('hl_paint', c, .5 + .10 * (grain - .5) + .06 * (brush - .5) - .12 * chip - .10 * crack, 3.5)
 if __name__ == '__main__':
-    G = {'brick': brick, 'tile': tile, 'reed': reed, 'signs': signs}
+    G = {'brick': brick, 'tile': tile, 'reed': reed, 'signs': signs, 'paint': paint}
     for k in sys.argv[1:] or G: G[k]()

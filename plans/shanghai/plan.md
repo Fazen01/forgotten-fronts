@@ -60,3 +60,4 @@ A town hides most of itself; the neon street is broken in the middle by the hote
 - **Work for the graphics card:** 22 views, also the worst ones: 119 to 247 draw calls and 0.67 to 1.76 million triangles; Ruiskoski: 222 to 429 calls and 1.55 to 1.99 million. The paving alone went from 800,000 to 115,000 triangles, and every house hides what stands behind it.
 - **Wet streets:** the two neon streets and the avenue shine most, a touch less than Viipuri. In side streets, lanes and on the quay the stones have begun to dry; separate puddles are left and mirror the signs.
 - **Both sides:** the flag of the lanes stands near the south gate house, so that both armies are equally near to the warehouse. Seven battles after that: China 3, Japan 4, on average 97 to 101 tickets left after nine minutes.
+- **Ruins** have a heap of rubble inside from the start. One can climb it and shoot over the wall.

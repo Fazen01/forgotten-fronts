@@ -178,7 +178,7 @@ def lt_puutarhuri():
     b = MB(); B = [foot(b, -W / 2, W / 2, -D / 2, D / 2, F0, 'fieldstone', .08, .8)]; B += steps(b, T(0, -D / 2, 0), 1.0, 1.7, F0, 2, 'trimstone'); B += steps(b, T(0, D / 2, 0, rz=180), -2.4, 1.6, F0, 2, 'trimstone'); s.put(b, 'base', 'fixed', 'rock', B); floor(s, 'fl', -W / 2 + .4, W / 2 - .4, -D / 2 + .4, D / 2 - .4, F0 + .02, 3, 2, inner=True)
     inwall(s, 'iw', T(-.2, -D / 2 + .4, 0, rz=90), D - .8, F0, H, [(4.4, 1.05, 2.05)], 'limein', 'limein', .16, 3)
     for d in 'eo': gable2(s, f'g{d}', sides(W, D)['seno'.index(d)] @ T(0, .2), D, H, 44, 'greenl', 'greenl', th=.32, cols=3, wins=[(D / 2, .8, H + .7, H + 1.6)], mat='brick', core='brick', make=mpanel)
-    deck(s, 'vk', -W / 2 + .3, W / 2 - .3, -D / 2 + .3, D / 2 - .3, H + .02, 'planks', 4, 2, ceiling='whitel', hp=60); tile_roof(s, W, D, H, 44, .5, .45, 5, 2, hp=70); stack(s, 'pii', -.6, .6, H, 7.6, .8, .55)
-    tilestove(s, 'uuni', .45, 1.7, F0, 2.3, 0, .9, .7, 'ceramic'); table(s, 'pt', -2.7, -.5, F0, 1.5, .8, 5); chair(s, 't0', -2.8, .5, F0, 175); chair(s, 't1', -1.6, -.6, F0, 82)
+    deck(s, 'vk', -W / 2 + .3, W / 2 - .3, -D / 2 + .3, D / 2 - .3, H + .02, 'planks', 4, 2, ceiling='whitel', hp=60); tile_roof(s, W, D, H, 44, .5, .45, 5, 2, hp=70); stack(s, 'pii', .28, .1, H, 7.6, .55, .8)
+    tilestove(s, 'uuni', .28, .1, F0, 2.3, 90, .9, .7, 'ceramic'); table(s, 'pt', -2.7, -.5, F0, 1.5, .8, 5); chair(s, 't0', -2.8, .5, F0, 175); chair(s, 't1', -1.6, -.6, F0, 82)
     dresser(s, 'lip', -4.5, 1.9, F0, 90, 1.1); cupboard(s, 'kaap', 4.4, 1.6, F0, -90, 1.1, 2.0, 'greentrim'); shelves(s, 'hyl', sh.F['n'] @ T(sh.u('n', 0) - .55, .21, F0), 1.9, 2.1, .32, 5, 'purkit', 'darkwood'); staging(s, 'siem', 1.9, 4.6, -2.75, -2.0, 6, .5); crate(s, 'om0', 3.9, -.4, F0 + .02, .8, .55, .4, 10); crate(s, 'om1', 3.0, 1.9, F0 + .02, .8, .55, .4, -20); return s
 if __name__ == '__main__': main('lasitalo', [lt_siipi, lt_keski, lt_kattila, lt_puutarhuri])

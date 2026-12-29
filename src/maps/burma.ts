@@ -95,7 +95,7 @@ function paint(land: Land, tide: Float32Array) {
 export interface Burma { land: Land; things: Things }
 let made: Burma | null = null;
 export function burma(): Burma {
-  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1945), things = new Things(land, rng); shape(land); const tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY));
+  if (made) return made; const land = new Land(SIZE, true), rng = new Rng(1945), things = new Things(land, rng, true); shape(land); const tide = (land.tide = new Float32Array(land.n * land.n).fill(DRY));
   land.flat(YARD.x0 - 2, YARD.z0 - 2, YARD.x1 + 2, YARD.z1 + 2, YARD.y, 9); land.flat(TEMPLES.x - 21, TEMPLES.z - 18, TEMPLES.x + 21, TEMPLES.z + 18, 4.8, 10); land.flat(FARMYARD.x0, FARMYARD.z0, FARMYARD.x1, FARMYARD.z1, FARMYARD.y, 9); fields(land, tide); land.flat(MILLYARD.x0, MILLYARD.z0, MILLYARD.x1, MILLYARD.z1, MILLYARD.y, 7); for (const s of SMALL) land.flat(s.x - 3.6, s.z - 3.6, s.x + 3.6, s.z + 3.6, s.y, 5); for (const [x, z, r, h] of HUSKS) land.bump(x, z, r, r * 0.92, h, x);
   for (const k of ['camp', 'avenue', 'bamboo', 'grass', 'mill', 'east', 'quay', 'long', 'shore', 'garden', 'farm'] as const) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: 1.9, soft: 3.2, grade: 0.14, clear: 1.6 }); for (const k of ['climb', 'cleft'] as const) land.road(TRACKS[k].filter((_, i, a) => i % 6 === 0 || i === a.length - 1), { half: 1.5, soft: 2.4, grade: 0.42, clear: 1.2 });
   for (const [x, z] of [...HUTS, ...CARTS]) { const y = land.pad(x, z, 2.6, 0.1, 0.7); land.around(x, z, 3, (i) => { if (land.h[i] > y - 0.3) tide[i] = DRY; }); }
@@ -105,7 +105,8 @@ export function burma(): Burma {
 /** Height of the land beyond the edge of the map: the lake goes on in the south to blue mountains, forested hills stand in the north and west, flat fields lie in the east. */
 export const beyond = (x: number, z: number) => {
   const s = 319 / Math.max(Math.abs(x), Math.abs(z)), r = Math.hypot(x, z), { land } = burma(), e = land.height(x * s, z * s), out = r - r * s, n = noise(x / 190, z / 190, 971) + 0.5 * noise(x / 80, z / 80, 972), t = Math.atan2(x, -z);
-  if (e > 0.1) { const up = smoothstep(0.75, -0.8, (x / r) * 0.75 + (z / r) * 0.7); return lerp(e, 6 + (20 + 130 * smoothstep(200, 1300, out)) * up * (0.8 + 0.35 * n) + 5 * n + 90 * smoothstep(1200, 2100, out) * (0.6 + 0.4 * noise(t * 9, 2.2, 973)), smoothstep(0, 240, out) * smoothstep(0, 2, e)); }
-  const far = smoothstep(1300, 2000, r); return -6 + far * (120 + 150 * (0.5 + 0.5 * noise(t * 6, 3.3, 974)) + 50 * noise(t * 19, 1.7, 975));
+  const far = smoothstep(1300, 2000, r), lake = -6 + far * (120 + 150 * (0.5 + 0.5 * noise(t * 6, 3.3, 974)) + 50 * noise(t * 19, 1.7, 975));
+  /* where shore and lake meet on the edge of the map, land passes into water softly, softer the farther away: else the hills would end as if cut with a knife */ let k = smoothstep(-0.1, 0.25, e); if (out > 40) { let sum = 0; for (let j = -6; j <= 6; j++) { const a = t + j * 0.05, u = Math.sin(a), v = -Math.cos(a), q = 319 / Math.max(Math.abs(u), Math.abs(v)); sum += smoothstep(-0.1, 0.25, land.height(u * q, v * q)); } k = lerp(k, sum / 13, smoothstep(40, 420, out)); }
+  if (k <= 0) return lake; const up = smoothstep(0.75, -0.8, (x / r) * 0.75 + (z / r) * 0.7); return lerp(lake, lerp(e, 6 + (20 + 130 * smoothstep(200, 1300, out)) * up * (0.8 + 0.35 * n) + 5 * n + 90 * smoothstep(1200, 2100, out) * (0.6 + 0.4 * noise(t * 9, 2.2, 973)), smoothstep(0, 240, out)), k);
 };
 export { FLIGHT, clamp01 };

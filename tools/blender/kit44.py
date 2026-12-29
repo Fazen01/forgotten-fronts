@@ -67,7 +67,7 @@ def pslope(s, id, M, poly, nx, nj, cover='tiles', under='planks', trim=(0,), eav
             s.put(b, f'{id}{i}{j}', 'roof', mat, bx, hp=hp); k += 1
 def along(p, q):
     """Frame whose x axis runs from p to q, z as much up as possible."""
-    p, q = V(p), V(q); x = (q - p).normalized(); y = V((0, 0, 1)).cross(x).normalized(); z = x.cross(y); return Matrix(((x.x, y.x, z.x, p.x), (x.y, y.y, z.y, p.y), (x.z, y.z, z.z, p.z), (0, 0, 0, 1)))
+    p, q = V(p), V(q); x = (q - p).normalized(); y = (V((0, 0, 1)).cross(x) if abs(x.z) < .9999 else V((0, 1, 0))).normalized(); z = x.cross(y); return Matrix(((x.x, y.x, z.x, p.x), (x.y, y.y, z.y, p.y), (x.z, y.z, z.z, p.z), (0, 0, 0, 1)))
 def strut(b, p, q, w=.1, h=.1, mat='wood', M=None):
     """Straight timber from p to q."""
     b.box((math.dist(p, q) / 2, 0, 0), (math.dist(p, q), w, h), mat, grain=0, M=(M or I4) @ along(p, q))
