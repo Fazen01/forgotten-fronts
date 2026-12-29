@@ -1,17 +1,18 @@
-import { expect, test } from 'vitest';
+import { beforeEach, expect, test } from 'vitest';
 import { warWorld } from './warworld';
 import { Near } from './twocores';
 import { Second } from '../src/second/Second';
 import { second } from '../src/second/start';
 import { Leaves } from '../src/ai/Leaves';
 import type { Perception, Sensed } from '../src/ai/Perception';
-import type { Fears } from '../src/battle/Fears';
+import { SPREAD, type Fears } from '../src/battle/Fears';
 import type { V3 } from '../src/core/math';
 import type { Ground } from '../src/nav/Ground';
 import type { NavGrid, PathOpts, Way } from '../src/nav/NavGrid';
 import { SOLID, type Physics, type RAPIER } from '../src/physics/Physics';
 import { Timber } from '../src/physics/Timber';
 import type { Twin } from '../src/second/Twin';
+import { setEra } from '../src/weapons/defs';
 import { counts } from '../src/second/wire';
 /** The work of the bots on two cores: the other one has to answer every question just as this one would, whatever happens on the map, and when it is gone nobody may notice. */
 type World = Awaited<ReturnType<typeof warWorld>>; type Inside = { ph: Physics; grid: NavGrid; sense: Perception; ground: Ground | null; fears: Fears | null; down: Set<number>; wagons: { body: RAPIER.RigidBody; parts: RAPIER.Collider[] }[]; posts: Map<number, unknown> };
@@ -30,13 +31,14 @@ const stands = (ph: Physics) => ph.statics.filter(counts).map((c) => { const p =
 const pass = (w: World, p: Near, n: number, more: () => void = () => {}) => { for (let i = 0; i < n; i++) { w.step(); more(); p.turn(); } };
 /** Everything that has been said has arrived, and nobody moves. */
 const settle = async (w: World, p: Near, t: Inside) => { for (let i = 0; i < 3; i++) { w.sense.fixed(DT); await p.idle(); } t.ph.refresh(); w.ph.refresh(); };
+/* each map says itself which year it is, all but the first ones */ beforeEach(() => setEra(1940));
 for (const [map, wits] of [['ruiskoski', 'real'], ['greatwall', 'classic'], ['kholm', 'real']] as const) test(`${map}: the same ways and the same sight on both cores`, async () => {
   const w = await warWorld(8, 5, true, { wits: [wits, wits] }, map); while (w.war.lore?.learn(50)); const { t, s, p } = await both(w); pass(w, p, 40); await settle(w, p, t); expect(s.why).toBe(''); expect(stands(t.ph)).toEqual(stands(w.ph)); expect(t.grid.size).toBe(w.nav.size); if (map === 'kholm') expect(t.posts.size).toBeGreaterThan(3);
   const r = rnd(9), { same, saw } = compare(w, t, 1500, r, places(w.nav, 400, r)); expect(same).toBe(1500); expect(saw).toBeGreaterThan(100);
   const l = places(w.nav, 60, r); let found = 0; for (let i = 0; i < 24; i++) { const a = l[i * 2], b = l[i * 2 + 1], o: PathOpts = { danger: 0.5, surface: 0.6, vehicle: i % 6 === 0 }, x = way(w.nav, a, b, o); expect(way(t.grid, a, b, o)).toEqual(x); if (x) found++; } expect(found).toBeGreaterThan(8);
-  /* the ways of the realistic soldiers, asked as they ask them */ const lore = w.war.lore; if (!lore) return; expect(t.fears!.maps.map((m) => m.reduce((n, v) => n + v, 0))).toEqual(lore.fears.maps.map((m) => m.reduce((n, v) => n + v, 0))); let long = 0;
+  /* the ways of the realistic soldiers, asked as they ask them */ const lore = w.war.lore; if (!lore) return; const apart = () => lore.fears.maps.map((m, k) => { let d = 0; for (let i = 0; i < m.length; i++) d = Math.max(d, Math.abs(m[i] - t.fears!.maps[k][i])); return d; }), far = apart(); expect(Math.max(far[0], far[1])).toBeLessThan(1e-5); /* a way counts as taken a step or two earlier over there. The map fades strip by strip, so where the strip had its turn in between, a full square (2.5) is one round of fading apart, never more */ expect(Math.max(...far)).toBeLessThan(2.5 * (1 - 0.5 ** (lore.ground.n / 2 / 60 / SPREAD)) + 1e-3); lore.fears.maps.forEach((m, k) => t.fears!.maps[k].set(m)); let long = 0;
   for (let i = 0; i < 16; i++) { const a = l[i], b = l[i + 20], bot = w.war.bots[i % w.war.bots.length], eyes = [l[(i * 7) % 60], l[(i * 11) % 60]].map((q) => lore.ground.view(q, 1.6)), lay = () => lore.lay(bot, { shy: 1.7, dread: 2.6, own: 0.9 }, eyes), x = way(w.nav, a, b, { danger: 0.5, surface: 0.6, lay: lay() }); let y: V3[] | null | undefined; w.nav.request(a, b, (q) => { y = q; }, { danger: 0.5, surface: 0.6, lay: lay(), chosen: true }); expect(s.pending).toBe(1); for (let k = 0; k < 300 && y === undefined; k++) { w.sense.fixed(DT); p.turn(); s.deliver(); } expect(y).toEqual(x); if (x && x.length > 3) { long++; lore.walked(bot.team, []); } if (y) { /* he takes this way, and both know it */ let far = 0; for (let k = 1; k < y.length; k++) far += flat(y[k], y[k - 1]); if (far > 15) along(lore.fears, bot.team, y); } }
-  expect(long).toBeGreaterThan(5); await settle(w, p, t); for (const [k, m] of lore.fears.maps.entries()) { let d = 0; for (let i = 0; i < m.length; i++) d = Math.max(d, Math.abs(m[i] - t.fears!.maps[k][i])); expect(d).toBeLessThan(1e-5); }
+  expect(long).toBeGreaterThan(5); await settle(w, p, t); expect(Math.max(...apart())).toBeLessThan(1e-5);
 }, 180_000);
 /** What the first core does when somebody takes a way that was found over there: the other one has noted it already. */
 const along = (f: Fears, team: 0 | 1, l: V3[]) => { const { echo } = f; f.echo = null; f.walked(team, l); f.echo = echo; };

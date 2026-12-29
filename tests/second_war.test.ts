@@ -1,9 +1,11 @@
-import { expect, test } from 'vitest';
+import { beforeEach, expect, test } from 'vitest';
 import { warWorld } from './warworld';
 import { Near } from './twocores';
 import { Second } from '../src/second/Second';
+import { setEra } from '../src/weapons/defs';
 /** Whole battles with the ways and the sight of the bots on the other core, on four quite different maps: a village in the snow, a town, a river in summer, a gorge. Flags change hands, men fall on both sides, nobody hangs somewhere, waits for a way or falls through the world, and the other core keeps up to the end. */
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
+beforeEach(() => setEra(1940));
 for (const [map, wits, mins] of [['honkajarvi', 'real', 4], ['viipuri', 'classic', 3.5], ['ruiskoski', 'classic', 4], ['provence', 'real', 3.5]] as const) test(`a battle on two cores: ${map}`, async () => {
   const w = await warWorld(14, Number(env.SEED ?? 6), true, { wits: [wits, wits] }, map), { war, step, hf, nav } = w, port = new Near(1 + (map === 'provence' ? 2 : 0)) /* here the answers come later still */; while (war.lore?.learn(50));
   const s = new Second(port, { ph: w.ph, nav, sense: w.sense, lore: () => war.lore, hulls: w.hulls, broken: w.d, sea: w.fog, storm: w.gale }), fell = [0, 0], lost = new Map<number, number>(), wait = new Map<number, number>(), stuck: string[] = [], waits: string[] = []; let took = 0, i = 0; await port.idle(); expect(s.works).toBe(true);

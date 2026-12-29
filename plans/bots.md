@@ -20,6 +20,8 @@ The aim of the soldiers, their weapons and the levels (Easy, Normal, Hard) stay 
 
     python3 tools/map/bots.py /tmp/battles -m kholm,viipuri -s 1,2 -k cc,rr -n 18 -t 8 -j 4
 
+`-c 1,2` fights every battle with one and with two processor cores (see `two_cores.md`), `-w` is how many minutes at the beginning do not count for the speed.
+
 "An enemy could shoot at him" is the share of time in which one of the four nearest enemies has a free line to him. "In the open" means: he can be seen from more than 28 m in more than half of all directions. "Nothing in front of him": no wall, bank or trunk within 2 m toward the enemy.
 
 ## The rounds
