@@ -24,3 +24,7 @@ test('two kinds of soldiers, Classic first, one sentence about them, and whoever
   expect(BOTS.options).toEqual([[0, 'Classic'], [2, 'Realistic']]); expect(BOTS.d).toBe(0); expect(BOTS.about!.split('.').filter(Boolean)).toHaveLength(1);
   for (const [had, gets] of [[null, 0], ['0', 0], ['1', 0], ['2', 2]] as const) { const box = new Map<string, string>(had === null ? [] : [['ff.bots', had]]); vi.stubGlobal('localStorage', { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => { box.set(k, v); } }); vi.resetModules(); const again = await import('../src/ui/settings'); expect(again.store.get('bots', 0), `had ${had}`).toBe(gets); } vi.unstubAllGlobals();
 });
+test('two cores only by themselves where there are at least four, and everybody can choose', async () => {
+  for (const [has, gets] of [[undefined, 1], [2, 1], [3, 1], [4, 2], [16, 2]] as const) { vi.stubGlobal('navigator', { hardwareConcurrency: has }); vi.resetModules(); const { CORES, SETTINGS: all } = await import('../src/ui/settings'); expect(CORES.d, `${has} cores`).toBe(gets); expect(CORES.options.map(([v]) => v)).toEqual([1, 2]); expect(all.find((g) => g.title === 'Battle')!.rows).toContain(CORES); }
+  vi.unstubAllGlobals(); vi.resetModules();
+});
