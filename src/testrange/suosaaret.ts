@@ -6,7 +6,7 @@ import type { Area } from './areas';
 const { fi, su } = BASES;
 /** Islands in the bog. Where islands, ways and water lie is decided in maps/suosaaretplan.ts, what stands there in maps/suosaaretdress.ts; here it is put into the world. */
 export const bogIslands: Area = {
-  season: 'summer', year: 1944, sides: ['fi', 'su'], packs: ['suo44', 'pirtti', 'aitta', 'lato', 'savusauna', 'sauna', 'woodshed', 'huussi', 'tsasouna', 'katu', 'yard', 'war', 'village', 'army', 'forts', 'wrecks'],
+  season: 'summer', year: 1944, sides: ['fi', 'su'], packs: ['suo44', 'pirtti', 'aitta', 'lato', 'savusauna', 'sauna', 'woodshed', 'huussi', 'tsasouna', 'katu', 'yard', 'war', 'village', 'army', 'forts', 'wrecks', 'ruins'],
   words: [['Log road', -52, -26], ['Log road', 52, -24], ['Tramway', -130, 56], ['Tramway', 130, 56], ['Brook', -44, 22], ['Brook', 46, 22], ['Sunken tank', 52, -101], ['Smoke sauna', 2, 101]],
   start: { x: fi.x, z: fi.z, yaw: -Math.PI / 2 }, camps: { fi: { ...fi, yaw: -Math.PI / 2 }, su: { ...su, yaw: Math.PI / 2 } }, air: SUMMER_AFTERNOON, edge: [...EDGE], rim: [...EDGE], decks, tanks: [], hulks: HULKS,
   field: () => suosaaret().land.field(), water: (x, z) => { const { land } = suosaaret(); return land.tide![land.index(x, z)]; }, flow, trees: () => [], plants, flora: 'summer',
