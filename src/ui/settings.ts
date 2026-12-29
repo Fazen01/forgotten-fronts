@@ -16,6 +16,8 @@ const pct = (v: number) => (v ? `${v}%` : 'Off');
 export const LEVEL: Choice = { key: 'level', label: 'Enemy', d: 1, options: [[0, 'Easy'], [1, 'Normal'], [2, 'Hard']] };
 /** 1 was "Old", which is gone; so Realistic is 2, and nobody finds himself among other soldiers than he chose. */
 export const BOTS: Choice = { key: 'bots', label: 'Bots', about: 'Classic soldiers run for the flag, realistic ones go from cover to cover.', d: 0, options: [[0, 'Classic'], [2, 'Realistic']] };
+/** How many cores the bots' work is spread over. Two only by itself where there are enough of them; without a second one the game goes on with one. */
+export const CORES: Choice = { key: 'cores', label: 'Processor cores', about: 'With 2, the bots look around and find their ways on a second core.', d: typeof navigator !== 'undefined' && navigator.hardwareConcurrency >= 4 ? 2 : 1, options: [[1, '1'], [2, '2']] };
 /** How a battle is played. Chosen before it, on the page with the maps. */
 export const MODE: Choice = { key: 'mode', label: 'Mode', about: 'One life: if you fall, the battle is lost.', d: 0, options: [[0, 'Battle'], [1, 'One life']] };
 export const SIZES = [8, 12, 16, 18] as const;
@@ -35,5 +37,5 @@ export const SETTINGS: { title: string; rows: (Choice | Slider)[] }[] = [
     { key: 'voices', label: 'Voices', d: 1, options: [[1, 'On'], [0, 'Off']] }, { key: 'newsounds', label: 'Sounds', about: 'N switches while you play.', d: 0, options: [[1, 'New'], [0, 'Old']] },
   ] },
   { title: 'Mouse', rows: [{ key: 'mouse', label: 'Speed', d: 100, min: 20, max: 300, step: 5, text: (v) => `${v}%` }, { key: 'invert', label: 'Up and down', d: 0, options: [[0, 'Normal'], [1, 'Flipped']] }] },
-  { title: 'Battle', rows: [{ ...LEVEL, about: 'How well the enemy shoots at you.' }, { key: 'deadly', label: 'Your rifles kill with', about: 'Hits in the body, also for sniper rifles. The enemy always needs two.', d: 1, options: [[1, 'One hit'], [0, 'Two hits']] }, BOTS] },
+  { title: 'Battle', rows: [{ ...LEVEL, about: 'How well the enemy shoots at you.' }, { key: 'deadly', label: 'Your rifles kill with', about: 'Hits in the body, also for sniper rifles. The enemy always needs two.', d: 1, options: [[1, 'One hit'], [0, 'Two hits']] }, BOTS, CORES] },
 ];

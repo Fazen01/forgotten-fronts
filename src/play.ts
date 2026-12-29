@@ -5,7 +5,7 @@ import { MapView } from './ui/MapView';
 import { NameTags } from './ui/NameTags';
 import { BattleHud } from './ui/BattleHud';
 import { button, el, svg } from './ui/el';
-import { onSetting, sizesOf, store } from './ui/settings';
+import { CORES, onSetting, sizesOf, store } from './ui/settings';
 import { watchLag } from './ui/LagLog';
 import { LEVELS } from './battle/War';
 import { FLAG, type Front } from './ui/fronts';
@@ -33,6 +33,7 @@ export async function play(front: Front, menu: Menu) {
   const apply: Record<string, () => void> = {
     sound: () => game.audio.setVolume(store.get('sound', 50) / 100), wind: () => game.audio.setWind(store.get('wind', 50) / 100), voices: () => { game.voices = !!store.get('voices', 1); }, newsounds: () => void sounds(),
     mouse: () => { game.input.sensitivity = store.get('mouse', 100) / 100; }, invert: () => { game.input.invertY = flag('invert'); }, deadly: () => { game.deadly = !!store.get('deadly', 1); },
+    cores: () => game.useCores(store.get('cores', CORES.d)),
     level: () => { if (game.war) game.war.level = LEVELS[(['easy', 'normal', 'hard'] as const)[store.get('level', 1)] ?? 'normal']; }, bots: () => { game.wits = store.get('bots', 0) === 2 ? 'real' : 'classic'; game.war?.useWits(game.wits); },
     fps: () => { body.toggle('fps', flag('fps')); },
     quality: () => { if (loaded) game.setQuality(quality()); }, oldlook: () => { if (loaded) game.stage.setLook(!flag('oldlook')); }, oldhands: () => hands(), oldjungle: () => jungle(),
@@ -49,7 +50,7 @@ export async function play(front: Front, menu: Menu) {
 
   let far = 0; await game.load((f, what) => { const g = pace(f); if (g < far) return; /* a late texture */ far = g; menu.progress(g, what); }); loaded = true;
   const map = new MapView(game, $('map'), front.id); await map.prepare(() => menu.progress(0.98, 'Drawing the map')); menu.progress(1, 'Ready');
-  const rate = watchLag(game, front, () => body.contains('playing') && !game.loop.paused && !document.hidden); document.body.classList.add('ready'); game.loop.start(); for (const k of ['level', 'bots', 'oldlook', 'quality']) apply[k](); if (flag('oldhands') === game.newHands) hands(); jungle(); usePick();
+  const rate = watchLag(game, front, () => body.contains('playing') && !game.loop.paused && !document.hidden); document.body.classList.add('ready'); game.loop.start(); for (const k of ['level', 'bots', 'cores', 'oldlook', 'quality']) apply[k](); if (flag('oldhands') === game.newHands) hands(); jungle(); usePick();
 
   // ---------------------------------------------------------------- the screens
   type Screen = 'menu' | 'play' | 'pick' | 'over'; const war = !!game.war, resting = () => war && (game.state === 'wait' || game.state === 'pick' || game.state === 'over');
